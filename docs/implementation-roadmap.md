@@ -67,12 +67,14 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 
 ## M2: Portal v1 (M)
 
+**Status: done 2026-12-20** (PR #3, merge commit `f49b633`; PR #6, merge commit `d94d9cf`).
+
 **Goal:** the Concept A portal, built from manifests, with placeholder games.
 
 **Progress:** in two PRs.
 - **Part 1 (done, PR #3):** components, every page, `categories.ts`, `registry.ts`, five workshop
   manifests with box art, the hero teaser, and tests (unit, e2e, axe, keyboard, Vietnamese fonts).
-- **Part 2 (in review):** view transitions, social images, the Lighthouse and bundle-size checks
+- **Part 2 (done, PR #6):** view transitions, social images, the Lighthouse and bundle-size checks
   in CI, font preloading, and the comparison with the design canvas.
 - Content: drafts in progress, for review (see open question 8).
 

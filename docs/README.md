@@ -1,6 +1,6 @@
 # TANPK Play: planning package
 
-Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) done 2026-12-20: a holding page is live at https://play.tanpk.id.vn. M2 (portal v1) in progress: part 1 is live, and part 2 (transitions, social images, quality gates) is in review.**
+Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) done 2026-12-20: a holding page is live at https://play.tanpk.id.vn. Milestone M2 (portal v1) done 2026-12-20: the full portal is live, with five games in the workshop. Next: M3, the platform contract and play shell.**
 
 ## Decisions
 
@@ -16,6 +16,7 @@ Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) done 2026-
 | 2026-12-20 | M2 started, in two PRs. Part 1: the portal pages and components, five workshop manifests with box art, the hero teaser, axe and keyboard tests. Part 2: view transitions, social images, Lighthouse and the canvas comparison. Box art is SVG markup in the manifest, inlined by the portal (technical-architecture.md §4). |
 | 2026-12-20 | M2 part 1 merged (PR #3) and live. Decided: the code is **MIT licensed**. The `frontend-design` and `playwright` plugins are **not installed**: Playwright is already a dev dependency, and the design rules live in visual-design-system.md. The placeholder copy for the three later games stays until each one is designed. Content drafting (question 8) starts now, for review. |
 | 2026-12-20 | M2 part 2 decisions. Page transitions use the browser's own view transitions, not Astro's router, which doesn't work with the CSP. Social images are rendered after the build in Playwright's Chromium, so the build needs Chromium. CI now checks the page JavaScript budget and Lighthouse (median of three runs). The Latin fonts are preloaded to stop layout shift. |
+| 2026-12-20 | **M2 done.** PRs #3 and #6 merged and deployed to https://play.tanpk.id.vn. All M2 acceptance criteria met; see implementation-roadmap.md. |
 
 ## What's here
 
