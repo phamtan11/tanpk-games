@@ -1,6 +1,7 @@
 ---
 /**
- * A game's play page, for playable games only. The title card is static HTML, so the page
+ * A game's play page: for playable games, and in workshop builds for tryouts (registry.ts).
+ * The title card is static HTML, so the page
  * paints at once; scripts/play-page.ts then loads the game's chunk and mounts it on the stage.
  */
 import type { GameManifest } from '@tanpk-games/platform';
@@ -10,11 +11,11 @@ import Button from '../../../../components/Button.astro';
 import SoundToggle from '../../../../components/SoundToggle.astro';
 import PlayLayout from '../../../../layouts/PlayLayout.astro';
 import { detailUrl } from '../../../../lib/games.ts';
-import { routedGames } from '../../../../registry.ts';
+import { hasPlayPage, routedGames } from '../../../../registry.ts';
 
 export function getStaticPaths() {
   return routedGames
-    .filter(({ manifest }) => manifest.status === 'playable')
+    .filter((entry) => hasPlayPage(entry))
     .map(({ manifest }) => ({
       params: { category: manifest.category, slug: manifest.slug },
       props: { game: manifest },

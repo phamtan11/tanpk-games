@@ -73,6 +73,11 @@ export interface GameContext<T = unknown> {
   getSettings(): PlayerSettings;
   /** Calls the listener after every change. Returns a function that stops listening. */
   onSettingsChange(listener: (settings: PlayerSettings) => void): () => void;
+  /**
+   * Changes the player's settings, for a switch that belongs in the game (Vocabulary Challenge's
+   * Vietnamese meanings). They're saved for every game, and the shell's own switches follow.
+   */
+  updateSettings(changes: Partial<PlayerSettings>): void;
   /** Leave the game and return to its detail page. */
   exit(): void;
   /** Update the player's shelf summary on this device. */

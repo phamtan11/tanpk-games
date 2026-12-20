@@ -5,7 +5,13 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { createRng } from '../packages/platform/src/rng.ts';
-import { FIXTURE_DETAIL, FIXTURE_PLAY, FIXTURE_URL, PRODUCTION_PORT } from './servers.ts';
+import {
+  FIXTURE_DETAIL,
+  FIXTURE_PLAY,
+  FIXTURE_URL,
+  PRODUCTION_PORT,
+  VOCAB_PLAY,
+} from './servers.ts';
 
 test.use({ baseURL: FIXTURE_URL });
 
@@ -203,7 +209,7 @@ test('a browser that can’t save shows one notice and keeps playing', async ({ 
 
 test('the fixture and workshop play pages are not in the production build', async ({ request }) => {
   const production = `http://localhost:${PRODUCTION_PORT}`;
-  for (const path of [FIXTURE_DETAIL, FIXTURE_PLAY, '/games/english/vocabulary-challenge/play/']) {
+  for (const path of [FIXTURE_DETAIL, FIXTURE_PLAY, VOCAB_PLAY]) {
     expect((await request.get(production + path)).status(), path).toBe(404);
   }
 });

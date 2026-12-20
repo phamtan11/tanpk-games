@@ -5,6 +5,7 @@
  * For every page it measures the JavaScript the page loads: inline scripts, external scripts
  * and the modules they import statically, gzipped. Then:
  * - The home page must stay under 30 KB.
+ * - Each game chunk, with the modules it imports statically, must stay under 120 KB.
  * - No page may load game code up front. Every game's entry is src/game.ts, which Vite emits
  *   as _astro/game.<hash>.js; play pages import it dynamically, after the title card paints.
  * - The production build must not contain the e2e fixture game.
@@ -18,6 +19,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const HOME_JS_BUDGET = 30 * 1024;
+const GAME_JS_BUDGET = 120 * 1024;
 const GAME_CHUNK = /[\\/]_astro[\\/]game\.[\w-]+\.js$/;
 const FIXTURE_ID = 'fixture-game';
 
@@ -105,6 +107,21 @@ function check({ dir, production }) {
   const chunks = files(join(dir, '_astro'), (path) => GAME_CHUNK.test(path));
   const playPages = rows.filter((row) => row.page.endsWith('/play/'));
   console.log(`Game chunks: ${chunks.length}, loaded on demand by ${playPages.length} play pages.`);
+  for (const chunk of chunks) {
+    const loaded = new Set();
+    staticImports(dir, chunk, loaded);
+    let size = 0;
+    for (const file of loaded) size += gz(readFileSync(file));
+    const label = relative(dir, chunk);
+    if (size > GAME_JS_BUDGET) {
+      failures.push(
+        `${name}: ${label} is ${kb(size)} with its imports, over ${kb(GAME_JS_BUDGET)}`,
+      );
+    } else
+      console.log(
+        `  ${kb(size).padStart(9)}  ${label}, with its imports (budget ${kb(GAME_JS_BUDGET)})`,
+      );
+  }
   if (playPages.length > 0 && chunks.length === 0) {
     failures.push(`${name}: play pages exist but no _astro/game.*.js chunk was found`);
   }

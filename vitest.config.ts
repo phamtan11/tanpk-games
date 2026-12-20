@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   // Unit tests see the production build. See apps/portal/astro.config.mjs.
-  define: { __TANPK_E2E__: 'false' },
+  define: { __TANPK_E2E__: 'false', __TANPK_WORKSHOP__: 'false' },
   test: {
     include: [
       'packages/*/test/**/*.test.ts',

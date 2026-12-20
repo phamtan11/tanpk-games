@@ -7,20 +7,22 @@ import GameBox from '../../../../components/GameBox.astro';
 import MetaRow from '../../../../components/MetaRow.astro';
 import PortalLayout from '../../../../layouts/PortalLayout.astro';
 import { categoryUrl, gamesIn, playUrl, statusTag } from '../../../../lib/games.ts';
-import { routedGames } from '../../../../registry.ts';
+import { hasPlayPage, routedGames } from '../../../../registry.ts';
 
 export function getStaticPaths() {
-  return routedGames.map(({ manifest }) => ({
-    params: { category: manifest.category, slug: manifest.slug },
-    props: { game: manifest },
+  return routedGames.map((entry) => ({
+    params: { category: entry.manifest.category, slug: entry.manifest.slug },
+    props: { game: entry.manifest, playPage: hasPlayPage(entry) },
   }));
 }
 
 interface Props {
   game: GameManifest;
+  /** A workshop game has one only in workshop builds (pull request previews). */
+  playPage: boolean;
 }
 
-const { game } = Astro.props;
+const { game, playPage } = Astro.props;
 const category = getCategory(game.category);
 const playable = game.status === 'playable';
 const more = gamesIn(game.category).filter((other) => other.id !== game.id);
@@ -59,6 +61,16 @@ const more = gamesIn(game.category).filter((other) => other.id !== game.id);
           <Button href={playUrl(game)} variant="ink" size="large" class="play">
             Play {game.title}
           </Button>
+        ) : playPage ? (
+          <div class="workshop tryout">
+            <p>
+              <strong>In the workshop.</strong> This game isn't released yet, but this preview build
+              lets you try it.
+            </p>
+            <Button href={playUrl(game)} variant="ink" size="large" class="play">
+              Try {game.title}
+            </Button>
+          </div>
         ) : (
           <p class="workshop">
             <strong>In the workshop.</strong> This game isn't playable yet. It's on the shelf so you
@@ -160,6 +172,12 @@ const more = gamesIn(game.category).filter((other) => other.id !== game.id);
     padding: 16px;
     background: var(--tint-yellow);
     border: var(--border);
+  }
+  .tryout {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
   }
   .details {
     display: flex;
