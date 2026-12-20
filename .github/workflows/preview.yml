@@ -33,6 +33,9 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The build renders the social images in Chromium.
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
       - run: pnpm build
       - name: Upload preview
         id: preview

@@ -29,10 +29,21 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm build
+      # Before the build: the build renders the social images in Chromium.
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium webkit
+      - run: pnpm build
+      - run: pnpm budgets
       - run: pnpm e2e
+      - run: pnpm lighthouse
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lighthouse-report
+          path: lighthouse-report
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7

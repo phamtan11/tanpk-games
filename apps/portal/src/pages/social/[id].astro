@@ -1,0 +1,198 @@
+---
+/**
+ * Social image cards, 1200 × 630: one per game, plus 'site' for every other page.
+ *
+ * These pages exist only during the build. integrations/social-images.mjs screenshots each one
+ * to /social/<id>.png with the real fonts and tokens, then deletes the page, so none is deployed.
+ */
+import '@fontsource-variable/anybody/wdth.css';
+import '@fontsource/be-vietnam-pro/500.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '../../styles/tokens.css';
+import '../../styles/base.css';
+import type { GameManifest } from '@tanpk-games/platform';
+import { getCategory, type ShapeKind } from '../../categories.ts';
+import BoxArt from '../../components/BoxArt.astro';
+import Logo from '../../components/Logo.astro';
+import MetaRow from '../../components/MetaRow.astro';
+import Shape from '../../components/Shape.astro';
+import { registry } from '../../registry.ts';
+import { SITE_NAME, SOCIAL_IMAGE } from '../../site.ts';
+
+export function getStaticPaths() {
+  return [
+    { params: { id: 'site' }, props: { game: undefined } },
+    ...registry.map(({ manifest }) => ({ params: { id: manifest.id }, props: { game: manifest } })),
+  ];
+}
+
+interface Props {
+  game: GameManifest | undefined;
+}
+
+const { game } = Astro.props;
+const category = game ? getCategory(game.category) : undefined;
+const tagline: { word: string; shape: ShapeKind }[] = [
+  { word: 'Play', shape: 'square' },
+  { word: 'Learn', shape: 'circle' },
+  { word: 'Think', shape: 'triangle' },
+  { word: 'Grow', shape: 'hexagon' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <meta name="viewport" content={`width=${SOCIAL_IMAGE.width}`} />
+    <title>{game ? game.title : SITE_NAME}: social image</title>
+  </head>
+  <body>
+    {game && category ? (
+      <div class="card game" data-ink={category.ink}>
+        <div class="art-band">
+          <BoxArt art={game.art} ink={category.ink} size="fill" />
+        </div>
+        <div class="info">
+          <div class="text">
+            <p class="title">{game.title}</p>
+            <div class="meta">
+              <MetaRow game={game} />
+            </div>
+          </div>
+          <div class="brand">
+            <Logo />
+            <span class="domain">play.tanpk.id.vn</span>
+          </div>
+        </div>
+      </div>
+    ) : (
+      <div class="card site">
+        <p class="tagline">
+          {tagline.map(({ word, shape }) => (
+            <span class="line">
+              {word}
+              <Shape kind={shape} class="stop" />
+            </span>
+          ))}
+        </p>
+        <div class="side">
+          <Logo />
+          <p class="promise">
+            Short single-player games about leadership, logic, English and strategy.
+          </p>
+          <span class="domain">play.tanpk.id.vn</span>
+        </div>
+      </div>
+    )}
+  </body>
+</html>
+
+<style>
+  body {
+    margin: 0;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    background: var(--paper);
+  }
+  .card {
+    box-sizing: border-box;
+    width: 1200px;
+    height: 630px;
+  }
+  .game {
+    display: grid;
+    grid-template-rows: 375px 1fr;
+    border: 6px solid var(--ink);
+    background: var(--card);
+  }
+  .art-band {
+    min-height: 0;
+  }
+  .art-band :global(.art) {
+    border-bottom: 6px solid var(--ink);
+  }
+  .info {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 40px;
+    padding: 28px 48px 36px;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+  .title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 62px;
+    font-stretch: 112%;
+    font-weight: 850;
+    line-height: 1;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+  .meta {
+    zoom: 1.6;
+  }
+  .brand {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  .domain {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .site {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 48px;
+    padding: 56px 72px;
+  }
+  .tagline {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 124px;
+    font-stretch: 125%;
+    font-weight: 900;
+    line-height: 0.92;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    isolation: isolate;
+  }
+  .line {
+    display: block;
+  }
+  .tagline :global(.stop) {
+    width: 0.34em;
+    height: 0.34em;
+    margin-left: 0.05em;
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 400px;
+  }
+  .side :global(.logo) {
+    zoom: 1.4;
+    white-space: nowrap;
+  }
+  .promise {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.35;
+    color: var(--ink-2);
+  }
+</style>

@@ -1,0 +1,58 @@
+---
+/**
+ * Makes a game's box art morph into its detail page header, and back.
+ *
+ * The detail page's art frame is always named `game-art` (in its CSS). On a page of boxes, only
+ * the box being opened gets the name, because a name must be unique on a page. Names set here
+ * are inline styles through CSSOM, which the CSP allows.
+ *
+ * Forward: clicking a link to a box's own detail page names that box's art.
+ * Back: when a page of boxes is revealed after its detail page, that box's art is named for the
+ * reverse morph. This needs the Navigation API; without it, the art just fades.
+ */
+---
+
+<script>
+  const NAME = 'game-art';
+
+  const arts = () => document.querySelectorAll<HTMLElement>('[data-box-art], [data-art-frame]');
+  const clear = () => {
+    for (const art of arts()) art.style.viewTransitionName = '';
+  };
+  const boxArt = (box: Element | null) => box?.querySelector<HTMLElement>('[data-box-art]');
+
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!(event.target instanceof Element)) return;
+    const link = event.target.closest('a');
+    const box = link?.closest<HTMLElement>('[data-game-box]');
+    if (!link || !box || new URL(link.href).pathname !== box.dataset.gameBox) return;
+    const art = boxArt(box);
+    if (!art) return;
+    // Only the opened box carries the name, even on a detail page with its own named frame.
+    for (const other of arts()) other.style.viewTransitionName = 'none';
+    art.style.viewTransitionName = NAME;
+  });
+
+  // Coming back from the back-forward cache: drop the names set before leaving.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) clear();
+  });
+
+  window.addEventListener('pagereveal', (event) => {
+    const transition = event.viewTransition;
+    if (!transition || document.querySelector('[data-art-frame]')) return;
+    // The Navigation API is missing in some browsers that have view transitions.
+    const from = 'navigation' in window ? window.navigation.activation?.from?.url : null;
+    if (!from) return;
+    const path = new URL(from).pathname;
+    const box = [...document.querySelectorAll<HTMLElement>('[data-game-box]')].find(
+      (candidate) => candidate.dataset.gameBox === path,
+    );
+    const art = boxArt(box ?? null);
+    if (!art) return;
+    art.style.viewTransitionName = NAME;
+    void transition.finished.finally(clear);
+  });
+</script>

@@ -127,3 +127,31 @@ test('Vietnamese renders in both typefaces without fallback glyphs', async ({ pa
   expect(loaded.displayOk).toBe(true);
   expect(loaded.textOk).toBe(true);
 });
+
+test.describe('layout stability', () => {
+  test.skip(({ browserName }) => browserName !== 'chromium', 'Layout shift entries: Chromium only');
+
+  for (const path of ['/', '/games/', '/games/?category=english', '/games/english/']) {
+    test(`${path} does not shift as it loads`, async ({ page }) => {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const shift = await page.evaluate(
+        () =>
+          new Promise<number>((resolve) => {
+            new PerformanceObserver((list) => {
+              let total = 0;
+              for (const entry of list.getEntries() as (PerformanceEntry & {
+                value: number;
+                hadRecentInput: boolean;
+              })[]) {
+                if (!entry.hadRecentInput) total += entry.value;
+              }
+              resolve(total);
+            }).observe({ type: 'layout-shift', buffered: true });
+            setTimeout(() => resolve(0), 1000);
+          }),
+      );
+      expect(shift).toBeLessThan(0.05);
+    });
+  }
+});

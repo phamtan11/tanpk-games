@@ -36,7 +36,12 @@ function tone(change: number): 'up' | 'down' | 'flat' {
 }
 ---
 
-<article class="featured" aria-labelledby="featured-title" data-ink={category.ink}>
+<article
+  class="featured"
+  aria-labelledby="featured-title"
+  data-ink={category.ink}
+  data-game-box={detailUrl(game)}
+>
   <BoxArt art={game.art} ink={category.ink} tag="Featured game" size="small" />
   <div class="body">
     <div class="heading">
