@@ -36,9 +36,17 @@ jobs:
       - run: pnpm build
       - name: Upload preview
         id: preview
+        # With --json, wrangler writes its errors to stdout as JSON, so print the output on failure.
         run: |
-          out="$(pnpm exec wrangler preview --name "$PREVIEW_NAME" --json)"
-          url="$(printf '%s' "$out" | jq -er '.preview.urls[0]')"
+          if ! out="$(pnpm exec wrangler preview --name "$PREVIEW_NAME" --json)"; then
+            printf '%s\n' "$out"
+            exit 1
+          fi
+          if ! url="$(printf '%s' "$out" | jq -er '.preview.urls[0]')"; then
+            echo "::error::wrangler preview returned no preview URL"
+            printf '%s\n' "$out"
+            exit 1
+          fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -13,4 +13,8 @@
   "routes": [{ "pattern": "play.tanpk.id.vn", "custom_domain": true }],
   // Keep *.workers.dev on: pull-request previews are served there.
   "workers_dev": true,
+  // `wrangler preview` refuses to run without this block. It is empty because a static site
+  // has no bindings; assets and compatibility settings stay at the top level.
+  // `wrangler deploy` ignores it.
+  "previews": {},
 }
