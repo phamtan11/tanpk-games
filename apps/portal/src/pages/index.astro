@@ -1,6 +1,13 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Shape, { type ShapeKind } from '../components/Shape.astro';
+import teaser from '@tanpk-games/em-simulator/teaser';
+import { categories, type ShapeKind } from '../categories.ts';
+import Button from '../components/Button.astro';
+import CategoryTile from '../components/CategoryTile.astro';
+import FeaturedGame from '../components/FeaturedGame.astro';
+import GameBox from '../components/GameBox.astro';
+import Shape from '../components/Shape.astro';
+import PortalLayout from '../layouts/PortalLayout.astro';
+import { featuredGame, gamesIn, playUrl, shelfOrder, shelfSummary } from '../lib/games.ts';
 
 const tagline: { word: string; shape: ShapeKind }[] = [
   { word: 'Play', shape: 'square' },
@@ -9,25 +16,13 @@ const tagline: { word: string; shape: ShapeKind }[] = [
   { word: 'Grow', shape: 'hexagon' },
 ];
 
-const comingFirst: { title: string; category: string; shape: ShapeKind; pitch: string }[] = [
-  {
-    title: 'Vocabulary Challenge',
-    category: 'English',
-    shape: 'circle',
-    pitch:
-      'Ten words a round, each one in a real work sentence. Miss a word and it comes back until it sticks.',
-  },
-  {
-    title: 'Engineering Manager Simulator',
-    category: 'Management & Leadership',
-    shape: 'hexagon',
-    pitch:
-      'Run one team through the weeks before a launch. Every choice moves trust, delivery and morale.',
-  },
-];
+const shelf = shelfOrder();
+const featured = featuredGame();
+// The main call to action plays the newest playable game. Until one exists, it browses.
+const firstPlayable = shelf.find((game) => game.status === 'playable');
 ---
 
-<BaseLayout>
+<PortalLayout>
   <section class="hero container">
     <div class="hero-text">
       <h1 class="tagline">
@@ -44,66 +39,76 @@ const comingFirst: { title: string; category: string; shape: ShapeKind; pitch: s
       </h1>
       <p class="lead">
         Short single-player games about leadership, logic, English and strategy. Most take 5 to 15
-        minutes, and your progress stays on this device.
+        minutes. No account needed: your progress stays on this device.
       </p>
-      <p class="status">The first games are in the workshop.</p>
+      <div class="actions">
+        {firstPlayable ? (
+          <Fragment>
+            <Button href={playUrl(firstPlayable)} size="large">
+              Play {firstPlayable.title}
+            </Button>
+            <Button href="/games/" variant="secondary" size="large">
+              Browse all games
+            </Button>
+          </Fragment>
+        ) : (
+          <Fragment>
+            <Button href="/games/" size="large">
+              Browse all games
+            </Button>
+            {featured && (
+              <Button href="#featured-title" variant="secondary" size="large">
+                Try the featured scene
+              </Button>
+            )}
+          </Fragment>
+        )}
+      </div>
     </div>
-    <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
-      <circle class="overprint" cx="150" cy="150" r="118" fill="var(--pink)"></circle>
-      <rect class="overprint" x="168" y="44" width="196" height="196" fill="var(--blue)"></rect>
-      <polygon class="overprint" points="40,388 146,212 252,388" fill="var(--green)"></polygon>
-      <polygon
-        class="overprint"
-        points="290,190 384,244 384,352 290,406 196,352 196,244"
-        fill="var(--orange)"
-      ></polygon>
-    </svg>
+    {featured && <FeaturedGame game={featured} teaser={teaser} />}
   </section>
 
-  <section class="coming container" aria-labelledby="coming-title">
-    <h2 id="coming-title">Coming first</h2>
-    <ul class="boxes">
-      {comingFirst.map((game) => (
-        <li class="box">
-          <Shape kind={game.shape} class="box-shape" />
-          <span class="tag">In the workshop</span>
-          <h3 class="box-title">{game.title}</h3>
-          <p class="category">{game.category}</p>
-          <p class="pitch">{game.pitch}</p>
-        </li>
+  <section id="categories" class="container section" aria-labelledby="categories-title">
+    <div class="section-head">
+      <h2 id="categories-title" class="section-title">
+        Pick what to train
+      </h2>
+      <p>Four kinds of game. Each one plays differently, so each one looks different too.</p>
+    </div>
+    <div class="tiles">
+      {categories.map((category) => (
+        <CategoryTile category={category} count={gamesIn(category.id).length} />
       ))}
-    </ul>
+    </div>
   </section>
-</BaseLayout>
+
+  <section id="shelf" class="container section" aria-labelledby="shelf-title">
+    <div class="section-head">
+      <h2 id="shelf-title" class="section-title">
+        On the shelf
+      </h2>
+      <p>{shelfSummary(shelf)}</p>
+    </div>
+    <div class="shelf">
+      {shelf.map((game, i) => (
+        <GameBox game={game} wide={i === 0} />
+      ))}
+    </div>
+  </section>
+</PortalLayout>
 
 <style>
   .hero {
     padding-block: 40px 24px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+    gap: 56px;
     align-items: center;
-    gap: 48px;
   }
   .hero-text {
     display: flex;
     flex-direction: column;
     gap: 28px;
-  }
-  .hero-art {
-    display: none;
-    width: 100%;
-    max-width: 480px;
-    justify-self: center;
-    isolation: isolate;
-    overflow: visible;
-  }
-  @media (min-width: 960px) {
-    .hero {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    }
-    .hero-art {
-      display: block;
-    }
   }
   .tagline {
     font-size: var(--step-hero);
@@ -139,81 +144,46 @@ const comingFirst: { title: string; category: string; shape: ShapeKind; pitch: s
       transform: translate(0, 0);
     }
   }
-  .lead {
-    max-width: 46ch;
-    font-size: var(--step-1);
-    color: var(--ink-2);
-  }
-  /* A label, not a button: no offset shadow (those mean "you can press this"). */
-  .status {
-    align-self: flex-start;
-    background: var(--yellow);
-    padding: 6px 12px;
-    font-weight: 700;
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
   }
 
-  .coming {
-    padding-block: 72px 0;
+  .section {
+    padding-top: 72px;
   }
-  .coming h2 {
-    font-size: var(--step-5);
-    font-stretch: 125%;
-    letter-spacing: -0.015em;
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px 32px;
     margin-bottom: 28px;
   }
-  .boxes {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .section-head p {
+    max-width: 44ch;
+    color: var(--ink-3);
+  }
+  .tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    gap: 20px;
+  }
+  .shelf {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--gutter);
   }
-  .box {
-    position: relative;
-    overflow: hidden;
-    background: var(--card);
-    border: var(--border);
-    padding: 24px;
-    min-height: 260px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    isolation: isolate;
+  @media (min-width: 701px) {
+    .shelf {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
-  .box :global(.box-shape) {
-    position: absolute;
-    top: -36px;
-    right: -30px;
-    width: 150px;
-    height: 150px;
-    z-index: -1;
-  }
-  .tag {
-    align-self: flex-start;
-    margin-bottom: 24px;
-    background: var(--card);
-    border: var(--border);
-    padding: 4px 10px;
-    font-size: var(--step--1);
-    font-weight: 700;
-  }
-  /* Pushes the title and text to the bottom of the box, below the tag and the shape. */
-  .box-title {
-    margin-top: auto;
-  }
-  .box h3 {
-    font-size: var(--step-2);
-    font-stretch: 112%;
-  }
-  .category {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--ink-3);
-  }
-  .pitch {
-    color: var(--ink-3);
-    max-width: 52ch;
+  @media (min-width: 1081px) {
+    .shelf {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

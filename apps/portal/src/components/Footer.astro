@@ -1,0 +1,58 @@
+---
+import { SOURCE_URL } from '../site.ts';
+---
+
+<footer class="site-footer">
+  <div class="container inner">
+    <p>
+      TANPK Play is a personal project by TANPK. Games run in your browser, and your progress stays
+      on this device.
+    </p>
+    <nav aria-label="Footer">
+      <ul>
+        <li>
+          <a href="/about/">About</a>
+        </li>
+        <li>
+          <a href="/privacy/">Privacy</a>
+        </li>
+        <li>
+          <a href={SOURCE_URL}>Source code</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: var(--border);
+    margin-top: 96px;
+  }
+  .inner {
+    padding-block: 28px 40px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px 32px;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--ink-3);
+  }
+  p {
+    max-width: 60ch;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    font-weight: 600;
+  }
+  a {
+    display: inline-block;
+    padding-block: 10px;
+  }
+</style>

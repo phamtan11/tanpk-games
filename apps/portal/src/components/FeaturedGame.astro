@@ -1,0 +1,259 @@
+---
+/**
+ * The featured game beside the hero tagline, with a playable teaser: the first decision from
+ * the Engineering Manager Simulator and its consequence.
+ *
+ * All outcomes are rendered as HTML; a few lines of script switch between them and move focus,
+ * so the home page stays nearly free of JavaScript.
+ */
+import type { GameManifest } from '@tanpk-games/platform';
+import type { Teaser } from '@tanpk-games/em-simulator/teaser';
+import { getCategory } from '../categories.ts';
+import { detailUrl, difficultyWord, playUrl, playtimeLabel } from '../lib/games.ts';
+import BoxArt from './BoxArt.astro';
+import Button from './Button.astro';
+
+interface Props {
+  game: GameManifest;
+  teaser: Teaser;
+}
+
+const { game, teaser } = Astro.props;
+const category = getCategory(game.category);
+const facts = `${category.name}, ${difficultyWord(game.difficulty.level).toLowerCase()}, ${playtimeLabel(game.playtime)}`;
+const playable = game.status === 'playable';
+const fullGame = playable
+  ? { href: playUrl(game), label: 'Play the full week' }
+  : { href: detailUrl(game), label: 'About the full game' };
+
+function signed(change: number): string {
+  if (change > 0) return `+${change}`;
+  if (change < 0) return `\u2212${Math.abs(change)}`;
+  return '\u00b10';
+}
+function tone(change: number): 'up' | 'down' | 'flat' {
+  return change > 0 ? 'up' : change < 0 ? 'down' : 'flat';
+}
+---
+
+<article class="featured" aria-labelledby="featured-title" data-ink={category.ink}>
+  <BoxArt art={game.art} ink={category.ink} tag="Featured game" size="small" />
+  <div class="body">
+    <div class="heading">
+      <h2 id="featured-title">
+        <a href={detailUrl(game)}>{game.title}</a>
+      </h2>
+      <p class="facts">{facts}</p>
+    </div>
+    <div class="scene" data-teaser>
+      <p class="when">{teaser.when}</p>
+      <p class="prompt" id="teaser-prompt">
+        {teaser.prompt}
+      </p>
+      <div class="choices" role="group" aria-labelledby="teaser-prompt" data-choices>
+        {teaser.choices.map((choice) => (
+          <button type="button" class="choice pressable" data-choice={choice.key}>
+            {choice.label}
+            <span class="hint">{choice.hint}</span>
+          </button>
+        ))}
+      </div>
+      {teaser.choices.map((choice) => (
+        <div class="result" data-result={choice.key} tabindex="-1" hidden>
+          <p class="result-when">{choice.result.when}</p>
+          <p class="result-text">{choice.result.text}</p>
+          <ul class="deltas">
+            {choice.result.deltas.map((d) => (
+              <li class:list={['delta', tone(d.change)]}>
+                {d.meter} {signed(d.change)}
+              </li>
+            ))}
+          </ul>
+          <p class="note">
+            <strong>Coach's note:</strong> {choice.result.note}
+          </p>
+          <div class="actions">
+            <Button href={fullGame.href} variant="ink">
+              {fullGame.label}
+            </Button>
+            <button type="button" class="again" data-reset>
+              Try another choice
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</article>
+
+<script>
+  const scene = document.querySelector<HTMLElement>('[data-teaser]');
+  const choices = scene?.querySelector<HTMLElement>('[data-choices]');
+  if (scene && choices) {
+    scene.addEventListener('click', (event) => {
+      if (!(event.target instanceof Element)) return;
+      const choice = event.target.closest<HTMLElement>('[data-choice]');
+      if (choice) {
+        const result = scene.querySelector<HTMLElement>(
+          `[data-result="${choice.dataset.choice ?? ''}"]`,
+        );
+        if (!result) return;
+        choices.hidden = true;
+        result.hidden = false;
+        result.focus();
+        return;
+      }
+      if (event.target.closest('[data-reset]')) {
+        for (const result of scene.querySelectorAll<HTMLElement>('[data-result]')) {
+          result.hidden = true;
+        }
+        choices.hidden = false;
+        choices.querySelector<HTMLElement>('[data-choice]')?.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .featured {
+    background: var(--card);
+    border: var(--border);
+    box-shadow: var(--shadow-box);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .body {
+    padding: 22px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .heading {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  h2 {
+    font-size: var(--step-3);
+    font-stretch: 112%;
+    line-height: 1.05;
+  }
+  h2 a {
+    text-decoration: none;
+  }
+  h2 a:hover {
+    text-decoration: underline;
+    color: var(--ink);
+  }
+  .facts {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+  .scene {
+    border-top: 2px dashed var(--ink);
+    padding-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .when,
+  .result-when {
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  .prompt {
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .choice {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 48px;
+    padding: 12px 14px;
+    background: var(--white);
+    border: var(--border);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-align: left;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .hint {
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+  .result {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--tint-yellow);
+    border: var(--border);
+    padding: 16px;
+  }
+  .result:focus {
+    outline: none;
+  }
+  .result:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+  }
+  .result-text {
+    line-height: 1.5;
+  }
+  .deltas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .delta {
+    padding: 4px 10px;
+    border: var(--border);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  .up {
+    background: var(--positive);
+  }
+  .down {
+    background: var(--negative);
+  }
+  .flat {
+    background: var(--neutral);
+  }
+  .note {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .again {
+    min-height: 48px;
+    padding: 0 16px;
+    background: transparent;
+    border: var(--border);
+    font: inherit;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .again:hover {
+    background: var(--card);
+  }
+</style>

@@ -1,4 +1,5 @@
 ---
+/** Every portal page: head, skip link, header, main and footer. Play pages use their own layout. */
 import '@fontsource-variable/anybody/wdth.css';
 import '@fontsource/be-vietnam-pro/400.css';
 import '@fontsource/be-vietnam-pro/500.css';
@@ -6,18 +7,22 @@ import '@fontsource/be-vietnam-pro/600.css';
 import '@fontsource/be-vietnam-pro/700.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
-import Logo from '../components/Logo.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_NAME } from '../site.ts';
 
 interface Props {
+  /** Page title without the site name; the home page passes nothing. */
   title?: string;
   description?: string;
 }
 
 const {
-  title = 'TANPK Play: Play. Learn. Think. Grow.',
+  title,
   description = 'Short single-player games about leadership, logic, English and strategy. Free, no sign-up, no ads.',
 } = Astro.props;
 
+const fullTitle = title ? `${title}: ${SITE_NAME}` : `${SITE_NAME}: Play. Learn. Think. Grow.`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -26,53 +31,44 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#edeef2" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="TANPK Play" />
-    <meta property="og:title" content={title} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
   </head>
   <body>
-    <header class="site-header container">
-      <Logo />
-    </header>
-    <main id="main">
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <Header />
+    <main id="main" tabindex="-1">
       <slot />
     </main>
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <p>
-          TANPK Play is a personal project by TANPK. Games run in your browser, and your progress
-          stays on this device.
-        </p>
-      </div>
-    </footer>
+    <Footer />
   </body>
 </html>
 
 <style>
-  .site-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-block: 20px;
+  .skip {
+    position: absolute;
+    left: 16px;
+    top: -100px;
+    z-index: 10;
+    padding: 12px 16px;
+    background: var(--yellow);
+    border: var(--border);
+    font-weight: 700;
   }
-  .site-footer {
-    border-top: var(--border);
-    margin-top: 96px;
+  .skip:focus {
+    top: 16px;
   }
-  .footer-inner {
-    padding-block: 28px 40px;
-    font-size: 0.875rem;
-    color: var(--ink-3);
-    max-width: var(--content-max);
-  }
-  .footer-inner p {
-    max-width: 60ch;
+  main:focus {
+    outline: none;
   }
 </style>

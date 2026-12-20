@@ -31,7 +31,7 @@ flowchart LR
 
 | Decision | Choice | Alternatives considered | Why |
 |---|---|---|---|
-| Portal framework | **Astro 7, static output** | Next.js, SvelteKit, plain Vite | Ships no JavaScript by default. Islands for the few interactive parts (hero teaser, "Your shelf"). Content-driven pages. First-class on Cloudflare, which now owns Astro. |
+| Portal framework | **Astro 7, static output** | Next.js, SvelteKit, plain Vite | Ships no JavaScript by default. Islands only where a page needs a component framework (the play page, "Your shelf"). The hero teaser and the all-games filters are small plain scripts over pre-rendered HTML. Content-driven pages. First-class on Cloudflare, which now owns Astro. |
 | UI for DOM games | **Svelte 5** | Preact, Solid, vanilla TS | Small runtime, scoped CSS, built-in transitions and tweened values for meters and cards, first-class Astro integration. Preact is the fallback if you prefer the React style. |
 | Game engine | **Phaser 4 only where needed** | PixiJS, Kaplay, raw Canvas | Phaser is the most complete 2D engine (scenes, input, loader, audio, tweens, physics). It's overkill for text and choice games. See section 5. |
 | Language | **TypeScript 6.0.3** (strict) | TypeScript 7.1 | `@astrojs/check` 0.9.12 accepts only TypeScript 5 or 6. Move to 7 when it does. |
@@ -73,9 +73,10 @@ tanpk-games/
 │  │  │  ├─ logic/             # pure TS: scheduler, scoring, round builder
 │  │  │  ├─ ui/                # Svelte components
 │  │  │  ├─ content/           # word packs
-│  │  │  └─ art/box.svg
+│  │  │  └─ art.ts             # box art: SVG markup as a string (see §4)
 │  │  └─ test/
-│  └─ management/em-simulator/        # @tanpk-games/em-simulator (same shape)
+│  └─ management/em-simulator/        # @tanpk-games/em-simulator (same shape, plus teaser.ts:
+│                                     #   the home page hero scene, content only)
 ├─ packages/
 │  └─ platform/                # @tanpk-games/platform: only what at least two games need
 │     └─ src/ (types.ts, storage.ts, settings.ts, rng.ts, shell.ts)
@@ -104,13 +105,13 @@ export interface GameManifest {
   pitch: string;              // one sentence
   status: 'playable' | 'workshop';
   difficulty: { level: 1 | 2 | 3; label: string };          // label: "Adapts to you"
-  playtime: { minutes: number; per: 'round' | 'week' | 'session' | 'grid' };
+  playtime: { minutes: number; per: 'round' | 'session' | 'week' | 'grid' | 'meeting' };
   tech: 'dom' | 'canvas' | 'phaser';
   howToPlay: string[];        // up to 3 lines for the detail page
   learns?: string[];          // learning goals shown on the detail page
   releasedOn: string;         // ISO date, drives "New"
   featured?: boolean;
-  art: string;                // imported SVG URL
+  art: string;                // SVG markup, inlined by the portal (rules below)
   storageVersion: number;
 }
 
@@ -127,14 +128,29 @@ export type MountGame = (el: HTMLElement, ctx: GameContext) => GameHandle | Prom
 
 ```ts
 // apps/portal/src/registry.ts: adding a game = one entry here
-import vocab from '@tanpk-games/vocabulary-challenge/manifest';
-import emsim from '@tanpk-games/em-simulator/manifest';
+import vocabularyChallenge from '@tanpk-games/vocabulary-challenge/manifest';
+import emSimulator from '@tanpk-games/em-simulator/manifest';
 
-export const games = [
-  { manifest: vocab, load: () => import('@tanpk-games/vocabulary-challenge/game') },
-  { manifest: emsim, load: () => import('@tanpk-games/em-simulator/game') },
+export const registry: readonly RegistryEntry[] = [
+  { manifest: vocabularyChallenge },  // `load: () => import('…/game')` arrives in M3, when playable
+  { manifest: emSimulator },
+  // …
 ];
 ```
+
+The order of `registry` is the shelf order: playable games first, then workshop games, each in
+registry order.
+
+**Box art.** `manifest.art` is SVG markup in a TypeScript string (`src/art.ts`), so the portal
+can inline it: inlined, the art can use the colour tokens (`fill="var(--blue)"`) and the
+multiply overprint (`class="overprint"`) under the CSP, with no extra request. The rules, which
+`apps/portal/test/registry.test.ts` checks:
+
+- `viewBox="0 0 800 250"`. Boxes crop it with `xMidYMid slice`, so keep the subject inside the
+  middle 400 × 250, which every box size shows.
+- No `style` attributes or `<script>`: the CSP blocks inline styles, and the portal trusts this
+  markup. Colours come from `var(--…)` fills, overprint from `class="overprint"`.
+- Under 4 KB.
 
 How it runs:
 
@@ -189,7 +205,7 @@ DOM games get accessibility, real text, Vietnamese typesetting and small bundles
 
 | Item | Budget |
 |---|---|
-| Home page JavaScript | Under 30 KB gzipped (hero teaser island and the shelf reader) |
+| Home page JavaScript | Under 30 KB gzipped (the hero teaser script and the shelf reader) |
 | Home page LCP, mid-range phone on 4G | Under 2.0 s |
 | Fonts | Display font preloaded and subset, total under 150 KB |
 | DOM game chunk | Under 120 KB gzipped, including Svelte |

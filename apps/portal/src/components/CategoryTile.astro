@@ -1,0 +1,96 @@
+---
+/** A category tile: a large cropped shape in the category ink, the game count, name and promise. */
+import type { Category } from '../categories.ts';
+import { categoryUrl, gameCount } from '../lib/games.ts';
+import Shape from './Shape.astro';
+
+interface Props {
+  category: Category;
+  count: number;
+  /** Shorter tiles, for "Other categories" lists. */
+  compact?: boolean;
+}
+
+const { category, count, compact = false } = Astro.props;
+---
+
+<a class:list={['tile', 'pressable', { compact }]} href={categoryUrl(category.id)}>
+  <Shape kind={category.shape} class="tile-shape" keyline />
+  <span class="count">{gameCount(count)}</span>
+  <span class="name">{category.name}</span>
+  <span class="promise">{category.promise}</span>
+</a>
+
+<style>
+  .tile {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 6px;
+    min-height: 290px;
+    padding: 24px;
+    background: var(--card);
+    border: var(--border);
+    text-decoration: none;
+    color: var(--ink);
+    isolation: isolate;
+  }
+  .tile:hover {
+    color: var(--ink);
+  }
+  .compact {
+    min-height: 200px;
+  }
+  .tile :global(.tile-shape) {
+    position: absolute;
+    right: -30px;
+    top: -36px;
+    width: 150px;
+    height: 150px;
+    overflow: visible;
+    z-index: -1;
+  }
+  .compact :global(.tile-shape) {
+    width: 110px;
+    height: 110px;
+    right: -24px;
+    top: -28px;
+  }
+  /* On narrow screens long names wrap to two lines, so reserve the shape's corner with
+     top padding rather than a fixed height: the text then always starts below the shape. */
+  @media (max-width: 700px) {
+    .tile,
+    .compact {
+      min-height: 0;
+      padding-top: 96px;
+    }
+    .tile :global(.tile-shape) {
+      width: 110px;
+      height: 110px;
+      right: -24px;
+      top: -28px;
+    }
+  }
+  .count {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  .name {
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-weight: 850;
+    font-size: 1.6875rem;
+    line-height: 1.05;
+  }
+  .compact .name {
+    font-size: var(--step-2);
+  }
+  .promise {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--ink-3);
+  }
+</style>

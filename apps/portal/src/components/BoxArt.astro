@@ -1,0 +1,55 @@
+---
+/**
+ * The art panel of a game box: the game's two-ink SVG over its category tint, with halftone.
+ * The SVG comes from the game's manifest. Its shapes multiply with the tint (isolation keeps
+ * the blending inside the panel).
+ */
+import type { Ink } from '../categories.ts';
+import { prepareArt } from '../lib/art.ts';
+import StatusTag from './StatusTag.astro';
+
+interface Props {
+  art: string;
+  ink: Ink;
+  tag?: string | undefined;
+  size?: 'small' | 'regular' | 'large';
+}
+
+const { art, ink, tag, size = 'regular' } = Astro.props;
+---
+
+<div class:list={['art', 'halftone', size]} data-ink={ink}>
+  <Fragment set:html={prepareArt(art)} />
+  {tag && <StatusTag label={tag} highlight={tag === 'New'} class="art-tag" />}
+</div>
+
+<style>
+  .art {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--cat-tint);
+    border-bottom: var(--border);
+  }
+  .small {
+    height: 190px;
+  }
+  .regular {
+    height: 220px;
+  }
+  .large {
+    height: clamp(220px, 28vw, 340px);
+  }
+  .art :global(.art-svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .art :global(.art-tag) {
+    position: absolute;
+    left: 16px;
+    top: 16px;
+    z-index: 1;
+  }
+</style>

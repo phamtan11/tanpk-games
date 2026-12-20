@@ -1,0 +1,16 @@
+{
+  "name": "@tanpk-games/logic-challenge",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Logic Challenge: find the rule, place the missing piece.",
+  "type": "module",
+  "exports": {
+    "./manifest": "./src/manifest.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@tanpk-games/platform": "workspace:*"
+  }
+}

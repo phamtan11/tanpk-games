@@ -17,7 +17,12 @@
     "@astrojs/svelte": "^9.1.7",
     "@fontsource-variable/anybody": "^5.3.1",
     "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@tanpk-games/em-simulator": "workspace:*",
+    "@tanpk-games/logic-challenge": "workspace:*",
+    "@tanpk-games/meeting-english": "workspace:*",
     "@tanpk-games/platform": "workspace:*",
+    "@tanpk-games/release-planner": "workspace:*",
+    "@tanpk-games/vocabulary-challenge": "workspace:*",
     "astro": "^7.5.2",
     "svelte": "^5.61.1"
   }

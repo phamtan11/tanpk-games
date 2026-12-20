@@ -1,0 +1,17 @@
+{
+  "name": "@tanpk-games/em-simulator",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Engineering Manager Simulator: run one team through the weeks before a launch.",
+  "type": "module",
+  "exports": {
+    "./manifest": "./src/manifest.ts",
+    "./teaser": "./src/teaser.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@tanpk-games/platform": "workspace:*"
+  }
+}

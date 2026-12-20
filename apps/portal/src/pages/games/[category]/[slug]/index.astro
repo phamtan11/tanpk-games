@@ -1,0 +1,198 @@
+---
+import type { GameManifest } from '@tanpk-games/platform';
+import { getCategory } from '../../../../categories.ts';
+import BoxArt from '../../../../components/BoxArt.astro';
+import Button from '../../../../components/Button.astro';
+import GameBox from '../../../../components/GameBox.astro';
+import MetaRow from '../../../../components/MetaRow.astro';
+import PortalLayout from '../../../../layouts/PortalLayout.astro';
+import { categoryUrl, gamesIn, playUrl, statusTag } from '../../../../lib/games.ts';
+import { registry } from '../../../../registry.ts';
+
+export function getStaticPaths() {
+  return registry.map(({ manifest }) => ({
+    params: { category: manifest.category, slug: manifest.slug },
+    props: { game: manifest },
+  }));
+}
+
+interface Props {
+  game: GameManifest;
+}
+
+const { game } = Astro.props;
+const category = getCategory(game.category);
+const playable = game.status === 'playable';
+const more = gamesIn(game.category).filter((other) => other.id !== game.id);
+---
+
+<PortalLayout title={game.title} description={game.pitch}>
+  <article class="container detail" data-ink={category.ink}>
+    <nav aria-label="Breadcrumb" class="crumbs">
+      <ol>
+        <li>
+          <a href="/games/">All games</a>
+        </li>
+        <li>
+          <a href={categoryUrl(category.id)}>{category.name}</a>
+        </li>
+      </ol>
+    </nav>
+
+    <div class="art-frame">
+      <BoxArt art={game.art} ink={category.ink} tag={statusTag(game)} size="large" />
+    </div>
+
+    <div class="columns">
+      <div class="main">
+        <h1 class="title">{game.title}</h1>
+        <p class="lead">{game.pitch}</p>
+        <MetaRow game={game} />
+        {playable ? (
+          <Button href={playUrl(game)} variant="ink" size="large" class="play">
+            Play {game.title}
+          </Button>
+        ) : (
+          <p class="workshop">
+            <strong>In the workshop.</strong> This game isn't playable yet. It's on the shelf so you
+            can see what's coming.
+          </p>
+        )}
+      </div>
+
+      <div class="details">
+        <section aria-labelledby="how-title">
+          <h2 id="how-title">How to play</h2>
+          <ol>
+            {game.howToPlay.map((line) => (
+              <li>{line}</li>
+            ))}
+          </ol>
+        </section>
+        {game.learns && game.learns.length > 0 && (
+          <section aria-labelledby="learn-title">
+            <h2 id="learn-title">What you'll learn</h2>
+            <ul>
+              {game.learns.map((line) => (
+                <li>{line}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </div>
+  </article>
+
+  {more.length > 0 && (
+    <section class="container more" aria-labelledby="more-title">
+      <h2 id="more-title" class="section-title">
+        More {category.name} games
+      </h2>
+      <ul class="grid">
+        {more.map((other) => (
+          <li>
+            <GameBox game={other} showCategory={false} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</PortalLayout>
+
+<style>
+  .detail {
+    padding-top: 24px;
+  }
+  .crumbs ol {
+    list-style: none;
+    margin: 0 0 20px;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 0;
+    font-weight: 600;
+  }
+  .crumbs li + li::before {
+    content: '/';
+    padding: 0 10px;
+    color: var(--ink-3);
+  }
+  .art-frame {
+    border: var(--border);
+  }
+  .art-frame :global(.art) {
+    border-bottom: 0;
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px 56px;
+    padding-top: 32px;
+  }
+  @media (min-width: 1081px) {
+    .columns {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    }
+  }
+  .main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+  .title {
+    font-size: var(--step-5);
+    font-stretch: 118%;
+    letter-spacing: -0.015em;
+    line-height: 1;
+  }
+  .workshop {
+    max-width: 52ch;
+    padding: 16px;
+    background: var(--tint-yellow);
+    border: var(--border);
+  }
+  .details {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .details h2 {
+    font-size: var(--step-2);
+    font-stretch: 112%;
+    margin-bottom: 12px;
+  }
+  .details ol,
+  .details ul {
+    margin: 0;
+    padding-left: 1.4em;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--ink-2);
+  }
+  .details li::marker {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .more {
+    padding-top: 72px;
+  }
+  .more h2 {
+    margin-bottom: 28px;
+  }
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: var(--gutter);
+  }
+  .grid > li {
+    display: flex;
+  }
+  .grid > li > :global(.box) {
+    flex: 1;
+  }
+</style>

@@ -1,0 +1,16 @@
+{
+  "name": "@tanpk-games/vocabulary-challenge",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Vocabulary Challenge: ten work-English words a round, with spaced repetition.",
+  "type": "module",
+  "exports": {
+    "./manifest": "./src/manifest.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@tanpk-games/platform": "workspace:*"
+  }
+}

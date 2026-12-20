@@ -3,15 +3,18 @@
  * One of the four category shapes. Decorative: hidden from assistive tech.
  * Puzzle = square (blue), English = circle (pink),
  * Strategy = triangle (green), Management = hexagon (orange).
+ *
+ * keyline: a navy outline printed slightly out of register (category tiles only).
  */
-export type ShapeKind = 'square' | 'circle' | 'triangle' | 'hexagon';
+import type { ShapeKind } from '../categories.ts';
 
 interface Props {
   kind: ShapeKind;
   class?: string;
+  keyline?: boolean;
 }
 
-const { kind, class: className } = Astro.props;
+const { kind, class: className, keyline = false } = Astro.props;
 
 const fills: Record<ShapeKind, string> = {
   square: 'var(--blue)',
@@ -20,17 +23,21 @@ const fills: Record<ShapeKind, string> = {
   hexagon: 'var(--orange)',
 };
 const fill = fills[kind];
+const hexagon = '12,1 22.5,6.8 22.5,17.2 12,23 1.5,17.2 1.5,6.8';
+const triangle = '12,1 23,23 1,23';
 ---
 
 <svg class={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
   {kind === 'square' && <rect class="overprint" x="1" y="1" width="22" height="22" fill={fill} />}
   {kind === 'circle' && <circle class="overprint" cx="12" cy="12" r="11.5" fill={fill} />}
-  {kind === 'triangle' && <polygon class="overprint" points="12,1 23,23 1,23" fill={fill} />}
-  {kind === 'hexagon' && (
-    <polygon
-      class="overprint"
-      points="12,1 22.5,6.8 22.5,17.2 12,23 1.5,17.2 1.5,6.8"
-      fill={fill}
-    />
+  {kind === 'triangle' && <polygon class="overprint" points={triangle} fill={fill} />}
+  {kind === 'hexagon' && <polygon class="overprint" points={hexagon} fill={fill} />}
+  {keyline && (
+    <g fill="none" stroke="var(--ink)" stroke-width="0.35" transform="translate(-1.2 1)">
+      {kind === 'square' && <rect x="1" y="1" width="22" height="22" />}
+      {kind === 'circle' && <circle cx="12" cy="12" r="11.5" />}
+      {kind === 'triangle' && <polygon points={triangle} />}
+      {kind === 'hexagon' && <polygon points={hexagon} />}
+    </g>
   )}
 </svg>

@@ -21,6 +21,7 @@
   --tint-pink: #ffe9f4;
   --tint-green: #e9f6ef;
   --tint-orange: #fff1e8;
+  --tint-yellow: #fff7c2; /* Teaser results and notices */
 
   /* Feedback (always paired with a sign or a word) */
   --positive: #7fd6a8;

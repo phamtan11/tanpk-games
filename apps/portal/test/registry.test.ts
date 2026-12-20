@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest';
+import type { GameManifest } from '@tanpk-games/platform';
+import teaser from '@tanpk-games/em-simulator/teaser';
+import { categories } from '../src/categories.ts';
+import { registry } from '../src/registry.ts';
+
+const manifests = registry.map((entry) => entry.manifest);
+
+describe('categories', () => {
+  it('has the four categories, each with its own ink and shape', () => {
+    expect(categories.map((c) => c.id).sort()).toEqual(
+      ['english', 'management', 'puzzle', 'strategy'].sort(),
+    );
+    expect(new Set(categories.map((c) => c.ink)).size).toBe(4);
+    expect(new Set(categories.map((c) => c.shape)).size).toBe(4);
+  });
+});
+
+describe('registry', () => {
+  it('has unique ids, and unique slugs within each category', () => {
+    expect(new Set(manifests.map((m) => m.id)).size).toBe(manifests.length);
+    const paths = manifests.map((m) => `${m.category}/${m.slug}`);
+    expect(new Set(paths).size).toBe(paths.length);
+  });
+
+  it('has at most one featured game', () => {
+    expect(manifests.filter((m) => m.featured).length).toBeLessThanOrEqual(1);
+  });
+
+  it('only lists a game as playable when it can be loaded', () => {
+    for (const entry of registry) {
+      if (entry.manifest.status === 'playable') expect(entry.load).toBeTypeOf('function');
+    }
+  });
+});
+
+describe.each(manifests.map((m): [string, GameManifest] => [m.id, m]))('manifest %s', (_, m) => {
+  it('uses URL-safe ids and slugs', () => {
+    expect(m.id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+    expect(m.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+  });
+
+  it('belongs to a known category', () => {
+    expect(categories.map((c) => c.id)).toContain(m.category);
+  });
+
+  it('has the copy the detail page needs', () => {
+    expect(m.title.trim()).not.toBe('');
+    expect(m.pitch).toMatch(/[.!?]$/);
+    expect(m.howToPlay.length).toBeGreaterThanOrEqual(1);
+    expect(m.howToPlay.length).toBeLessThanOrEqual(3);
+    expect(m.difficulty.label.trim()).not.toBe('');
+  });
+
+  it('uses sentence case in its title and labels', () => {
+    // Every word after the first starts lower case, except names. Titles are names, so
+    // only labels are checked.
+    expect(m.difficulty.label.slice(1)).toBe(m.difficulty.label.slice(1).toLowerCase());
+  });
+
+  it('has a real release date and a sensible playtime', () => {
+    expect(m.releasedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(Number.isNaN(Date.parse(m.releasedOn))).toBe(false);
+    expect(m.playtime.minutes).toBeGreaterThan(0);
+    expect(m.playtime.minutes).toBeLessThanOrEqual(60);
+    expect(Number.isInteger(m.storageVersion) && m.storageVersion >= 1).toBe(true);
+  });
+
+  it('has box art that is safe to inline and within budget', () => {
+    expect(m.art.trim()).toMatch(/^<svg\b[^>]*viewBox="0 0 800 250"/);
+    expect(m.art.trim()).toMatch(/<\/svg>$/);
+    expect(new TextEncoder().encode(m.art).length).toBeLessThan(4096);
+    // The CSP blocks inline style attributes, and box art must never carry script.
+    expect(m.art).not.toMatch(/\sstyle=/);
+    expect(m.art).not.toMatch(/<script|<style|\son[a-z]+=/i);
+  });
+});
+
+describe('the home page teaser', () => {
+  it('has at least two choices, each with an outcome and a coach note', () => {
+    expect(teaser.choices.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(teaser.choices.map((c) => c.key)).size).toBe(teaser.choices.length);
+    for (const choice of teaser.choices) {
+      expect(choice.result.text.trim()).not.toBe('');
+      expect(choice.result.note.trim()).not.toBe('');
+      expect(choice.result.deltas.length).toBeGreaterThan(0);
+    }
+  });
+});
