@@ -1,0 +1,70 @@
+---
+/**
+ * Portal header: logo and three destinations. They wrap on a phone, so there's no menu button.
+ * Game play pages don't use this: they have the game's own top bar.
+ */
+import Logo from './Logo.astro';
+
+const path = Astro.url.pathname;
+const links = [
+  { href: '/games/', label: 'All games', current: path.startsWith('/games/') },
+  { href: '/#categories', label: 'Categories', current: false },
+  { href: '/shelf/', label: 'Your shelf', current: path === '/shelf/' },
+];
+---
+
+<header class="site-header container">
+  <Logo />
+  <nav aria-label="Main">
+    <ul>
+      {links.map((link) => (
+        <li>
+          <a href={link.href} aria-current={link.current ? 'page' : undefined}>
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding-block: 20px;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    text-decoration: none;
+  }
+  a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+  }
+  @media (max-width: 420px) {
+    a {
+      padding: 0 10px;
+    }
+    ul {
+      margin-left: -10px;
+    }
+  }
+</style>

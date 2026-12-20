@@ -1,0 +1,31 @@
+---
+/**
+ * A bordered label on box art: "New", "Featured game", "In the workshop".
+ * Labels are not buttons, so no offset shadow.
+ */
+interface Props {
+  label: string;
+  /** Yellow for "New"; card-coloured otherwise. */
+  highlight?: boolean;
+  class?: string;
+}
+
+const { label, highlight = false, class: className } = Astro.props;
+---
+
+<span class:list={['tag', { highlight }, className]}>{label}</span>
+
+<style>
+  .tag {
+    display: inline-block;
+    background: var(--card);
+    border: var(--border);
+    padding: 4px 10px;
+    font-size: var(--step--1);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .highlight {
+    background: var(--yellow);
+  }
+</style>

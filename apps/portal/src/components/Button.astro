@@ -1,0 +1,64 @@
+---
+/**
+ * A link styled as a button. Labels say what happens: "Play Vocabulary Challenge".
+ * primary: yellow, the main call to action. ink: the category ink (set data-ink on an
+ * ancestor or pass ink). secondary: outline, no shadow.
+ */
+import type { Ink } from '../categories.ts';
+
+interface Props {
+  href: string;
+  variant?: 'primary' | 'ink' | 'secondary';
+  ink?: Ink;
+  size?: 'large' | 'medium';
+  class?: string;
+}
+
+const { href, variant = 'primary', ink, size = 'medium', class: className } = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={['button', variant, size, { pressable: variant !== 'secondary' }, className]}
+  data-ink={ink}
+>
+  <slot />
+</a>
+
+<style>
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 22px;
+    border: var(--border);
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.2;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .button:hover {
+    color: var(--ink);
+  }
+  .large {
+    min-height: 52px;
+    padding: 0 24px;
+    font-size: 1.0625rem;
+  }
+  .primary {
+    background: var(--yellow);
+    box-shadow: var(--shadow-press);
+  }
+  .ink {
+    background: var(--cat-ink);
+    box-shadow: var(--shadow-press);
+  }
+  .secondary {
+    background: transparent;
+  }
+  .secondary:hover {
+    background: var(--card);
+  }
+</style>

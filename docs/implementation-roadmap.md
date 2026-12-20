@@ -69,6 +69,13 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 
 **Goal:** the Concept A portal, built from manifests, with placeholder games.
 
+**Progress:** in two PRs.
+- **Part 1 (in review):** components, every page, `categories.ts`, `registry.ts`, five workshop
+  manifests with box art, the hero teaser, and tests (unit, e2e, axe, keyboard, Vietnamese fonts).
+- **Part 2:** view transitions, social images, the Lighthouse and bundle-size checks, and the
+  comparison with the design canvas.
+- Not started: the two plugins, and the content (see open question 8).
+
 | Task | Depends on |
 |---|---|
 | Install the `frontend-design` and `playwright` plugins | |
@@ -76,7 +83,7 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 | Pages: home, all games (filter by category, difficulty and playtime), category ×4, game detail template, shelf (empty state), About, Privacy | |
 | `categories.ts`, `registry.ts`, and "workshop" manifests for the 5 games on the shelf | |
 | Box art SVGs for 5 games | |
-| Hero teaser island (the canvas's interactive scene). Its content is the Simulator's first scene. | |
+| Hero teaser (the canvas's interactive scene): a plain script over pre-rendered results, no framework. Its content is the Simulator's first scene. | |
 | View transitions from box to detail page (respecting reduced motion) | |
 | Build-time social images for each detail page | |
 | **Start writing content in parallel:** Simulator scene outlines; the first Vocabulary pack | |
@@ -85,9 +92,9 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 - [ ] It matches the design canvas at 360, 768, 1280 and 1440 px, checked with screenshots, and there is no horizontal scroll at 320 px.
 - [ ] Lighthouse on the home page (mobile) scores 95 or higher for performance, accessibility and best practices, and 100 for SEO.
 - [ ] Home page JavaScript is under 30 KB gzipped.
-- [ ] Everything works by keyboard, focus is always visible, and axe reports no violations.
-- [ ] Adding a manifest to `registry.ts` makes a game appear on the home page, the category page and the all-games page, with its own detail page, without touching any page code.
-- [ ] Vietnamese text (for example "giảm thiểu") renders in both typefaces, without fallback glyphs.
+- [ ] Everything works by keyboard, focus is always visible, and axe reports no violations. *(Part 1: axe reports none on every page type in Chromium and WebKit; the teaser and filters are tested by keyboard. Final check after part 2.)*
+- [x] Adding a manifest to `registry.ts` makes a game appear on the home page, the category page and the all-games page, with its own detail page, without touching any page code. *(Every page is built from `registry`; e2e follows each game on /games/ to its detail and category pages.)*
+- [x] Vietnamese text (for example "giảm thiểu") renders in both typefaces, without fallback glyphs. *(e2e: both families load a face covering ả, ể and ủ.)*
 
 ## M3: Platform contract and play shell (S)
 

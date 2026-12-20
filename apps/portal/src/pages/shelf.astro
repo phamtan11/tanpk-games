@@ -1,0 +1,40 @@
+---
+import Button from '../components/Button.astro';
+import PortalLayout from '../layouts/PortalLayout.astro';
+---
+
+<PortalLayout
+  title="Your shelf"
+  description="Your progress in TANPK Play games: last played, best scores and what to continue. Saved on this device."
+>
+  <section class="container shelf">
+    <h1 class="page-title">Your shelf</h1>
+    <div class="empty">
+      <p class="lead">Nothing here yet.</p>
+      <p>
+        When you play a game, your progress, best scores and what to continue show up here. They're
+        saved in this browser, on this device, and nowhere else.
+      </p>
+      <Button href="/games/">Browse all games</Button>
+    </div>
+  </section>
+</PortalLayout>
+
+<style>
+  .shelf {
+    padding-top: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    max-width: 60ch;
+    padding: 28px;
+    border: 2px dashed var(--ink);
+    color: var(--ink-2);
+  }
+</style>

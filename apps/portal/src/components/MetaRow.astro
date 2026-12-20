@@ -1,0 +1,57 @@
+---
+/** A game's category, difficulty and playtime, in one wrapping row. */
+import type { GameManifest } from '@tanpk-games/platform';
+import { getCategory } from '../categories.ts';
+import Difficulty from './Difficulty.astro';
+import Playtime from './Playtime.astro';
+import Shape from './Shape.astro';
+
+interface Props {
+  game: GameManifest;
+  /** Hide the category on its own category page. */
+  showCategory?: boolean;
+}
+
+const { game, showCategory = true } = Astro.props;
+const category = getCategory(game.category);
+---
+
+<ul class="meta">
+  {showCategory && (
+    <li class="category">
+      <Shape kind={category.shape} class="glyph" />
+      {category.name}
+    </li>
+  )}
+  <li>
+    <Difficulty level={game.difficulty.level} label={game.difficulty.label} />
+  </li>
+  <li>
+    <Playtime playtime={game.playtime} />
+  </li>
+</ul>
+
+<style>
+  .meta {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    align-items: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  .category {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .category :global(.glyph) {
+    width: 12px;
+    height: 12px;
+    flex: none;
+  }
+</style>

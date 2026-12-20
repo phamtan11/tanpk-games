@@ -1,0 +1,151 @@
+---
+/**
+ * A game box on the shelf: art, status tag, title, pitch, meta row, and a play button in the
+ * category ink when the game is playable. The title links to the detail page, and the link
+ * covers the whole box, so the box lifts like anything else you can press.
+ *
+ * wide: the newest game on the home shelf spans two columns, with the button beside the text.
+ */
+import type { GameManifest } from '@tanpk-games/platform';
+import { getCategory } from '../categories.ts';
+import { detailUrl, playUrl, statusTag } from '../lib/games.ts';
+import BoxArt from './BoxArt.astro';
+import Button from './Button.astro';
+import MetaRow from './MetaRow.astro';
+
+interface Props {
+  game: GameManifest;
+  wide?: boolean;
+  headingLevel?: 2 | 3;
+  showCategory?: boolean;
+}
+
+const { game, wide = false, headingLevel = 3, showCategory = true } = Astro.props;
+const category = getCategory(game.category);
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
+const playable = game.status === 'playable';
+---
+
+<article class:list={['box', { wide }]} data-ink={category.ink}>
+  <BoxArt art={game.art} ink={category.ink} tag={statusTag(game)} />
+  <div class="body">
+    <div class="text">
+      <Heading class="title">
+        <a class="cover" href={detailUrl(game)}>
+          {game.title}
+        </a>
+      </Heading>
+      <p class="pitch">{game.pitch}</p>
+      <MetaRow game={game} showCategory={showCategory} />
+    </div>
+    {playable && (
+      <Button href={playUrl(game)} variant="ink" class="play">
+        Play {game.title}
+      </Button>
+    )}
+  </div>
+</article>
+
+<style>
+  .box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    border: var(--border);
+    transition:
+      transform var(--dur-press) ease,
+      box-shadow var(--dur-press) ease;
+  }
+  .box:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-lift);
+  }
+  .box:has(.cover:active) {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+  .body {
+    padding: 20px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex-grow: 1;
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-grow: 1;
+  }
+  .title {
+    font-size: var(--step-2);
+    font-stretch: 112%;
+    line-height: 1.08;
+  }
+  .cover {
+    text-decoration: none;
+  }
+  /* The title link covers the whole box. */
+  .cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .cover:focus-visible {
+    outline: none;
+  }
+  .box:has(.cover:focus-visible) {
+    outline: 3px solid var(--blue);
+    outline-offset: 3px;
+  }
+  .pitch {
+    font-size: 0.9375rem;
+    color: var(--ink-3);
+    max-width: 52ch;
+  }
+  .text :global(.meta) {
+    margin-top: auto;
+    padding-top: 8px;
+  }
+  /* The play button sits above the covering link, so it stays its own target. */
+  .body :global(.play) {
+    position: relative;
+    z-index: 2;
+    align-self: flex-start;
+  }
+
+  @media (min-width: 701px) {
+    .wide {
+      grid-column: span 2;
+    }
+    .wide .body {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px 24px;
+    }
+    .wide .text {
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+    .wide .title {
+      font-size: 1.75rem;
+    }
+    .wide .pitch {
+      font-size: 1rem;
+    }
+    .wide .body :global(.play) {
+      align-self: flex-end;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .box:hover,
+    .box:has(.cover:active) {
+      transform: none;
+    }
+  }
+</style>

@@ -1,0 +1,118 @@
+---
+import { categories, type Category } from '../../../categories.ts';
+import CategoryTile from '../../../components/CategoryTile.astro';
+import GameBox from '../../../components/GameBox.astro';
+import Shape from '../../../components/Shape.astro';
+import PortalLayout from '../../../layouts/PortalLayout.astro';
+import { gameCount, gamesIn } from '../../../lib/games.ts';
+
+export function getStaticPaths() {
+  return categories.map((category) => ({ params: { category: category.id }, props: { category } }));
+}
+
+interface Props {
+  category: Category;
+}
+
+const { category } = Astro.props;
+const games = gamesIn(category.id);
+const others = categories.filter((c) => c.id !== category.id);
+---
+
+<PortalLayout title={`${category.name} games`} description={category.promise}>
+  <section class="container head" data-ink={category.ink}>
+    <div class="head-text">
+      <nav aria-label="Breadcrumb">
+        <a href="/games/">All games</a>
+      </nav>
+      <h1 class="page-title">{category.name}</h1>
+      <p class="lead">{category.promise}</p>
+      <p class="count">{gameCount(games.length)}</p>
+    </div>
+    <Shape kind={category.shape} class="head-shape" keyline />
+  </section>
+
+  <section class="container" aria-label={`${category.name} games`}>
+    {games.length > 0 ? (
+      <ul class="grid">
+        {games.map((game) => (
+          <li>
+            <GameBox game={game} headingLevel={2} showCategory={false} />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="none">No games here yet. The first one is in the workshop.</p>
+    )}
+  </section>
+
+  <section class="container others" aria-labelledby="others-title">
+    <h2 id="others-title" class="section-title">
+      Other categories
+    </h2>
+    <div class="tiles">
+      {others.map((c) => (
+        <CategoryTile category={c} count={gamesIn(c.id).length} compact />
+      ))}
+    </div>
+  </section>
+</PortalLayout>
+
+<style>
+  .head {
+    padding-block: 32px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    isolation: isolate;
+  }
+  .head-text {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+  nav a {
+    font-weight: 600;
+  }
+  .count {
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  .head :global(.head-shape) {
+    flex: none;
+    width: clamp(88px, 20vw, 220px);
+    height: clamp(88px, 20vw, 220px);
+    overflow: visible;
+  }
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: var(--gutter);
+  }
+  .grid > li {
+    display: flex;
+  }
+  .grid > li > :global(.box) {
+    flex: 1;
+  }
+  .none {
+    padding: 24px;
+    border: 2px dashed var(--ink);
+  }
+  .others {
+    padding-top: 72px;
+  }
+  .others h2 {
+    margin-bottom: 28px;
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 20px;
+  }
+</style>

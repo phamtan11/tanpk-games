@@ -1,0 +1,37 @@
+---
+import type { GameManifest } from '@tanpk-games/platform';
+import { playtimeLabel } from '../lib/games.ts';
+
+interface Props {
+  playtime: GameManifest['playtime'];
+}
+
+const { playtime } = Astro.props;
+---
+
+<span class="playtime">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <circle cx="12" cy="12" r="9"></circle>
+    <polyline points="12,7 12,12 15.5,14"></polyline>
+  </svg>
+  <span>
+    <span class="visually-hidden">Playtime: </span>
+    {playtimeLabel(playtime)}
+  </span>
+</span>
+
+<style>
+  .playtime {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.2;
+  }
+</style>

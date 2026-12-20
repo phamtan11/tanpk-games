@@ -1,0 +1,57 @@
+---
+import PortalLayout from '../layouts/PortalLayout.astro';
+import { SOURCE_URL } from '../site.ts';
+---
+
+<PortalLayout
+  title="About"
+  description="What TANPK Play is, who makes it, and the type and tools it's built with."
+>
+  <section class="container about">
+    <h1 class="page-title">About TANPK Play</h1>
+    <div class="prose">
+      <p class="lead">
+        Short single-player games about leadership, logic, English and strategy, for people who work
+        in tech and want to get better at it by playing.
+      </p>
+
+      <h2>How it works</h2>
+      <p>
+        Games run in your browser. There's no account and there are no ads. Most games take 5 to 15
+        minutes, and your progress stays on your device.
+      </p>
+      <p>
+        Each game looks and plays differently, because each one trains something different. The
+        portal is the shelf they sit on.
+      </p>
+
+      <h2>What's coming</h2>
+      <p>
+        Everything on the shelf is still in the workshop. Vocabulary Challenge is being built first,
+        then the Engineering Manager Simulator.
+      </p>
+
+      <h2>Who makes it</h2>
+      <p>
+        TANPK Play is a personal project by TANPK. The code is open:{' '}
+        <a href={SOURCE_URL}>read it on GitHub</a>.
+      </p>
+
+      <h2>Credits</h2>
+      <p>
+        Headlines are set in Anybody, by the Anybody Project Authors (Etcetera Type Co). Text is set
+        in Be Vietnam Pro, by the Be Vietnam Pro Project Authors. Both are free fonts under the SIL
+        Open Font License, served from this site.
+      </p>
+    </div>
+  </section>
+</PortalLayout>
+
+<style>
+  .about {
+    padding-top: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+</style>

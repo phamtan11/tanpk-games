@@ -1,0 +1,46 @@
+---
+/** Three rising bars filled to the level, always with a word beside them. */
+interface Props {
+  level: 1 | 2 | 3;
+  label: string;
+}
+
+const { level, label } = Astro.props;
+const bars = [
+  { x: 0.5, y: 8.5, h: 5 },
+  { x: 8.5, y: 4.5, h: 9 },
+  { x: 16.5, y: 0.5, h: 13 },
+];
+---
+
+<span class="difficulty">
+  <svg viewBox="0 0 22 14" aria-hidden="true" focusable="false">
+    {bars.map((bar, i) => (
+      <rect
+        x={bar.x}
+        y={bar.y}
+        width="5"
+        height={bar.h}
+        fill={i < level ? 'var(--ink)' : 'none'}
+        stroke="var(--ink)"
+      />
+    ))}
+  </svg>
+  <span>
+    <span class="visually-hidden">Difficulty: </span>
+    {label}
+  </span>
+</span>
+
+<style>
+  .difficulty {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  svg {
+    width: 22px;
+    height: 14px;
+    flex: none;
+  }
+</style>

@@ -4,6 +4,11 @@
   box-sizing: border-box;
 }
 
+/* Components set display: flex on elements that scripts hide; hidden must still win. */
+[hidden] {
+  display: none !important;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -65,4 +70,89 @@ a:hover {
 /* Overprint: only for art and the logo, never behind text. */
 .overprint {
   mix-blend-mode: multiply;
+}
+
+/* Category ink and tint, set by data-ink. Inline styles are blocked by the CSP. */
+[data-ink='blue'] {
+  --cat-ink: var(--blue);
+  --cat-tint: var(--tint-blue);
+}
+[data-ink='pink'] {
+  --cat-ink: var(--pink);
+  --cat-tint: var(--tint-pink);
+}
+[data-ink='green'] {
+  --cat-ink: var(--green);
+  --cat-tint: var(--tint-green);
+}
+[data-ink='orange'] {
+  --cat-ink: var(--orange);
+  --cat-tint: var(--tint-orange);
+}
+
+/* Halftone dots, only on box art (7px grid, 10% opacity). */
+.halftone::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--ink) 1px, transparent 1.3px);
+  background-size: 7px 7px;
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+/* Things you can press: they lift on hover and move into their shadow when pressed. */
+.pressable {
+  transition:
+    transform var(--dur-press) ease,
+    box-shadow var(--dur-press) ease;
+}
+.pressable:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-lift);
+}
+.pressable:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+/* Shared page structure */
+.page-title,
+.section-title {
+  font-size: var(--step-5);
+  font-stretch: 125%;
+  letter-spacing: -0.015em;
+  line-height: 1;
+}
+.lead {
+  max-width: 46ch;
+  font-size: var(--step-1);
+  color: var(--ink-2);
+}
+.prose {
+  max-width: 68ch;
+  color: var(--ink-2);
+}
+.prose > * + * {
+  margin-top: 1em;
+}
+.prose h2 {
+  font-size: var(--step-2);
+  font-stretch: 112%;
+  color: var(--ink);
+  margin-top: 1.75em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .pressable:hover,
+  .pressable:active {
+    transform: none;
+  }
 }

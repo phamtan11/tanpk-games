@@ -185,6 +185,9 @@ importers:
 
   .:
     devDependencies:
+      '@axe-core/playwright':
+        specifier: ^4.14.1
+        version: 4.14.1(playwright-core@1.66.1)
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.17.0(supports-color@10.2.2))
@@ -239,9 +242,24 @@ importers:
       '@fontsource/be-vietnam-pro':
         specifier: ^5.3.1
         version: 5.3.1
+      '@tanpk-games/em-simulator':
+        specifier: workspace:*
+        version: link:../../games/management/em-simulator
+      '@tanpk-games/logic-challenge':
+        specifier: workspace:*
+        version: link:../../games/puzzle/logic-challenge
+      '@tanpk-games/meeting-english':
+        specifier: workspace:*
+        version: link:../../games/english/meeting-english
       '@tanpk-games/platform':
         specifier: workspace:*
         version: link:../../packages/platform
+      '@tanpk-games/release-planner':
+        specifier: workspace:*
+        version: link:../../games/strategy/release-planner
+      '@tanpk-games/vocabulary-challenge':
+        specifier: workspace:*
+        version: link:../../games/english/vocabulary-challenge
       astro:
         specifier: ^7.5.2
         version: 7.5.2(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(esbuild@0.28.2)(yaml@2.9.1)
@@ -255,6 +273,36 @@ importers:
       typescript:
         specifier: 6.0.3
         version: 6.0.3
+
+  games/english/meeting-english:
+    dependencies:
+      '@tanpk-games/platform':
+        specifier: workspace:*
+        version: link:../../../packages/platform
+
+  games/english/vocabulary-challenge:
+    dependencies:
+      '@tanpk-games/platform':
+        specifier: workspace:*
+        version: link:../../../packages/platform
+
+  games/management/em-simulator:
+    dependencies:
+      '@tanpk-games/platform':
+        specifier: workspace:*
+        version: link:../../../packages/platform
+
+  games/puzzle/logic-challenge:
+    dependencies:
+      '@tanpk-games/platform':
+        specifier: workspace:*
+        version: link:../../../packages/platform
+
+  games/strategy/release-planner:
+    dependencies:
+      '@tanpk-games/platform':
+        specifier: workspace:*
+        version: link:../../../packages/platform
 
   packages/platform: {}
 
@@ -461,6 +509,12 @@ packages:
 
   '@astrojs/yaml2ts@0.2.4':
     resolution: {integrity: sha512-8oddpOae35pJsXPQXhTkM0ypfKPskVsh2bCxRtbf7e+/Epw2nReakFYpLKjZMEr75CsoF203PMnCocpfz0s69A==}
+
+  '@axe-core/playwright@4.14.1':
+    resolution: {integrity: sha512-cSN1ijrWLnlOof22sPN4RtWGSoPpt7GzOVyOKomyhnPsy1fPNoRdBiJAUziuCRs8KoK50kKufiMUFt7itAuwOg==}
+    engines: {node: '>=22.12.0'}
+    peerDependencies:
+      playwright-core: '>= 1.0.0'
 
   '@babel/helper-string-parser@7.29.20':
     resolution: {integrity: sha512-sPRQqeKNPZPktD7DhGmytVyH0Ay2SSAMww5db18ElaHSYjeQAJU6sDteBQSNRK9lJyOMPReVD5AzsFDAE2vhew==}
@@ -1632,6 +1686,10 @@ packages:
 
   asynckit@0.4.0:
     resolution: {integrity: sha512-Oei9OH4tRh0YqU3GxhX79dM/mwVgvbZJaSNaRk+bshkj0S5cfHcgYakreBjrHwatXKbz+IoIdYLxrKim2MjW0Q==}
+
+  axe-core@4.14.1:
+    resolution: {integrity: sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==}
+    engines: {node: '>=4'}
 
   axobject-query@4.1.0:
     resolution: {integrity: sha512-qIj0G9wZbMGNLjLmg1PT6v2mE9AH2zlnADJD/2tC6E00hgmhUOfEB6greHPAfLRSufHqROIUTkw6E+M3lH0PTQ==}
@@ -3449,6 +3507,11 @@ snapshots:
     dependencies:
       yaml: 2.9.1
 
+  '@axe-core/playwright@4.14.1(playwright-core@1.66.1)':
+    dependencies:
+      axe-core: 4.14.1
+      playwright-core: 1.66.1
+
   '@babel/helper-string-parser@7.29.20': {}
 
   '@babel/helper-validator-identifier@7.29.20': {}
@@ -4503,6 +4566,8 @@ snapshots:
       - yaml
 
   asynckit@0.4.0: {}
+
+  axe-core@4.14.1: {}
 
   axobject-query@4.1.0: {}
 

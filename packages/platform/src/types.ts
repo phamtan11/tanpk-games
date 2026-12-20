@@ -16,7 +16,8 @@ export interface GameManifest {
   pitch: string;
   status: 'playable' | 'workshop';
   difficulty: { level: 1 | 2 | 3; label: string };
-  playtime: { minutes: number; per: 'round' | 'week' | 'session' | 'grid' };
+  /** "round" and "session" read as "5 min"; the others add the unit: "15 min a week". */
+  playtime: { minutes: number; per: 'round' | 'session' | 'week' | 'grid' | 'meeting' };
   tech: 'dom' | 'canvas' | 'phaser';
   /** Up to three short lines for the detail page. */
   howToPlay: string[];
@@ -25,7 +26,13 @@ export interface GameManifest {
   /** ISO date (YYYY-MM-DD). Drives the "New" tag and "recently added". */
   releasedOn: string;
   featured?: boolean;
-  /** URL of the box art SVG. */
+  /**
+   * Box art: SVG markup, inlined by the portal so its shapes overprint the box's tint.
+   * viewBox 0 0 800 250, at most two inks plus navy, under 4 KB. The portal crops it to
+   * each box's shape, so keep the subject in the middle.
+   * No style="" attributes (the CSP blocks them): give shapes class="overprint" to multiply,
+   * and use fill values like var(--pink) so the art follows the tokens.
+   */
   art: string;
   /** Bump when the saved data shape changes, and add a migration. */
   storageVersion: number;
