@@ -194,6 +194,9 @@ importers:
       '@playwright/test':
         specifier: ^1.66.1
         version: 1.66.1
+      '@vitest/coverage-v8':
+        specifier: 5.1.2
+        version: 5.1.2(vitest@5.1.2)
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(supports-color@10.2.2)
@@ -229,10 +232,10 @@ importers:
         version: 8.76.0(eslint@10.17.0(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))
+        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))
       wrangler:
         specifier: ^4.176.0
-        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)))
+        version: 4.176.0(@types/node@26.6.12)(vitest@5.1.2)
 
   apps/portal:
     dependencies:
@@ -276,9 +279,18 @@ importers:
       '@playwright/test':
         specifier: ^1.66.1
         version: 1.66.1
+      '@tanpk-games/fixture-game':
+        specifier: workspace:*
+        version: link:../../e2e/fixtures/fixture-game
       typescript:
         specifier: 6.0.3
         version: 6.0.3
+
+  e2e/fixtures/fixture-game:
+    dependencies:
+      '@tanpk-games/platform':
+        specifier: workspace:*
+        version: link:../../../packages/platform
 
   games/english/meeting-english:
     dependencies:
@@ -538,6 +550,10 @@ packages:
   '@babel/types@7.29.20':
     resolution: {integrity: sha512-Ba/6lOf3owPUZdMZL2e28M8VRCJ9MTC8Kni0sIdTAneihvp+frPRIuVDBMktmpx2Wpk74ZH7OYQ+SZq+KN58Kg==}
     engines: {node: '>=6.9.0'}
+
+  '@bcoe/v8-coverage@1.0.2':
+    resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
+    engines: {node: '>=18'}
 
   '@bruits/satteri-android-arm64@0.11.7':
     resolution: {integrity: sha512-ej+1rIKs+yb6/OtcIe1SO22OXjJV0qqUopl5VNZF8Sqc/Pj4m1DXoqBQsPxW5OUYYiDUymIy6hnnn8M78VYk2w==}
@@ -1581,6 +1597,23 @@ packages:
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
 
+  '@vitest/coverage-v8@5.1.2':
+    resolution: {integrity: sha512-VG0JLv0T4kr1fR6QAfe8PTou+Frc4t0u4j+oKgDH3djJpFawzBfGyX14/z56NXoCTNem3OEphzCJhc4DkE62xQ==}
+    peerDependencies:
+      '@vitest/browser': 5.1.2
+      vitest: 5.1.2
+    peerDependenciesMeta:
+      '@vitest/browser':
+        optional: true
+
+  '@vitest/istanbul-lib-coverage@2.2.0':
+    resolution: {integrity: sha512-EE9K4fKe9DNzEqtQfjZQrWssv8PbZvOPY4lPjmG9aBPiUfcqBzUTqvy1/hqX65x/cCa5o39tAHRw7BDfiWZz4w==}
+    engines: {node: '>=22'}
+
+  '@vitest/istanbul-lib-report@2.2.0':
+    resolution: {integrity: sha512-NwsIDdBMdORDIaX8BXuc+k5aiPg54QKth1Wahsify29rggY1okDdHgAATw64LuzEFcDIBf74uQx1yB1xDeVbTQ==}
+    engines: {node: '>=22'}
+
   '@vitest/mocker@5.1.2':
     resolution: {integrity: sha512-UGc97wUIy0Ji2+9GxzHEJiOhiwkaukgE7VYcUNnjpX3sWnwQ8XogmNXX4WyOukxYgKb8Nh2XFa7KId0ZjpmVhQ==}
     peerDependencies:
@@ -1708,6 +1741,9 @@ packages:
   assertion-error@2.0.1:
     resolution: {integrity: sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA==}
     engines: {node: '>=12'}
+
+  ast-v8-to-istanbul@1.1.1:
+    resolution: {integrity: sha512-QmzOa8xpnVjk2botMMjRTxzL7EpsIvZ7sViopWNNJRDrBD5M+ayjPn7zkqwlY5YF7Wrn1nBHZIhZh2AaeEPeXg==}
 
   astro-eslint-parser@3.2.0:
     resolution: {integrity: sha512-WavQUarfgwSbpCq4xsdcIBdX5KArfI2d6DD8EIloJIMthnB1508iNpx4C77EhUyMd03LpEt8HAPzwF/cG0V39g==}
@@ -2346,6 +2382,9 @@ packages:
     resolution: {integrity: sha512-c80Qupofp43y4cJ7+8TTDN/AsDwLi5oOm/plBrWI+iQt485vKXCco+yVmOwEgdo9VOdsYTuV0UlTeetVPTriXA==}
     engines: {node: '>=12'}
 
+  js-tokens@10.0.3:
+    resolution: {integrity: sha512-hnxC4JqFGFv1VxK/R5b7j+0IrrwQlaGkMk/QDe6Ft3J58/5EPrsIMuvjwoxGwtemG98IKH0XtgE1nBOxfImggA==}
+
   json-schema-traverse@0.4.1:
     resolution: {integrity: sha512-xbbCH5dCYU5T8LcEhhuh7HJ88HXuW3qsI3Y0zOZFKfZEHcpWiHU/Jxzk629Brsab/mMiHQti9wMP+845RPe3Vg==}
 
@@ -2959,6 +2998,10 @@ packages:
 
   tinyps@0.5.2:
     resolution: {integrity: sha512-sYhvdbpuo2rGE7u/jPUMiZz4H2LCaOodUtRD9ot4DLNFQbr884g9zozoJnxLI+1r4hXqWkmdHUl8Yig2Rllxxw==}
+
+  tinyrainbow@3.2.1:
+    resolution: {integrity: sha512-r3yUlyWK2Y942xGPwo7OOb0Qsb6/XtFfcyZxbCbvHjhg5BsyjbWwaWIrubnOprzT22aJQo5JgC4ChRlg6AscgA==}
+    engines: {node: '>=14.0.0'}
 
   tldts-core@7.6.9:
     resolution: {integrity: sha512-Zg/E+Ea4gdr/IyTKRb6oZIR5e5DmtHZxwaYZTd1reO0zF68TgmFBbBlVmmewzmT+qpFZ9U9jKKR/eLlThcBhjQ==}
@@ -3705,6 +3748,8 @@ snapshots:
       '@babel/helper-string-parser': 7.29.20
       '@babel/helper-validator-identifier': 7.29.20
 
+  '@bcoe/v8-coverage@1.0.2': {}
+
   '@bruits/satteri-android-arm64@0.11.7':
     optional: true
 
@@ -3796,14 +3841,14 @@ snapshots:
 
   '@cloudflare/workers-types@5.20261216.1': {}
 
-  '@cloudflare/workers-utils@0.67.0(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)))':
+  '@cloudflare/workers-utils@0.67.0(vitest@5.1.2)':
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       chalk: 5.3.0
       dotenv: 16.3.1
       undici: 8.13.1
     optionalDependencies:
-      vitest: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))
 
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
@@ -4535,6 +4580,24 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
+  '@vitest/coverage-v8@5.1.2(vitest@5.1.2)':
+    dependencies:
+      '@bcoe/v8-coverage': 1.0.2
+      '@vitest/istanbul-lib-coverage': 2.2.0
+      '@vitest/istanbul-lib-report': 2.2.0
+      ast-v8-to-istanbul: 1.1.1
+      magicast: 0.5.5
+      obug: 3.0.0
+      std-env: 4.3.0
+      tinyrainbow: 3.2.1
+      vitest: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))
+
+  '@vitest/istanbul-lib-coverage@2.2.0': {}
+
+  '@vitest/istanbul-lib-report@2.2.0':
+    dependencies:
+      '@vitest/istanbul-lib-coverage': 2.2.0
+
   '@vitest/mocker@5.1.2(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
@@ -4661,6 +4724,12 @@ snapshots:
   aria-query@5.3.2: {}
 
   assertion-error@2.0.1: {}
+
+  ast-v8-to-istanbul@1.1.1:
+    dependencies:
+      '@jridgewell/trace-mapping': 0.3.31
+      estree-walker: 3.0.3
+      js-tokens: 10.0.3
 
   astro-eslint-parser@3.2.0(supports-color@10.2.2):
     dependencies:
@@ -5396,6 +5465,8 @@ snapshots:
 
   js-library-detector@6.7.0: {}
 
+  js-tokens@10.0.3: {}
+
   json-schema-traverse@0.4.1: {}
 
   json-schema-traverse@1.0.0: {}
@@ -6045,6 +6116,8 @@ snapshots:
 
   tinyps@0.5.2: {}
 
+  tinyrainbow@3.2.1: {}
+
   tldts-core@7.6.9: {}
 
   tldts-icann@7.6.9:
@@ -6196,7 +6269,7 @@ snapshots:
     optionalDependencies:
       vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)
 
-  vitest@5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)):
+  vitest@5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/mocker': 5.1.2(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))
@@ -6214,6 +6287,7 @@ snapshots:
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 26.6.12
+      '@vitest/coverage-v8': 5.1.2(vitest@5.1.2)
     transitivePeerDependencies:
       - msw
 
@@ -6354,12 +6428,12 @@ snapshots:
       '@cloudflare/workerd-linux-arm64': 1.20261216.1
       '@cloudflare/workerd-windows-64': 1.20261216.1
 
-  wrangler@4.176.0(@types/node@26.6.12)(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1))):
+  wrangler@4.176.0(@types/node@26.6.12)(vitest@5.1.2):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.5.1
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.24)(workerd@1.20261216.1)
       '@cloudflare/workers-types': 5.20261216.1
-      '@cloudflare/workers-utils': 0.67.0(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(yaml@2.9.1)))
+      '@cloudflare/workers-utils': 0.67.0(vitest@5.1.2)
       '@cspotcode/source-map-support': 0.8.1
       '@types/yargs': 17.0.24
       cloudflare: 5.2.0

@@ -1,0 +1,118 @@
+/**
+ * The play page's shell: loads the game's chunk, mounts it with a GameContext, and wires the
+ * top bar, the pause menu and the page lifecycle (docs/technical-architecture.md §4).
+ * The markup is in pages/games/[category]/[slug]/play.astro and layouts/PlayLayout.astro.
+ */
+import {
+  bindPageLifecycle,
+  browserStore,
+  createGameStorage,
+  createPauseController,
+  createSettings,
+  recordPlayed,
+  recordResult,
+  type GameContext,
+  type GameHandle,
+  type PauseState,
+} from '@tanpk-games/platform';
+import { loaderFor } from '../lib/loaders.ts';
+
+const STORAGE_NOTICE = "Progress can't be saved in this browser.";
+const AWAY_REASON = 'The game paused while you were away.';
+
+function find<T extends Element>(selector: string): T {
+  const element = document.querySelector<T>(selector);
+  if (!element) throw new Error(`The play page has no ${selector}`);
+  return element;
+}
+
+export function startPlayPage(): void {
+  const root = find<HTMLElement>('[data-play]');
+  const id = root.dataset.gameId ?? '';
+  const version = Number(root.dataset.storageVersion);
+  const detailUrl = root.dataset.detailUrl ?? '/';
+
+  const titleCard = find<HTMLElement>('[data-title-card]');
+  const errorCard = find<HTMLElement>('[data-load-error]');
+  const stage = find<HTMLElement>('[data-stage]');
+  const pauseButton = find<HTMLButtonElement>('[data-pause]');
+  const menu = find<HTMLDialogElement>('[data-pause-menu]');
+  const reason = find<HTMLElement>('[data-pause-reason]');
+  const notice = find<HTMLElement>('[data-storage-notice]');
+
+  // One notice, the first time a read or write fails; the game keeps its data in memory.
+  const store = browserStore(() => {
+    notice.textContent = STORAGE_NOTICE;
+  });
+  const settings = createSettings(store, {
+    prefersReducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+  });
+
+  const soundToggles = document.querySelectorAll<HTMLButtonElement>('[data-sound-toggle]');
+  const showSound = () => {
+    const pressed = String(settings.get().sound);
+    for (const toggle of soundToggles) toggle.setAttribute('aria-pressed', pressed);
+  };
+  for (const toggle of soundToggles) {
+    toggle.addEventListener('click', () => settings.set({ sound: !settings.get().sound }));
+  }
+  settings.subscribe(showSound);
+  showSound();
+
+  // A failed chunk can't be imported again in the same page, so retrying reloads it.
+  find('[data-retry]').addEventListener('click', () => location.reload());
+
+  const wirePause = (game: GameHandle) => {
+    const controller = createPauseController(game);
+    const openMenu = (state: PauseState) => {
+      reason.textContent = state.reason === 'player' ? '' : AWAY_REASON;
+      if (!menu.open) menu.showModal();
+    };
+    controller.subscribe((state) => {
+      // Leaving: the game has saved. Don't show the menu as the page goes; pageshow shows it
+      // if the page comes back from the back-forward cache.
+      if (state.paused && state.reason !== 'leaving') openMenu(state);
+      if (!state.paused && menu.open) menu.close();
+    });
+    // Resume, Escape and the form all close the dialog: closing it resumes the game.
+    menu.addEventListener('close', () => {
+      if (controller.state.paused) controller.resume();
+    });
+    addEventListener('pageshow', (event) => {
+      if (event.persisted && controller.state.paused) openMenu(controller.state);
+    });
+    pauseButton.addEventListener('click', () => controller.pause('player'));
+    pauseButton.disabled = false;
+    bindPageLifecycle(controller, { document, window });
+    if (document.visibilityState === 'hidden') controller.pause('hidden');
+  };
+
+  const fail = (error: unknown) => {
+    console.error('The game failed to load.', error);
+    stage.replaceChildren();
+    titleCard.hidden = true;
+    errorCard.hidden = false;
+    find<HTMLElement>('#error-title').focus();
+  };
+
+  const load = async () => {
+    const loader = loaderFor(id);
+    if (!loader) throw new Error(`No loader for game "${id}"`);
+    const game = await loader();
+    const context: GameContext = {
+      storage: createGameStorage({ id, version, migrate: game.migrate, store }),
+      getSettings: () => settings.get(),
+      onSettingsChange: (listener) => settings.subscribe(listener),
+      exit: () => location.assign(detailUrl),
+      report: (result) => {
+        recordResult(store, id, result);
+      },
+    };
+    const handle = await game.mount(stage, context);
+    recordPlayed(store, id);
+    titleCard.hidden = true;
+    wirePause(handle);
+  };
+
+  load().catch(fail);
+}

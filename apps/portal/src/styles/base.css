@@ -72,10 +72,15 @@ a:hover {
   mix-blend-mode: multiply;
 }
 
-/* Category ink and tint, set by data-ink. Inline styles are blocked by the CSP. */
+/* Category ink and tint, set by data-ink. Inline styles are blocked by the CSP.
+   --cat-on-ink is the text colour on an ink fill: navy, except white on blue (4.7:1). */
+[data-ink] {
+  --cat-on-ink: var(--ink);
+}
 [data-ink='blue'] {
   --cat-ink: var(--blue);
   --cat-tint: var(--tint-blue);
+  --cat-on-ink: var(--white);
 }
 [data-ink='pink'] {
   --cat-ink: var(--pink);

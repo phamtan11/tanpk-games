@@ -1,0 +1,33 @@
+---
+/**
+ * The sound switch, in the play page's top bar and pause menu. A toggle button: its name stays
+ * "Sound" and aria-pressed says whether it's on. scripts/play-page.ts keeps every copy in step
+ * with the player's settings.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={['control', 'sound', className]}
+  aria-pressed="true"
+  data-sound-toggle
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M4 9h4l5-4v14l-5-4H4z" />
+    <path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+    <path class="off" d="m16 9 6 6M22 9l-6 6" />
+  </svg>
+  <span class="label">Sound</span>
+</button>
+
+<style>
+  .sound[aria-pressed='true'] .off,
+  .sound[aria-pressed='false'] .on {
+    display: none;
+  }
+</style>

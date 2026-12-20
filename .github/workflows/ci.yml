@@ -33,6 +33,10 @@ jobs:
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm build
+      # The same site plus the fixture game, in apps/portal/dist-e2e, for the play shell's e2e
+      # tests. Never uploaded or deployed: only apps/portal/dist is.
+      - run: pnpm build:e2e
+      # Also checks that dist has no fixture game and that no page loads game code up front.
       - run: pnpm budgets
       - run: pnpm e2e
       - run: pnpm lighthouse

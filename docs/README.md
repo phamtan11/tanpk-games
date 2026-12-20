@@ -17,6 +17,7 @@ Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) done 2026-
 | 2026-12-20 | M2 part 1 merged (PR #3) and live. Decided: the code is **MIT licensed**. The `frontend-design` and `playwright` plugins are **not installed**: Playwright is already a dev dependency, and the design rules live in visual-design-system.md. The placeholder copy for the three later games stays until each one is designed. Content drafting (question 8) starts now, for review. |
 | 2026-12-20 | M2 part 2 decisions. Page transitions use the browser's own view transitions, not Astro's router, which doesn't work with the CSP. Social images are rendered after the build in Playwright's Chromium, so the build needs Chromium. CI now checks the page JavaScript budget and Lighthouse (median of three runs). The Latin fonts are preloaded to stop layout shift. |
 | 2026-12-20 | **M2 done.** PRs #3 and #6 merged and deployed to https://play.tanpk.id.vn. All M2 acceptance criteria met; see implementation-roadmap.md. |
+| 2026-12-20 | M3 decisions (technical-architecture.md §4). Games get settings through `getSettings()` and `onSettingsChange()`, not a store. Game code loads through `lib/loaders.ts`, apart from the registry. The play shell is tested with a fixture game that only a second build (`pnpm build:e2e`, `dist-e2e`) contains; the production build is checked not to. Try again reloads the page. Buttons on blue use white text. |
 
 ## What's here
 

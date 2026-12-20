@@ -1,0 +1,17 @@
+{
+  "name": "@tanpk-games/fixture-game",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A test game for the e2e build: uses every part of the platform contract. Never deployed.",
+  "type": "module",
+  "exports": {
+    "./manifest": "./src/manifest.ts",
+    "./game": "./src/game.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@tanpk-games/platform": "workspace:*"
+  }
+}

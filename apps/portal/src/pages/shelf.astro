@@ -1,6 +1,19 @@
 ---
+/**
+ * Your shelf: progress saved in this browser (tanpk-play:shelf). The page renders a hidden line
+ * for every game; its script fills in and shows the ones the player has opened.
+ */
+import { getCategory } from '../categories.ts';
 import Button from '../components/Button.astro';
+import Shape from '../components/Shape.astro';
 import PortalLayout from '../layouts/PortalLayout.astro';
+import { detailUrl, playUrl } from '../lib/games.ts';
+import { routedGames } from '../registry.ts';
+
+const games = routedGames.map(({ manifest }) => ({
+  game: manifest,
+  category: getCategory(manifest.category),
+}));
 ---
 
 <PortalLayout
@@ -9,7 +22,8 @@ import PortalLayout from '../layouts/PortalLayout.astro';
 >
   <section class="container shelf">
     <h1 class="page-title">Your shelf</h1>
-    <div class="empty">
+
+    <div class="empty" data-shelf-empty>
       <p class="lead">Nothing here yet.</p>
       <p>
         When you play a game, your progress, best scores and what to continue show up here. They're
@@ -17,8 +31,97 @@ import PortalLayout from '../layouts/PortalLayout.astro';
       </p>
       <Button href="/games/">Browse all games</Button>
     </div>
+
+    <p class="note" data-shelf-note hidden>
+      Saved in this browser, on this device, and nowhere else.
+    </p>
+    <ol class="entries" data-shelf-list hidden>
+      {games.map(({ game, category }) => (
+        <li class="entry" data-shelf-game={game.id} data-ink={category.ink} hidden>
+          <Shape kind={category.shape} class="entry-shape" />
+          <div class="entry-main">
+            <h2 class="entry-title" id={`shelf-${game.id}`}>
+              <a href={detailUrl(game)}>{game.title}</a>
+            </h2>
+            <dl class="stats">
+              <div>
+                <dt>Last played</dt>
+                <dd data-field="lastPlayed" />
+              </div>
+              <div>
+                <dt>Finished</dt>
+                <dd data-field="completions" />
+              </div>
+              <div data-row="best" hidden>
+                <dt>Best</dt>
+                <dd data-field="best" />
+              </div>
+              <div data-row="lastResult" hidden>
+                <dt>Last result</dt>
+                <dd data-field="lastResult" />
+              </div>
+            </dl>
+          </div>
+          {game.status === 'playable' && (
+            <Button
+              href={playUrl(game)}
+              variant="ink"
+              class="entry-action"
+              aria-describedby={`shelf-${game.id}`}
+              data-field="action"
+            >
+              Continue
+            </Button>
+          )}
+        </li>
+      ))}
+    </ol>
   </section>
 </PortalLayout>
+
+<script>
+  import { browserStore, readShelf } from '@tanpk-games/platform';
+  import {
+    actionLabel,
+    bestLabel,
+    completionsLabel,
+    lastPlayedLabel,
+    shelfRows,
+  } from '../lib/shelf-view.ts';
+
+  const list = document.querySelector<HTMLElement>('[data-shelf-list]');
+  const items = new Map(
+    [...document.querySelectorAll<HTMLElement>('[data-shelf-game]')].map((item) => [
+      item.dataset.shelfGame ?? '',
+      item,
+    ]),
+  );
+  const rows = shelfRows(readShelf(browserStore()), [...items.keys()]);
+
+  for (const [id, entry] of rows) {
+    const item = items.get(id);
+    if (!item || !list) continue;
+    const field = (name: string, text: string | undefined) => {
+      const target = item.querySelector(`[data-field="${name}"]`);
+      if (target && text !== undefined) target.textContent = text;
+      const row = item.querySelector<HTMLElement>(`[data-row="${name}"]`);
+      if (row) row.hidden = text === undefined;
+    };
+    field('lastPlayed', lastPlayedLabel(entry.lastPlayed));
+    field('completions', completionsLabel(entry.completions));
+    field('best', entry.best === undefined ? undefined : bestLabel(entry.best));
+    field('lastResult', entry.lastResult);
+    field('action', actionLabel(entry));
+    item.hidden = false;
+    list.append(item);
+  }
+
+  if (rows.length > 0 && list) {
+    list.hidden = false;
+    document.querySelector<HTMLElement>('[data-shelf-note]')?.removeAttribute('hidden');
+    document.querySelector<HTMLElement>('[data-shelf-empty]')?.setAttribute('hidden', '');
+  }
+</script>
 
 <style>
   .shelf {
@@ -36,5 +139,73 @@ import PortalLayout from '../layouts/PortalLayout.astro';
     padding: 28px;
     border: 2px dashed var(--ink);
     color: var(--ink-2);
+  }
+  .note {
+    color: var(--ink-2);
+  }
+  .entries {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 880px;
+  }
+  .entry {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 16px 20px;
+    align-items: start;
+    padding: 20px;
+    border: var(--border);
+    background: var(--card);
+  }
+  .entry :global(.entry-shape) {
+    width: 32px;
+    height: 32px;
+  }
+  .entry-main {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .entry-title {
+    font-size: var(--step-2);
+    font-stretch: 112%;
+  }
+  .entry-title a {
+    text-decoration: none;
+  }
+  .entry-title a:hover {
+    text-decoration: underline;
+  }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin: 0;
+  }
+  .stats dt {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  .stats dd {
+    margin: 0;
+    font-weight: 700;
+  }
+  .entry :global(.entry-action) {
+    grid-column: 2;
+    justify-self: start;
+  }
+  @media (min-width: 700px) {
+    .entry {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+    }
+    .entry :global(.entry-action) {
+      grid-column: 3;
+    }
   }
 </style>

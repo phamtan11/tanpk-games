@@ -113,7 +113,7 @@ Every typeface below supports Vietnamese, which I checked against Google Fonts m
 | Playtime | Clock icon and "5 min" or "15 min a week" | Gives the unit when it isn't a single sitting |
 | Status tag | Bordered label: "New", "Featured", "In the workshop" | "In the workshop" means visible but not playable, which signals an active studio |
 | Category tile | Large cropped shape in the category ink, game count, name, promise | Links to the category page |
-| Buttons | Primary: yellow with ink border and offset shadow. Game play button: category ink. Secondary: outline. | At least 44px tall. Labels say what happens ("Play Vocabulary Challenge"). |
+| Buttons | Primary: yellow with ink border and offset shadow. Game play button: category ink, with navy text, or white on blue (`--cat-on-ink`). Secondary: outline. | At least 44px tall. Labels say what happens ("Play Vocabulary Challenge"). |
 | Focus | 3px blue outline, 3px offset | On every interactive element |
 | Game shell top bar | Back to TANPK Play (left), game title or progress (centre), pause and sound (right) | The only chrome every game shares |
 

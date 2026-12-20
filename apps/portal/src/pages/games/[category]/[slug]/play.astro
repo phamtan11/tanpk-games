@@ -1,0 +1,179 @@
+---
+/**
+ * A game's play page, for playable games only. The title card is static HTML, so the page
+ * paints at once; scripts/play-page.ts then loads the game's chunk and mounts it on the stage.
+ */
+import type { GameManifest } from '@tanpk-games/platform';
+import { getCategory } from '../../../../categories.ts';
+import BoxArt from '../../../../components/BoxArt.astro';
+import Button from '../../../../components/Button.astro';
+import SoundToggle from '../../../../components/SoundToggle.astro';
+import PlayLayout from '../../../../layouts/PlayLayout.astro';
+import { detailUrl } from '../../../../lib/games.ts';
+import { routedGames } from '../../../../registry.ts';
+
+export function getStaticPaths() {
+  return routedGames
+    .filter(({ manifest }) => manifest.status === 'playable')
+    .map(({ manifest }) => ({
+      params: { category: manifest.category, slug: manifest.slug },
+      props: { game: manifest },
+    }));
+}
+
+interface Props {
+  game: GameManifest;
+}
+
+const { game } = Astro.props;
+const category = getCategory(game.category);
+const back = detailUrl(game);
+---
+
+<PlayLayout game={game}>
+  <div
+    class="play"
+    data-play
+    data-game-id={game.id}
+    data-storage-version={game.storageVersion}
+    data-detail-url={back}
+  >
+    <section class="card title-card" data-title-card>
+      <BoxArt art={game.art} ink={category.ink} />
+      <div class="card-body">
+        <p class="card-title">{game.title}</p>
+        <p class="pitch">{game.pitch}</p>
+        <p class="loading">Loading the game…</p>
+      </div>
+    </section>
+
+    <section class="card error" aria-labelledby="error-title" data-load-error hidden>
+      <h2 id="error-title" tabindex="-1">
+        This game failed to load.
+      </h2>
+      <p>Check your connection, then try again. Your saved progress is safe.</p>
+      <div class="actions">
+        <Button data-retry>Try again</Button>
+        <Button href={back} variant="secondary">
+          Back to {game.title}
+        </Button>
+      </div>
+    </section>
+
+    <div class="stage" data-stage></div>
+
+    <dialog class="pause-menu" aria-labelledby="pause-title" data-pause-menu>
+      <h2 id="pause-title">Paused</h2>
+      <p class="pause-reason" data-pause-reason></p>
+      <form method="dialog">
+        <Button type="submit" size="large" autofocus>
+          Resume
+        </Button>
+      </form>
+      <div class="pause-more">
+        <SoundToggle />
+        <a href={back}>Leave the game</a>
+      </div>
+    </dialog>
+  </div>
+</PlayLayout>
+
+<script>
+  import { startPlayPage } from '../../../../scripts/play-page.ts';
+
+  startPlayPage();
+</script>
+
+<style>
+  .play {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .card {
+    width: min(560px, 100% - 2 * var(--margin));
+    margin: clamp(24px, 6vh, 64px) auto;
+    border: var(--border);
+    background: var(--card);
+  }
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px 24px 24px;
+  }
+  .card-title {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    font-stretch: 118%;
+    font-weight: 850;
+    line-height: 1.05;
+  }
+  .pitch {
+    color: var(--ink-2);
+  }
+  .loading {
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  .error {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 28px 24px;
+  }
+  .error h2 {
+    font-size: var(--step-2);
+  }
+  .error h2:focus {
+    outline: none;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 6px;
+  }
+  .stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .stage:empty {
+    display: none;
+  }
+
+  .pause-menu {
+    width: min(400px, 100% - 2 * var(--margin));
+    padding: 28px 24px 24px;
+    border: var(--border);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .pause-menu[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .pause-menu::backdrop {
+    background: rgb(28 33 64 / 0.55);
+  }
+  .pause-menu h2 {
+    font-size: var(--step-3);
+    font-stretch: 118%;
+  }
+  .pause-reason:empty {
+    display: none;
+  }
+  .pause-menu form :global(.button) {
+    width: 100%;
+  }
+  .pause-more {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 4px;
+    font-weight: 600;
+  }
+</style>
