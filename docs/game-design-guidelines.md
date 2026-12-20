@@ -95,7 +95,7 @@ stateDiagram-v2
 - Streak loss shaming, "lives" that block play, or countdowns to make you return
 - Fake currency, loot boxes or ads
 - Notifications or email
-- Tracking that leaves the device
+- Tracking that leaves the device. Games send nothing. The portal's anonymous page-visit counts (Cloudflare Web Analytics) are the only measurement.
 - Rewards for time spent rather than skill shown
 
 ## 7. Learning design
