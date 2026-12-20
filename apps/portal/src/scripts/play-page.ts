@@ -103,6 +103,9 @@ export function startPlayPage(): void {
       storage: createGameStorage({ id, version, migrate: game.migrate, store }),
       getSettings: () => settings.get(),
       onSettingsChange: (listener) => settings.subscribe(listener),
+      updateSettings: (changes) => {
+        settings.set(changes);
+      },
       exit: () => location.assign(detailUrl),
       report: (result) => {
         recordResult(store, id, result);

@@ -131,24 +131,24 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 - **Scope:** as in [first-games-concept.md](first-games-concept.md): 3 packs, 90 words, 3 question types, Leitner scheduling, Relaxed and Sprint modes, streaks, stars, Vietnamese gloss on or off.
 
 **Progress:** in two PRs.
-- **Part 1 (in review):** the rules as pure, unit-tested logic (`src/logic`), and the Code review and Incidents packs drafted next to Meetings: 90 words, all `status: 'draft'`.
-- **Part 2:** the Svelte UI, sound, keyboard and screen reader support, and the play page.
-- The game stays in the workshop until a fluent speaker has reviewed the three packs (open question 11 in docs/README.md).
+- **Part 1 (done, PR #10, merge commit `3414f0e`):** the rules as pure, unit-tested logic (`src/logic`), and the Code review and Incidents packs drafted next to Meetings: 90 words, all `status: 'draft'`.
+- **Part 2 (in review):** the Svelte UI (`src/ui`), sound, keyboard and screen reader support, and the play page. Pull request previews are workshop builds, where the game can be played; production still shows it in the workshop (technical-architecture.md §4).
+- The game stays in the workshop until a fluent speaker has reviewed the three packs (open question 11 in docs/README.md), and until the playtest and screen reader checks below are done.
 
 | Task | Depends on |
 |---|---|
 | Pure logic: round builder, choosing wrong options (staircase), scoring, Leitner scheduler, pack progress *(part 1: done, with saved data and the review deck)* | M3 |
 | Content: 3 packs written, glosses reviewed, validated by a schema test (every gap is valid, exactly one option fits, no duplicate sentences) *(part 1: written and checked by Vitest tests, not zod: one id, definition and sentence per word across packs, base forms for gap questions. A reviewer still checks that exactly one option fits.)* | Content writing |
-| UI (Svelte): title card, question card, answer tiles, feedback panel, round summary, pack picker, review deck | Design canvas |
-| Sound: correct, wrong, streak and round-end sounds (short, Opus/AAC, under 30 KB each), muted until the player taps Start | |
-| Keyboard keys 1–4, `aria-live` announcements, no-timer mode | |
+| UI (Svelte): title card, question card, answer tiles, feedback panel, round summary, pack picker, review deck *(part 2: done, with How to play and a Vietnamese meanings switch on the title card)* | Design canvas |
+| Sound: correct, wrong, streak and round-end sounds (short, Opus/AAC, under 30 KB each), muted until the player taps Start *(part 2: made with Web Audio instead of files, a few notes each, so there's nothing to download)* | |
+| Keyboard keys 1–4, `aria-live` announcements, no-timer mode *(part 2: done. Each screen and step starts on a heading that takes focus; Enter goes to the next word; Relaxed has no timer)* | |
 
 **Acceptance criteria:**
 - [ ] A new player completes a round on a phone in under 6 minutes, without instructions.
-- [ ] A missed word comes back later in the same round, and its due date follows the Leitner rule (unit tested with a fake clock).
-- [ ] The score is fully explained on the "How to play" screen, and unit tests match that explanation.
-- [ ] Progress survives a reload and closing the browser. Clearing storage resets cleanly.
-- [ ] The game chunk is under 120 KB gzipped.
+- [x] A missed word comes back later in the same round, and its due date follows the Leitner rule (unit tested with a fake clock). *Also checked in e2e/vocabulary.spec.ts.*
+- [x] The score is fully explained on the "How to play" screen, and unit tests match that explanation. *The screen shows `SCORING_RULES`, which test/scoring.test.ts checks.*
+- [x] Progress survives a reload and closing the browser. Clearing storage resets cleanly. *The game saves after every step; an e2e test reloads mid-round. Missing or invalid data starts a fresh save.*
+- [x] The game chunk is under 120 KB gzipped. *44.8 KB with Svelte and all 90 words; `pnpm budgets` now checks every game chunk.*
 - [ ] A round can be played entirely with a screen reader (VoiceOver on iOS and NVDA spot checks).
 
 ## M5: Engineering Manager Simulator MVP (L)

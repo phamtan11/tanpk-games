@@ -5,12 +5,19 @@
   "description": "Vocabulary Challenge: ten work-English words a round, with spaced repetition.",
   "type": "module",
   "exports": {
-    "./manifest": "./src/manifest.ts"
+    "./manifest": "./src/manifest.ts",
+    "./game": "./src/game.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
   },
   "dependencies": {
-    "@tanpk-games/platform": "workspace:*"
+    "@fontsource/rowdies": "^5.3.1",
+    "@tanpk-games/platform": "workspace:*",
+    "svelte": "^5.61.1"
+  },
+  "devDependencies": {
+    "svelte-check": "^4.8.1",
+    "typescript": "6.0.3"
   }
 }

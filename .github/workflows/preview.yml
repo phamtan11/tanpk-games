@@ -36,7 +36,11 @@ jobs:
       # The build renders the social images in Chromium.
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
+      # A workshop build: tryout games in the workshop get a play page, so they can be
+      # played before release (apps/portal/src/registry.ts). Production builds never do.
       - run: pnpm build
+        env:
+          TANPK_WORKSHOP: '1'
       - name: Upload preview
         id: preview
         # With --json, wrangler writes its errors to stdout as JSON, so print the output on failure.

@@ -3,7 +3,7 @@ import type { GameManifest } from '@tanpk-games/platform';
 import teaser from '@tanpk-games/em-simulator/teaser';
 import { categories } from '../src/categories.ts';
 import { loaderFor } from '../src/lib/loaders.ts';
-import { registry, routedGames } from '../src/registry.ts';
+import { hasPlayPage, registry, routedGames } from '../src/registry.ts';
 
 const manifests = registry.map((entry) => entry.manifest);
 
@@ -28,10 +28,23 @@ describe('registry', () => {
     expect(manifests.filter((m) => m.featured).length).toBeLessThanOrEqual(1);
   });
 
-  it('only lists a game as playable when its play page can load it', () => {
-    for (const { manifest } of registry) {
-      if (manifest.status === 'playable') expect(loaderFor(manifest.id)).toBeTypeOf('function');
+  it('only gives a game a play page when the page can load it, in any build', () => {
+    for (const entry of registry) {
+      if (hasPlayPage(entry, true)) expect(loaderFor(entry.manifest.id)).toBeTypeOf('function');
     }
+  });
+
+  it('gives workshop games a play page in workshop builds only, when marked tryout', () => {
+    const workshop = registry.filter((entry) => entry.manifest.status === 'workshop');
+    expect(workshop.some((entry) => entry.tryout)).toBe(true);
+    for (const entry of workshop) {
+      expect(hasPlayPage(entry, false)).toBe(false);
+      expect(hasPlayPage(entry, true)).toBe(entry.tryout === true);
+    }
+    // Unit tests see the production build.
+    expect(registry.filter((entry) => hasPlayPage(entry))).toEqual(
+      registry.filter((entry) => entry.manifest.status === 'playable'),
+    );
   });
 
   it('gives pages to the listed games only, outside the e2e build', () => {

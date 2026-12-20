@@ -8,11 +8,12 @@ import Button from '../components/Button.astro';
 import Shape from '../components/Shape.astro';
 import PortalLayout from '../layouts/PortalLayout.astro';
 import { detailUrl, playUrl } from '../lib/games.ts';
-import { routedGames } from '../registry.ts';
+import { hasPlayPage, routedGames } from '../registry.ts';
 
-const games = routedGames.map(({ manifest }) => ({
-  game: manifest,
-  category: getCategory(manifest.category),
+const games = routedGames.map((entry) => ({
+  game: entry.manifest,
+  category: getCategory(entry.manifest.category),
+  playPage: hasPlayPage(entry),
 }));
 ---
 
@@ -36,7 +37,7 @@ const games = routedGames.map(({ manifest }) => ({
       Saved in this browser, on this device, and nowhere else.
     </p>
     <ol class="entries" data-shelf-list hidden>
-      {games.map(({ game, category }) => (
+      {games.map(({ game, category, playPage }) => (
         <li class="entry" data-shelf-game={game.id} data-ink={category.ink} hidden>
           <Shape kind={category.shape} class="entry-shape" />
           <div class="entry-main">
@@ -62,7 +63,7 @@ const games = routedGames.map(({ manifest }) => ({
               </div>
             </dl>
           </div>
-          {game.status === 'playable' && (
+          {playPage && (
             <Button
               href={playUrl(game)}
               variant="ink"

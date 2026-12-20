@@ -181,7 +181,7 @@ The MVP uses 3 weeks so content quality comes first. Eighteen excellent scenes b
 - **After every answer:**
   - the sentence completed
   - the meaning in plain English
-  - the Vietnamese gloss (on by default, can be turned off)
+  - the Vietnamese gloss (on by default; a switch on the title card turns it off, and with it the hint. It's a player setting, so it applies to every game)
   - a common pairing
   - "Next word"
 - **End of round:**
@@ -204,7 +204,7 @@ The MVP uses 3 weeks so content quality comes first. Eighteen excellent scenes b
   - Level 0: other words from the pack, of another part of speech, so they can't fit the gap. Idioms like "on track" are never used here, because they fit many gaps; phrasal verbs count as verbs.
   - Level 1: one of the word's reviewed confusables among them. Level 2: all three.
   - Meaning questions use other words' definitions: another part of speech at level 0, the same from level 1.
-- **Modes:** *Relaxed* (no timer) and *Sprint* (a 12-second timer per word with a speed bonus).
+- **Modes:** *Relaxed* (no timer) and *Sprint* (a 12-second timer per word with a speed bonus). Missed words that come back for practice aren't timed: there are no points to race for.
 
 ### Scoring
 
