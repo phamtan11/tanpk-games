@@ -40,6 +40,7 @@ export interface GameManifest {
 
 export interface PlayerSettings {
   sound: boolean;
+  /** Follows the system setting until the player changes it. */
   reducedMotion: boolean;
   hintLanguage: 'vi' | 'none';
 }
@@ -52,15 +53,25 @@ export interface GameResult {
   summary: string;
 }
 
-export interface GameStorage {
-  load<T>(): T | undefined;
-  save<T>(data: T): void;
+/** A game's saved data, namespaced to its id and versioned with `storageVersion`. */
+export interface GameStorage<T = unknown> {
+  /** The saved data, migrated to the current version, or undefined if there is none. */
+  load(): T | undefined;
+  /** Never throws. If the browser can't store it, the data is kept for this visit only. */
+  save(data: T): void;
   clear(): void;
 }
 
-export interface GameContext {
-  storage: GameStorage;
+/**
+ * Upgrades saved data from an older `storageVersion`. Return the data in the current shape.
+ * Throw if it can't be upgraded: the old data is then backed up and the game starts fresh.
+ */
+export type Migrate = (fromVersion: number, data: unknown) => unknown;
+
+export interface GameContext<T = unknown> {
+  storage: GameStorage<T>;
   getSettings(): PlayerSettings;
+  /** Calls the listener after every change. Returns a function that stops listening. */
   onSettingsChange(listener: (settings: PlayerSettings) => void): () => void;
   /** Leave the game and return to its detail page. */
   exit(): void;
@@ -69,9 +80,32 @@ export interface GameContext {
 }
 
 export interface GameHandle {
+  /**
+   * Stop timers and sound, and save. The shell calls it when the player pauses, when the tab
+   * is hidden, and when the page is being left, so this is where a game saves its state.
+   */
   pause(): void;
   resume(): void;
+  /** Remove listeners and DOM. The game won't be used again. */
   destroy(): void;
 }
 
 export type MountGame = (el: HTMLElement, ctx: GameContext) => GameHandle | Promise<GameHandle>;
+
+/** What a game's `game.ts` exports. The play page loads it on demand. */
+export interface GameModule {
+  mount: MountGame;
+  /** Needed once `storageVersion` is above 1. */
+  migrate?: Migrate;
+}
+
+/** One game's line on the player's shelf. */
+export interface ShelfEntry {
+  /** ISO date and time of the last session. */
+  lastPlayed: string;
+  /** How many times the player finished a round, a week or a grid. */
+  completions: number;
+  best?: number;
+  /** The summary of the last reported result. */
+  lastResult?: string;
+}

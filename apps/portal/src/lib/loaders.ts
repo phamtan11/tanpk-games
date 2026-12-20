@@ -1,0 +1,23 @@
+/**
+ * How the play page loads each game's code, by manifest id. Each loader is a dynamic import,
+ * so Vite puts every game in its own chunk (game.<hash>.js) and only its play page fetches it.
+ * Every playable game needs a loader: apps/portal/test/registry.test.ts checks.
+ *
+ * This file is imported by the play page's script, so it must not import manifests (their art
+ * would end up in the browser bundle).
+ */
+import type { GameModule } from '@tanpk-games/platform';
+
+export type GameLoader = () => Promise<GameModule>;
+
+const loaders = new Map<string, GameLoader>([
+  // ['vocabulary-challenge', () => import('@tanpk-games/vocabulary-challenge/game')],
+]);
+
+if (__TANPK_E2E__) {
+  loaders.set('fixture-game', () => import('@tanpk-games/fixture-game/game'));
+}
+
+export function loaderFor(id: string): GameLoader | undefined {
+  return loaders.get(id);
+}

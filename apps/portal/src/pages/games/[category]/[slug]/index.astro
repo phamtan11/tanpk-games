@@ -7,10 +7,10 @@ import GameBox from '../../../../components/GameBox.astro';
 import MetaRow from '../../../../components/MetaRow.astro';
 import PortalLayout from '../../../../layouts/PortalLayout.astro';
 import { categoryUrl, gamesIn, playUrl, statusTag } from '../../../../lib/games.ts';
-import { registry } from '../../../../registry.ts';
+import { routedGames } from '../../../../registry.ts';
 
 export function getStaticPaths() {
-  return registry.map(({ manifest }) => ({
+  return routedGames.map(({ manifest }) => ({
     params: { category: manifest.category, slug: manifest.slug },
     props: { game: manifest },
   }));

@@ -3,11 +3,18 @@ import { defineConfig } from 'astro/config';
 import svelte from '@astrojs/svelte';
 import socialImages from './integrations/social-images.mjs';
 
+// The e2e build (`pnpm build:e2e`, TANPK_E2E=1) adds a test fixture game and is written to
+// dist-e2e, which is never deployed. In the production build __TANPK_E2E__ is false, so the
+// bundler drops the fixture: `pnpm budgets` checks that dist doesn't mention it.
+const e2e = process.env.TANPK_E2E === '1';
+
 export default defineConfig({
   site: 'https://play.tanpk.id.vn',
   // Matches Cloudflare's "auto-trailing-slash" html_handling in wrangler.jsonc.
   trailingSlash: 'always',
   build: { format: 'directory' },
+  outDir: e2e ? './dist-e2e' : './dist',
+  vite: { define: { __TANPK_E2E__: JSON.stringify(e2e) } },
   // socialImages renders /social/<id>.png after the build, with Playwright's Chromium.
   integrations: [svelte(), socialImages()],
   // Astro adds a CSP <meta> with hashes for its own scripts and styles.

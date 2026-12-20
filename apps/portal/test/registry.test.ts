@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { GameManifest } from '@tanpk-games/platform';
 import teaser from '@tanpk-games/em-simulator/teaser';
 import { categories } from '../src/categories.ts';
-import { registry } from '../src/registry.ts';
+import { loaderFor } from '../src/lib/loaders.ts';
+import { registry, routedGames } from '../src/registry.ts';
 
 const manifests = registry.map((entry) => entry.manifest);
 
@@ -27,10 +28,15 @@ describe('registry', () => {
     expect(manifests.filter((m) => m.featured).length).toBeLessThanOrEqual(1);
   });
 
-  it('only lists a game as playable when it can be loaded', () => {
-    for (const entry of registry) {
-      if (entry.manifest.status === 'playable') expect(entry.load).toBeTypeOf('function');
+  it('only lists a game as playable when its play page can load it', () => {
+    for (const { manifest } of registry) {
+      if (manifest.status === 'playable') expect(loaderFor(manifest.id)).toBeTypeOf('function');
     }
+  });
+
+  it('gives pages to the listed games only, outside the e2e build', () => {
+    expect(routedGames).toEqual(registry);
+    expect(loaderFor('fixture-game')).toBeUndefined();
   });
 });
 

@@ -20,13 +20,14 @@ pnpm dev               # http://localhost:4321
 | ----------------- | ------------------------------------------------------------------------------------------------------ |
 | `pnpm dev`        | Portal dev server                                                                                      |
 | `pnpm build`      | Static build to `apps/portal/dist`, then the social images (needs Playwright's Chromium)               |
+| `pnpm build:e2e`  | The same site plus the test fixture game, to `apps/portal/dist-e2e`. Never deployed.                   |
 | `pnpm preview`    | Serve the build locally                                                                                |
 | `pnpm lint`       | ESLint and Prettier check                                                                              |
 | `pnpm format`     | Prettier, writing changes                                                                              |
 | `pnpm typecheck`  | `astro check` and `tsc` in every package                                                               |
-| `pnpm test`       | Unit tests (Vitest)                                                                                    |
-| `pnpm budgets`    | Page JavaScript budgets against the build (the home page under 30 KB)                                  |
-| `pnpm e2e`        | Browser tests (Playwright) against the build. Run `pnpm build` first.                                  |
+| `pnpm test`       | Unit tests (Vitest) with coverage; `packages/platform` must stay above 90%                             |
+| `pnpm budgets`    | Page JavaScript budgets against both builds (the home page under 30 KB, no game code up front)         |
+| `pnpm e2e`        | Browser tests (Playwright) against both builds. Run `pnpm build` and `pnpm build:e2e` first.           |
 | `pnpm lighthouse` | Lighthouse, mobile, median of three runs per page, against the build. Reports in `lighthouse-report/`. |
 | `pnpm check`      | All of the above, in CI order                                                                          |
 | `pnpm deploy:dry` | Check what Wrangler would upload, without deploying                                                    |
@@ -36,8 +37,8 @@ pnpm dev               # http://localhost:4321
 ```
 apps/portal/        Astro 7 static site: the only thing that deploys
 games/<category>/   One package per game (all in the workshop; the first playable one arrives in M4)
-packages/platform/  What games share: types, storage, settings, seeded randomness
-e2e/                Playwright smoke tests
+packages/platform/  What games share: types, storage, settings, the shelf, the pause shell, seeded randomness
+e2e/                Playwright tests, and the fixture game they play (e2e/fixtures)
 docs/               Product, design, architecture and roadmap
 ```
 

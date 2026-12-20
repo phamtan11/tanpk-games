@@ -6,11 +6,14 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:e2e": "TANPK_E2E=1 astro build",
     "preview": "astro preview",
+    "preview:e2e": "TANPK_E2E=1 astro preview",
     "typecheck": "astro check"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@tanpk-games/fixture-game": "workspace:*",
     "@playwright/test": "^1.66.1",
     "typescript": "6.0.3"
   },

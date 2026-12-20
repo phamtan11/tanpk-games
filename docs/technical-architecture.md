@@ -62,6 +62,8 @@ tanpk-games/
 │     │  │  ├─ about.astro, privacy.astro, 404.astro
 │     │  ├─ components/        # Header, GameBox, CategoryTile, Difficulty, Playtime, …
 │     │  ├─ layouts/           # PortalLayout, PlayLayout (no portal chrome)
+│     │  ├─ lib/               # games.ts, loaders.ts (game id → import()), shelf-view.ts
+│     │  ├─ scripts/           # play-page.ts: the play shell
 │     │  ├─ styles/            # tokens.css, base.css
 │     │  ├─ categories.ts      # the four categories: id, name, ink, shape, promise
 │     │  └─ registry.ts        # the list of installed games
@@ -81,8 +83,9 @@ tanpk-games/
 │                                     #   the home page hero scene, content only)
 ├─ packages/
 │  └─ platform/                # @tanpk-games/platform: only what at least two games need
-│     └─ src/ (types.ts, storage.ts, settings.ts, rng.ts, shell.ts)
-├─ e2e/                        # Playwright smoke tests
+│     └─ src/ (types.ts, store.ts, storage.ts, settings.ts, shelf.ts, shell.ts, rng.ts)
+├─ e2e/                        # Playwright tests
+│  └─ fixtures/fixture-game/   # @tanpk-games/fixture-game: a test game, in the e2e build only
 ├─ docs/
 ├─ .github/workflows/          # ci.yml, preview.yml
 ├─ wrangler.jsonc
@@ -118,14 +121,28 @@ export interface GameManifest {
 }
 
 export interface GameContext {
-  storage: GameStorage;       // namespaced to the game's id, versioned, safe if storage is unavailable
-  settings: Readable<PlayerSettings>; // sound, reducedMotion, hintLanguage ('vi' | 'none')
+  storage: GameStorage;       // this game's saved data: versioned, migrated, safe if storage fails
+  getSettings(): PlayerSettings;      // sound, reducedMotion (follows the system), hintLanguage ('vi' | 'none')
+  onSettingsChange(listener: (settings: PlayerSettings) => void): () => void;  // returns "stop listening"
   exit(): void;               // back to the game's detail page
-  report(result: GameResult): void;   // updates the "Your shelf" summary: best, last played, completions
+  report(result: GameResult): void;   // updates Your shelf: last played, completions, best, last result
 }
 
-export interface GameHandle { pause(): void; resume(): void; destroy(): void; }
+export interface GameStorage<T = unknown> { load(): T | undefined; save(data: T): void; clear(): void; }
+export interface GameResult { score?: number; completed: boolean; summary: string; }  // summary: "8 of 10"
+
+export interface GameHandle {
+  pause(): void;              // stop timers and sound, and save: called on Pause, a hidden tab, and page leave
+  resume(): void;
+  destroy(): void;
+}
 export type MountGame = (el: HTMLElement, ctx: GameContext) => GameHandle | Promise<GameHandle>;
+
+// What a game's src/game.ts exports
+export interface GameModule {
+  mount: MountGame;
+  migrate?: (fromVersion: number, data: unknown) => unknown;  // needed once storageVersion > 1; throw if it can't
+}
 ```
 
 ```ts
@@ -134,11 +151,20 @@ import vocabularyChallenge from '@tanpk-games/vocabulary-challenge/manifest';
 import emSimulator from '@tanpk-games/em-simulator/manifest';
 
 export const registry: readonly RegistryEntry[] = [
-  { manifest: vocabularyChallenge },  // `load: () => import('…/game')` arrives in M3, when playable
+  { manifest: vocabularyChallenge },
   { manifest: emSimulator },
   // …
 ];
+
+// apps/portal/src/lib/loaders.ts: making a game playable = one loader here, too
+const loaders = new Map<string, GameLoader>([
+  ['vocabulary-challenge', () => import('@tanpk-games/vocabulary-challenge/game')],
+]);
 ```
+
+Loaders live apart from the registry because the play page's script imports them: importing the
+manifests there would put every game's box art in the browser bundle. A unit test checks that
+every playable game has a loader. A game package exports `./manifest` and `./game`.
 
 The order of `registry` is the shelf order: playable games first, then workshop games, each in
 registry order.
@@ -157,10 +183,13 @@ multiply overprint (`class="overprint"`) under the CSP, with no extra request. T
 How it runs:
 
 - **Build time.** Astro pages import only `manifest.ts` from each game, so portal pages never pull in game code. `getStaticPaths()` creates the category, detail and play pages from `registry.ts`.
-- **Play page.** `PlayLayout` renders the game's title card as static HTML, so first paint is instant. A small client script calls `load()`, which Vite splits into a chunk per game, then `mount(el, ctx)`.
-  - When the tab is hidden, the shell calls `pause()`.
-  - The shell's back and pause controls call into the handle.
-  - On `pagehide`, games save their state.
+- **Play page.** `PlayLayout` renders the top bar and the game's title card as static HTML, so first paint is instant. The page's script (`scripts/play-page.ts`) calls the game's loader, which Vite splits into its own chunk (`_astro/game.<hash>.js`), then `mount(el, ctx)`.
+  - The top bar has Back (to the detail page), the title (the page's `h1`, so games start their headings at `h2`), Sound and Pause. Sound is a toggle button (`aria-pressed`) saved in the settings.
+  - Pause, a hidden tab and `pagehide` all call `pause()`, through one pause controller (`platform/shell.ts`). A player pause or a hidden tab opens the pause menu, a native `<dialog>`: Resume, Escape and closing it resume the game. A hidden tab never resumes by itself. On `pagehide` the game saves without the menu, which opens if the page comes back from the back-forward cache.
+  - The pause menu has Resume, Sound and Leave the game. Restart and How to play are the game's own, until a second game needs them in the shell.
+  - If the chunk or `mount` fails, the page shows "This game failed to load." with Try again, which reloads the page (a failed dynamic import can't be retried in the same page), and a link back.
+  - The page records "last played" on the shelf once the game has mounted. Play pages are `noindex`: the detail page is the one to share.
+- **The fixture game.** `e2e/fixtures/fixture-game` is a small DOM game that uses every part of the contract: saved data with a migration from version 1, settings, pause and resume, report, exit and the seeded generator. `pnpm build:e2e` (`TANPK_E2E=1`) builds the site with it into `apps/portal/dist-e2e`, with a detail page and a play page but no listing. In the production build the constant `__TANPK_E2E__` is false, the bundler drops the fixture, and `pnpm budgets` checks that `dist` doesn't mention it. `e2e/play.spec.ts` drives it in Chromium and WebKit.
 - **Inside a game.** A Svelte game's `mount` calls Svelte's `mount()`. A Phaser game creates `new Phaser.Game({ parent: el, … })`, and `destroy()` calls `game.destroy(true)`.
 - **Isolation.**
   - Games run on the same origin, without iframes. This is simpler and faster.
@@ -175,7 +204,7 @@ How it runs:
 | `/games/` | All games, filterable by category, difficulty and playtime | |
 | `/games/{category}/` | Category page | |
 | `/games/{category}/{slug}/` | Detail page: art, pitch, how to play, what you'll learn, your best, Play | Light, indexable, shareable. The social preview image lives here. |
-| `/games/{category}/{slug}/play/` | Full-screen game, no portal chrome | Game code loads only here. Back returns to the detail page. Can be cached offline later. |
+| `/games/{category}/{slug}/play/` | Full-screen game, no portal chrome. Only for playable games, and `noindex`. | Game code loads only here. Back returns to the detail page. Can be cached offline later. |
 | `/shelf/` | Your local progress: last played, bests, continue, and (later) export and import | |
 
 **Separate detail and play routes** keep the detail page fast and readable by search engines, and give the game the whole screen on a phone. Moving a game to another category changes its URL, so add an entry to `public/_redirects` when that happens.
@@ -184,10 +213,11 @@ How it runs:
 
 - Keys:
   - `tanpk-play:game:<id>` holds `{ v: <storageVersion>, data, updatedAt }`
-  - `tanpk-play:shelf` holds the per-game summary
-  - `tanpk-play:settings` holds player settings
-- Each game provides `migrate(fromVersion, data)`. Unknown or corrupt data is backed up under a `:corrupt` key, then reset. It never crashes the game.
-- Every write goes through `try/catch`, because private mode or a full quota can throw. On failure the game keeps working in memory and shows one notice: "Progress can't be saved in this browser."
+  - `tanpk-play:shelf` holds `{ v: 1, games: { <id>: { lastPlayed, completions, best?, lastResult? } } }`. Your shelf reads it; invalid entries are dropped.
+  - `tanpk-play:settings` holds only the settings the player changed, so reduced motion keeps following the system until they change it.
+- A game whose `storageVersion` is above 1 exports `migrate(fromVersion, data)`. The data is migrated on load and saved in the new version. Data that is corrupt, of the wrong shape, from a newer version, or that the migration can't upgrade is copied to `<key>:corrupt`, then reset. It never crashes the game.
+- Saved data is still untrusted (the player can edit it): games check its shape before using it.
+- Every read and write goes through `try/catch` (`platform/store.ts`), because private mode or a full quota can throw. On failure the game keeps working in memory and the play page shows one notice: "Progress can't be saved in this browser."
 - Later: export and import all `tanpk-play:*` keys as a JSON file, so players can move devices without accounts.
 
 ## 5. Choosing the technology for a game
@@ -217,7 +247,10 @@ DOM games get accessibility, real text, Vietnamese typesetting and small bundles
 
 **How the budgets are checked** (each one runs in CI):
 
-- **`pnpm budgets`** (`scripts/check-budgets.mjs`) measures the JavaScript each page loads, gzipped. That is inline scripts, plus external scripts and their static imports. It fails if the home page goes over 30 KB.
+- **`pnpm budgets`** (`scripts/check-budgets.mjs`) measures the JavaScript each page loads, gzipped, in both builds. That is inline scripts, plus external scripts and their static imports. It fails if:
+  - the home page goes over 30 KB;
+  - any page loads a game chunk (`_astro/game.*.js`) up front, rather than through the play page's dynamic import;
+  - the production build mentions the fixture game, or the e2e build has no play page.
 - **`pnpm lighthouse`** (`scripts/lighthouse.mjs`) runs mobile Lighthouse on the home page, all games and a detail page. It serves the build the way Cloudflare does. Each page runs three times, and the median must meet the minimums, because a single run can dip when the machine is busy.
 - **Box art:** a unit test checks the size of each piece.
 - **Layout shift:** an e2e test checks it.
@@ -286,8 +319,9 @@ jobs:
            → pnpm test            # vitest run --coverage
            → playwright install   # chromium + webkit; the build needs chromium for social images
            → pnpm build           # astro build, then social images
-           → pnpm budgets         # JavaScript per page; the home page under 30 KB
-           → pnpm e2e             # playwright: chromium + mobile webkit against astro preview
+           → pnpm build:e2e       # the same site plus the fixture game, in dist-e2e (never deployed)
+           → pnpm budgets         # JavaScript per page; the home page under 30 KB; no game code up front
+           → pnpm e2e             # playwright: chromium + mobile webkit against both builds
            → pnpm lighthouse      # mobile, median of 3 runs per page; reports uploaded
            → upload dist artifact
   deploy:

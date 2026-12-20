@@ -1,29 +1,44 @@
 ---
 /**
- * A link styled as a button. Labels say what happens: "Play Vocabulary Challenge".
+ * A button: a link when it has href, otherwise a <button> (type="button" unless given).
+ * Labels say what happens: "Play Vocabulary Challenge".
  * primary: yellow, the main call to action. ink: the category ink (set data-ink on an
  * ancestor or pass ink). secondary: outline, no shadow.
+ * Other attributes (data-*, aria-*, autofocus) go on the element.
  */
+import type { HTMLAttributes } from 'astro/types';
 import type { Ink } from '../categories.ts';
 
-interface Props {
-  href: string;
+interface Props extends Omit<HTMLAttributes<'button'>, 'class' | 'type'> {
+  href?: string;
+  type?: 'button' | 'submit';
   variant?: 'primary' | 'ink' | 'secondary';
   ink?: Ink;
   size?: 'large' | 'medium';
   class?: string;
 }
 
-const { href, variant = 'primary', ink, size = 'medium', class: className } = Astro.props;
+const {
+  href,
+  type = 'button',
+  variant = 'primary',
+  ink,
+  size = 'medium',
+  class: className,
+  ...attributes
+} = Astro.props;
+const classes = ['button', variant, size, { pressable: variant !== 'secondary' }, className];
 ---
 
-<a
-  href={href}
-  class:list={['button', variant, size, { pressable: variant !== 'secondary' }, className]}
-  data-ink={ink}
->
-  <slot />
-</a>
+{href ? (
+  <a href={href} class:list={classes} data-ink={ink} {...attributes}>
+    <slot />
+  </a>
+) : (
+  <button type={type} class:list={classes} data-ink={ink} {...attributes}>
+    <slot />
+  </button>
+)}
 
 <style>
   .button {
@@ -33,11 +48,13 @@ const { href, variant = 'primary', ink, size = 'medium', class: className } = As
     min-height: 48px;
     padding: 0 22px;
     border: var(--border);
+    font: inherit;
     font-weight: 700;
     font-size: 1rem;
     line-height: 1.2;
     text-decoration: none;
     color: var(--ink);
+    cursor: pointer;
   }
   .button:hover {
     color: var(--ink);
@@ -54,6 +71,10 @@ const { href, variant = 'primary', ink, size = 'medium', class: className } = As
   .ink {
     background: var(--cat-ink);
     box-shadow: var(--shadow-press);
+  }
+  .ink,
+  .ink:hover {
+    color: var(--cat-on-ink);
   }
   .secondary {
     background: transparent;

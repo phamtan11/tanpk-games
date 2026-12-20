@@ -16,13 +16,16 @@ import BoxArt from '../../components/BoxArt.astro';
 import Logo from '../../components/Logo.astro';
 import MetaRow from '../../components/MetaRow.astro';
 import Shape from '../../components/Shape.astro';
-import { registry } from '../../registry.ts';
+import { routedGames } from '../../registry.ts';
 import { SITE_NAME, SOCIAL_IMAGE } from '../../site.ts';
 
 export function getStaticPaths() {
   return [
     { params: { id: 'site' }, props: { game: undefined } },
-    ...registry.map(({ manifest }) => ({ params: { id: manifest.id }, props: { game: manifest } })),
+    ...routedGames.map(({ manifest }) => ({
+      params: { id: manifest.id },
+      props: { game: manifest },
+    })),
   ];
 }
 

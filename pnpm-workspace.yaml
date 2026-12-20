@@ -2,6 +2,8 @@ packages:
   - apps/*
   - games/*/*
   - packages/*
+  # Test fixtures, built only into the e2e build (TANPK_E2E=1). Never deployed.
+  - e2e/fixtures/*
 allowBuilds:
   esbuild: true
   workerd: true

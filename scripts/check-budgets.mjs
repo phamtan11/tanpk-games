@@ -1,38 +1,46 @@
 #!/usr/bin/env node
 /**
- * Checks the performance budgets in docs/technical-architecture.md §6 against the build.
+ * Checks the performance budgets in docs/technical-architecture.md §6 against the builds.
  *
  * For every page it measures the JavaScript the page loads: inline scripts, external scripts
- * and the modules they import statically, gzipped. The home page must stay under 30 KB.
+ * and the modules they import statically, gzipped. Then:
+ * - The home page must stay under 30 KB.
+ * - No page may load game code up front. Every game's entry is src/game.ts, which Vite emits
+ *   as _astro/game.<hash>.js; play pages import it dynamically, after the title card paints.
+ * - The production build must not contain the e2e fixture game.
  * Cloudflare's Web Analytics beacon is injected at the edge, so it isn't in the build or the count.
  *
- * Usage: node scripts/check-budgets.mjs [dist directory]   (run `pnpm build` first)
+ * Usage: node scripts/check-budgets.mjs [dist] [--e2e dist-e2e]
+ * (run `pnpm build`, and `pnpm build:e2e` for --e2e, first)
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-const dist = resolve(process.argv[2] ?? 'apps/portal/dist');
 const HOME_JS_BUDGET = 30 * 1024;
+const GAME_CHUNK = /[\\/]_astro[\\/]game\.[\w-]+\.js$/;
+const FIXTURE_ID = 'fixture-game';
 
-if (!existsSync(join(dist, 'index.html'))) {
-  console.error(`No build in ${dist}. Run \`pnpm build\` first.`);
-  process.exit(1);
-}
+const args = process.argv.slice(2);
+const e2eAt = args.indexOf('--e2e');
+const e2eDir = e2eAt === -1 ? undefined : args.splice(e2eAt, 2)[1];
+const builds = [{ dir: resolve(args[0] ?? 'apps/portal/dist'), production: true }];
+if (e2eDir) builds.push({ dir: resolve(e2eDir), production: false });
 
 const gz = (text) => gzipSync(text).length;
 const kb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
+const failures = [];
 
-function htmlFiles(dir) {
+function files(dir, keep) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) return entry.name === '_astro' ? [] : htmlFiles(path);
-    return entry.name.endsWith('.html') ? [path] : [];
+    if (entry.isDirectory()) return files(path, keep);
+    return keep(path) ? [path] : [];
   });
 }
 
 /** A module's static imports, as files in the build. Dynamic imports load later, on demand. */
-function staticImports(file, seen) {
+function staticImports(dist, file, seen) {
   if (seen.has(file) || !existsSync(file)) return;
   seen.add(file);
   const code = readFileSync(file, 'utf8');
@@ -40,45 +48,84 @@ function staticImports(file, seen) {
     /(?:^|[;\s}])import\s*(?:[^'"()]*?from\s*)?["']([^"']+)["']/g,
   )) {
     const target = spec.startsWith('/') ? join(dist, spec) : resolve(dirname(file), spec);
-    staticImports(target, seen);
+    staticImports(dist, target, seen);
   }
 }
 
-function pageJs(htmlPath) {
+function pageJs(dist, htmlPath) {
   const html = readFileSync(htmlPath, 'utf8');
   let inline = 0;
-  const files = new Set();
+  const loaded = new Set();
   for (const [, attrs, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
     if (/type=["']?application\/(ld\+)?json/.test(attrs)) continue;
     const src = attrs.match(/\bsrc=["']?([^"'\s>]+)/)?.[1];
     if (src) {
       if (/^https?:/.test(src)) throw new Error(`${htmlPath} loads a third-party script: ${src}`);
-      staticImports(join(dist, src), files);
+      staticImports(dist, join(dist, src), loaded);
     } else {
       inline += gz(body);
     }
   }
   let external = 0;
-  for (const file of files) external += gz(readFileSync(file));
-  return { inline, external, total: inline + external };
+  for (const file of loaded) external += gz(readFileSync(file));
+  return { inline, external, total: inline + external, loaded: [...loaded] };
 }
 
-const rows = htmlFiles(dist)
-  .map((path) => ({
-    page: '/' + relative(dist, path).replace(/index\.html$/, ''),
-    ...pageJs(path),
-  }))
-  .sort((a, b) => b.total - a.total);
+function check({ dir, production }) {
+  const name = relative(process.cwd(), dir) || dir;
+  if (!existsSync(join(dir, 'index.html'))) {
+    failures.push(`No build in ${name}. Run \`pnpm build\` or \`pnpm build:e2e\` first.`);
+    return;
+  }
 
-console.log('JavaScript per page, gzipped:');
-for (const row of rows) console.log(`  ${kb(row.total).padStart(9)}  ${row.page}`);
+  const rows = files(dir, (path) => path.endsWith('.html') && !path.includes('/_astro/'))
+    .map((path) => ({
+      page: '/' + relative(dir, path).replace(/index\.html$/, ''),
+      ...pageJs(dir, path),
+    }))
+    .sort((a, b) => b.total - a.total);
 
-const home = rows.find((row) => row.page === '/');
-if (!home) throw new Error('No home page in the build');
-if (home.total > HOME_JS_BUDGET) {
-  console.error(
-    `\nHome page JavaScript is ${kb(home.total)}, over the ${kb(HOME_JS_BUDGET)} budget.`,
-  );
+  console.log(`\n${name}: JavaScript per page, gzipped`);
+  for (const row of rows) console.log(`  ${kb(row.total).padStart(9)}  ${row.page}`);
+
+  const home = rows.find((row) => row.page === '/');
+  if (!home) failures.push(`${name}: no home page`);
+  else if (home.total > HOME_JS_BUDGET) {
+    failures.push(`${name}: home page JavaScript is ${kb(home.total)}, over ${kb(HOME_JS_BUDGET)}`);
+  } else console.log(`Home page JavaScript: ${kb(home.total)} of ${kb(HOME_JS_BUDGET)}.`);
+
+  for (const row of rows) {
+    const games = row.loaded.filter((file) => GAME_CHUNK.test(file));
+    if (games.length > 0) {
+      const chunks = games.map((file) => relative(dir, file)).join(', ');
+      failures.push(`${name}: ${row.page} loads game code up front (${chunks})`);
+    }
+  }
+
+  const chunks = files(join(dir, '_astro'), (path) => GAME_CHUNK.test(path));
+  const playPages = rows.filter((row) => row.page.endsWith('/play/'));
+  console.log(`Game chunks: ${chunks.length}, loaded on demand by ${playPages.length} play pages.`);
+  if (playPages.length > 0 && chunks.length === 0) {
+    failures.push(`${name}: play pages exist but no _astro/game.*.js chunk was found`);
+  }
+
+  if (production) {
+    const leaks = files(dir, (path) => /\.(html|js|css|json|txt|xml)$/.test(path)).filter((path) =>
+      readFileSync(path, 'utf8').includes(FIXTURE_ID),
+    );
+    for (const path of leaks) {
+      failures.push(`${name}: the test fixture game is in ${relative(dir, path)}`);
+    }
+    if (leaks.length === 0) console.log('No test fixtures in the production build.');
+  } else if (playPages.length === 0) {
+    failures.push(`${name}: the e2e build has no play pages; is TANPK_E2E=1 set?`);
+  }
+}
+
+for (const build of builds) check(build);
+
+if (failures.length > 0) {
+  console.error(`\n${failures.map((failure) => `✗ ${failure}`).join('\n')}`);
   process.exit(1);
 }
-console.log(`\nHome page JavaScript: ${kb(home.total)} of ${kb(HOME_JS_BUDGET)}. Within budget.`);
+console.log('\nWithin budget.');

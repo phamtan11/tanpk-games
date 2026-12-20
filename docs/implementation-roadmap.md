@@ -108,17 +108,23 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 
 **Goal:** any game can mount, pause, save and report through one tested contract.
 
+**Progress:** in review, in one PR. The contract and how it runs are in technical-architecture.md §4.
+
 | Task | Depends on |
 |---|---|
-| `platform`: `GameManifest`, `GameContext`, `GameHandle` types; `storage.ts` (versioned, migrations, safe on failure); `settings.ts`; `rng.ts` (seeded); `shell.ts` (visibility pause, `pagehide` save) | M1 |
-| `PlayLayout` and the play route: static title card, lazy `load()`, top bar (back, pause, sound), error state ("This game failed to load" with Retry) | M2 |
-| A test fixture game (in `e2e/fixtures`, never deployed) that uses every part of the contract | |
-| Shelf page reads `tanpk-play:shelf` | |
+| `platform`: `GameManifest`, `GameContext`, `GameHandle`, `GameModule` types; `store.ts` (safe localStorage, memory fallback); `storage.ts` (versioned, migrations, `:corrupt` backup); `settings.ts`; `shelf.ts`; `rng.ts` (seeded); `shell.ts` (pause controller, visibility pause, `pagehide` save) | M1 |
+| `PlayLayout` and the play route: static title card, a loader per game (`lib/loaders.ts`), top bar (back, title, sound, pause), pause menu, error state ("This game failed to load." with Try again), storage notice | M2 |
+| A test fixture game (`e2e/fixtures/fixture-game`, in the e2e build only, never deployed) that uses every part of the contract | |
+| Shelf page reads `tanpk-play:shelf`: last played, finished, best, last result, and Continue or Play again | |
 
 **Acceptance criteria:**
-- [ ] Unit tests cover `storage`: round trip, migration, corrupt data, quota or private-mode failure. Coverage of `platform` is at least 90%.
-- [ ] e2e: the fixture game mounts, hiding the tab pauses it, a reload restores its saved state, and Back returns to the detail page.
-- [ ] A game's code is not in the home page bundle (checked with the build output and a size check in CI).
+- [x] Unit tests cover `storage`: round trip, migration, corrupt data, quota or private-mode failure. Coverage of `platform` is at least 90%. *(Coverage is 100% of lines and 99% of branches. `pnpm test` runs with coverage and fails under 90% for `packages/platform`.)*
+- [x] e2e: the fixture game mounts, hiding the tab pauses it, a reload restores its saved state, and Back returns to the detail page. *(`e2e/play.spec.ts`, in Chromium and WebKit, against the e2e build. It also covers: Pause and Escape, migration from version 1, the sound setting, the shelf after a reported result, a failed chunk with Try again, a browser that can't save, and axe on the play page, the pause menu and the shelf.)*
+- [x] A game's code is not in the home page bundle (checked with the build output and a size check in CI). *(`pnpm budgets` fails if any page loads a `game.*.js` chunk up front, and if the production build mentions the fixture. Checked by breaking each rule on a copy of the build.)*
+
+**Lessons from M3:**
+- The fixture found a contrast bug before any real game could: navy text on a blue play button is 3.3:1. Buttons filled with a category ink now use `--cat-on-ink`, which is white on blue.
+- A play page saves when it's left. A test that writes old saved data and then reloads sees the game overwrite it: write it from another page.
 
 ## M4: Vocabulary Challenge MVP (M–L)
 

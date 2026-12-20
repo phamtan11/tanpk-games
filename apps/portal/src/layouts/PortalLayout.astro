@@ -1,19 +1,6 @@
 ---
 /** Every portal page: head, skip link, header, main and footer. Play pages use their own layout. */
-import '@fontsource-variable/anybody/wdth.css';
-import '@fontsource/be-vietnam-pro/400.css';
-import '@fontsource/be-vietnam-pro/500.css';
-import '@fontsource/be-vietnam-pro/600.css';
-import '@fontsource/be-vietnam-pro/700.css';
-// Preloaded: the Latin faces every page uses. Fetched with the CSS instead of after layout,
-// they are usually ready by the first paint, so text doesn't re-wrap when they arrive (a layout
-// shift). The other subsets and weights load on demand through unicode-range.
-import displayLatin from '@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2?url';
-import textLatin400 from '@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-400-normal.woff2?url';
-import textLatin600 from '@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-600-normal.woff2?url';
-import textLatin700 from '@fontsource/be-vietnam-pro/files/be-vietnam-pro-latin-700-normal.woff2?url';
-import '../styles/tokens.css';
-import '../styles/base.css';
+import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import GameArtTransition from '../components/GameArtTransition.astro';
 import Header from '../components/Header.astro';
@@ -36,22 +23,13 @@ const {
 const fullTitle = title ? `${title}: ${SITE_NAME}` : `${SITE_NAME}: Play. Learn. Think. Grow.`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const imageUrl = new URL(socialImagePath(socialImage.id), Astro.site);
-const preloadFonts = [displayLatin, textLatin400, textLatin600, textLatin700];
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {preloadFonts.map((href) => (
-      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
-    ))}
-    <title>{fullTitle}</title>
-    <meta name="description" content={description} />
+    <BaseHead title={fullTitle} description={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#edeef2" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:title" content={fullTitle} />
