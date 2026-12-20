@@ -1,0 +1,40 @@
+---
+/** The TANPK Play mark: the four category shapes overprinted, plus the wordmark. */
+---
+
+<a class="logo" href="/">
+  <svg class="mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+    <circle class="overprint" cx="14" cy="14" r="11" fill="var(--pink)"></circle>
+    <rect class="overprint" x="17" y="4" width="19" height="19" fill="var(--blue)"></rect>
+    <polygon class="overprint" points="4,38 14,21 24,38" fill="var(--green)"></polygon>
+    <polygon
+      class="overprint"
+      points="28,18 37,23 37,33 28,38 19,33 19,23"
+      fill="var(--orange)"
+    ></polygon>
+  </svg>
+  <span class="wordmark">TANPK Play</span>
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .mark {
+    width: 40px;
+    height: 40px;
+    isolation: isolate;
+  }
+  .wordmark {
+    font-family: var(--font-display);
+    font-stretch: 140%;
+    font-weight: 900;
+    font-size: 1.375rem;
+    letter-spacing: -0.01em;
+  }
+</style>

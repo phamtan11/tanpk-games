@@ -1,0 +1,78 @@
+---
+import '@fontsource-variable/anybody/wdth.css';
+import '@fontsource/be-vietnam-pro/400.css';
+import '@fontsource/be-vietnam-pro/500.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '@fontsource/be-vietnam-pro/700.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import Logo from '../components/Logo.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'TANPK Play: Play. Learn. Think. Grow.',
+  description = 'Short single-player games about leadership, logic, English and strategy. Free, no sign-up, no tracking.',
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#edeef2" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TANPK Play" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+  </head>
+  <body>
+    <header class="site-header container">
+      <Logo />
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>
+          TANPK Play is a personal project by TANPK. Games run in your browser, and your progress
+          stays on this device.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 20px;
+  }
+  .site-footer {
+    border-top: var(--border);
+    margin-top: 96px;
+  }
+  .footer-inner {
+    padding-block: 28px 40px;
+    font-size: 0.875rem;
+    color: var(--ink-3);
+    max-width: var(--content-max);
+  }
+  .footer-inner p {
+    max-width: 60ch;
+  }
+</style>

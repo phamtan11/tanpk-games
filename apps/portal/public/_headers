@@ -1,0 +1,15 @@
+# Cloudflare Workers static assets: response headers.
+# Astro adds a CSP <meta> with hashes for script-src and style-src (security.csp in
+# astro.config.mjs). Both policies apply, so this header allows inline scripts and styles
+# and the meta tag narrows them to Astro's hashed ones. Directives a <meta> can't set
+# (frame-ancestors) live here.
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
