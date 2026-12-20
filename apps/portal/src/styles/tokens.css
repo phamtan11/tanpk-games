@@ -1,0 +1,57 @@
+/* TANPK Play design tokens, Concept A "Overprint".
+   Source of truth: docs/visual-design-system.md */
+:root {
+  /* Surfaces and ink */
+  --paper: #edeef2;
+  --card: #f8f8fb;
+  --white: #ffffff;
+  --ink: #1c2140;
+  --ink-2: #2e3354;
+  --ink-3: #3a3f5c;
+
+  /* Category inks: fills, never text on paper */
+  --blue: #0078bf; /* Puzzle & Logic, square */
+  --pink: #ff48b0; /* English, circle */
+  --green: #00a95c; /* Strategy & Simulation, triangle */
+  --orange: #ff6c2f; /* Management & Leadership, hexagon */
+  --yellow: #ffe800; /* Brand highlight, primary action */
+
+  /* Tints for box art backgrounds */
+  --tint-blue: #eaf3fa;
+  --tint-pink: #ffe9f4;
+  --tint-green: #e9f6ef;
+  --tint-orange: #fff1e8;
+
+  /* Feedback (always paired with a sign or a word) */
+  --positive: #7fd6a8;
+  --negative: #ffb48f;
+  --neutral: #e3e4ec;
+
+  /* Type */
+  --font-display: 'Anybody Variable', 'Arial Black', sans-serif;
+  --font-text: 'Be Vietnam Pro', system-ui, sans-serif;
+  --step--1: 0.8125rem; /* 13 */
+  --step-0: 1rem; /* 16 */
+  --step-1: 1.1875rem; /* 19, lead */
+  --step-2: 1.5rem; /* 24 */
+  --step-3: 1.875rem; /* 30 */
+  --step-4: 2.375rem; /* 38 */
+  --step-5: clamp(2.125rem, 4vw, 3.125rem); /* 34–50 */
+  --step-hero: clamp(3.75rem, 7.6vw, 7.375rem); /* 60–118 */
+
+  /* Shape and depth */
+  --border: 2px solid var(--ink);
+  --shadow-press: 4px 4px 0 var(--ink);
+  --shadow-lift: 6px 6px 0 var(--ink);
+  --shadow-box: 10px 10px 0 var(--ink);
+
+  /* Layout */
+  --content-max: 1320px;
+  --gutter: 24px;
+  --margin: clamp(16px, 4vw, 32px);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-press: 120ms;
+  --dur-feedback: 250ms;
+}

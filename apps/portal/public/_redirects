@@ -1,0 +1,3 @@
+# Cloudflare Workers static assets: redirects, one per line.
+# Add one whenever a game moves to another category, for example:
+# /games/puzzle/old-slug/ /games/strategy/new-slug/ 301

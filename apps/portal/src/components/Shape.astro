@@ -1,0 +1,36 @@
+---
+/**
+ * One of the four category shapes. Decorative: hidden from assistive tech.
+ * Puzzle = square (blue), English = circle (pink),
+ * Strategy = triangle (green), Management = hexagon (orange).
+ */
+export type ShapeKind = 'square' | 'circle' | 'triangle' | 'hexagon';
+
+interface Props {
+  kind: ShapeKind;
+  class?: string;
+}
+
+const { kind, class: className } = Astro.props;
+
+const fills: Record<ShapeKind, string> = {
+  square: 'var(--blue)',
+  circle: 'var(--pink)',
+  triangle: 'var(--green)',
+  hexagon: 'var(--orange)',
+};
+const fill = fills[kind];
+---
+
+<svg class={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  {kind === 'square' && <rect class="overprint" x="1" y="1" width="22" height="22" fill={fill} />}
+  {kind === 'circle' && <circle class="overprint" cx="12" cy="12" r="11.5" fill={fill} />}
+  {kind === 'triangle' && <polygon class="overprint" points="12,1 23,23 1,23" fill={fill} />}
+  {kind === 'hexagon' && (
+    <polygon
+      class="overprint"
+      points="12,1 22.5,6.8 22.5,17.2 12,23 1.5,17.2 1.5,6.8"
+      fill={fill}
+    />
+  )}
+</svg>

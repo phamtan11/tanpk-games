@@ -211,7 +211,8 @@ DOM games get accessibility, real text, Vietnamese typesetting and small bundles
     "html_handling": "auto-trailing-slash"
   },
   "routes": [{ "pattern": "play.tanpk.id.vn", "custom_domain": true }],
-  "workers_dev": true            // keeps *.workers.dev for previews
+  "workers_dev": true,           // keeps *.workers.dev for previews
+  "previews": {}                 // required by `wrangler preview`; empty: no bindings
 }
 ```
 

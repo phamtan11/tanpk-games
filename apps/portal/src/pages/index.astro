@@ -1,0 +1,224 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Shape, { type ShapeKind } from '../components/Shape.astro';
+
+const tagline: { word: string; shape: ShapeKind }[] = [
+  { word: 'Play', shape: 'square' },
+  { word: 'Learn', shape: 'circle' },
+  { word: 'Think', shape: 'triangle' },
+  { word: 'Grow', shape: 'hexagon' },
+];
+
+const comingFirst: { title: string; category: string; shape: ShapeKind; pitch: string }[] = [
+  {
+    title: 'Vocabulary Challenge',
+    category: 'English',
+    shape: 'circle',
+    pitch:
+      'Ten words a round, each one in a real work sentence. Miss a word and it comes back until it sticks.',
+  },
+  {
+    title: 'Engineering Manager Simulator',
+    category: 'Management & Leadership',
+    shape: 'hexagon',
+    pitch:
+      'Run one team through the weeks before a launch. Every choice moves trust, delivery and morale.',
+  },
+];
+---
+
+<BaseLayout>
+  <section class="hero container">
+    <div class="hero-text">
+      <h1 class="tagline">
+        {tagline.map(({ word, shape }) => (
+          <Fragment>
+            <span class="line">
+              {word}
+              <Shape kind={shape} class="stop" />
+              <span class="visually-hidden">.</span>
+            </span>
+            {/* Lines are blocks; this space keeps the words apart for screen readers. */}{' '}
+          </Fragment>
+        ))}
+      </h1>
+      <p class="lead">
+        Short single-player games about leadership, logic, English and strategy. Most take 5 to 15
+        minutes, and your progress stays on this device.
+      </p>
+      <p class="status">The first games are in the workshop.</p>
+    </div>
+    <svg class="hero-art" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+      <circle class="overprint" cx="150" cy="150" r="118" fill="var(--pink)"></circle>
+      <rect class="overprint" x="168" y="44" width="196" height="196" fill="var(--blue)"></rect>
+      <polygon class="overprint" points="40,388 146,212 252,388" fill="var(--green)"></polygon>
+      <polygon
+        class="overprint"
+        points="290,190 384,244 384,352 290,406 196,352 196,244"
+        fill="var(--orange)"
+      ></polygon>
+    </svg>
+  </section>
+
+  <section class="coming container" aria-labelledby="coming-title">
+    <h2 id="coming-title">Coming first</h2>
+    <ul class="boxes">
+      {comingFirst.map((game) => (
+        <li class="box">
+          <Shape kind={game.shape} class="box-shape" />
+          <span class="tag">In the workshop</span>
+          <h3 class="box-title">{game.title}</h3>
+          <p class="category">{game.category}</p>
+          <p class="pitch">{game.pitch}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-block: 40px 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 48px;
+  }
+  .hero-text {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .hero-art {
+    display: none;
+    width: 100%;
+    max-width: 480px;
+    justify-self: center;
+    isolation: isolate;
+    overflow: visible;
+  }
+  @media (min-width: 960px) {
+    .hero {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    }
+    .hero-art {
+      display: block;
+    }
+  }
+  .tagline {
+    font-size: var(--step-hero);
+    font-stretch: 125%;
+    font-weight: 900;
+    line-height: 0.92;
+    letter-spacing: -0.025em;
+    isolation: isolate;
+  }
+  .line {
+    display: block;
+  }
+  .tagline :global(.stop) {
+    width: 0.34em;
+    height: 0.34em;
+    margin-left: 0.05em;
+    animation: register 1s var(--ease-out) both;
+  }
+  .line:nth-child(2) :global(.stop) {
+    animation-delay: 0.12s;
+  }
+  .line:nth-child(3) :global(.stop) {
+    animation-delay: 0.24s;
+  }
+  .line:nth-child(4) :global(.stop) {
+    animation-delay: 0.36s;
+  }
+  @keyframes register {
+    from {
+      transform: translate(14px, -10px);
+    }
+    to {
+      transform: translate(0, 0);
+    }
+  }
+  .lead {
+    max-width: 46ch;
+    font-size: var(--step-1);
+    color: var(--ink-2);
+  }
+  /* A label, not a button: no offset shadow (those mean "you can press this"). */
+  .status {
+    align-self: flex-start;
+    background: var(--yellow);
+    padding: 6px 12px;
+    font-weight: 700;
+  }
+
+  .coming {
+    padding-block: 72px 0;
+  }
+  .coming h2 {
+    font-size: var(--step-5);
+    font-stretch: 125%;
+    letter-spacing: -0.015em;
+    margin-bottom: 28px;
+  }
+  .boxes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: var(--gutter);
+  }
+  .box {
+    position: relative;
+    overflow: hidden;
+    background: var(--card);
+    border: var(--border);
+    padding: 24px;
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    isolation: isolate;
+  }
+  .box :global(.box-shape) {
+    position: absolute;
+    top: -36px;
+    right: -30px;
+    width: 150px;
+    height: 150px;
+    z-index: -1;
+  }
+  .tag {
+    align-self: flex-start;
+    margin-bottom: 24px;
+    background: var(--card);
+    border: var(--border);
+    padding: 4px 10px;
+    font-size: var(--step--1);
+    font-weight: 700;
+  }
+  /* Pushes the title and text to the bottom of the box, below the tag and the shape. */
+  .box-title {
+    margin-top: auto;
+  }
+  .box h3 {
+    font-size: var(--step-2);
+    font-stretch: 112%;
+  }
+  .category {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  .pitch {
+    color: var(--ink-3);
+    max-width: 52ch;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tagline :global(.stop) {
+      animation: none;
+    }
+  }
+</style>

@@ -1,0 +1,13 @@
+{
+  "name": "@tanpk-games/platform",
+  "version": "0.0.0",
+  "private": true,
+  "description": "What every TANPK Play game shares: types, storage, settings, seeded randomness.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}
