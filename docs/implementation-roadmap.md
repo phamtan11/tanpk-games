@@ -1,0 +1,179 @@
+# Implementation roadmap
+
+Sizes are rough, for one developer working with Claude Code: S is up to 3 days, M up to about 1 week, L about 2 weeks. Content writing for the games runs in parallel with engineering and is usually the critical path.
+
+```mermaid
+flowchart LR
+  M0[M0 Plan approved] --> M1[M1 Foundation and pipeline]
+  M1 --> M2[M2 Portal v1]
+  M1 --> M3[M3 Platform contract and play shell]
+  M2 --> M4[M4 Vocabulary Challenge MVP]
+  M3 --> M4
+  M4 --> M5[M5 Engineering Manager Simulator MVP]
+  C1[Content: word packs] --> M4
+  C2[Content: 18 scenes, EM review] --> M5
+  M5 --> M6[M6 Launch polish and playtests]
+  M6 --> M7[M7 Next games and depth]
+```
+
+**Order of the two games:** I recommend building **Vocabulary Challenge first**:
+
+- Its mechanics and content are smaller, so it proves the platform contract, storage and play shell quickly.
+- The Simulator's scenes take longer to write and review. Writing them starts in M2, so the Simulator is ready to build by M5 without waiting.
+
+If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
+
+---
+
+## M0: Plan approved (S)
+
+- **Tasks:**
+  - Review the docs and the design canvas.
+  - Answer the open questions in [README.md](README.md).
+  - Confirm the visual direction, the game order and the working titles.
+- **Acceptance:** written approval. The decisions are recorded in `README.md` under "Decisions".
+
+## M1: Foundation and pipeline (S–M)
+
+**Goal:** an empty but branded page live on play.tanpk.id.vn, with the full CI/CD loop working.
+
+| Task | Depends on |
+|---|---|
+| Create the GitHub repo `tanpk-games` (visibility per M0), branch protection on `main`, PR template | M0 |
+| pnpm workspace, `tsconfig.base.json` (strict, TypeScript 6.0.3), ESLint flat config and Prettier, `.nvmrc` 24 | |
+| `apps/portal`: Astro 7 static, Svelte integration, Fontsource fonts, `tokens.css`, a holding page with the logo and tagline | |
+| `packages/platform`: package skeleton with types only | |
+| Vitest set up, plus one example test | |
+| Playwright set up, plus one smoke test (home page loads, no console errors) | |
+| `wrangler.jsonc`, `public/_headers`, `public/_redirects`, `robots.txt`, `404` page | |
+| Cloudflare: check that the `tanpk.id.vn` zone is in the account, create a scoped API token, add GitHub secrets, create the `production` GitHub Environment | M0 (DNS answer) |
+| `ci.yml` (verify, then deploy on `main`) and `preview.yml` (PR previews and cleanup) | |
+| Renovate or Dependabot config | |
+
+**Acceptance criteria:**
+- [ ] A PR shows a comment with a working `pr-<n>` preview URL within 5 minutes. Closing the PR deletes the preview.
+- [ ] A merge to `main` deploys to https://play.tanpk.id.vn over HTTPS, with no manual steps.
+- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm e2e` all pass locally and in CI.
+- [ ] A failing check blocks merging.
+- [ ] The security headers from technical-architecture.md §7 are present (checked with `curl -I`).
+- [ ] The Cloudflare dashboard shows the Worker with no script, assets only.
+
+## M2: Portal v1 (M)
+
+**Goal:** the Concept A portal, built from manifests, with placeholder games.
+
+| Task | Depends on |
+|---|---|
+| Install the `frontend-design` and `playwright` plugins | |
+| Components: Header, Footer, GameBox (with size variants), CategoryTile, Difficulty, Playtime, StatusTag, Button, ShapeGlyph, Logo | M1 |
+| Pages: home, all games (filter by category, difficulty and playtime), category ×4, game detail template, shelf (empty state), About, Privacy | |
+| `categories.ts`, `registry.ts`, and "workshop" manifests for the 5 games on the shelf | |
+| Box art SVGs for 5 games | |
+| Hero teaser island (the canvas's interactive scene). Its content is the Simulator's first scene. | |
+| View transitions from box to detail page (respecting reduced motion) | |
+| Build-time social images for each detail page | |
+| **Start writing content in parallel:** Simulator scene outlines; the first Vocabulary pack | |
+
+**Acceptance criteria:**
+- [ ] It matches the design canvas at 360, 768, 1280 and 1440 px, checked with screenshots, and there is no horizontal scroll at 320 px.
+- [ ] Lighthouse on the home page (mobile) scores 95 or higher for performance, accessibility and best practices, and 100 for SEO.
+- [ ] Home page JavaScript is under 30 KB gzipped.
+- [ ] Everything works by keyboard, focus is always visible, and axe reports no violations.
+- [ ] Adding a manifest to `registry.ts` makes a game appear on the home page, the category page and the all-games page, with its own detail page, without touching any page code.
+- [ ] Vietnamese text (for example "giảm thiểu") renders in both typefaces, without fallback glyphs.
+
+## M3: Platform contract and play shell (S)
+
+**Goal:** any game can mount, pause, save and report through one tested contract.
+
+| Task | Depends on |
+|---|---|
+| `platform`: `GameManifest`, `GameContext`, `GameHandle` types; `storage.ts` (versioned, migrations, safe on failure); `settings.ts`; `rng.ts` (seeded); `shell.ts` (visibility pause, `pagehide` save) | M1 |
+| `PlayLayout` and the play route: static title card, lazy `load()`, top bar (back, pause, sound), error state ("This game failed to load" with Retry) | M2 |
+| A test fixture game (in `e2e/fixtures`, never deployed) that uses every part of the contract | |
+| Shelf page reads `tanpk-play:shelf` | |
+
+**Acceptance criteria:**
+- [ ] Unit tests cover `storage`: round trip, migration, corrupt data, quota or private-mode failure. Coverage of `platform` is at least 90%.
+- [ ] e2e: the fixture game mounts, hiding the tab pauses it, a reload restores its saved state, and Back returns to the detail page.
+- [ ] A game's code is not in the home page bundle (checked with the build output and a size check in CI).
+
+## M4: Vocabulary Challenge MVP (M–L)
+
+- **Scope:** as in [first-games-concept.md](first-games-concept.md): 3 packs, 90 words, 3 question types, Leitner scheduling, Relaxed and Sprint modes, streaks, stars, Vietnamese gloss on or off.
+
+| Task | Depends on |
+|---|---|
+| Pure logic: round builder, choosing wrong options (staircase), scoring, Leitner scheduler, pack progress | M3 |
+| Content: 3 packs written, glosses reviewed, validated by a zod schema test (every gap is valid, exactly one option fits, no duplicate sentences) | Content writing |
+| UI (Svelte): title card, question card, answer tiles, feedback panel, round summary, pack picker, review deck | Design canvas |
+| Sound: correct, wrong, streak and round-end sounds (short, Opus/AAC, under 30 KB each), muted until the player taps Start | |
+| Keyboard keys 1–4, `aria-live` announcements, no-timer mode | |
+
+**Acceptance criteria:**
+- [ ] A new player completes a round on a phone in under 6 minutes, without instructions.
+- [ ] A missed word comes back later in the same round, and its due date follows the Leitner rule (unit tested with a fake clock).
+- [ ] The score is fully explained on the "How to play" screen, and unit tests match that explanation.
+- [ ] Progress survives a reload and closing the browser. Clearing storage resets cleanly.
+- [ ] The game chunk is under 120 KB gzipped.
+- [ ] A round can be played entirely with a screen reader (VoiceOver on iOS and NVDA spot checks).
+
+## M5: Engineering Manager Simulator MVP (L)
+
+- **Scope:** as in [first-games-concept.md](first-games-concept.md): 3 weeks, 18 scenes in the pool, 4 meters plus energy, flags with delayed consequences, Mentor and Real modes, Friday retro, 4 endings, style profile.
+
+| Task | Depends on |
+|---|---|
+| Engine (pure TS): run state, scene selection (week, conditions, tags, no repeats), applying effects, flags, trait variants, endings, style profile | M3 |
+| Content: 18 scenes written to the content rules, **reviewed by an experienced engineering manager**, validated by schema tests (every flag that is checked is set somewhere, every scene can be reached, every choice has a note and a principle) | Content writing |
+| UI (Svelte): week strip, meters with tweening, scene card, choice cards with costs, consequence panel, Monday focus picker, Friday retro, end-of-run report, "what if" replay of key moments | Design canvas |
+| Save after every scene. "Continue week 2" on the shelf. | |
+| A balance simulator (in tests): play 10,000 random runs and report how often each ending occurs and the meter ranges. Tune until every ending is reachable and no single strategy always wins. | Engine |
+
+**Acceptance criteria:**
+- [ ] Every ending is reached in at least 5% of random runs, and none in more than 50%.
+- [ ] The same scene gives a different outcome for at least one choice, depending on traits or earlier flags (covered by tests).
+- [ ] An engineering manager reviewer approves every scene's realism and coach's note.
+- [ ] A week takes 10 to 15 minutes in playtests, and a run can be resumed after closing the tab.
+- [ ] It is fully playable by keyboard and screen reader.
+
+## M6: Launch polish and playtests (M)
+
+| Task |
+|---|
+| Playtests: 5 people for each game (think-aloud), fix the top three issues for each, then retest |
+| Daily challenge (Vocabulary) with a text result to share |
+| Export and import progress on the shelf page |
+| Privacy page in plain words, About page with attribution for NGSL and NAWL and the fonts |
+| Decide on Cloudflare Web Analytics (on or off) |
+| Final Lighthouse and accessibility pass. Check social previews on Facebook, Zalo, Slack and LinkedIn. |
+| Switch the two games from "workshop" to "playable" and announce |
+
+**Acceptance criteria:**
+- [ ] At least 4 of 5 testers for each game finish a session unaided and say they'd play again.
+- [ ] No open bugs rated high or critical.
+- [ ] All quality gates from M2 still pass.
+
+## M7: Next (each item is its own small plan)
+
+- **Simulator:** the full 5-week run, more scenes and endings.
+- **Logic Challenge:** the first puzzle game, DOM/SVG.
+- **Meeting English:** dialogue choices, reusing the Simulator's scene engine if it fits.
+- **Release Planner:** the first strategy game, which will test whether Phaser is worth it.
+- **Offline play (PWA)** and a Vietnamese portal.
+
+---
+
+## Risks
+
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| Content takes far longer than code, especially the Simulator's scenes | High | Launch slips | Writing starts in M2. MVP is 3 weeks and 18 scenes. AI drafts with human review. A schema and reachability test makes holes visible. |
+| Management scenes feel preachy or unrealistic | Medium | Undermines the whole category | No single right answer, traits change outcomes, and an experienced engineering manager reviews every scene. Playtest with real managers. |
+| Games feel like quizzes, not games | Medium | Low replay | Prototype the core loop with dummy content first (guidelines §1). Feel and feedback budget in each milestone. Balance simulator. |
+| TypeScript and tooling version friction (TypeScript 7, Astro 7 being new) | Medium | Time lost | Pin versions. Upgrade through Renovate PRs with previews. |
+| Vocabulary content licensing | Low–Medium | Having to take content down | Write our own definitions and sentences. Use only CC BY-SA frequency lists, with attribution. No dictionary copying. |
+| The portal looks great but games look inconsistent | Medium | Brand feels fragmented | Rules in visual-design-system.md §5. Box art is always made in the portal's style. |
+| Cloudflare Free limits hit by adding Worker code | Low | Outage, 429 errors | A static-only rule. Any server feature needs a decision record (technical-architecture.md §9). |
+| Over-engineering the platform | Medium | Slow progress | One `platform` package. Extract only after the third game needs something. |
+| localStorage cleared (Safari evicts storage after 7 days without a visit for script-written storage) | Medium | Lost progress | Clear messaging. Export and import in M6. Later, an installable PWA keeps storage longer. |

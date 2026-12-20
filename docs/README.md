@@ -1,0 +1,69 @@
+# TANPK Play: planning package
+
+Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) in progress.**
+
+## Decisions
+
+| Date | Decision |
+|---|---|
+| 2026-12-20 | Plan approved. Visual direction: **Concept A, Overprint** (D1). |
+| 2026-12-20 | Build order: **Vocabulary Challenge first**, then the Engineering Manager Simulator (D11). |
+| 2026-12-20 | Start M1. Still open: repo visibility, Cloudflare zone, previews access, analytics, names (questions 2 and 4–10 below). The other proposed decisions stand unless changed. |
+| 2026-12-20 | M1 local work done: workspace, portal holding page, platform package, lint, type checks, unit and browser tests, CI and preview workflows. All checks pass locally. Waiting on: git identity, GitHub repo, Cloudflare token and secrets. |
+
+## What's here
+
+| Document | What it answers |
+|---|---|
+| [research-and-toolkit.md](research-and-toolkit.md) | Which skills, references and technologies to use, and which to avoid |
+| [product-vision.md](product-vision.md) | Who it's for, why they'd play, what's in and out of scope |
+| [visual-design-system.md](visual-design-system.md) | The two visual concepts, the recommendation, tokens, components and motion |
+| [game-design-guidelines.md](game-design-guidelines.md) | Rules for every game: loops, lifecycle, feedback, difficulty, scoring, learning design, accessibility |
+| [technical-architecture.md](technical-architecture.md) | Monorepo, game module contract, routes, technology choices, Cloudflare and CI/CD, costs |
+| [implementation-roadmap.md](implementation-roadmap.md) | Milestones M0–M7, tasks, dependencies, acceptance criteria, risks |
+| [first-games-concept.md](first-games-concept.md) | Engineering Manager Simulator and Vocabulary Challenge in detail |
+
+**Design canvas:** "TANPK Play visual concepts", https://claude.ai/artifact/1zwdMGUHujewTxvrRTv62W. It has:
+
+- **Concept A:** the Overprint portal (recommended)
+- **Concept B:** the Overworld portal
+- **One game screen for each first game**
+
+All four boards are interactive. It's private to you until you share it.
+
+## Proposed decisions
+
+| # | Decision | Recommendation | Main trade-off |
+|---|---|---|---|
+| D1 | Visual direction | **Concept A, Overprint:** a riso-printed game-box shelf, four inks and four shapes, one per category | Less "gamer" at first glance than a dark arcade look. In exchange it frames very different games well and avoids generic defaults. |
+| D2 | Game identity | Each game has its own palette, type and signature element. They share only the shell controls and the category ink. | More design work for each game |
+| D3 | Routes | Separate detail (`/games/{cat}/{slug}/`) and play (`/…/play/`) pages | Two pages per game, but fast, indexable detail pages and full-screen play |
+| D4 | Repository | pnpm workspace: `apps/portal`, `games/<category>/<game>`, **one** `packages/platform` | Less structure than the proposed four packages. Split when a third game needs it. |
+| D5 | Game technology | DOM + Svelte 5 for both first games. Phaser 4 only for real-time or sprite-heavy games. | Phaser expertise waits until a game needs it |
+| D6 | TypeScript | Pin **6.0.3**, because `@astrojs/check` doesn't support 7 yet | Misses TypeScript 7's faster compiler for now |
+| D7 | Content | TypeScript data files, validated by tests. No CMS, no ink for now. | Only developers can edit content easily |
+| D8 | Progress | localStorage, versioned, with export and import later | Can be cleared by the browser (for example Safari after 7 days without a visit) |
+| D9 | Hosting | Workers static assets with **no Worker script**, so requests are free and unlimited | Any future server feature needs a deliberate decision |
+| D10 | CI/CD | GitHub Actions: verify every PR, a Workers Preview for each PR, deploy on merge to `main`. Workers Builds not connected. | Previews are public unless put behind Cloudflare Access |
+| D11 | Build order | **Vocabulary Challenge first**, while Simulator scenes are written and reviewed in parallel | The Simulator, your listed Game 1, ships second |
+| D12 | Simulator MVP | 3 weeks, 18 scenes, 4 endings | Shorter than the full 5-week concept, but higher quality per scene |
+
+## Open questions
+
+1. **Visual direction:** go with Concept A, or prefer B or a mix?
+2. **Audience and language:** are Vietnamese tech professionals the primary audience? Should the portal be English only for version 1, with Vietnamese hints inside the English games? Or do you want a Vietnamese interface from the start?
+3. **Build order:** is it OK to build Vocabulary Challenge first?
+4. **Repository visibility:** public or private? Public gives unlimited free Actions minutes and shows the work. Content would also be visible.
+5. **Domain:** is `tanpk.id.vn` already a zone in the Cloudflare account you'll deploy from?
+6. **Previews:** public URLs with `noindex` are fine, or should previews sit behind Cloudflare Access?
+7. **Analytics:** none, or Cloudflare Web Analytics, which is cookie-free?
+8. **Simulator content:**
+   - Will you write or review the scenes yourself?
+   - Is a Vietnamese product company with an Australian client the right setting?
+   - Who could be the outside engineering manager reviewer?
+9. **UI framework:** Svelte 5 (recommended), or Preact if you prefer React-style components?
+10. **Names:** keep the working titles "Engineering Manager Simulator" and "Vocabulary Challenge", or choose new names?
+
+## After approval
+
+Milestone M1 (foundation and pipeline) starts with creating the GitHub repo and the Cloudflare API token. Both need your accounts, so I'll ask before each step.
