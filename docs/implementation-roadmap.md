@@ -108,7 +108,7 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 
 **Goal:** any game can mount, pause, save and report through one tested contract.
 
-**Progress:** in review (PR #8). The contract and how it runs are in technical-architecture.md §4.
+**Status: done 2026-12-20** (PR #8, merge commit `1f18c2f`). The contract and how it runs are in technical-architecture.md §4.
 
 | Task | Depends on |
 |---|---|
