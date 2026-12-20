@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { meetings } from '../src/content/meetings.ts';
+import { packs } from '../src/content/index.ts';
 import { s } from '../src/content/types.ts';
+import { baseSentences, collocationSpans } from '../src/logic/questions.ts';
 
-const packs = [meetings];
+const allWords = packs.flatMap((pack) => pack.words);
 
 /** The lemma's first four letters: matches inflected forms like "postponed" or "priorities". */
 const stem = (lemma: string) => lemma.toLowerCase().slice(0, 4);
@@ -25,6 +26,25 @@ describe('s()', () => {
   it('rejects a sentence without exactly one gap', () => {
     expect(() => s('No gap here.')).toThrow();
     expect(() => s('[Two] [gaps].')).toThrow();
+  });
+});
+
+describe('all packs', () => {
+  it('has the three MVP packs', () => {
+    expect(packs.map((p) => p.topic)).toEqual(['meetings', 'code-review', 'incidents']);
+  });
+
+  it('never repeats a word, a definition or a sentence', () => {
+    // Progress is stored by word id, and two equal definitions would make two right answers.
+    for (const key of ['id', 'lemma', 'definition'] as const) {
+      const values = allWords.map((w) => w[key].toLowerCase());
+      expect(
+        values.filter((v, i) => values.indexOf(v) !== i),
+        key,
+      ).toEqual([]);
+    }
+    const sentences = allWords.flatMap((w) => w.sentences.map((x) => x.text));
+    expect(sentences.filter((v, i) => sentences.indexOf(v) !== i)).toEqual([]);
   });
 });
 
@@ -76,6 +96,12 @@ describe.each(packs)('pack $id', (pack) => {
           text,
         ).toBe(true);
       }
+    });
+
+    it('can be asked as every question type', () => {
+      // Word options are base forms, so gap and pairing questions need the base form.
+      expect(baseSentences(word).length, 'a sentence with the base form').toBeGreaterThan(0);
+      expect(collocationSpans(word).length, 'a pairing with the base form').toBeGreaterThan(0);
     });
 
     it('has three distinct confusables that are not the word', () => {

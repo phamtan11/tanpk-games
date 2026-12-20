@@ -19,6 +19,7 @@ Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) done 2026-
 | 2026-12-20 | **M2 done.** PRs #3 and #6 merged and deployed to https://play.tanpk.id.vn. All M2 acceptance criteria met; see implementation-roadmap.md. |
 | 2026-12-20 | M3 decisions (technical-architecture.md §4). Games get settings through `getSettings()` and `onSettingsChange()`, not a store. Game code loads through `lib/loaders.ts`, apart from the registry. The play shell is tested with a fixture game that only a second build (`pnpm build:e2e`, `dist-e2e`) contains; the production build is checked not to. Try again reloads the page. Buttons on blue use white text. |
 | 2026-12-21 | **M3 done.** PR #8 merged and deployed to https://play.tanpk.id.vn. All M3 acceptance criteria met; see implementation-roadmap.md. |
+| 2026-12-21 | M4 part 1 decisions (first-games-concept.md, Vocabulary Challenge). Word options are base forms, so every word needs a base-form sentence and pairing. Missed words come back once as practice, without points. Content is checked by Vitest tests rather than a zod schema. Phrasal verbs are tagged as verbs. The Code review and Incidents packs are drafts awaiting the same review as Meetings. Game logic, like the platform, must keep 90% test coverage. |
 
 ## What's here
 
@@ -72,6 +73,7 @@ All four boards are interactive. It's private to you until you share it.
    - Who could be the outside engineering manager reviewer?
 9. **UI framework:** Svelte 5 (recommended), or Preact if you prefer React-style components?
 10. **Names:** keep the working titles "Engineering Manager Simulator" and "Vocabulary Challenge", or choose new names?
+11. **Vocabulary content review:** who will review the three draft packs (Meetings, Code review, Incidents: 90 words)? For each word: the level, the Vietnamese gloss, that the sentences sound like real work talk, and that exactly one option fits each gap. Vocabulary Challenge stays in the workshop until then.
 
 ## After approval
 

@@ -17,6 +17,11 @@ export interface Word {
   /** Permanent: progress is stored against it. */
   id: string;
   lemma: string;
+  /**
+   * How the word is used in its sentences: a phrasal verb ("wrap up") is a verb and a compound
+   * noun ("root cause") a noun. 'phrase' is for idioms that fit several kinds of gap
+   * ("on track"); they are never used as the easy wrong options.
+   */
   pos: PartOfSpeech;
   /** British pronunciation. */
   ipa: string;
