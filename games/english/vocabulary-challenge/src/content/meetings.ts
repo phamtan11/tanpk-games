@@ -298,12 +298,13 @@ export const meetings: Pack = {
       topics: ['meetings', 'product'],
       definition: 'A limit on what you can do, such as time or money.',
       vi: 'ràng buộc, giới hạn',
-      collocations: ['time constraints', 'budget constraints', 'work within constraints'],
+      collocations: ['time constraints', 'budget constraints', 'a hard constraint'],
       sentences: [
         s("Given our time [constraints], we can't build both features."),
         s("We have to work within the [constraints] of the client's budget."),
+        s('Money is the biggest [constraint] on this project.'),
       ],
-      confusables: ['complaints', 'constructs', 'contracts'],
+      confusables: ['complaint', 'construct', 'contract'],
     },
     {
       id: 'elaborate',
@@ -356,7 +357,7 @@ export const meetings: Pack = {
     {
       id: 'follow-up',
       lemma: 'follow up',
-      pos: 'phrase',
+      pos: 'verb',
       ipa: '/ˌfɒləʊ ˈʌp/',
       level: 'B2',
       topics: ['meetings', 'client-emails'],
@@ -488,7 +489,7 @@ export const meetings: Pack = {
     {
       id: 'wrap-up',
       lemma: 'wrap up',
-      pos: 'phrase',
+      pos: 'verb',
       ipa: '/ˌræp ˈʌp/',
       level: 'B2',
       topics: ['meetings'],

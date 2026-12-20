@@ -176,6 +176,8 @@ The MVP uses 3 weeks so content quality comes first. Eighteen excellent scenes b
 | Listen (after MVP) | Hear the word (speech synthesis or a recording) | Pick it |
 | Type it (after MVP) | Definition and first letter | Type the word |
 
+- **Word options are base forms** ("postpone", not "postponed"), so gap and pairing questions only use sentences and pairings that have the word in its base form. Every word has at least one of each; inflected sentences appear in meaning questions.
+- **A round's ten words:** due reviews first, oldest first, up to four while new words remain (more when few are left), then new words, then words that aren't due yet, as early practice.
 - **After every answer:**
   - the sentence completed
   - the meaning in plain English
@@ -199,6 +201,9 @@ The MVP uses 3 weeks so content quality comes first. Eighteen excellent scenes b
 
 - **Packs by topic and level.** Topics: Meetings, Code review, Product and planning, Incidents, Client emails. Levels: B1, B2, C1.
 - **In-round staircase:** after two correct answers in a row, the wrong options get more plausible (same part of speech, similar spelling or meaning). One wrong answer steps back.
+  - Level 0: other words from the pack, of another part of speech, so they can't fit the gap. Idioms like "on track" are never used here, because they fit many gaps; phrasal verbs count as verbs.
+  - Level 1: one of the word's reviewed confusables among them. Level 2: all three.
+  - Meaning questions use other words' definitions: another part of speech at level 0, the same from level 1.
 - **Modes:** *Relaxed* (no timer) and *Sprint* (a 12-second timer per word with a speed bonus).
 
 ### Scoring
@@ -211,7 +216,9 @@ The MVP uses 3 weeks so content quality comes first. Eighteen excellent scenes b
 | Hint (Vietnamese gloss shown before answering) | −20, at most once per word |
 | Wrong | 0 (no penalty) |
 
-Stars per pack: one star at 60% accuracy, two at 80%, three at 95% or better in a round.
+A right answer scores (100 + speed bonus − hint) × streak multiplier, rounded. A missed word comes back two prompts later (or at the end) as another question type. That retry is practice: it doesn't score, count for the streak, move the staircase or change the word's box. The "How to play" text is generated from the same constants, and unit tests check its examples.
+
+Stars per pack: one star at 60% accuracy, two at 80%, three at 95% or better in a round (first tries only).
 
 ### Replayability
 

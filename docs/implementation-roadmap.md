@@ -130,10 +130,15 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 
 - **Scope:** as in [first-games-concept.md](first-games-concept.md): 3 packs, 90 words, 3 question types, Leitner scheduling, Relaxed and Sprint modes, streaks, stars, Vietnamese gloss on or off.
 
+**Progress:** in two PRs.
+- **Part 1 (in review):** the rules as pure, unit-tested logic (`src/logic`), and the Code review and Incidents packs drafted next to Meetings: 90 words, all `status: 'draft'`.
+- **Part 2:** the Svelte UI, sound, keyboard and screen reader support, and the play page.
+- The game stays in the workshop until a fluent speaker has reviewed the three packs (open question 11 in docs/README.md).
+
 | Task | Depends on |
 |---|---|
-| Pure logic: round builder, choosing wrong options (staircase), scoring, Leitner scheduler, pack progress | M3 |
-| Content: 3 packs written, glosses reviewed, validated by a zod schema test (every gap is valid, exactly one option fits, no duplicate sentences) | Content writing |
+| Pure logic: round builder, choosing wrong options (staircase), scoring, Leitner scheduler, pack progress *(part 1: done, with saved data and the review deck)* | M3 |
+| Content: 3 packs written, glosses reviewed, validated by a schema test (every gap is valid, exactly one option fits, no duplicate sentences) *(part 1: written and checked by Vitest tests, not zod: one id, definition and sentence per word across packs, base forms for gap questions. A reviewer still checks that exactly one option fits.)* | Content writing |
 | UI (Svelte): title card, question card, answer tiles, feedback panel, round summary, pack picker, review deck | Design canvas |
 | Sound: correct, wrong, streak and round-end sounds (short, Opus/AAC, under 30 KB each), muted until the player taps Start | |
 | Keyboard keys 1–4, `aria-live` announcements, no-timer mode | |
