@@ -70,15 +70,15 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 **Goal:** the Concept A portal, built from manifests, with placeholder games.
 
 **Progress:** in two PRs.
-- **Part 1 (in review):** components, every page, `categories.ts`, `registry.ts`, five workshop
+- **Part 1 (done, PR #3):** components, every page, `categories.ts`, `registry.ts`, five workshop
   manifests with box art, the hero teaser, and tests (unit, e2e, axe, keyboard, Vietnamese fonts).
 - **Part 2:** view transitions, social images, the Lighthouse and bundle-size checks, and the
   comparison with the design canvas.
-- Not started: the two plugins, and the content (see open question 8).
+- Content: drafts in progress, for review (see open question 8).
 
 | Task | Depends on |
 |---|---|
-| Install the `frontend-design` and `playwright` plugins | |
+| ~~Install the `frontend-design` and `playwright` plugins~~ Dropped: Playwright is already a dev dependency, and the design rules are in visual-design-system.md. | |
 | Components: Header, Footer, GameBox (with size variants), CategoryTile, Difficulty, Playtime, StatusTag, Button, ShapeGlyph, Logo | M1 |
 | Pages: home, all games (filter by category, difficulty and playtime), category ×4, game detail template, shelf (empty state), About, Privacy | |
 | `categories.ts`, `registry.ts`, and "workshop" manifests for the 5 games on the shelf | |
