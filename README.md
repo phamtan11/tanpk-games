@@ -32,7 +32,7 @@ pnpm dev               # http://localhost:4321
 
 ```
 apps/portal/        Astro 7 static site: the only thing that deploys
-games/<category>/   One package per game (the first arrives in M4)
+games/<category>/   One package per game (all in the workshop; the first playable one arrives in M4)
 packages/platform/  What games share: types, storage, settings, seeded randomness
 e2e/                Playwright smoke tests
 docs/               Product, design, architecture and roadmap
@@ -48,3 +48,8 @@ Details are in [docs/technical-architecture.md](docs/technical-architecture.md).
 ## Docs
 
 Start at [docs/README.md](docs/README.md), which links the vision, design system, game design guidelines, architecture and roadmap.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The fonts, Anybody and Be Vietnam Pro, come from
+npm packages under the SIL Open Font License.

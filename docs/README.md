@@ -1,6 +1,6 @@
 # TANPK Play: planning package
 
-Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) done 2026-12-20: a holding page is live at https://play.tanpk.id.vn. M2 (portal v1) in progress: part 1, the pages and components, is in review.**
+Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) done 2026-12-20: a holding page is live at https://play.tanpk.id.vn. M2 (portal v1) in progress: part 1, the pages and components, is live.**
 
 ## Decisions
 
@@ -14,6 +14,7 @@ Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) done 2026-
 | 2026-12-20 | **M1 done.** PR #1 merged and deployed to https://play.tanpk.id.vn. All M1 acceptance criteria met; see implementation-roadmap.md. |
 | 2026-12-20 | **Cloudflare Web Analytics on** (question 7), using Cloudflare's automatic setup. It is cookie-free and counts page visits without personal data. Both CSPs allow its beacon. The site no longer says "no tracking"; it says "no ads". |
 | 2026-12-20 | M2 started, in two PRs. Part 1: the portal pages and components, five workshop manifests with box art, the hero teaser, axe and keyboard tests. Part 2: view transitions, social images, Lighthouse and the canvas comparison. Box art is SVG markup in the manifest, inlined by the portal (technical-architecture.md §4). |
+| 2026-12-20 | M2 part 1 merged (PR #3) and live. Decided: the code is **MIT licensed**. The `frontend-design` and `playwright` plugins are **not installed**: Playwright is already a dev dependency, and the design rules live in visual-design-system.md. The placeholder copy for the three later games stays until each one is designed. Content drafting (question 8) starts now, for review. |
 
 ## What's here
 
