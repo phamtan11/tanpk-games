@@ -10,23 +10,26 @@ Needs Node 24 (see `.nvmrc`) and pnpm 12, which Corepack provides:
 ```sh
 corepack enable pnpm   # once per machine
 pnpm install
+pnpm exec playwright install chromium webkit   # once: the build renders social images in Chromium
 pnpm dev               # http://localhost:4321
 ```
 
 ## Scripts
 
-| Command           | What it does                                                                                                                            |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`        | Portal dev server                                                                                                                       |
-| `pnpm build`      | Static build to `apps/portal/dist`                                                                                                      |
-| `pnpm preview`    | Serve the build locally                                                                                                                 |
-| `pnpm lint`       | ESLint and Prettier check                                                                                                               |
-| `pnpm format`     | Prettier, writing changes                                                                                                               |
-| `pnpm typecheck`  | `astro check` and `tsc` in every package                                                                                                |
-| `pnpm test`       | Unit tests (Vitest)                                                                                                                     |
-| `pnpm e2e`        | Browser smoke tests (Playwright) against the build. Run `pnpm build` first. First time: `pnpm exec playwright install chromium webkit`. |
-| `pnpm check`      | All of the above, in CI order                                                                                                           |
-| `pnpm deploy:dry` | Check what Wrangler would upload, without deploying                                                                                     |
+| Command           | What it does                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------ |
+| `pnpm dev`        | Portal dev server                                                                                      |
+| `pnpm build`      | Static build to `apps/portal/dist`, then the social images (needs Playwright's Chromium)               |
+| `pnpm preview`    | Serve the build locally                                                                                |
+| `pnpm lint`       | ESLint and Prettier check                                                                              |
+| `pnpm format`     | Prettier, writing changes                                                                              |
+| `pnpm typecheck`  | `astro check` and `tsc` in every package                                                               |
+| `pnpm test`       | Unit tests (Vitest)                                                                                    |
+| `pnpm budgets`    | Page JavaScript budgets against the build (the home page under 30 KB)                                  |
+| `pnpm e2e`        | Browser tests (Playwright) against the build. Run `pnpm build` first.                                  |
+| `pnpm lighthouse` | Lighthouse, mobile, median of three runs per page, against the build. Reports in `lighthouse-report/`. |
+| `pnpm check`      | All of the above, in CI order                                                                          |
+| `pnpm deploy:dry` | Check what Wrangler would upload, without deploying                                                    |
 
 ## Layout
 

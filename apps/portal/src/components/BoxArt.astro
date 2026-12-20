@@ -12,13 +12,14 @@ interface Props {
   art: string;
   ink: Ink;
   tag?: string | undefined;
-  size?: 'small' | 'regular' | 'large';
+  /** fill: as tall as its parent (social images). */
+  size?: 'small' | 'regular' | 'large' | 'fill';
 }
 
 const { art, ink, tag, size = 'regular' } = Astro.props;
 ---
 
-<div class:list={['art', 'halftone', size]} data-ink={ink}>
+<div class:list={['art', 'halftone', size]} data-ink={ink} data-box-art>
   <Fragment set:html={prepareArt(art)} />
   {tag && <StatusTag label={tag} highlight={tag === 'New'} class="art-tag" />}
 </div>
@@ -39,6 +40,9 @@ const { art, ink, tag, size = 'regular' } = Astro.props;
   }
   .large {
     height: clamp(220px, 28vw, 340px);
+  }
+  .fill {
+    height: 100%;
   }
   .art :global(.art-svg) {
     position: absolute;

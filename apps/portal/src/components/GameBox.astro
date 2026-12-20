@@ -26,7 +26,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
 const playable = game.status === 'playable';
 ---
 
-<article class:list={['box', { wide }]} data-ink={category.ink}>
+<article class:list={['box', { wide }]} data-ink={category.ink} data-game-box={detailUrl(game)}>
   <BoxArt art={game.art} ink={category.ink} tag={statusTag(game)} />
   <div class="body">
     <div class="text">
@@ -119,6 +119,15 @@ const playable = game.status === 'playable';
   @media (min-width: 701px) {
     .wide {
       grid-column: span 2;
+    }
+    /* As on the design canvas: the wide box's art is at least 250px and takes any spare height
+       in its row, so the text sits under it instead of below a gap. */
+    .wide :global(.art) {
+      flex: 1 0 250px;
+      height: auto;
+    }
+    .wide .body {
+      flex-grow: 0;
     }
     .wide .body {
       flex-direction: row;

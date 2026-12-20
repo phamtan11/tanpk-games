@@ -15,6 +15,7 @@ export default defineConfig(
       'coverage/',
       'playwright-report/',
       'test-results/',
+      'lighthouse-report/',
     ],
   },
   js.configs.recommended,

@@ -55,4 +55,5 @@
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-press: 120ms;
   --dur-feedback: 250ms;
+  --dur-page: 300ms;
 }

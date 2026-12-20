@@ -26,7 +26,14 @@ const playable = game.status === 'playable';
 const more = gamesIn(game.category).filter((other) => other.id !== game.id);
 ---
 
-<PortalLayout title={game.title} description={game.pitch}>
+<PortalLayout
+  title={game.title}
+  description={game.pitch}
+  socialImage={{
+    id: game.id,
+    alt: `${game.title}: box art and title, with its category, difficulty and playtime`,
+  }}
+>
   <article class="container detail" data-ink={category.ink}>
     <nav aria-label="Breadcrumb" class="crumbs">
       <ol>
@@ -39,7 +46,7 @@ const more = gamesIn(game.category).filter((other) => other.id !== game.id);
       </ol>
     </nav>
 
-    <div class="art-frame">
+    <div class="art-frame" data-art-frame>
       <BoxArt art={game.art} ink={category.ink} tag={statusTag(game)} size="large" />
     </div>
 
@@ -119,6 +126,8 @@ const more = gamesIn(game.category).filter((other) => other.id !== game.id);
   }
   .art-frame {
     border: var(--border);
+    /* The box art on the previous page morphs into this frame (see GameArtTransition). */
+    view-transition-name: game-art;
   }
   .art-frame :global(.art) {
     border-bottom: 0;

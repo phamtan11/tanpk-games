@@ -156,6 +156,6 @@ The two first games show how far apart they can be:
 ## 6. Art and assets
 
 - **Box art:** SVG made from the four shapes plus one motif per game (people, a word bubble, a grid). At most two inks plus navy. About 2 KB each.
-- **Social images:** at build time, render each game's box art with its title to a 1200×630 PNG.
+- **Social images:** at build time, render each game's box art with its title, category, difficulty and playtime to a 1200×630 PNG. Every other page uses a site card: the tagline with its four shapes, and the logo.
 - **Icons:** stroke icons with a 2.2px stroke on a 24px grid. Keep the set small, inline SVG, no icon font.
 - **No stock photos or emoji.** Character avatars in the games are geometric (a coloured circle with an initial) unless a game commissions illustration.

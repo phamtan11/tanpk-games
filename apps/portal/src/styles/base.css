@@ -143,6 +143,25 @@ a:hover {
   margin-top: 1.75em;
 }
 
+/* Page transitions (visual-design-system.md §4): the browser's own cross-document view
+   transitions, so they cost no JavaScript. Browsers without them navigate as usual, and
+   reduced motion turns them off. GameArtTransition names the box art that morphs. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+::view-transition-group(*) {
+  animation-duration: var(--dur-page);
+  animation-timing-function: var(--ease-out);
+}
+/* The art changes shape (box to wide header): crop, don't stretch. */
+::view-transition-old(game-art),
+::view-transition-new(game-art) {
+  height: 100%;
+  object-fit: cover;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -40,6 +40,8 @@ flowchart LR
 | Lint and format | **ESLint 10 (flat config) + Prettier** | Biome | Mature Astro and Svelte plugins. Biome's Astro and Svelte support is still partial. |
 | Hosting | **Cloudflare Workers static assets** | Cloudflare Pages, GitHub Pages | You asked for Workers. Cloudflare now points new projects there. Free, unlimited static requests, previews included. |
 | Fonts | **Fontsource packages (self-hosted)** | Google Fonts CDN | No third-party requests (privacy, CSP). Vietnamese subsets. |
+| Page transitions | **The browser's cross-document view transitions** (CSS `@view-transition`) | Astro `<ClientRouter />` | No client-side router and no JavaScript beyond naming the box being opened. `<ClientRouter />` doesn't work with Astro's CSP. Browsers without support navigate as usual. |
+| Social images | **Rendered after the build in Playwright's Chromium** from card pages built with the site's own components | satori with resvg, astro-og-canvas | The images use the same fonts and tokens as the site, including Anybody's width axis, which satori can't use. Cost: the build needs Chromium (`pnpm exec playwright install chromium`). |
 | Content | **TypeScript data files** checked against types and validated by zod in tests | YAML or JSON, ink, a CMS | Type errors at authoring time, no parser, no CMS. Revisit if non-developers write content. |
 | Progress storage | **localStorage** behind a small versioned wrapper | IndexedDB | Progress data is small (well under 1 MB). Move to IndexedDB with `idb-keyval` only if a game needs large or binary data. |
 
@@ -207,11 +209,20 @@ DOM games get accessibility, real text, Vietnamese typesetting and small bundles
 |---|---|
 | Home page JavaScript | Under 30 KB gzipped (the hero teaser script and the shelf reader) |
 | Home page LCP, mid-range phone on 4G | Under 2.0 s |
-| Fonts | Display font preloaded and subset, total under 150 KB |
+| Fonts | The Latin faces every page uses are preloaded: Anybody, and Be Vietnam Pro 400, 600 and 700, about 122 KB. Other subsets and weights load on demand. Total under 150 KB. |
 | DOM game chunk | Under 120 KB gzipped, including Svelte |
 | Phaser game first load | Measure Phaser 4 at the first such game. Load only on its play page, show a progress bar, and cache it under a long-lived hashed filename. |
 | Box art | SVG under 4 KB each |
 | Lighthouse (portal) | 95 or higher for performance, accessibility and best practices; 100 for SEO |
+
+**How the budgets are checked** (each one runs in CI):
+
+- **`pnpm budgets`** (`scripts/check-budgets.mjs`) measures the JavaScript each page loads, gzipped. That is inline scripts, plus external scripts and their static imports. It fails if the home page goes over 30 KB.
+- **`pnpm lighthouse`** (`scripts/lighthouse.mjs`) runs mobile Lighthouse on the home page, all games and a detail page. It serves the build the way Cloudflare does. Each page runs three times, and the median must meet the minimums, because a single run can dip when the machine is busy.
+- **Box art:** a unit test checks the size of each piece.
+- **Layout shift:** an e2e test checks it.
+
+Preloading the fonts matters. Without it, a font that arrives after the first paint re-wraps text and moves the game grid. Lighthouse measured that as a layout shift of 0.2 on /games/.
 
 ## 7. Cloudflare deployment
 
@@ -273,8 +284,11 @@ jobs:
            → pnpm lint            # eslint + prettier --check
            → pnpm typecheck       # astro check, svelte-check, tsc -b
            → pnpm test            # vitest run --coverage
-           → pnpm build           # astro build
+           → playwright install   # chromium + webkit; the build needs chromium for social images
+           → pnpm build           # astro build, then social images
+           → pnpm budgets         # JavaScript per page; the home page under 30 KB
            → pnpm e2e             # playwright: chromium + mobile webkit against astro preview
+           → pnpm lighthouse      # mobile, median of 3 runs per page; reports uploaded
            → upload dist artifact
   deploy:
     if: github.ref == 'refs/heads/main'
@@ -292,7 +306,7 @@ permissions: { contents: read, pull-requests: write }
 jobs:
   preview:
     if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
-    steps: install → build → npx wrangler preview --name "pr-${{ github.event.pull_request.number }}" --json
+    steps: install → playwright install chromium → build → npx wrangler preview --name "pr-${{ github.event.pull_request.number }}" --json
            → jq -er '.preview.urls[0]' → gh pr comment --edit-last --create-if-none --body "Preview: <url>"
   cleanup:
     if: github.event.action == 'closed'

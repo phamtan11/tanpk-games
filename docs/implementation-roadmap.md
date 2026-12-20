@@ -72,8 +72,8 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 **Progress:** in two PRs.
 - **Part 1 (done, PR #3):** components, every page, `categories.ts`, `registry.ts`, five workshop
   manifests with box art, the hero teaser, and tests (unit, e2e, axe, keyboard, Vietnamese fonts).
-- **Part 2:** view transitions, social images, the Lighthouse and bundle-size checks, and the
-  comparison with the design canvas.
+- **Part 2 (in review):** view transitions, social images, the Lighthouse and bundle-size checks
+  in CI, font preloading, and the comparison with the design canvas.
 - Content: drafts in progress, for review (see open question 8).
 
 | Task | Depends on |
@@ -89,12 +89,18 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 | **Start writing content in parallel:** Simulator scene outlines; the first Vocabulary pack | |
 
 **Acceptance criteria:**
-- [ ] It matches the design canvas at 360, 768, 1280 and 1440 px, checked with screenshots, and there is no horizontal scroll at 320 px.
-- [ ] Lighthouse on the home page (mobile) scores 95 or higher for performance, accessibility and best practices, and 100 for SEO.
-- [ ] Home page JavaScript is under 30 KB gzipped.
-- [ ] Everything works by keyboard, focus is always visible, and axe reports no violations. *(Part 1: axe reports none on every page type in Chromium and WebKit; the teaser and filters are tested by keyboard. Final check after part 2.)*
+- [x] It matches the design canvas at 360, 768, 1280 and 1440 px, checked with screenshots, and there is no horizontal scroll at 320 px. *(The canvas's Concept A board is responsive HTML. It was rendered next to the site at all four widths: the layout, grids, boxes and type match. The board shows Vocabulary Challenge as playable; the site shows every game in the workshop. The wide shelf box now fills its row with art, as on the board. The 320 px check is an e2e test.)*
+- [x] Lighthouse on the home page (mobile) scores 95 or higher for performance, accessibility and best practices, and 100 for SEO. *(100 in all four categories on the home page, all games and a detail page, as the median of three runs. `pnpm lighthouse` checks this in CI.)*
+- [x] Home page JavaScript is under 30 KB gzipped. *(0.7 KB. `pnpm budgets` checks this in CI.)*
+- [ ] Everything works by keyboard, focus is always visible, and axe reports no violations. *(axe reports none on every page type in Chromium and WebKit. The teaser and filters are tested by keyboard, and page transitions turn off with reduced motion.)*
 - [x] Adding a manifest to `registry.ts` makes a game appear on the home page, the category page and the all-games page, with its own detail page, without touching any page code. *(Every page is built from `registry`; e2e follows each game on /games/ to its detail and category pages.)*
 - [x] Vietnamese text (for example "giảm thiểu") renders in both typefaces, without fallback glyphs. *(e2e: both families load a face covering ả, ể and ủ.)*
+
+**Lessons from M2:**
+- Fonts that arrive after the first paint re-wrap text: Lighthouse measured a 0.2 layout shift on /games/. Preloading the Latin faces fixed it.
+- Single Lighthouse runs on a busy machine dip at random. Gate on the median of three runs.
+- Astro's `<ClientRouter />` doesn't work with its CSP. The browser's own view transitions need no router.
+- A view-transition name must be unique on a page. Name only the box being opened, and clear the detail page's own frame when leaving it for another detail page.
 
 ## M3: Platform contract and play shell (S)
 
