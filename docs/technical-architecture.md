@@ -225,10 +225,13 @@ DOM games get accessibility, real text, Vietnamese typesetting and small bundles
   /*
     X-Content-Type-Options: nosniff
     Referrer-Policy: strict-origin-when-cross-origin
-    Permissions-Policy: camera=(), microphone=(), geolocation=()
-    Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'
+    Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+    Cross-Origin-Opener-Policy: same-origin
+    Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   ```
-  At scaffold time, check how Astro 7 emits inline scripts. Use its CSP hash support, or keep scripts external, so `script-src 'self'` holds. If a speaking game ever needs the microphone, change `Permissions-Policy` then.
+  **Two policies, both enforced.** Astro (`security.csp`) adds a `<meta>` CSP whose `script-src` and `style-src` list hashes of its own inline code. The header allows `'unsafe-inline'`, and the meta tag narrows that to the hashed code. The header also sets the directives a `<meta>` can't, such as `frame-ancestors`. Any new script source must go in both: `scriptDirective.resources` in `astro.config.mjs`, and `_headers`. An e2e test checks the analytics host in both.
+  **Cloudflare Web Analytics** uses automatic setup. Cloudflare injects `beacon.min.js` from `static.cloudflareinsights.com` into HTML on play.tanpk.id.vn, and the beacon reports to `/cdn-cgi/rum` on the same origin, which `connect-src 'self'` covers. Allow the host, not Cloudflare's suggested `…/beacon.min.js` path: the injected URL has a version path after it, and a CSP path without a trailing slash only matches exactly.
+  If a speaking game ever needs the microphone, change `Permissions-Policy` then.
 - **Environments:**
 
 | Environment | Trigger | URL | Notes |
@@ -294,14 +297,14 @@ jobs:
 | More than 20,000 files in one version | Very low | Deploy fails | One hashed chunk per game, sprite atlases for Phaser games |
 | Public PR previews | Medium | Unfinished work is visible to anyone with the URL | `noindex` by default. Put them behind Cloudflare Access if it matters. |
 | GitHub Actions minutes (private repo) | Medium | 2,000 free minutes a month. A full CI run is about 4 to 6 minutes. | Make the repo public (unlimited minutes), or cache Playwright browsers and skip e2e on docs-only PRs |
-| Web Analytics | n/a | Free, no cookies | Optional |
+| Web Analytics | n/a | Free, no cookies | On since 2026-12-20 (automatic setup) |
 | Domain renewal | Certain | The only fixed cost | |
 
 Nothing on this stack bills automatically while the account stays on Free. The real risk is a feature quietly needing Worker code, and the rule above covers it.
 
 ## 10. Security and privacy
 
-- **No personal data collected.** No cookies and no third-party scripts or fonts. The Privacy page says so in plain words.
+- **No personal data collected.** No cookies and no third-party fonts. The one third-party script is the Cloudflare Web Analytics beacon, which Cloudflare injects. It reports page-load timing and visit counts to our own origin. Cloudflare says it "does not collect or use your visitors' personal data" and "does not track individual end users". Games send nothing off the device. The Privacy page (M6) says all this in plain words.
 - **Strict CSP and security headers** (section 7).
 - **Dependencies pinned** by the lockfile, `pnpm audit` in CI (warning only), and Renovate for updates.
 - **CI secrets** are available only to the production environment and to same-repo PRs.

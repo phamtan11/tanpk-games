@@ -3,6 +3,9 @@
 # astro.config.mjs). Both policies apply, so this header allows inline scripts and styles
 # and the meta tag narrows them to Astro's hashed ones. Directives a <meta> can't set
 # (frame-ancestors) live here.
+# Cloudflare Web Analytics: Cloudflare injects its beacon from static.cloudflareinsights.com
+# (allowed in script-src here and in astro.config.mjs). It reports to /cdn-cgi/rum on this
+# origin, which connect-src 'self' covers. e2e/smoke.spec.ts checks both policies.
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
@@ -12,4 +15,4 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'

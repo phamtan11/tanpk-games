@@ -35,6 +35,8 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 
 ## M1: Foundation and pipeline (S–M)
 
+**Status: done 2026-12-20** (PR #1, merge commit `e4ba5b8`).
+
 **Goal:** an empty but branded page live on play.tanpk.id.vn, with the full CI/CD loop working.
 
 | Task | Depends on |
@@ -51,12 +53,17 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 | Renovate or Dependabot config | |
 
 **Acceptance criteria:**
-- [ ] A PR shows a comment with a working `pr-<n>` preview URL within 5 minutes. Closing the PR deletes the preview.
-- [ ] A merge to `main` deploys to https://play.tanpk.id.vn over HTTPS, with no manual steps.
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm e2e` all pass locally and in CI.
-- [ ] A failing check blocks merging.
-- [ ] The security headers from technical-architecture.md §7 are present (checked with `curl -I`).
-- [ ] The Cloudflare dashboard shows the Worker with no script, assets only.
+- [x] A PR shows a comment with a working `pr-<n>` preview URL within 5 minutes. Closing the PR deletes the preview. *(PR #1: the comment came about 30 seconds after the push, and the URL returned 404 after the merge.)*
+- [x] A merge to `main` deploys to https://play.tanpk.id.vn over HTTPS, with no manual steps. *(The first run's live check failed because the new DNS record had only just been created. A re-run passed. Later deploys reuse the record.)*
+- [x] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm e2e` all pass locally and in CI.
+- [x] A failing check blocks merging. *(Branch protection requires "Lint, typecheck, test, build, e2e", and it applies to admins too. Not yet seen with a real failing PR.)*
+- [x] The security headers from technical-architecture.md §7 are present (checked with `curl -I`).
+- [x] The Cloudflare dashboard shows the Worker with no script, assets only. *(Checked from the deploy, not the dashboard: `wrangler.jsonc` has no `main`, and the deploy uploads only the 0.44 KiB assets manifest.)*
+
+**Lessons from M1:**
+- `wrangler preview` needs a `previews` block in `wrangler.jsonc`, even an empty one. With `--json`, it prints errors to stdout.
+- Workers Previews answer unknown paths with a bare "Not found". Production serves `404.html` correctly.
+- `astro preview` doesn't send `_headers`, so local tests only see the `<meta>` CSP. Check CSP changes on the PR preview or the live site.
 
 ## M2: Portal v1 (M)
 
@@ -144,8 +151,8 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 | Playtests: 5 people for each game (think-aloud), fix the top three issues for each, then retest |
 | Daily challenge (Vocabulary) with a text result to share |
 | Export and import progress on the shelf page |
-| Privacy page in plain words, About page with attribution for NGSL and NAWL and the fonts |
-| Decide on Cloudflare Web Analytics (on or off) |
+| Privacy page in plain words, including what Cloudflare Web Analytics collects. About page with attribution for NGSL and NAWL and the fonts. |
+| ~~Decide on Cloudflare Web Analytics (on or off)~~ Decided 2026-12-20: on |
 | Final Lighthouse and accessibility pass. Check social previews on Facebook, Zalo, Slack and LinkedIn. |
 | Switch the two games from "workshop" to "playable" and announce |
 

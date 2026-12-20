@@ -1,6 +1,6 @@
 # TANPK Play: planning package
 
-Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) in progress.**
+Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) done 2026-12-20: a holding page is live at https://play.tanpk.id.vn. Next: M2, portal v1.**
 
 ## Decisions
 
@@ -10,6 +10,9 @@ Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) in progres
 | 2026-12-20 | Build order: **Vocabulary Challenge first**, then the Engineering Manager Simulator (D11). |
 | 2026-12-20 | Start M1. Still open: repo visibility, Cloudflare zone, previews access, analytics, names (questions 2 and 4–10 below). The other proposed decisions stand unless changed. |
 | 2026-12-20 | M1 local work done: workspace, portal holding page, platform package, lint, type checks, unit and browser tests, CI and preview workflows. All checks pass locally. Waiting on: git identity, GitHub repo, Cloudflare token and secrets. |
+| 2026-12-20 | Answered: the repo is **public** (question 4), and `tanpk.id.vn` is a zone in the Cloudflare account (question 5). |
+| 2026-12-20 | **M1 done.** PR #1 merged and deployed to https://play.tanpk.id.vn. All M1 acceptance criteria met; see implementation-roadmap.md. |
+| 2026-12-20 | **Cloudflare Web Analytics on** (question 7), using Cloudflare's automatic setup. It is cookie-free and counts page visits without personal data. Both CSPs allow its beacon. The site no longer says "no tracking"; it says "no ads". |
 
 ## What's here
 
@@ -50,13 +53,13 @@ All four boards are interactive. It's private to you until you share it.
 
 ## Open questions
 
-1. **Visual direction:** go with Concept A, or prefer B or a mix?
+1. ~~**Visual direction:** go with Concept A, or prefer B or a mix?~~ Answered: Concept A.
 2. **Audience and language:** are Vietnamese tech professionals the primary audience? Should the portal be English only for version 1, with Vietnamese hints inside the English games? Or do you want a Vietnamese interface from the start?
-3. **Build order:** is it OK to build Vocabulary Challenge first?
-4. **Repository visibility:** public or private? Public gives unlimited free Actions minutes and shows the work. Content would also be visible.
-5. **Domain:** is `tanpk.id.vn` already a zone in the Cloudflare account you'll deploy from?
+3. ~~**Build order:** is it OK to build Vocabulary Challenge first?~~ Answered: yes.
+4. ~~**Repository visibility:** public or private?~~ Answered: public.
+5. ~~**Domain:** is `tanpk.id.vn` already a zone in the Cloudflare account you'll deploy from?~~ Answered: yes.
 6. **Previews:** public URLs with `noindex` are fine, or should previews sit behind Cloudflare Access?
-7. **Analytics:** none, or Cloudflare Web Analytics, which is cookie-free?
+7. ~~**Analytics:** none, or Cloudflare Web Analytics, which is cookie-free?~~ Answered: Cloudflare Web Analytics, on.
 8. **Simulator content:**
    - Will you write or review the scenes yourself?
    - Is a Vietnamese product company with an Australian client the right setting?

@@ -28,7 +28,7 @@ Three sketches to design against:
 
 ## Value proposition
 
-**Short games that train real skills: free, with no sign-up, no ads and no tracking.**
+**Short games that train real skills: free, with no sign-up, no ads and no personal data collected.**
 
 | Compared with | TANPK Play is different because |
 |---|---|
@@ -78,5 +78,5 @@ Offline play (PWA), exporting and importing progress as a file, daily challenges
 There's no backend, so measurement stays light and private:
 
 - **Playtests (main signal).** Five people per game before launch, from the target segments. Success means they finish a session without help, say they'd play again, and can name one thing they learned.
-- **Cookie-free page analytics (optional).** Cloudflare Web Analytics, if you want it: visits, and the share of detail-page visits that open the play page.
+- **Cookie-free page analytics (on since 2026-12-20).** Cloudflare Web Analytics: visits, and the share of detail-page visits that open the play page.
 - **Quality gates.** Lighthouse 95 or higher for performance, accessibility and best practices on the portal. Home page LCP under 2 seconds on a mid-range phone over 4G.
