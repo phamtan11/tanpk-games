@@ -19,9 +19,9 @@ import vocabularyChallenge from '@tanpk-games/vocabulary-challenge/manifest';
 export interface RegistryEntry {
   manifest: GameManifest;
   /**
-   * A workshop game whose play code is ready to try. Workshop builds (pull request previews and
-   * the e2e build) give it a play page, so it can be played and reviewed before release.
-   * Production never does: there, only `status: 'playable'` games have play pages.
+   * A workshop game that can already be tried: it gets a play page, and its detail page offers
+   * "Try <game>". Everywhere else it stays in the workshop (no "New" tag, no Play button on its
+   * box) until its status is `playable`.
    */
   tryout?: boolean;
 }
@@ -43,7 +43,7 @@ export const routedGames: readonly RegistryEntry[] = __TANPK_E2E__
   ? [...registry, { manifest: fixtureGame }]
   : registry;
 
-/** Whether a build gives this game a play page: always when playable, a tryout in workshop builds. */
-export function hasPlayPage(entry: RegistryEntry, workshop: boolean = __TANPK_WORKSHOP__): boolean {
-  return entry.manifest.status === 'playable' || (workshop && entry.tryout === true);
+/** Playable games and tryouts have a play page. */
+export function hasPlayPage(entry: RegistryEntry): boolean {
+  return entry.manifest.status === 'playable' || entry.tryout === true;
 }

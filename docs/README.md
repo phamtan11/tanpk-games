@@ -1,6 +1,6 @@
 # TANPK Play: planning package
 
-Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) done 2026-12-20: a holding page is live at https://play.tanpk.id.vn. Milestone M2 (portal v1) done 2026-12-20: the full portal is live, with five games in the workshop. Milestone M3 (platform contract and play shell) done 2026-12-20: games can now mount, pause, save and report, tested with a fixture game, and Your shelf shows local progress. M4 (the Vocabulary Challenge MVP) in progress: the rules and 90 draft words are merged; the game's UI is in review.**
+Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) done 2026-12-20: a holding page is live at https://play.tanpk.id.vn. Milestone M2 (portal v1) done 2026-12-20: the full portal is live, with five games in the workshop. Milestone M3 (platform contract and play shell) done 2026-12-20: games can now mount, pause, save and report, tested with a fixture game, and Your shelf shows local progress. M4 (the Vocabulary Challenge MVP) in progress: the game is built and can be tried on the live site, but stays in the workshop until its words are reviewed and it has been playtested.**
 
 ## Decisions
 
@@ -21,6 +21,7 @@ Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) done 2026-
 | 2026-12-21 | **M3 done.** PR #8 merged and deployed to https://play.tanpk.id.vn. All M3 acceptance criteria met; see implementation-roadmap.md. |
 | 2026-12-21 | M4 part 1 decisions (first-games-concept.md, Vocabulary Challenge). Word options are base forms, so every word needs a base-form sentence and pairing. Missed words come back once as practice, without points. Content is checked by Vitest tests rather than a zod schema. Phrasal verbs are tagged as verbs. The Code review and Incidents packs are drafts awaiting the same review as Meetings. Game logic, like the platform, must keep 90% test coverage. |
 | 2026-12-21 | M4 part 2 decisions. Pull request previews are **workshop builds**: games in the workshop marked `tryout` get a play page there, so the game can be played and reviewed before release; production still shows it in the workshop (technical-architecture.md §4). Games can change a player setting through a new `updateSettings()` in the game context, for the Vietnamese meanings switch on Vocabulary Challenge's title card. Sounds are made with Web Audio, not recorded files. Practice prompts aren't timed in Sprint. `pnpm budgets` checks each game chunk against 120 KB. |
+| 2026-12-21 | PR #11 merged. The owner approved it before playing the game, so the playtest is still open. **Vocabulary Challenge is a tryout on production**, as the owner chose: playable from its detail page, but still in the workshop on every listing until it is reviewed and playtested (technical-architecture.md §4). This replaces the preview-only "workshop builds" from PR #11. |
 
 ## What's here
 

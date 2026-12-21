@@ -28,23 +28,17 @@ describe('registry', () => {
     expect(manifests.filter((m) => m.featured).length).toBeLessThanOrEqual(1);
   });
 
-  it('only gives a game a play page when the page can load it, in any build', () => {
+  it('only gives a game a play page when the page can load it', () => {
     for (const entry of registry) {
-      if (hasPlayPage(entry, true)) expect(loaderFor(entry.manifest.id)).toBeTypeOf('function');
+      if (hasPlayPage(entry)) expect(loaderFor(entry.manifest.id)).toBeTypeOf('function');
     }
   });
 
-  it('gives workshop games a play page in workshop builds only, when marked tryout', () => {
+  it('gives a workshop game a play page only when marked tryout', () => {
     const workshop = registry.filter((entry) => entry.manifest.status === 'workshop');
-    expect(workshop.some((entry) => entry.tryout)).toBe(true);
-    for (const entry of workshop) {
-      expect(hasPlayPage(entry, false)).toBe(false);
-      expect(hasPlayPage(entry, true)).toBe(entry.tryout === true);
-    }
-    // Unit tests see the production build.
-    expect(registry.filter((entry) => hasPlayPage(entry))).toEqual(
-      registry.filter((entry) => entry.manifest.status === 'playable'),
-    );
+    for (const entry of workshop) expect(hasPlayPage(entry)).toBe(entry.tryout === true);
+    expect(hasPlayPage({ manifest: workshop[0]!.manifest, tryout: true })).toBe(true);
+    expect(hasPlayPage({ manifest: workshop[0]!.manifest })).toBe(false);
   });
 
   it('gives pages to the listed games only, outside the e2e build', () => {

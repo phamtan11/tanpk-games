@@ -132,8 +132,8 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 
 **Progress:** in two PRs.
 - **Part 1 (done, PR #10, merge commit `3414f0e`):** the rules as pure, unit-tested logic (`src/logic`), and the Code review and Incidents packs drafted next to Meetings: 90 words, all `status: 'draft'`.
-- **Part 2 (in review):** the Svelte UI (`src/ui`), sound, keyboard and screen reader support, and the play page. Pull request previews are workshop builds, where the game can be played; production still shows it in the workshop (technical-architecture.md §4).
-- The game stays in the workshop until a fluent speaker has reviewed the three packs (open question 11 in docs/README.md), and until the playtest and screen reader checks below are done.
+- **Part 2 (done, PR #11, merge commit `d9e1a30`):** the Svelte UI (`src/ui`), sound, keyboard and screen reader support, and the play page.
+- **Tryout on production:** since 2026-12-21 the game can be played at https://play.tanpk.id.vn from its detail page ("Try Vocabulary Challenge"), but it's still listed in the workshop (technical-architecture.md §4, "Tryouts"). It is released, with status `playable`, once a fluent speaker has reviewed the three packs (open question 11 in docs/README.md) and the playtest and screen reader checks below are done.
 
 | Task | Depends on |
 |---|---|
