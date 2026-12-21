@@ -1,0 +1,207 @@
+/*
+ * Engineering Manager Simulator's look (docs/visual-design-system.md §5): a late office, a week
+ * planner and a team-health dashboard. Graphite and panels, an orange accent, blue, green and
+ * amber meters, Familjen Grotesk for display and Be Vietnam Pro for text. These rules are
+ * shared by the screens, under .sim; each component adds its own scoped styles. Motion only
+ * runs under .motion (the player's reduced-motion setting).
+ */
+.sim {
+  --sim-bg: #1e2128;
+  --sim-panel: #2a2e37;
+  --sim-line: #3b404c;
+  --sim-text: #eef0f4;
+  --sim-text-2: #c3c8d3;
+  --sim-muted: #a7adba;
+  --sim-orange: #ff6c2f;
+  --sim-orange-soft: #ffb08c;
+  --sim-blue: #5aa9e6;
+  --sim-green: #5fd39a;
+  --sim-amber: #e9c46a;
+  --sim-card: #f2f3f5;
+  --sim-card-text: #1e2128;
+  --sim-card-muted: #4b5160;
+  --sim-display: 'Familjen Grotesk', 'Be Vietnam Pro', sans-serif;
+  --sim-radius: 16px;
+  --sim-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 56px;
+  background: var(--sim-bg);
+  color: var(--sim-text);
+  font-family: var(--font-text);
+}
+
+.sim h2,
+.sim h3,
+.sim h4 {
+  margin: 0;
+  font-family: var(--sim-display);
+  font-weight: 700;
+  font-stretch: normal;
+  line-height: 1.2;
+}
+.sim h2 {
+  font-size: var(--step-4);
+}
+.sim h3 {
+  font-size: var(--step-2);
+}
+.sim h4 {
+  font-size: var(--step-1);
+}
+
+/* Headings take focus to start a screen or a step; the focus ring is for controls. They stay
+   clear of the dashboard, which sticks to the top. */
+.sim [tabindex='-1'] {
+  scroll-margin-top: calc(var(--sim-dash, 0px) + 16px);
+}
+.sim [tabindex='-1']:focus {
+  outline: none;
+}
+.sim :focus-visible {
+  outline: 3px solid var(--sim-blue);
+  outline-offset: 3px;
+}
+
+.sim .wrap {
+  width: min(760px, 100%);
+  margin-inline: auto;
+}
+
+/* A screen under the dashboard: .screen holds the margins, its .wrap the column. */
+.sim .screen {
+  padding: 28px var(--margin) 0;
+}
+.sim .screen > .wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sim .eyebrow {
+  color: var(--sim-orange-soft);
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+.sim .lead {
+  max-width: 60ch;
+  color: var(--sim-text-2);
+  font-size: var(--step-1);
+}
+.sim .muted {
+  color: var(--sim-muted);
+}
+
+.sim .panel {
+  padding: 20px;
+  border: 2px solid var(--sim-line);
+  border-radius: var(--sim-radius);
+  background: var(--sim-panel);
+}
+
+/* Buttons. The primary one is an orange fill with graphite text (5.7:1). */
+.sim .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 20px;
+  border: 2px solid var(--sim-line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--sim-text);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+.sim .btn:hover {
+  border-color: var(--sim-orange);
+}
+.sim .btn.primary {
+  border-color: var(--sim-orange);
+  background: var(--sim-orange);
+  color: var(--sim-bg);
+}
+.sim .btn.primary:hover {
+  border-color: var(--sim-orange-soft);
+  background: var(--sim-orange-soft);
+}
+.sim.motion .btn {
+  transition:
+    background-color var(--dur-press) ease,
+    border-color var(--dur-press) ease;
+}
+
+.sim .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Chips: meter changes and costs, always with a word and a sign, never colour alone. */
+.sim .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sim .chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: var(--neutral);
+  color: var(--sim-card-text);
+  font-size: var(--step--1);
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.sim .chip.positive {
+  background: var(--positive);
+}
+.sim .chip.negative {
+  background: var(--negative);
+}
+
+/* The coach's note and the principle behind it. */
+.sim .note {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--sim-line);
+  color: var(--sim-text-2);
+}
+.sim .note strong {
+  color: var(--sim-text);
+}
+
+/* Radio cards: the mode on the title screen. */
+.sim fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.sim legend {
+  padding: 0;
+  margin-bottom: 10px;
+  font-family: var(--sim-display);
+  font-size: var(--step-2);
+  font-weight: 700;
+}
+
+@media (max-width: 699px) {
+  .sim h2 {
+    font-size: var(--step-3);
+  }
+  .sim .screen {
+    padding-top: 22px;
+  }
+}

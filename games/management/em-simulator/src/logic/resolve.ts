@@ -4,7 +4,7 @@
  */
 import { createRng } from '@tanpk-games/platform';
 import { METERS, type Choice, type Effects, type FocusId, type Meters } from '../content/types.ts';
-import { holds, type Facts } from './conditions.ts';
+import { chanceOf, holds, type Facts } from './conditions.ts';
 
 /** Everything a choice's resolution depends on. Kept with each decision for the retro. */
 export interface ChoiceContext extends Facts {
@@ -15,6 +15,8 @@ export interface ChoiceContext extends Facts {
 
 export interface Resolved {
   readonly choice: Choice;
+  /** The variant that applied, as an index into `choice.variants`, or -1 for none. */
+  readonly variant: number;
   /** Energy, after the Monday focus. */
   readonly cost: number;
   readonly effects: Effects;
@@ -54,10 +56,12 @@ export function resolve(choice: Choice, context: ChoiceContext): Resolved {
   // One random stream per scene and choice: a replay, or the retro's "what if", sees the
   // same luck as the run did.
   const rng = createRng(`${context.seed}/${context.sceneId}/${choice.id}`);
-  const variant = choice.variants?.find((v) => holds(v.when, context, rng));
+  const index = choice.variants?.findIndex((v) => holds(v.when, context, rng)) ?? -1;
+  const variant = choice.variants?.[index];
   const effects = variant?.effects ?? choice.effects;
   return {
     choice,
+    variant: index,
     cost: focusCost(choice, variant?.cost ?? choice.cost, context.focus),
     effects,
     outcome: variant?.outcome ?? choice.outcome,
@@ -80,5 +84,28 @@ export function difference(before: Meters, after: Meters): Partial<Meters> {
   for (const meter of METERS) {
     if (after[meter] !== before[meter]) out[meter] = after[meter] - before[meter];
   }
+  return out;
+}
+
+export interface Odds {
+  /** An index into `choice.variants`, or -1 for the choice's own outcome. */
+  readonly variant: number;
+  readonly probability: number;
+}
+
+/**
+ * What a choice can lead to in this run, and how likely each result is: one result with
+ * probability 1, unless luck plays a part (a variant with `chance`). Variants are tried in
+ * order, so each one's probability is that it holds and none before it did.
+ */
+export function odds(choice: Choice, facts: Facts): Odds[] {
+  const out: Odds[] = [];
+  let left = 1;
+  (choice.variants ?? []).forEach((variant, index) => {
+    const probability = left * chanceOf(variant.when, facts);
+    if (probability > 0) out.push({ variant: index, probability });
+    left -= probability;
+  });
+  if (left > 1e-9) out.push({ variant: -1, probability: left });
   return out;
 }

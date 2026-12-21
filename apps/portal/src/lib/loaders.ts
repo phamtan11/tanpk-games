@@ -12,6 +12,7 @@ export type GameLoader = () => Promise<GameModule>;
 
 const loaders = new Map<string, GameLoader>([
   ['vocabulary-challenge', () => import('@tanpk-games/vocabulary-challenge/game')],
+  ['em-simulator', () => import('@tanpk-games/em-simulator/game')],
 ]);
 
 if (__TANPK_E2E__) {

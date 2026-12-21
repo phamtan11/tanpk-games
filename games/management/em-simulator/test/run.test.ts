@@ -12,6 +12,7 @@ import {
   newRun,
   options,
   replay,
+  rewind,
   sceneById,
   SCENES_PER_WEEK,
   START_METERS,
@@ -310,5 +311,29 @@ describe('scenes', () => {
     expect(sceneById('1.1').title).toBe('Linh goes quiet');
     expect(() => sceneById('9.9')).toThrow(/Unknown/);
     expect(() => stepOf(sceneById('1.1'), 1)).toThrow(/no step/);
+  });
+});
+
+describe('a "what if" replay', () => {
+  it('rewinds to just before a decision, with the same luck', () => {
+    const run = play(newRun(11, 'mentor'));
+    expect(run.phase).toBe('ended');
+    const index = run.decisions.findIndex((d) => d.week === 2);
+    const before = rewind(run, index);
+    expect(before.phase).toBe('scene');
+    expect(before.decisions).toEqual(run.decisions.slice(0, index));
+    expect(before.traits).toEqual(run.traits);
+    // Making the same decision again gives the same run.
+    const again = act(before, { type: 'choose', choice: run.decisions[index]?.choiceId as string });
+    expect(again.decisions[index]).toEqual(run.decisions[index]);
+  });
+
+  it("rewinds into a scene's second decision", () => {
+    // Seed 0 plays 3.2, which has a second decision.
+    const run = play(newRun(0, 'mentor'));
+    const index = run.decisions.findIndex((d) => d.step === 1);
+    expect(index).toBeGreaterThan(0);
+    expect(rewind(run, index)).toMatchObject({ step: 1, phase: 'scene' });
+    expect(() => rewind(run, run.decisions.length)).toThrow(/no decision/);
   });
 });

@@ -79,7 +79,8 @@ tanpk-games/
 │  │  │  ├─ content/           # word packs
 │  │  │  └─ art.ts             # box art: SVG markup as a string (see §4)
 │  │  └─ test/
-│  └─ management/em-simulator/        # @tanpk-games/em-simulator (same shape, plus teaser.ts:
+│  └─ management/em-simulator/        # @tanpk-games/em-simulator (same shape: src/logic, the
+│                                     #   Svelte screens in src/ui and game.ts; plus teaser.ts:
 │                                     #   the home page hero scene, content only, and scripts/:
 │                                     #   the balance report and content/scenes.md)
 ├─ packages/

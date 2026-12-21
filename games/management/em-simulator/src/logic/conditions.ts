@@ -49,3 +49,17 @@ export function usesChance(condition: Condition): boolean {
   if ('not' in condition) return usesChance(condition.not);
   return 'chance' in condition;
 }
+
+/**
+ * The chance that a condition holds in this run. Every `chance` in it is a draw of its own, so
+ * the parts are independent and their chances multiply.
+ */
+export function chanceOf(condition: Condition, facts: Facts): number {
+  if ('all' in condition) return condition.all.reduce((p, c) => p * chanceOf(c, facts), 1);
+  if ('any' in condition) {
+    return 1 - condition.any.reduce((p, c) => p * (1 - chanceOf(c, facts)), 1);
+  }
+  if ('not' in condition) return 1 - chanceOf(condition.not, facts);
+  if ('chance' in condition) return condition.chance;
+  return holds(condition, facts) ? 1 : 0;
+}
