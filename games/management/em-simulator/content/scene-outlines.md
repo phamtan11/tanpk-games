@@ -1,6 +1,8 @@
 # Engineering Manager Simulator: scene outlines (draft)
 
-**Status:** draft for review. This is the MVP's pool of 18 scenes, 6 for each of 3 weeks. A week draws 4 of its 6 scenes, so replays differ. Each outline has the situation, the choices, which way each choice moves the meters, the coach's note and the flags it sets. Full scene text and meter numbers come after review.
+**Status:** draft for review. This is the MVP's pool of 18 scenes, 6 for each of 3 weeks. A week draws 4 of its 6 scenes, so replays differ. Each outline has the situation, the choices, which way each choice moves the meters, the coach's note and the flags it sets.
+
+**Written in full (2026-12-21):** every scene now has its full text and meter numbers in `src/content`, still as drafts. [scenes.md](scenes.md) shows them all in one readable page, made from the code. Writing them changed a few things in these outlines: see [Changes made while writing in full](#changes-made-while-writing-in-full) at the end.
 
 **For the reviewer (an experienced engineering manager):** for each scene, please check:
 
@@ -366,3 +368,39 @@ Endings are checked after week 3 against the meters and flags. Thresholds will b
 2. Are the costs fair? In particular, is "Write a detailed weekly report" worth 2 energy?
 3. Scene 3.4 uses chance (`linh_stays` 50%). Should the outcome be fixed instead, so the retro can explain it?
 4. Is any character written unfairly? The aim is no villains: Sarah and Nam are pressured, not difficult.
+
+## Changes made while writing in full
+
+These are in [scenes.md](scenes.md) and the code, and are open to the reviewer like everything else.
+
+**Drawing scenes:**
+
+- 1.1 opens every run, and 3.3 is in every week 3: they are the week's opening and its escalation.
+- One version of 2.1 is in every week 2, and one version of 3.2 in every week 3. A version of 3.1 appears when its condition holds, and so does 3.4. The rest of each week is drawn at random.
+
+**Scenes:**
+
+- **2.1, "Otherwise":** Linh's queue is back to normal, and you can book a proper 1:1, leave it, or thank her.
+- **2.1, after a 1:1 in week 1:** accepting her offer to mentor Huy is right for a _disengaged_ Linh, because it gives her something new and she stops interviewing. For an _overloaded_ Linh it adds to her load.
+- **Linh as a flight risk:** a _disengaged_ Linh has been interviewing, so she is a flight risk however 1.1 goes. An _overloaded_ Linh becomes one if her tickets are moved, or if her load goes up twice (a Friday rule). The repair in 2.1, or mentoring for a disengaged Linh, takes the risk away.
+- **3.1, if `huy_clear` or `huy_mentored`:** the early demo is a decision too: praise it at stand-up, give Huy a bigger feature, or ask him to show it to Sarah.
+- **3.2:** "After the fix" is a second decision in the same scene. The incident happens unless the sync fix was planned in 1.3, including when 1.3 wasn't drawn. The near miss adds a third choice: note it in the release log and move on.
+- **3.3 is stronger** after `promise_broken`, `date_promised` or `sarah_escalated`: the recovery plan and the call to Sarah win back less confidence, and promising the date a second time loses it.
+- **3.4 (question 3 below):** chance stays for now, but it is seeded, so a replay of the same run gives the same answer. Asking what would make staying right: Linh stays 80% of the time after `linh_heard`, 50% otherwise. A counter-offer: 40%. If she goes, Delivery falls by 10.
+- **2.3 and 2.6** are about the order queue and the delivery search, so they make sense whatever happened with payments in 1.2.
+
+**Numbers:**
+
+- A `+` is 5 points, `++` is 10 and `+++` is 15.
+- The meters start at Trust 55, Delivery 40 (the team starts behind), Morale 60 and Stakeholder confidence 50.
+- **Friday rules** apply the slow effects of earlier choices: the demo going well or slipping, a status colour that hid bad news, the walk-through with Nam, work queuing behind you, Linh running on empty, the payments estimate, the open code review thread, the extra feature, quiet afternoons, and Huy no longer asking.
+
+**Endings:** five instead of four, so that every run ends somewhere. They are checked in this order:
+
+1. _You became the bottleneck:_ `you_bottleneck` set twice or more (not three times), and Delivery < 50.
+2. _The team that trusts you:_ unchanged.
+3. _Shipped, but at a cost:_ any other run with Delivery ≥ 50.
+4. _Late, but the team held together:_ Trust ≥ 60.
+5. _Lost the room:_ every other run.
+
+The balance simulator (`test/balance.test.ts`) plays 10,000 random runs: each ending happens in 6% to 43% of them.
