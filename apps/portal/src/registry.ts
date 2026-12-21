@@ -28,7 +28,7 @@ export interface RegistryEntry {
 
 export const registry: readonly RegistryEntry[] = [
   { manifest: vocabularyChallenge, tryout: true },
-  { manifest: emSimulator },
+  { manifest: emSimulator, tryout: true },
   { manifest: logicChallenge },
   { manifest: meetingEnglish },
   { manifest: releasePlanner },

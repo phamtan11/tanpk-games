@@ -13,12 +13,13 @@ import {
   trait,
   type Choice,
 } from '../src/content/types.ts';
-import { holds, type Facts } from '../src/logic/conditions.ts';
+import { chanceOf, holds, type Facts } from '../src/logic/conditions.ts';
 import {
   applyDeltas,
   difference,
   focusCost,
   focusDeltas,
+  odds,
   resolve,
   type ChoiceContext,
 } from '../src/logic/resolve.ts';
@@ -76,6 +77,22 @@ describe('holds', () => {
     const draws = (seed: number) =>
       Array.from({ length: 20 }, (_, i) => holds(chance(0.5), facts, createRng(seed + i)));
     expect(draws(1)).toEqual(draws(1));
+  });
+});
+
+describe('chanceOf', () => {
+  it('is 1 or 0 for a condition without chance', () => {
+    expect(chanceOf(flag('linh_heard'), facts)).toBe(1);
+    expect(chanceOf(trait('minh:coasting'), facts)).toBe(0);
+  });
+
+  it('multiplies the chances of independent draws', () => {
+    expect(chanceOf(chance(0.3), facts)).toBe(0.3);
+    expect(chanceOf(not(chance(0.3)), facts)).toBeCloseTo(0.7);
+    expect(chanceOf(all(chance(0.5), chance(0.4)), facts)).toBeCloseTo(0.2);
+    expect(chanceOf(any(chance(0.5), chance(0.5)), facts)).toBeCloseTo(0.75);
+    expect(chanceOf(all(flag('linh_heard'), chance(0.8)), facts)).toBeCloseTo(0.8);
+    expect(chanceOf(all(flag('linh_bypassed'), chance(0.8)), facts)).toBe(0);
   });
 });
 
@@ -149,6 +166,41 @@ describe('resolve', () => {
     expect(outcomes('a')).toEqual(outcomes('a'));
     expect(outcomes('a')).not.toEqual(outcomes('b'));
     expect(outcomes('a')).toContain('lucky');
+  });
+});
+
+describe('odds', () => {
+  const counterOffer = choiceIn('3.4', 'counter-offer');
+  const askWhy = choiceIn('3.4', 'ask-why');
+
+  it('has one result, certain, when luck plays no part', () => {
+    expect(odds(choiceIn('1.1', 'one-to-one'), facts)).toEqual([{ variant: 0, probability: 1 }]);
+    expect(odds(choiceIn('1.1', 'reassign'), facts)).toEqual([{ variant: -1, probability: 1 }]);
+  });
+
+  it('gives each variant the chance that it holds and none before it did', () => {
+    const offer = odds(counterOffer, facts);
+    expect(offer.map((o) => o.variant)).toEqual([0, -1]);
+    expect(offer[0]?.probability).toBeCloseTo(0.4);
+    expect(offer[1]?.probability).toBeCloseTo(0.6);
+    // Linh is disengaged and was listened to: 80% she stays.
+    const ask = odds(askWhy, facts);
+    expect(ask.map((o) => o.variant)).toEqual([1, -1]);
+    expect(ask[0]?.probability).toBeCloseTo(0.8);
+    const overloaded = { ...facts, traits: { ...facts.traits, linh: 'overloaded' as const } };
+    expect(odds(askWhy, { ...overloaded, flags: {} }).map((o) => o.probability)).toEqual([
+      0.5, 0.5,
+    ]);
+  });
+
+  it('matches how often resolve picks each result', () => {
+    const runs = 4000;
+    let lucky = 0;
+    for (let seed = 0; seed < runs; seed += 1) {
+      if (resolve(counterOffer, context({ seed, sceneId: '3.4' })).variant === 0) lucky += 1;
+    }
+    expect(lucky / runs).toBeGreaterThan(0.37);
+    expect(lucky / runs).toBeLessThan(0.43);
   });
 });
 

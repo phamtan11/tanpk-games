@@ -304,3 +304,14 @@ export function act(state: RunState, action: Action): RunState {
 export function replay(seed: number, mode: Mode, log: readonly Action[]): RunState {
   return log.reduce(act, newRun(seed, mode));
 }
+
+/**
+ * The run just before its decision number `decision` (counting from 0), for a "what if"
+ * replay: the same seed, traits and luck, with that decision still to make.
+ */
+export function rewind(state: RunState, decision: number): RunState {
+  let seen = -1;
+  const at = state.log.findIndex((action) => action.type === 'choose' && ++seen === decision);
+  if (at === -1) throw new Error(`The run has no decision ${decision}`);
+  return replay(state.seed, state.mode, state.log.slice(0, at));
+}

@@ -91,6 +91,7 @@ There's no single score. The result screen shows:
   - Weeks 3–4 have overlapping issues and a client escalation.
   - Week 5 is the launch crunch with the least energy.
 - **Modes:** *Mentor* (cost and principle hints, notes shown immediately) and *Real* (no hints, notes only in the retro). Both are available from the start.
+  - *As built (2026-12-21): Mentor's hints say how the Monday focus changes a choice's cost. There are no principle hints on the choices: a choice's principle often names the practice it breaks, so it would mislead before the choice is made. The coach's note and its principle come after the consequence instead.*
 
 ### Content model
 
@@ -125,6 +126,7 @@ interface Choice {
 - A scene has a slot (its outline number) and versions, like 2.1 with three versions for the three ways week 1 can go. A scene can be pinned to every run, and can have a second decision (`then`).
 - Conditions and effects are data, so tests can check that every flag that is checked is also set somewhere.
 - Friday rules apply the slow effects of earlier choices at the end of each week.
+- The retro lists every decision of the week, the three that moved the meters most first, each with what the other choices would have done. When luck played a part (scene 3.4), it shows the chance of the outcome the player got.
 
 - **Rules for writing content:**
   - Every choice is something a reasonable manager might do.
@@ -145,6 +147,7 @@ interface Choice {
 5. **Friday demo:** one feature slipped. The retro shows the Sarah decision as the biggest move, and that "Ask which feature it replaces" would have kept Delivery.
 6. **Week 3:** Huy, who was given vague tasks in week 2, has been stuck for four days without asking. That was a delayed consequence.
 7. **End of run:** "Late, but the team held together", style **Coach**, 1 of 5 endings found. Minh taps "Replay week 2 as a Driver" (the "what if" replay).
+   - *As built (2026-12-21): the report offers "Replay from here" on each of the run's three key moments. The run goes back to just before that decision, with the same team and the same luck, and the ending already found is kept.*
 
 ### MVP scope
 

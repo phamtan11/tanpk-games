@@ -14,3 +14,7 @@ export const FIXTURE_PLAY = '/games/puzzle/fixture-game/play/';
 /** Vocabulary Challenge is in the workshop, as a tryout: it has a play page. */
 export const VOCAB_DETAIL = '/games/english/vocabulary-challenge/';
 export const VOCAB_PLAY = '/games/english/vocabulary-challenge/play/';
+
+/** Engineering Manager Simulator is in the workshop, as a tryout too. */
+export const SIM_DETAIL = '/games/management/engineering-manager-simulator/';
+export const SIM_PLAY = '/games/management/engineering-manager-simulator/play/';
