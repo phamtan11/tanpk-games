@@ -1,13 +1,11 @@
 /**
- * Vocabulary Challenge in the real play page, on the e2e build: it's in the workshop, so only
- * workshop builds give it a play page. The game saves after every step, so tests read the right
- * answer from its saved data.
+ * Vocabulary Challenge in the real play page, on the production build. It's in the workshop as a
+ * tryout: it has a play page, but the listings don't offer it. The game saves after every step,
+ * so tests read the right answer from its saved data.
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { FIXTURE_URL, PRODUCTION_PORT, VOCAB_DETAIL, VOCAB_PLAY } from './servers.ts';
-
-test.use({ baseURL: FIXTURE_URL });
+import { VOCAB_DETAIL, VOCAB_PLAY } from './servers.ts';
 
 const SAVE_KEY = 'tanpk-play:game:vocabulary-challenge';
 const SETTINGS_KEY = 'tanpk-play:settings';
@@ -228,19 +226,19 @@ test('a missed word is in the review deck, and How to play explains the score', 
   expect(await axe(page)).toEqual([]);
 });
 
-test('previews link to the workshop game’s play page; production doesn’t', async ({
+test('the detail page offers to try it, while the listings keep it in the workshop', async ({
   page,
-  request,
 }) => {
   await page.goto(VOCAB_DETAIL);
+  await expect(page.getByText(/^In the workshop\. This game isn't finished yet/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Try Vocabulary Challenge' })).toHaveAttribute(
     'href',
     VOCAB_PLAY,
   );
   expect(await axe(page)).toEqual([]);
 
-  const production = await request.get(`http://localhost:${PRODUCTION_PORT}${VOCAB_DETAIL}`);
-  const html = await production.text();
-  expect(html).toContain('In the workshop.');
-  expect(html).not.toContain('Try Vocabulary Challenge');
+  await page.goto('/games/');
+  const box = page.getByRole('listitem').filter({ hasText: 'Vocabulary Challenge' });
+  await expect(box).toContainText('In the workshop');
+  await expect(box.getByRole('link', { name: /^Play/ })).toHaveCount(0);
 });

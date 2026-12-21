@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   // Unit tests see the production build. See apps/portal/astro.config.mjs.
-  define: { __TANPK_E2E__: 'false', __TANPK_WORKSHOP__: 'false' },
+  define: { __TANPK_E2E__: 'false' },
   test: {
     include: [
       'packages/*/test/**/*.test.ts',
@@ -11,7 +11,8 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      include: ['packages/*/src/**', 'games/*/*/src/**', 'apps/portal/src/lib/**'],
+      // TypeScript only: .svelte components are covered by the e2e tests, and v8 can't read them.
+      include: ['packages/*/src/**/*.ts', 'games/*/*/src/**/*.ts', 'apps/portal/src/lib/**/*.ts'],
       // The platform is shared by every game, and a game's logic decides its rules: keep both
       // fully tested. UI is covered by e2e tests instead.
       thresholds: {

@@ -1,8 +1,7 @@
 /**
  * The two builds the e2e tests run against (playwright.config.ts starts both):
  * - production: `pnpm build`, apps/portal/dist, exactly what is deployed.
- * - fixture: `pnpm build:e2e`, apps/portal/dist-e2e, the same site plus the fixture game, and
- *   a workshop build: tryout games in the workshop have play pages (apps/portal/src/registry.ts).
+ * - fixture: `pnpm build:e2e`, apps/portal/dist-e2e, the same site plus the fixture game.
  */
 export const PRODUCTION_PORT = 4321;
 export const FIXTURE_PORT = 4322;
@@ -12,6 +11,6 @@ export const FIXTURE_URL = `http://localhost:${FIXTURE_PORT}`;
 export const FIXTURE_DETAIL = '/games/puzzle/fixture-game/';
 export const FIXTURE_PLAY = '/games/puzzle/fixture-game/play/';
 
-/** Vocabulary Challenge is in the workshop: its play page is in workshop builds only. */
+/** Vocabulary Challenge is in the workshop, as a tryout: it has a play page. */
 export const VOCAB_DETAIL = '/games/english/vocabulary-challenge/';
 export const VOCAB_PLAY = '/games/english/vocabulary-challenge/play/';

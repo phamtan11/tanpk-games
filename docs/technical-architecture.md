@@ -191,7 +191,7 @@ How it runs:
   - If the chunk or `mount` fails, the page shows "This game failed to load." with Try again, which reloads the page (a failed dynamic import can't be retried in the same page), and a link back.
   - The page records "last played" on the shelf once the game has mounted. Play pages are `noindex`: the detail page is the one to share.
 - **The fixture game.** `e2e/fixtures/fixture-game` is a small DOM game that uses every part of the contract: saved data with a migration from version 1, settings, pause and resume, report, exit and the seeded generator. `pnpm build:e2e` (`TANPK_E2E=1`) builds the site with it into `apps/portal/dist-e2e`, with a detail page and a play page but no listing. In the production build the constant `__TANPK_E2E__` is false, the bundler drops the fixture, and `pnpm budgets` checks that `dist` doesn't mention it. `e2e/play.spec.ts` drives it in Chromium and WebKit.
-- **Workshop builds.** A game in the workshop can be marked `tryout: true` in `registry.ts` once its play code is ready for review. Builds made with `TANPK_WORKSHOP=1` give a tryout a play page, and its detail page says "Try <game>": pull request previews are built that way, and so is the e2e build. Production builds never are, so there a game is played only once its status is `playable`. Previews are public to anyone with the URL (§7).
+- **Tryouts.** A game in the workshop can be marked `tryout: true` in `registry.ts` once it can be played, before it's finished (for example, while its content is reviewed). It gets a play page, and its detail page says "This game isn't finished yet, but you can already try it" with a "Try <game>" button. Everywhere else it stays in the workshop: its box has the "In the workshop" tag and no Play button, and it doesn't count as playable. Releasing it is changing its status to `playable`.
 - **Inside a game.** A Svelte game's `mount` calls Svelte's `mount()`. A Phaser game creates `new Phaser.Game({ parent: el, … })`, and `destroy()` calls `game.destroy(true)`.
 - **Isolation.**
   - Games run on the same origin, without iframes. This is simpler and faster.
@@ -300,7 +300,7 @@ Preloading the fonts matters. Without it, a font that arrives after the first pa
 | Environment | Trigger | URL | Notes |
 |---|---|---|---|
 | Local | `pnpm dev` / `pnpm preview` | localhost | |
-| PR preview | PR opened or updated (same-repo branches only) | `pr-<n>` Workers Preview on workers.dev | A workshop build (`TANPK_WORKSHOP=1`, §4): tryout games can be played. Public with `noindex` by default. Can be put behind Cloudflare Access (free for up to 50 users) if previews should be private. Deleted when the PR closes. |
+| PR preview | PR opened or updated (same-repo branches only) | `pr-<n>` Workers Preview on workers.dev | Public with `noindex` by default. Can be put behind Cloudflare Access (free for up to 50 users) if previews should be private. Deleted when the PR closes. |
 | Production | Push to `main` after CI passes | play.tanpk.id.vn | GitHub Environment `production`. One deploy at a time (concurrency group). Rollback with `wrangler rollback`. |
 
 The app has no runtime secrets. The only secrets are CI's: `CLOUDFLARE_API_TOKEN` (scoped to Workers Scripts: Edit, plus Workers Routes and DNS edit on the `tanpk.id.vn` zone for the custom domain) and `CLOUDFLARE_ACCOUNT_ID`.
@@ -343,7 +343,7 @@ permissions: { contents: read, pull-requests: write }
 jobs:
   preview:
     if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
-    steps: install → playwright install chromium → build (TANPK_WORKSHOP=1) → npx wrangler preview --name "pr-${{ github.event.pull_request.number }}" --json
+    steps: install → playwright install chromium → build → npx wrangler preview --name "pr-${{ github.event.pull_request.number }}" --json
            → jq -er '.preview.urls[0]' → gh pr comment --edit-last --create-if-none --body "Preview: <url>"
   cleanup:
     if: github.event.action == 'closed'

@@ -18,7 +18,7 @@ export function getStaticPaths() {
 
 interface Props {
   game: GameManifest;
-  /** A workshop game has one only in workshop builds (pull request previews). */
+  /** A workshop game has one when it's marked `tryout`. */
   playPage: boolean;
 }
 
@@ -64,8 +64,8 @@ const more = gamesIn(game.category).filter((other) => other.id !== game.id);
         ) : playPage ? (
           <div class="workshop tryout">
             <p>
-              <strong>In the workshop.</strong> This game isn't released yet, but this preview build
-              lets you try it.
+              <strong>In the workshop.</strong> This game isn't finished yet, but you can already
+              try it.
             </p>
             <Button href={playUrl(game)} variant="ink" size="large" class="play">
               Try {game.title}
