@@ -80,7 +80,8 @@ tanpk-games/
 │  │  │  └─ art.ts             # box art: SVG markup as a string (see §4)
 │  │  └─ test/
 │  └─ management/em-simulator/        # @tanpk-games/em-simulator (same shape, plus teaser.ts:
-│                                     #   the home page hero scene, content only)
+│                                     #   the home page hero scene, content only, and scripts/:
+│                                     #   the balance report and content/scenes.md)
 ├─ packages/
 │  └─ platform/                # @tanpk-games/platform: only what at least two games need
 │     └─ src/ (types.ts, store.ts, storage.ts, settings.ts, shelf.ts, shell.ts, rng.ts)

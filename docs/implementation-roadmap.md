@@ -153,19 +153,23 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 
 ## M5: Engineering Manager Simulator MVP (L)
 
-- **Scope:** as in [first-games-concept.md](first-games-concept.md): 3 weeks, 18 scenes in the pool, 4 meters plus energy, flags with delayed consequences, Mentor and Real modes, Friday retro, 4 endings, style profile.
+- **Scope:** as in [first-games-concept.md](first-games-concept.md): 3 weeks, 18 scenes in the pool, 4 meters plus energy, flags with delayed consequences, Mentor and Real modes, Friday retro, 5 endings (4 until 2026-12-21), style profile.
+
+**Progress:** in two PRs.
+- **Part 1 (this PR, branch `feat/m5-sim-engine`):** the engine as pure, unit-tested logic (`src/logic`), all 18 scenes written in full as drafts (`src/content`, readable in `content/scenes.md`), and the balance simulator (`test/balance.test.ts`; `pnpm --filter @tanpk-games/em-simulator balance` prints the report). A run is saved as its seed, mode and actions, and restored by replaying them.
+- **Part 2 (next):** the Svelte UI, saving after every scene, and the play page.
 
 | Task | Depends on |
 |---|---|
-| Engine (pure TS): run state, scene selection (week, conditions, tags, no repeats), applying effects, flags, trait variants, endings, style profile | M3 |
-| Content: 18 scenes written to the content rules, **reviewed by an experienced engineering manager**, validated by schema tests (every flag that is checked is set somewhere, every scene can be reached, every choice has a note and a principle) | Content writing |
+| Engine (pure TS): run state, scene selection (week, conditions, tags, no repeats), applying effects, flags, trait variants, endings, style profile *(part 1: done, with the Monday focus, Friday rules, the retro's key moments and their alternatives, and saved data)* | M3 |
+| Content: 18 scenes written to the content rules, **reviewed by an experienced engineering manager**, validated by schema tests (every flag that is checked is set somewhere, every scene can be reached, every choice has a note and a principle) *(part 1: written and checked by Vitest tests; the review is still open, question 8 in docs/README.md)* | Content writing |
 | UI (Svelte): week strip, meters with tweening, scene card, choice cards with costs, consequence panel, Monday focus picker, Friday retro, end-of-run report, "what if" replay of key moments | Design canvas |
 | Save after every scene. "Continue week 2" on the shelf. | |
-| A balance simulator (in tests): play 10,000 random runs and report how often each ending occurs and the meter ranges. Tune until every ending is reachable and no single strategy always wins. | Engine |
+| A balance simulator (in tests): play 10,000 random runs and report how often each ending occurs and the meter ranges. Tune until every ending is reachable and no single strategy always wins. *(part 1: done. Besides random play it tries one style only, the cheapest or dearest choices, and chasing one meter: none reaches the best ending in 60% of runs. A player who could see every effect reaches it in about 90%.)* | Engine |
 
 **Acceptance criteria:**
-- [ ] Every ending is reached in at least 5% of random runs, and none in more than 50%.
-- [ ] The same scene gives a different outcome for at least one choice, depending on traits or earlier flags (covered by tests).
+- [x] Every ending is reached in at least 5% of random runs, and none in more than 50%. *Random runs: bottleneck 6.7%, trust 19.9%, cost 42.7%, late 24.5%, lost 6.2% (test/balance.test.ts).*
+- [x] The same scene gives a different outcome for at least one choice, depending on traits or earlier flags (covered by tests). *test/resolve.test.ts and test/run.test.ts.*
 - [ ] An engineering manager reviewer approves every scene's realism and coach's note.
 - [ ] A week takes 10 to 15 minutes in playtests, and a run can be resumed after closing the tab.
 - [ ] It is fully playable by keyboard and screen reader.

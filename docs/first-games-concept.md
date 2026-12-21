@@ -67,7 +67,7 @@ We'd notice the improvement when players replay and choose differently for a sta
 
 ### Endings and outcome profile
 
-Example endings (MVP has four or five):
+Example endings (MVP has four or five). *Decided 2026-12-21: the MVP has all five, so every run ends somewhere. Their conditions, tuned with the balance simulator, are in games/management/em-simulator/content/scenes.md.*
 
 | Ending | Rough condition |
 |---|---|
@@ -118,6 +118,14 @@ interface Choice {
 }
 ```
 
+*As built (2026-12-21, games/management/em-simulator/src/content/types.ts):*
+
+- A variant has a condition instead of a trait key, so it can depend on traits, earlier flags or a seeded chance, and it can change the cost too.
+- Each choice also has a style, for the style profile, and may say what kind of action it is (a 1:1, cutting meetings, or a stakeholder action), for the Monday focus.
+- A scene has a slot (its outline number) and versions, like 2.1 with three versions for the three ways week 1 can go. A scene can be pinned to every run, and can have a second decision (`then`).
+- Conditions and effects are data, so tests can check that every flag that is checked is also set somewhere.
+- Friday rules apply the slow effects of earlier choices at the end of each week.
+
 - **Rules for writing content:**
   - Every choice is something a reasonable manager might do.
   - Each scene has at least two defensible choices.
@@ -145,7 +153,7 @@ interface Choice {
 | 1 team, 6 characters, 2 trait variants each for 2 characters | More teams and companies, custom team setup |
 | 3 weeks of 4 scenes each, drawn from a pool of about 18 scenes so replays differ | The full 5-week run (content-heavy, it's milestone M7) |
 | 4 meters, energy, flags, delayed consequences | Hiring, performance reviews, reorganisations |
-| Mentor and Real modes, Friday retro, 4 endings, style profile | Achievements beyond endings found |
+| Mentor and Real modes, Friday retro, 5 endings, style profile | Achievements beyond endings found |
 | Save after every scene | Sound design beyond basic UI sounds |
 
 The MVP uses 3 weeks so content quality comes first. Eighteen excellent scenes beat forty thin ones.
