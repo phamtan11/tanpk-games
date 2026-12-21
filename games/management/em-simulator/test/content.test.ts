@@ -99,6 +99,7 @@ describe('scenes', () => {
       '2.1-quiet',
       '3.1-demo',
       '3.2-near-miss',
+      '3.3-check-in',
     ]);
   });
 

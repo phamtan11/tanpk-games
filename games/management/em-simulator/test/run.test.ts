@@ -177,7 +177,7 @@ describe('delayed consequences', () => {
     });
     for (const { fixed, plan } of plans) {
       expect(plan).toContain(fixed ? '3.2-near-miss' : '3.2');
-      expect(plan).toContain('3.3');
+      expect(plan.filter((id) => id.startsWith('3.3'))).toHaveLength(1);
     }
     expect(plans.some((p) => p.fixed)).toBe(true);
     expect(plans.some((p) => !p.fixed)).toBe(true);
@@ -200,6 +200,37 @@ describe('delayed consequences', () => {
     );
     expect(repaired.flags.linh_flight_risk).toBeUndefined();
     expect(repaired.plan).not.toContain('3.4');
+  });
+
+  it('pays off a one-time Friday rule on the first Friday only', () => {
+    // Week 1's last scene, with the code review fight already settled.
+    let run = play(
+      newRun(4, 'real'),
+      {},
+      'push',
+      (s) => s.phase === 'scene' && s.index === s.plan.length - 1,
+    );
+    run = { ...run, flags: { ...run.flags, conflict_resolved: 1 } };
+    const rules = (s: RunState, week: number) =>
+      s.fridays.find((f) => f.week === week)?.effects.map((e) => e.ruleId) ?? [];
+    const end = play(run);
+    expect(rules(end, 1)).toContain('reviews-calm-down');
+    expect(end.flags.conflict_resolved).toBe(1);
+    expect(rules(end, 2)).not.toContain('reviews-calm-down');
+    expect(rules(end, 3)).not.toContain('reviews-calm-down');
+  });
+
+  it('only escalates to Nam in week 3 when the launch looks at risk', () => {
+    const facts = (delivery: number, flags = {}) => ({
+      traits: drawTraits(1),
+      flags: { sync_risk_fixed: 1, ...flags },
+      meters: { ...START_METERS, delivery },
+    });
+    const week3 = (delivery: number, flags = {}) =>
+      drawWeek(3, facts(delivery, flags), 1, new Set()).filter((id) => id.startsWith('3.3'));
+    expect(week3(50)).toEqual(['3.3']);
+    expect(week3(55)).toEqual(['3.3-check-in']);
+    expect(week3(80, { sarah_escalated: 1 })).toEqual(['3.3']);
   });
 
   it('plays a second decision when a scene has one', () => {
@@ -256,11 +287,14 @@ describe('the end of a run', () => {
       endingOf({ traits, flags, meters: { ...START_METERS, ...meters } });
     expect(ending({ delivery: 40 }, { you_bottleneck: 2 })).toBe('bottleneck');
     expect(ending({ delivery: 60 }, { you_bottleneck: 2 })).not.toBe('bottleneck');
-    expect(ending({ delivery: 50, trust: 70 })).toBe('trust');
+    expect(ending({ delivery: 50, trust: 70, morale: 40 })).toBe('trust');
     expect(ending({ delivery: 50, trust: 70 }, { linh_leaves: 1 })).toBe('cost');
     expect(ending({ delivery: 50, trust: 70 }, { linh_leaves_after: 1 })).toBe('cost');
+    expect(ending({ delivery: 50, trust: 70 }, { crunch_normalised: 1 })).toBe('cost');
+    expect(ending({ delivery: 50, trust: 70, morale: 39 })).toBe('cost');
     expect(ending({ delivery: 80, trust: 40 })).toBe('cost');
-    expect(ending({ delivery: 49, trust: 60 })).toBe('late');
+    expect(ending({ delivery: 49, trust: 60, morale: 40 })).toBe('late');
+    expect(ending({ delivery: 49, trust: 60, morale: 39 })).toBe('lost');
     expect(ending({ delivery: 49, trust: 59 })).toBe('lost');
   });
 

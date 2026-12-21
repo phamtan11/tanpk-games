@@ -22,8 +22,8 @@ import { applyDeltas, difference, resolve, type ChoiceContext, type Resolved } f
 
 export const WEEKS = 3;
 export const SCENES_PER_WEEK = 4;
-export const ENERGY_PER_WEEK = 6;
-export const START_METERS: Meters = { trust: 55, delivery: 40, morale: 60, stakeholder: 50 };
+export const ENERGY_PER_WEEK = 4;
+export const START_METERS: Meters = { trust: 55, delivery: 35, morale: 60, stakeholder: 50 };
 
 export type Mode = 'mentor' | 'real';
 export const MODES: readonly Mode[] = ['mentor', 'real'];
@@ -204,9 +204,11 @@ function applyFlags(flags: Flags, set: readonly Flag[], clear: readonly Flag[]):
 function friday(state: RunState): RunState {
   // Every rule sees the week as it ended, so their order doesn't matter. The Monday focus
   // changes the week's choices, not these.
+  const fired = new Set(state.fridays.flatMap((f) => f.effects.map((e) => e.ruleId)));
   const rules = FRIDAY_RULES.filter(
     (rule) =>
       (rule.weeks === undefined || (rule.weeks[0] <= state.week && state.week <= rule.weeks[1])) &&
+      !(rule.once && fired.has(rule.id)) &&
       holds(rule.when, state),
   );
   let meters = state.meters;

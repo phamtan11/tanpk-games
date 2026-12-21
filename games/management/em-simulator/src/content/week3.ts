@@ -3,7 +3,7 @@
  * appear, or change, because of what happened in weeks 1 and 2. Drafts until reviewed (open
  * question 8 in docs/README.md).
  */
-import { all, any, chance, flag, fx, not, type Choice, type Scene } from './types.ts';
+import { all, any, below, chance, flag, fx, not, trait, type Choice, type Scene } from './types.ts';
 
 const huyStuck: Scene = {
   id: '3.1',
@@ -116,6 +116,24 @@ const huyDemos: Scene = {
 
 const blamelessReview: readonly Choice[] = [
   {
+    id: 'own-it',
+    label: 'Open the review by owning your part in the miss',
+    cost: 0,
+    style: 'coach',
+    effects: fx('T+ M+'),
+    outcome:
+      "You say you parked Trang's risk in week 1. The room relaxes, and the review gets honest.",
+    variants: [
+      {
+        when: not(flag('sync_risk_parked')),
+        outcome:
+          "You say nobody, you included, asked what Trang's tests showed. The room relaxes, and the review gets honest.",
+      },
+    ],
+    note: 'When the manager names their own part first, everyone else can be honest too.',
+    principle: 'incident',
+  },
+  {
     id: 'credit-trang',
     label: 'Credit Trang in the review for finding it first',
     cost: 0,
@@ -148,16 +166,16 @@ const syncLosesDeliveries: Scene = {
   time: 'Tuesday, 7:30',
   place: 'Phone call',
   setup:
-    "In the client's pilot, drivers on bad networks lost 40 deliveries overnight. Sarah calls you before the office opens. It's the offline sync bug: Trang had seen it in her tests weeks ago.",
+    "In the client's pilot, drivers on bad networks lost the records of 40 deliveries overnight. Sarah calls you before the office opens. It's the offline sync bug: Trang had seen it in her tests weeks ago.",
   choices: [
     {
       id: 'incident-lead',
       label:
         'Make Linh the incident lead. You handle Sarah and Nam, with an update every two hours.',
-      cost: 1,
+      cost: 2,
       style: 'shield',
       acts: ['stakeholder'],
-      effects: fx('S+ T+ D-', 'incident_handled'),
+      effects: fx('S+ T+', 'incident_handled'),
       outcome: 'The fix ships on Wednesday. Sarah gets each update before she asks for it.',
       note: 'In an incident, separate fixing from communicating, and give each one an owner.',
       principle: 'incident',
@@ -167,7 +185,7 @@ const syncLosesDeliveries: Scene = {
       label: 'Lead the fix yourself',
       cost: 2,
       style: 'director',
-      effects: fx('D+ T-', 'you_bottleneck'),
+      effects: fx('T-', 'you_bottleneck'),
       outcome: "You're good at it, and the fix ships on Wednesday. Nobody else learned anything.",
       note: 'Leading the fix yourself leaves nobody talking to Sarah, and nobody else learning.',
       principle: 'incident',
@@ -252,12 +270,15 @@ const nearMiss: Scene = {
 /** Sarah has heard a date from you before, or has already gone over your head once. */
 const sarahHurt = any(flag('promise_broken'), flag('date_promised'), flag('sarah_escalated'));
 
+/** Checked on Monday of week 3: the launch looks at risk, or Sarah has escalated before. */
+const sarahWorried = any(below('delivery', 55), flag('sarah_escalated'));
+
 const sarahGoesToNam: Scene = {
   id: '3.3',
   slot: '3.3',
   title: 'Sarah goes to Nam',
   weeks: [3, 3],
-  pin: true,
+  when: sarahWorried,
   tags: ['stakeholder'],
   cast: ['sarah', 'nam'],
   time: 'Wednesday, 13:00',
@@ -275,6 +296,12 @@ const sarahGoesToNam: Scene = {
       outcome: "It's hard work. Sarah picks an option, and the call ends on a plan.",
       variants: [
         {
+          when: all(flag('sarah_trusts_range'), not(flag('promise_broken'))),
+          effects: fx('S+++ D+', 'recovery_plan'),
+          outcome:
+            'Sarah has had straight forecasts from you since week 1. She picks an option in ten minutes.',
+        },
+        {
           when: sarahHurt,
           effects: fx('S+ D+', 'recovery_plan'),
           outcome:
@@ -289,7 +316,7 @@ const sarahGoesToNam: Scene = {
       label: 'Tell Nam that the scope kept changing',
       cost: 0,
       style: 'shield',
-      effects: fx('S- T+'),
+      effects: fx('S-'),
       outcome: "It's true, and it sounds defensive.",
       note: "Being right about the cause doesn't give anyone back their confidence.",
       principle: 'hom',
@@ -313,7 +340,7 @@ const sarahGoesToNam: Scene = {
     },
     {
       id: 'call-sarah',
-      label: 'Call Sarah first and ask what changed for her',
+      label: 'Call Nam back briefly, then ask Sarah what changed for her',
       cost: 1,
       style: 'coach',
       acts: ['stakeholder'],
@@ -335,11 +362,59 @@ const sarahGoesToNam: Scene = {
   status: 'draft',
 };
 
+const sarahChecksIn: Scene = {
+  id: '3.3-check-in',
+  slot: '3.3',
+  title: 'Sarah checks in',
+  weeks: [3, 3],
+  when: not(sarahWorried),
+  tags: ['stakeholder'],
+  cast: ['sarah'],
+  time: 'Wednesday, 13:00',
+  place: 'Video call',
+  setup:
+    'Sarah asks for a short call. Her director wants to hear that the launch is on track, and she wants to say so with confidence.',
+  choices: [
+    {
+      id: 'walk-through',
+      label: 'Walk her through the progress, the risks left, and your confidence',
+      cost: 1,
+      style: 'shield',
+      acts: ['stakeholder'],
+      effects: fx('S++'),
+      outcome: "She takes notes. She can answer her director's questions without calling you.",
+      note: 'Confidence comes from seeing the risks as well as the progress.',
+      principle: 'hom',
+    },
+    {
+      id: 'summary',
+      label: 'Send a short written summary instead of a call',
+      cost: 0,
+      style: 'director',
+      effects: fx('S+'),
+      outcome:
+        'It is clear, and she forwards it upward. Two follow-up questions arrive that evening.',
+      note: 'A summary scales, but a worried stakeholder often needs the conversation.',
+      principle: 'hom',
+    },
+    {
+      id: 'date-is-safe',
+      label: 'Tell her the date is safe',
+      cost: 0,
+      style: 'driver',
+      effects: fx('S+', 'date_promised'),
+      outcome: 'She relaxes. The date is now your promise.',
+      note: '"It\'s safe" is a promise. Show her the evidence, and let her decide.',
+      principle: 'hom',
+    },
+  ],
+  note: 'When things go well, a stakeholder still needs evidence, not reassurance.',
+  status: 'draft',
+};
+
 /** Whether Linh stays after you ask what would make staying right for her. */
-const linhWillStay = any(
-  all(flag('linh_heard'), chance(0.8)),
-  all(not(flag('linh_heard')), chance(0.5)),
-);
+const linhListenedTo = any(flag('linh_heard'), flag('linh_promised'));
+const linhWillStay = any(all(linhListenedTo, chance(0.8)), all(not(linhListenedTo), chance(0.5)));
 
 const linhHasAnOffer: Scene = {
   id: '3.4',
@@ -364,10 +439,21 @@ const linhHasAnOffer: Scene = {
         "It's scope and recognition, not money. You offer what you can. On Friday, she tells you she's going.",
       variants: [
         {
-          when: linhWillStay,
+          when: all(trait('linh:overloaded'), linhWillStay),
+          effects: fx('T++', 'linh_stays'),
+          outcome:
+            "It's the load: she can't keep doing two people's work. You move half of it, and on Friday she tells you she'll stay.",
+        },
+        {
+          when: all(trait('linh:disengaged'), linhWillStay),
           effects: fx('T++', 'linh_stays'),
           outcome:
             "It's scope and recognition, not money. You offer what you can, and on Friday she tells you she'll stay.",
+        },
+        {
+          when: trait('linh:overloaded'),
+          outcome:
+            "It's the load: she can't keep doing two people's work, and you can't move enough of it before launch. On Friday, she tells you she's going.",
         },
       ],
       note: 'By the time an offer arrives, the conversation that mattered happened weeks ago. Listen for the reason now.',
@@ -422,11 +508,11 @@ const saturday: Scene = {
   title: 'A Saturday to catch up',
   weeks: [3, 3],
   tags: ['wellbeing', 'prioritisation'],
-  cast: ['minh', 'trang'],
+  cast: ['trang'],
   time: 'Thursday, 17:00',
   place: 'Team area',
   setup:
-    'Minh proposes that the team works on Saturday to catch up. Some people nod. Trang says nothing.',
+    'At planning, someone suggests that the team works on Saturday to get ahead of the launch. A few people nod. Trang says nothing.',
   choices: [
     {
       id: 'volunteers',
@@ -435,6 +521,13 @@ const saturday: Scene = {
       style: 'driver',
       effects: fx('D+ M-'),
       outcome: 'Three people come. Trang feels she should have.',
+      variants: [
+        {
+          when: flag('trang_voice'),
+          outcome:
+            "Trang says she won't come, and that the real fix is a smaller scope. Three people come anyway.",
+        },
+      ],
       note: '"Volunteers only" rarely feels optional to the quiet people in the room.',
       principle: 'pace',
     },
@@ -444,7 +537,7 @@ const saturday: Scene = {
       cost: 1,
       style: 'shield',
       acts: ['stakeholder'],
-      effects: fx('M++ S-', 'scope_cut'),
+      effects: fx('D+ M++ S-', 'scope_cut'),
       outcome: "It's a harder call with Sarah. The team comes back rested on Monday.",
       note: "Overtime borrows from next week's team. Make the trade on purpose, and only once.",
       principle: 'pace',
@@ -466,6 +559,13 @@ const saturday: Scene = {
       style: 'driver',
       effects: fx('D++ M--', 'crunch_normalised'),
       outcome: 'It works this time. Next time, it will be the plan.',
+      variants: [
+        {
+          when: flag('trang_voice'),
+          outcome:
+            'Trang says, in front of everyone, that a smaller scope would be better. You go ahead. It works this time.',
+        },
+      ],
       note: "Overtime borrows from next week's team. Make the trade on purpose, and only once.",
       principle: 'pace',
     },
@@ -538,6 +638,7 @@ export const WEEK_3: readonly Scene[] = [
   syncLosesDeliveries,
   nearMiss,
   sarahGoesToNam,
+  sarahChecksIn,
   linhHasAnOffer,
   saturday,
   recognition,

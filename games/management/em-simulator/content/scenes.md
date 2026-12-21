@@ -7,8 +7,8 @@ Every scene, choice and number in the game, for review. The outlines and the que
 ## Rules
 
 - **Run:** 3 weeks. Each week: a Monday focus, 4 scenes, then the Friday retro.
-- **Meters** start at Trust 55, Delivery 40, Morale 60, Stakeholder 50, and stay within 0–100. A small change (+) is 5, a large one (++) 10, a very large one (+++) 15.
-- **Energy:** 6 a week. A choice the player can't afford is shown but can't be picked. Every decision has a free choice.
+- **Meters** start at Trust 55, Delivery 35, Morale 60, Stakeholder 50, and stay within 0–100. A small change (+) is 5, a large one (++) 10, a very large one (+++) 15.
+- **Energy:** 4 a week. A choice the player can't afford is shown but can't be picked. Every decision has a free choice.
 - **Drawing scenes:** scenes "drawn every run" and scenes whose condition holds are always in the week. The rest of the week is drawn at random.
 - **Monday focus:**
   - Invest in 1:1s: 1:1 actions cost 1 less.
@@ -21,7 +21,7 @@ Every scene, choice and number in the game, for review. The outlines and the que
 
 _Monday, 9:40 · Team area · Linh · feedback, wellbeing · drawn every run · draft_
 
-Linh, your strongest engineer, has missed two stand-ups. Her review queue has gone from 2 to 9. Sprint review is on Friday.
+Linh, your strongest engineer and your peer until last month, has missed two stand-ups. Her review queue has gone from 2 to 9. Sprint review is on Friday.
 
 1. **Book a 1:1 with her today**  
    1 energy · Coach · Situation, behaviour, impact (SBI) · 1:1 action
@@ -32,7 +32,7 @@ Linh, your strongest engineer, has missed two stand-ups. Her review queue has go
    0 energy · Director · Radical Candor
    - Trust −10, Delivery +5; sets `linh_bypassed`, `linh_flight_risk`. The queue clears by Wednesday. Linh notices, and takes it as a verdict on her work.
    - Coach: Fixing the work without talking to the person solves this week and costs you the next ten.
-3. **Bring it up at tomorrow's stand-up**  
+3. **Ask her about the review queue in front of the team at stand-up**  
    0 energy · Driver · Radical Candor
    - Trust −15, Morale −5; sets `linh_called_out`. The room goes silent. Linh apologises in front of everyone, and nobody looks at her.
    - _If Linh is disengaged:_ Trust −15, Morale −5; sets `linh_called_out`, `linh_flight_risk`.
@@ -57,7 +57,7 @@ Minh asks to lead the new payments integration, the riskiest work before launch.
    - _If Minh is coasting:_ Delivery −5, Morale +5; sets `minh_owns_payments`. He's surprised, and starts slowly.
    - Coach: Full ownership for someone new to the work is a bet: make it on purpose, with a way to see early if it goes wrong.
 2. **Yes, with a design review on Wednesday and a check-in every two days**  
-   1 energy · Coach · Situational leadership · 1:1 action
+   2 energy · Coach · Situational leadership · 1:1 action
    - Delivery +5, Morale +5; sets `minh_owns_payments`, `payments_reviewed`. He's slightly deflated. On Wednesday, the design review catches a missing refund flow.
    - Coach: Match how much you delegate to the person's experience with this kind of task, not to their ambition.
 3. **Pair him with Linh as the lead**  
@@ -80,7 +80,7 @@ After stand-up, Trang tells you privately that offline sync drops deliveries on 
 
 1. **Ask her to show it at planning, and back her up there**  
    1 energy · Coach · Radical Candor
-   - Trust +5, Delivery −5; sets `sync_risk_fixed`, `trang_voice`. She's nervous, but the team takes it seriously. Linh adds a fix to the sprint.
+   - Trust +10, Delivery −5; sets `sync_risk_fixed`, `trang_voice`. She's nervous, but the team takes it seriously. Linh adds a fix to the sprint.
    - Coach: People who avoid conflict raise risks in private. Make it safe to say them in public, and make it worth it.
 2. **Raise it yourself at planning, crediting her**  
    0 energy · Director · Radical Candor
@@ -99,7 +99,7 @@ After stand-up, Trang tells you privately that offline sync drops deliveries on 
 
 ### 1.4 First sync with Sarah
 
-_Wednesday, 9:00 · Video call, 12:00 in Sydney · Sarah · stakeholder · drawn at random · draft_
+_Wednesday, 9:00 · Video call, 13:00 in Sydney · Sarah · stakeholder · drawn at random · draft_
 
 It's your first call with Sarah, the client's product manager. She asks you to confirm that the launch date holds.
 
@@ -164,7 +164,7 @@ Huy's pull request is 600 lines into an approach that won't work with the offlin
 3. **Let him finish, then discuss it in review**  
    0 energy · Coach · Situational leadership
    - Delivery −5; sets `huy_shaken`. He loses two days, and some of his confidence with them.
-   - Coach: Learning from a mistake works when the mistake is cheap. Two days before a launch isn't.
+   - Coach: Learning from a mistake works when the mistake is cheap. Two lost days this close to launch aren't.
 4. **Ask Linh to help him**  
    0 energy · Director · Delegation levels
    - Delivery +5; sets `linh_load_up`. It works. Huy is unblocked, and Linh's load goes up.
@@ -226,7 +226,7 @@ Linh's review queue is back to normal, and she's at stand-up again. Nothing come
 
 1. **Book a proper 1:1 and ask how she really is**  
    1 energy · Coach · 1:1s · 1:1 action
-   - Trust +5, Delivery −5; sets `linh_heard`. Her father has been in hospital. She's coping, just. You agree on a lighter load for two weeks.
+   - Trust +10, Delivery −5; sets `linh_heard`. Her father has been in hospital. She's coping, just. You agree on a lighter load for two weeks.
    - _If Linh is disengaged:_ She admits she has been interviewing. The work stopped stretching her months ago.
    - Coach: When someone goes quiet and then recovers, the reason is usually still there. Ask.
 2. **Leave it: she seems fine now**  
@@ -236,7 +236,7 @@ Linh's review queue is back to normal, and she's at stand-up again. Nothing come
    - Coach: No news isn't good news from someone who has gone quiet once.
 3. **Thank her for clearing the queue**  
    0 energy · Coach · Radical Candor
-   - Trust +5, Morale +5. She smiles, and says it was nothing.
+   - Morale +5. She smiles, and says it was nothing.
    - Coach: Thanks are welcome, but they close a conversation instead of opening one.
 
 **Coach's note:** When someone goes quiet and then recovers, the reason is usually still there. Ask.
@@ -257,7 +257,7 @@ The client's dispatchers need a CSV export of deliveries. It's a good first feat
    - Coach: "It's simple" tells a beginner that questions would be embarrassing.
 3. **Pair him with Minh**  
    0 energy · Director · Delegation levels
-   - Delivery +5, Morale +5. Minh takes over the keyboard within an hour. It ships fast, and Huy mostly watched.
+   - Delivery +5. Minh takes over the keyboard within an hour. It ships fast, and Huy mostly watched.
    - _If Minh is coasting:_ Morale +5. It works fine. They take it slowly, together.
    - Coach: Pairing works when both people know who's there to learn.
 4. **Write him a step-by-step plan**  
@@ -282,7 +282,7 @@ Linh has blocked Minh's pull request for the order queue: "This design won't sur
    - Trust +5, Delivery +5; sets `conflict_resolved`. They agree on retry tests as the bar. Both designs pass, and they pick Minh's because it's simpler.
    - Coach: Turn a fight about solutions into an agreement about criteria, and the solutions often sort themselves out.
 3. **Let them sort it out**  
-   0 energy · Driver · High Output Management
+   0 energy · Coach · High Output Management
    - Delivery −5, Morale −5; sets `conflict_festering`. The thread reaches 40 comments. Trang mutes the channel.
    - Coach: Leaving two people to settle it works when they share the criteria. These two don't, yet.
 4. **Ask for a short design note, with a decision by Thursday**  
@@ -313,7 +313,7 @@ Sarah asks for delivery-time notifications to drivers before launch. "It's small
    - Coach: A clear no protects the date. Without a reason she can repeat to her boss, it moves the fight upstairs.
 4. **"Let me estimate it with the team and come back on Thursday."**  
    1 energy · Coach · High Output Management · stakeholder action
-   - Trust +5, Stakeholder +5; sets `scope_estimated`. The estimate is five days. The conversation is now about numbers, not feelings.
+   - Trust +5, Stakeholder +5; sets `scope_estimated`. The estimate is five days. Sarah drops it for launch, and puts it first on the list after.
    - Coach: An estimate turns a request into a trade both sides can see.
 
 **Coach's note:** Say what it would cost before you say yes.
@@ -326,7 +326,7 @@ Linh has 14 hours of meetings this week, and Minh has 11. The burndown chart is 
 
 1. **Make afternoons meeting-free until launch**  
    1 energy · Shield · High Output Management · cuts meetings
-   - Delivery +10, Morale +5, Stakeholder −5; sets `focus_protected`. Sarah has to move her calls to the morning. The team gets four quiet hours a day.
+   - Delivery +10, Morale +5, Stakeholder −5; sets `focus_protected`. Nam's afternoon staff meeting has to move, and he isn't pleased. The team gets four quiet hours a day.
    - Coach: A manager's job includes guarding the team's time, including from the manager.
 2. **Cancel the recurring meetings you own**  
    0 energy · Shield · High Output Management · cuts meetings
@@ -422,15 +422,15 @@ Huy demos the CSV export at stand-up, a day early. The format is exactly what th
 
 _Tuesday, 7:30 · Phone call · Sarah, Linh, Trang · stakeholder, conflict · drawn when not `sync_risk_fixed` · draft_
 
-In the client's pilot, drivers on bad networks lost 40 deliveries overnight. Sarah calls you before the office opens. It's the offline sync bug: Trang had seen it in her tests weeks ago.
+In the client's pilot, drivers on bad networks lost the records of 40 deliveries overnight. Sarah calls you before the office opens. It's the offline sync bug: Trang had seen it in her tests weeks ago.
 
 1. **Make Linh the incident lead. You handle Sarah and Nam, with an update every two hours.**  
-   1 energy · Shield · Incident command · stakeholder action
-   - Trust +5, Delivery −5, Stakeholder +5; sets `incident_handled`. The fix ships on Wednesday. Sarah gets each update before she asks for it.
+   2 energy · Shield · Incident command · stakeholder action
+   - Trust +5, Stakeholder +5; sets `incident_handled`. The fix ships on Wednesday. Sarah gets each update before she asks for it.
    - Coach: In an incident, separate fixing from communicating, and give each one an owner.
 2. **Lead the fix yourself**  
    2 energy · Director · Incident command
-   - Trust −5, Delivery +5; sets `you_bottleneck`. You're good at it, and the fix ships on Wednesday. Nobody else learned anything.
+   - Trust −5; sets `you_bottleneck`. You're good at it, and the fix ships on Wednesday. Nobody else learned anything.
    - Coach: Leading the fix yourself leaves nobody talking to Sarah, and nobody else learning.
 3. **Promise Sarah a fix by tonight**  
    0 energy · Driver · Incident command
@@ -443,11 +443,16 @@ In the client's pilot, drivers on bad networks lost 40 deliveries overnight. Sar
 
 **Then:** The fix is out. Before the blameless review, you decide what to bring to it.
 
-1. **Credit Trang in the review for finding it first**  
+1. **Open the review by owning your part in the miss**  
+   0 energy · Coach · Incident command
+   - Trust +5, Morale +5. You say you parked Trang's risk in week 1. The room relaxes, and the review gets honest.
+   - _If not `sync_risk_parked`:_ You say nobody, you included, asked what Trang's tests showed. The room relaxes, and the review gets honest.
+   - Coach: When the manager names their own part first, everyone else can be honest too.
+2. **Credit Trang in the review for finding it first**  
    0 energy · Coach · Radical Candor
    - Trust +5; sets `trang_voice`. Trang is quiet, and pleased. Next time she may say it in the room.
    - Coach: A blameless review is the place to show that raising a risk pays off.
-2. **Skip the review and get back to the backlog**  
+3. **Skip the review and get back to the backlog**  
    0 energy · Driver · Incident command
    - Delivery +5. You gain a day. The lesson stays in a few people's heads.
    - Coach: Skipping the review saves a day and spends the lesson.
@@ -477,31 +482,53 @@ Overnight, Trang's test caught a sync bug in the pilot build before it reached a
 
 ### 3.3 Sarah goes to Nam
 
-_Wednesday, 13:00 · Email · Sarah, Nam · stakeholder · drawn every run · draft_
+_Wednesday, 13:00 · Email · Sarah, Nam · stakeholder · drawn when Delivery < 55 or `sarah_escalated` · draft_
 
 Sarah emails Nam directly: she is "losing confidence in the date" and wants a plan she can trust. Nam forwards it to you with one line: "Call me."
 
 1. **Set up a joint call, and bring a recovery plan with two scope options**  
    2 energy · Shield · High Output Management · stakeholder action
    - Delivery +5, Stakeholder +10; sets `recovery_plan`. It's hard work. Sarah picks an option, and the call ends on a plan.
+   - _If `sarah_trusts_range` and not `promise_broken`:_ Delivery +5, Stakeholder +15; sets `recovery_plan`. Sarah has had straight forecasts from you since week 1. She picks an option in ten minutes.
    - _If `promise_broken` or `date_promised` or `sarah_escalated`:_ Delivery +5, Stakeholder +5; sets `recovery_plan`. It's hard work, and Sarah is wary: she has heard plans from you before. She picks an option anyway.
    - Coach: Escalations are usually about uncertainty more than the slip. Bring options, not explanations.
 2. **Tell Nam that the scope kept changing**  
    0 energy · Shield · High Output Management
-   - Trust +5, Stakeholder −5. It's true, and it sounds defensive.
+   - Stakeholder −5. It's true, and it sounds defensive.
    - Coach: Being right about the cause doesn't give anyone back their confidence.
 3. **Take the blame and promise the date**  
    0 energy · Driver · High Output Management
    - Delivery −5, Stakeholder +5; sets `date_promised`. It buys calm, and the team pays for it.
    - _If `date_promised`:_ Delivery −5, Stakeholder −5; sets `date_promised`. You promised this date once already. Nam asks what's different this time.
    - Coach: A promise buys calm today with the team's next three weeks.
-4. **Call Sarah first and ask what changed for her**  
+4. **Call Nam back briefly, then ask Sarah what changed for her**  
    1 energy · Coach · GROW coaching · stakeholder action
    - Stakeholder +5; sets `sarah_ally`. Her own director is pressuring her. You are both solving the same problem.
    - _If `promise_broken` or `date_promised` or `sarah_escalated`:_ No meter change; sets `sarah_ally`. She is guarded, and tells you about her director only at the end. It is a start.
    - Coach: Asking what changed often shows you the pressure behind the email.
 
 **Coach's note:** Escalations are usually about uncertainty more than the slip. Bring options, not explanations.
+
+### 3.3-check-in Sarah checks in
+
+_Wednesday, 13:00 · Video call · Sarah · stakeholder · drawn when not (Delivery < 55 or `sarah_escalated`) · draft_
+
+Sarah asks for a short call. Her director wants to hear that the launch is on track, and she wants to say so with confidence.
+
+1. **Walk her through the progress, the risks left, and your confidence**  
+   1 energy · Shield · High Output Management · stakeholder action
+   - Stakeholder +10. She takes notes. She can answer her director's questions without calling you.
+   - Coach: Confidence comes from seeing the risks as well as the progress.
+2. **Send a short written summary instead of a call**  
+   0 energy · Director · High Output Management
+   - Stakeholder +5. It is clear, and she forwards it upward. Two follow-up questions arrive that evening.
+   - Coach: A summary scales, but a worried stakeholder often needs the conversation.
+3. **Tell her the date is safe**  
+   0 energy · Driver · High Output Management
+   - Stakeholder +5; sets `date_promised`. She relaxes. The date is now your promise.
+   - Coach: "It's safe" is a promise. Show her the evidence, and let her decide.
+
+**Coach's note:** When things go well, a stakeholder still needs evidence, not reassurance.
 
 ### 3.4 Linh has an offer
 
@@ -512,7 +539,9 @@ Linh tells you she has an offer from another company. She has to answer by Frida
 1. **Ask what would make staying the right choice for her**  
    1 energy · Coach · 1:1s · 1:1 action
    - Trust +5, Delivery −10; sets `linh_leaves`. It's scope and recognition, not money. You offer what you can. On Friday, she tells you she's going.
-   - _If (`linh_heard` and 80% chance) or (not `linh_heard` and 50% chance):_ Trust +10; sets `linh_stays`. It's scope and recognition, not money. You offer what you can, and on Friday she tells you she'll stay.
+   - _If Linh is overloaded and (((`linh_heard` or `linh_promised`) and 80% chance) or (not (`linh_heard` or `linh_promised`) and 50% chance)):_ Trust +10; sets `linh_stays`. It's the load: she can't keep doing two people's work. You move half of it, and on Friday she tells you she'll stay.
+   - _If Linh is disengaged and (((`linh_heard` or `linh_promised`) and 80% chance) or (not (`linh_heard` or `linh_promised`) and 50% chance)):_ Trust +10; sets `linh_stays`. It's scope and recognition, not money. You offer what you can, and on Friday she tells you she'll stay.
+   - _If Linh is overloaded:_ It's the load: she can't keep doing two people's work, and you can't move enough of it before launch. On Friday, she tells you she's going.
    - Coach: By the time an offer arrives, the conversation that mattered happened weeks ago. Listen for the reason now.
 2. **Talk to Nam about a counter-offer**  
    1 energy · Shield · 1:1s · stakeholder action
@@ -532,17 +561,18 @@ Linh tells you she has an offer from another company. She has to answer by Frida
 
 ### 3.5 A Saturday to catch up
 
-_Thursday, 17:00 · Team area · Minh, Trang · wellbeing, prioritisation · drawn at random · draft_
+_Thursday, 17:00 · Team area · Trang · wellbeing, prioritisation · drawn at random · draft_
 
-Minh proposes that the team works on Saturday to catch up. Some people nod. Trang says nothing.
+At planning, someone suggests that the team works on Saturday to get ahead of the launch. A few people nod. Trang says nothing.
 
 1. **Volunteers only, and you'll be there too**  
    1 energy · Driver · Sustainable pace
    - Delivery +5, Morale −5. Three people come. Trang feels she should have.
+   - _If `trang_voice`:_ Trang says she won't come, and that the real fix is a smaller scope. Three people come anyway.
    - Coach: "Volunteers only" rarely feels optional to the quiet people in the room.
 2. **No. Cut scope with Sarah instead.**  
    1 energy · Shield · Sustainable pace · stakeholder action
-   - Morale +10, Stakeholder −5; sets `scope_cut`. It's a harder call with Sarah. The team comes back rested on Monday.
+   - Delivery +5, Morale +10, Stakeholder −5; sets `scope_cut`. It's a harder call with Sarah. The team comes back rested on Monday.
    - Coach: Overtime borrows from next week's team. Make the trade on purpose, and only once.
 3. **Work on Saturday yourself, alone**  
    2 energy · Shield · Sustainable pace
@@ -551,6 +581,7 @@ Minh proposes that the team works on Saturday to catch up. Some people nod. Tran
 4. **Everyone comes in. It's one Saturday.**  
    0 energy · Driver · Sustainable pace
    - Delivery +10, Morale −10; sets `crunch_normalised`. It works this time. Next time, it will be the plan.
+   - _If `trang_voice`:_ Trang says, in front of everyone, that a smaller scope would be better. You go ahead. It works this time.
    - Coach: Overtime borrows from next week's team. Make the trade on purpose, and only once.
 
 **Coach's note:** Overtime borrows from next week's team. Make the trade on purpose, and only once.
@@ -588,11 +619,18 @@ Every Friday, each rule whose condition holds applies once, and the retro shows 
 - **When Delivery < 40:** Stakeholder −5. "A feature slipped from the Friday demo."
 - **When `status_light` and Delivery < 40:** Stakeholder −5. "Your status for Nam said amber. He heard it was red from the client's side first."
 - **When `nam_weekly` and Delivery < 40:** Stakeholder +5. "Nam heard about the slip from you first, at Friday's walk-through, and helped with Sarah."
+- **When `sarah_trusts_range` and Delivery < 40:** Stakeholder +5. "Sarah expected the slip: it was inside the range you gave her in week 1."
+- **When `date_promised` and Delivery < 45 (week 2 only):** Stakeholder −10. "The date you promised Sarah is slipping, and she can see it."
+- **When `sarah_ally`:** Stakeholder +5. "Sarah defended your plan to her own director."
 - **When `you_bottleneck` set 2+ times:** Trust −5, Delivery −10. "Decisions and reviews are queuing up behind you. The team waits."
 - **When Linh is overloaded and `linh_load_up` set 2+ times and not `linh_flight_risk`:** Morale −5; sets `linh_flight_risk`. "Linh is running on empty. You notice she's started to take calls outside."
 - **When Minh is eager and `minh_owns_payments` and not `payments_reviewed` (week 2 only):** Delivery −5. "The payments work needs another week: the estimate was half of what it should have been."
 - **When `conflict_festering`:** Morale −5. "The code review thread is still open, and people have taken sides."
 - **When `scope_added`:** Delivery −5. "The new notifications are eating the sprint."
+- **When `trang_voice`:** Delivery +5. "At planning, Trang raised a test risk herself, before anyone asked."
+- **When `huy_coached`:** Delivery +5. "Huy asked for help on his first morning with a new task, not his fourth."
+- **When `minh_coached` or (`minh_feedback` and Minh is eager) (week 3 only):** Delivery +5. "Minh's latest estimate included the testing, and it held."
+- **When `conflict_resolved`:** Morale +5. "Linh and Minh now review each other's code without the sharp edges."
 - **When `focus_protected`:** Delivery +5. "Quiet afternoons are paying off: the burndown is moving again."
 - **When `huy_shaken`:** Delivery −5. "Huy has stopped asking questions, and his work is slower for it."
 
@@ -602,11 +640,11 @@ Checked in this order after the last Friday. The first that holds is the ending.
 
 1. **You became the bottleneck** (`you_bottleneck` set 2+ times and Delivery < 50)  
    You worked harder than anyone, and the launch still slipped. Every decision, review and late fix went through you, and the team learned to wait.
-2. **The team that trusts you** (Delivery ≥ 50 and Trust ≥ 70 and not (`linh_leaves` or `linh_leaves_after`))  
+2. **The team that trusts you** (Delivery ≥ 50 and Trust ≥ 70 and Morale ≥ 40 and not (`linh_leaves` or `linh_leaves_after`) and not `crunch_normalised`)  
    Atlas is on track for launch, and the team brings you problems while they are still small. That is the hardest part of the job, and you did it.
 3. **Shipped, but at a cost** (Delivery ≥ 50)  
    Atlas is on track for launch, and it cost something to get there: trust in you, the team's energy, or a colleague. Your key moments show where.
-4. **Late, but the team held together** (Trust ≥ 60)  
+4. **Late, but the team held together** (Trust ≥ 60 and Morale ≥ 40)  
    The launch will slip. The team knows why, trusts you to say so, and is still in one piece to finish it.
 5. **Lost the room** (always)  
    The launch will slip, and the team has stopped telling you things. Rebuilding trust starts with a lot of listening.
