@@ -15,7 +15,7 @@ const linhGoesQuiet: Scene = {
   time: 'Monday, 9:40',
   place: 'Team area',
   setup:
-    'Linh, your strongest engineer, has missed two stand-ups. Her review queue has gone from 2 to 9. Sprint review is on Friday.',
+    'Linh, your strongest engineer and your peer until last month, has missed two stand-ups. Her review queue has gone from 2 to 9. Sprint review is on Friday.',
   choices: [
     {
       id: 'one-to-one',
@@ -50,7 +50,7 @@ const linhGoesQuiet: Scene = {
     },
     {
       id: 'stand-up',
-      label: "Bring it up at tomorrow's stand-up",
+      label: 'Ask her about the review queue in front of the team at stand-up',
       cost: 0,
       style: 'driver',
       effects: fx('T--- M-', 'linh_called_out'),
@@ -119,7 +119,7 @@ const minhWantsPayments: Scene = {
     {
       id: 'with-reviews',
       label: 'Yes, with a design review on Wednesday and a check-in every two days',
-      cost: 1,
+      cost: 2,
       style: 'coach',
       acts: ['one-to-one'],
       effects: fx('M+ D+', 'minh_owns_payments', 'payments_reviewed'),
@@ -177,7 +177,7 @@ const trangsQuietRisk: Scene = {
       label: 'Ask her to show it at planning, and back her up there',
       cost: 1,
       style: 'coach',
-      effects: fx('T+ D-', 'sync_risk_fixed', 'trang_voice'),
+      effects: fx('T++ D-', 'sync_risk_fixed', 'trang_voice'),
       outcome: "She's nervous, but the team takes it seriously. Linh adds a fix to the sprint.",
       note: 'People who avoid conflict raise risks in private. Make it safe to say them in public, and make it worth it.',
       principle: 'candor',
@@ -225,7 +225,7 @@ const firstSyncWithSarah: Scene = {
   tags: ['stakeholder'],
   cast: ['sarah'],
   time: 'Wednesday, 9:00',
-  place: 'Video call, 12:00 in Sydney',
+  place: 'Video call, 13:00 in Sydney',
   setup:
     "It's your first call with Sarah, the client's product manager. She asks you to confirm that the launch date holds.",
   choices: [
@@ -375,7 +375,7 @@ const huysPullRequest: Scene = {
       style: 'coach',
       effects: fx('D-', 'huy_shaken'),
       outcome: 'He loses two days, and some of his confidence with them.',
-      note: "Learning from a mistake works when the mistake is cheap. Two days before a launch isn't.",
+      note: "Learning from a mistake works when the mistake is cheap. Two lost days this close to launch aren't.",
       principle: 'situational',
     },
     {

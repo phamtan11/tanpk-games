@@ -138,7 +138,7 @@ const linhQuiet: Scene = {
       cost: 1,
       style: 'coach',
       acts: ['one-to-one'],
-      effects: fx('T+ D-', 'linh_heard'),
+      effects: fx('T++ D-', 'linh_heard'),
       outcome:
         "Her father has been in hospital. She's coping, just. You agree on a lighter load for two weeks.",
       variants: [
@@ -172,7 +172,7 @@ const linhQuiet: Scene = {
       label: 'Thank her for clearing the queue',
       cost: 0,
       style: 'coach',
-      effects: fx('T+ M+'),
+      effects: fx('M+'),
       outcome: 'She smiles, and says it was nothing.',
       note: 'Thanks are welcome, but they close a conversation instead of opening one.',
       principle: 'candor',
@@ -220,7 +220,7 @@ const csvExport: Scene = {
       label: 'Pair him with Minh',
       cost: 0,
       style: 'director',
-      effects: fx('M+ D+'),
+      effects: fx('D+'),
       outcome:
         'Minh takes over the keyboard within an hour. It ships fast, and Huy mostly watched.',
       variants: [
@@ -285,7 +285,7 @@ const codeReviewFight: Scene = {
       id: 'let-them',
       label: 'Let them sort it out',
       cost: 0,
-      style: 'driver',
+      style: 'coach',
       effects: fx('D- M-', 'conflict_festering'),
       outcome: 'The thread reaches 40 comments. Trang mutes the channel.',
       note: "Leaving two people to settle it works when they share the criteria. These two don't, yet.",
@@ -364,7 +364,8 @@ const sarahsNewFeature: Scene = {
       style: 'coach',
       acts: ['stakeholder'],
       effects: fx('S+ T+', 'scope_estimated'),
-      outcome: 'The estimate is five days. The conversation is now about numbers, not feelings.',
+      outcome:
+        'The estimate is five days. Sarah drops it for launch, and puts it first on the list after.',
       note: 'An estimate turns a request into a trade both sides can see.',
       principle: 'hom',
     },
@@ -391,7 +392,8 @@ const meetingsEverywhere: Scene = {
       style: 'shield',
       acts: ['focus'],
       effects: fx('D++ M+ S-', 'focus_protected'),
-      outcome: 'Sarah has to move her calls to the morning. The team gets four quiet hours a day.',
+      outcome:
+        "Nam's afternoon staff meeting has to move, and he isn't pleased. The team gets four quiet hours a day.",
       note: "A manager's job includes guarding the team's time, including from the manager.",
       principle: 'hom',
     },

@@ -44,7 +44,7 @@ We'd notice the improvement when players replay and choose differently for a sta
 | System | What it is | Seen by the player? |
 |---|---|---|
 | Team meters | Team trust, Delivery (on track to launch), Morale, Stakeholder confidence, each 0–100 | Yes, always |
-| Your energy | 6 points a week. Actions cost 0 to 2. Running out forces cheap (often worse) options. | Yes |
+| Your energy | 6 points a week (*4 since 2026-12-21: with 6, it almost never ran out*). Actions cost 0 to 2. Running out forces cheap (often worse) options. | Yes |
 | Relationships | A score with each character, plus states such as "burnout risk" and "flight risk" | Hinted through scene text, shown in full at the end of the week |
 | Flags | Recorded decisions that trigger later scenes | No (revealed in the retro) |
 

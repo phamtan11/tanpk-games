@@ -140,6 +140,8 @@ export interface FridayRule {
   readonly id: string;
   readonly when: Condition;
   readonly weeks?: readonly [number, number];
+  /** Applies on the first Friday its condition holds, and never again: a one-time payoff. */
+  readonly once?: boolean;
   readonly effects: Effects;
   /** What the player reads at the Friday retro. */
   readonly text: string;

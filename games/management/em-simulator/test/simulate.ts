@@ -101,19 +101,23 @@ export const POLICIES: readonly Policy[] = [
   greedyPolicy('trust', 'delivery', 'morale', 'stakeholder'),
 ];
 
-/** Plays one run to its end. */
-export function playRun(seed: number, policy: Policy): RunState {
+/** Plays one run to its end. `observe` sees the options of every decision. */
+export function playRun(
+  seed: number,
+  policy: Policy,
+  observe?: (options: readonly Option[]) => void,
+): RunState {
   const rng = createRng(`policy/${policy.name}/${seed}`);
   let state = newRun(seed, 'real');
   while (state.phase !== 'ended') {
     if (state.phase === 'focus')
       state = act(state, { type: 'focus', focus: policy.focus(state, rng) });
     else if (state.phase === 'friday') state = act(state, { type: 'next' });
-    else
-      state = act(state, {
-        type: 'choose',
-        choice: policy.choose(options(state), state, rng).choice.id,
-      });
+    else {
+      const all = options(state);
+      observe?.(all);
+      state = act(state, { type: 'choose', choice: policy.choose(all, state, rng).choice.id });
+    }
   }
   return state;
 }
@@ -131,7 +135,9 @@ export interface Report {
   readonly endings: Record<EndingId, number>;
   readonly meters: Record<Meter, Range>;
   readonly styles: Record<Style, number>;
-  /** How many runs drew each scene, and picked each choice ("1.1/one-to-one"). */
+  /** Share of decisions where at least one choice cost more energy than was left. */
+  readonly shortOfEnergy: number;
+  /** How many runs drew each scene, and picked each choice ("1.1/0/one-to-one"). */
   readonly scenes: Map<string, number>;
   readonly choices: Map<string, number>;
 }
@@ -146,8 +152,14 @@ export function simulate(policy: Policy, runs: number, firstSeed = 1): Report {
   const choices = new Map<string, number>();
   const count = (map: Map<string, number>, key: string) => map.set(key, (map.get(key) ?? 0) + 1);
 
+  let decisions = 0;
+  let short = 0;
+  const observe = (all: readonly Option[]) => {
+    decisions++;
+    if (all.some((o) => !o.affordable)) short++;
+  };
   for (let seed = firstSeed; seed < firstSeed + runs; seed++) {
-    const state = playRun(seed, policy);
+    const state = playRun(seed, policy, observe);
     endings[state.ending as EndingId] += 1 / runs;
     styles[styleProfile(state).top] += 1 / runs;
     for (const meter of METERS) {
@@ -162,7 +174,16 @@ export function simulate(policy: Policy, runs: number, firstSeed = 1): Report {
       count(choices, `${decision.sceneId}/${decision.step}/${decision.choiceId}`);
     }
   }
-  return { policy: policy.name, runs, endings, meters, styles, scenes, choices };
+  return {
+    policy: policy.name,
+    runs,
+    endings,
+    meters,
+    styles,
+    shortOfEnergy: short / decisions,
+    scenes,
+    choices,
+  };
 }
 
 const percent = (share: number) => `${(share * 100).toFixed(1)}%`.padStart(6);
@@ -171,9 +192,15 @@ const percent = (share: number) => `${(share * 100).toFixed(1)}%`.padStart(6);
 export function format(reports: readonly Report[]): string {
   const ids = ENDINGS.map((e) => e.id);
   const lines = [
-    ['policy'.padEnd(24), ...ids.map((id) => id.padStart(10))].join(''),
+    ['policy'.padEnd(24), ...ids.map((id) => id.padStart(10)), 'short of energy'.padStart(17)].join(
+      '',
+    ),
     ...reports.map((r) =>
-      [r.policy.padEnd(24), ...ids.map((id) => percent(r.endings[id]).padStart(10))].join(''),
+      [
+        r.policy.padEnd(24),
+        ...ids.map((id) => percent(r.endings[id]).padStart(10)),
+        percent(r.shortOfEnergy).padStart(17),
+      ].join(''),
     ),
     '',
     'Final meters (min / mean / max):',

@@ -65,9 +65,18 @@ describe('strategies', () => {
     }
   });
 
+  const oracle = simulate(greedyPolicy('trust', 'delivery', 'morale', 'stakeholder'), runs);
+
   it('can win by reading each situation, which a player who saw every effect would', () => {
-    // The upper bound: a player who could see the effects and weighed all four meters.
-    const oracle = simulate(greedyPolicy('trust', 'delivery', 'morale', 'stakeholder'), runs);
-    expect(oracle.endings.trust).toBeGreaterThan(0.75);
+    // The upper bound: a player who could see the effects and weighed all four meters. It
+    // decides one scene at a time and doesn't save energy for later in the week, so a player
+    // who plans can do better.
+    expect(oracle.endings.trust).toBeGreaterThan(0.6);
+  });
+
+  it('runs short of energy sometimes, even when playing well', () => {
+    // A manager's time is the scarce thing: the best choices can't all be afforded.
+    expect(oracle.shortOfEnergy).toBeGreaterThan(0.05);
+    expect(random.shortOfEnergy).toBeGreaterThan(0.03);
   });
 });
