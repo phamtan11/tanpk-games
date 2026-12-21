@@ -1,7 +1,8 @@
 ---
 /**
  * Your shelf: progress saved in this browser (tanpk-play:shelf). The page renders a hidden line
- * for every game; its script fills in and shows the ones the player has opened.
+ * for every game; its script (scripts/shelf-page.ts) fills in and shows the ones the player has
+ * opened, and moves progress to and from a file.
  */
 import { getCategory } from '../categories.ts';
 import Button from '../components/Button.astro';
@@ -38,7 +39,13 @@ const games = routedGames.map((entry) => ({
     </p>
     <ol class="entries" data-shelf-list hidden>
       {games.map(({ game, category, playPage }) => (
-        <li class="entry" data-shelf-game={game.id} data-ink={category.ink} hidden>
+        <li
+          class="entry"
+          data-shelf-game={game.id}
+          data-shelf-title={game.title}
+          data-ink={category.ink}
+          hidden
+        >
           <Shape kind={category.shape} class="entry-shape" />
           <div class="entry-main">
             <h2 class="entry-title" id={`shelf-${game.id}`}>
@@ -77,51 +84,53 @@ const games = routedGames.map((entry) => ({
         </li>
       ))}
     </ol>
+
+    <section class="move" aria-labelledby="move-title">
+      <h2 id="move-title">Move your progress</h2>
+      <p>
+        To keep a copy of your progress, or to carry on in another browser or on another device,
+        export it to a file, then import that file there. The file stays with you: nothing is
+        uploaded.
+      </p>
+      <p class="aside">
+        Some browsers clear a site's saved data when you haven't visited for a while (Safari can
+        after 7 days), so a copy is worth keeping.
+      </p>
+      <div class="actions">
+        <Button variant="secondary" data-export>
+          Export progress
+        </Button>
+        <Button variant="secondary" data-import>
+          Import progress
+        </Button>
+        {/* Opened by the Import button: out of sight, not display: none, so every browser opens it. */}
+        <input
+          type="file"
+          accept=".json,application/json"
+          class="visually-hidden"
+          tabindex="-1"
+          aria-hidden="true"
+          data-import-file
+        />
+      </div>
+      <div class="confirm" data-import-confirm hidden>
+        <p tabindex="-1" data-import-question></p>
+        <div class="actions">
+          <Button data-import-yes>Import progress</Button>
+          <Button variant="secondary" data-import-no>
+            Cancel
+          </Button>
+        </div>
+      </div>
+      <p class="status" role="status" data-move-status></p>
+    </section>
   </section>
 </PortalLayout>
 
 <script>
-  import { browserStore, readShelf } from '@tanpk-games/platform';
-  import {
-    actionLabel,
-    bestLabel,
-    completionsLabel,
-    lastPlayedLabel,
-    shelfRows,
-  } from '../lib/shelf-view.ts';
+  import { startShelfPage } from '../scripts/shelf-page.ts';
 
-  const list = document.querySelector<HTMLElement>('[data-shelf-list]');
-  const items = new Map(
-    [...document.querySelectorAll<HTMLElement>('[data-shelf-game]')].map((item) => [
-      item.dataset.shelfGame ?? '',
-      item,
-    ]),
-  );
-  const rows = shelfRows(readShelf(browserStore()), [...items.keys()]);
-
-  for (const [id, entry] of rows) {
-    const item = items.get(id);
-    if (!item || !list) continue;
-    const field = (name: string, text: string | undefined) => {
-      const target = item.querySelector(`[data-field="${name}"]`);
-      if (target && text !== undefined) target.textContent = text;
-      const row = item.querySelector<HTMLElement>(`[data-row="${name}"]`);
-      if (row) row.hidden = text === undefined;
-    };
-    field('lastPlayed', lastPlayedLabel(entry.lastPlayed));
-    field('completions', completionsLabel(entry.completions));
-    field('best', entry.best === undefined ? undefined : bestLabel(entry.best));
-    field('lastResult', entry.lastResult);
-    field('action', actionLabel(entry));
-    item.hidden = false;
-    list.append(item);
-  }
-
-  if (rows.length > 0 && list) {
-    list.hidden = false;
-    document.querySelector<HTMLElement>('[data-shelf-note]')?.removeAttribute('hidden');
-    document.querySelector<HTMLElement>('[data-shelf-empty]')?.setAttribute('hidden', '');
-  }
+  startShelfPage();
 </script>
 
 <style>
@@ -199,6 +208,46 @@ const games = routedGames.map((entry) => ({
   .entry :global(.entry-action) {
     grid-column: 2;
     justify-self: start;
+  }
+  .move {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    max-width: 880px;
+    padding-top: 28px;
+    border-top: var(--border);
+  }
+  .move h2 {
+    font-size: var(--step-2);
+    font-stretch: 112%;
+  }
+  .move p {
+    max-width: 66ch;
+  }
+  .aside {
+    color: var(--ink-2);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .confirm {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    border: var(--border);
+    background: var(--tint-yellow);
+    font-weight: 600;
+  }
+  .confirm p:focus {
+    outline: none;
+  }
+  /* Always rendered, even empty: a live region that appears with its text isn't always read. */
+  .status {
+    font-weight: 600;
   }
   @media (min-width: 700px) {
     .entry {

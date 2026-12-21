@@ -18,16 +18,42 @@ import { SOURCE_URL } from '../site.ts';
       <h2>Your progress stays on your device</h2>
       <p>
         Your progress, best scores and settings are saved in your browser's local storage, on this
-        device only. They're never sent to us. If you clear this site's data in your browser,
-        they're deleted, and we can't bring them back.
+        device only, under names that start with "tanpk-play:". They're never sent to us. If you
+        clear this site's data in your browser, they're deleted, and we can't bring them back. Some
+        browsers clear a site's data on their own when you haven't visited for a while: Safari can
+        after 7 days.
       </p>
 
-      <h2>Page visits are counted, anonymously</h2>
+      <h2>Moving your progress is up to you</h2>
       <p>
-        We use Cloudflare Web Analytics to count page visits and to measure how fast pages load. It
-        doesn't use cookies or store anything in your browser. Cloudflare says it "does not collect
-        or use your visitors' personal data" and doesn't track people across websites. The games
-        themselves send nothing.
+        On <a href="/shelf/">Your shelf</a>, you can export your progress to a file and import it in
+        another browser. The file is made on your device and saved where you choose, and importing
+        reads it on your device. Nothing is uploaded, and we never see the file. It holds what your
+        browser holds: your progress, results, when you played, and your settings.
+      </p>
+
+      <h2>Page visits are counted, without cookies</h2>
+      <p>
+        We use Cloudflare Web Analytics to count page visits and to see how fast pages load. For
+        each page you open, it records:
+      </p>
+      <ul>
+        <li>the page's address, without anything after a "?"</li>
+        <li>the address of the page that linked to it, if there was one</li>
+        <li>how you got there: a link, a reload or the back button</li>
+        <li>your browser, operating system and kind of device (desktop, mobile or tablet)</li>
+        <li>your country</li>
+        <li>
+          how quickly the page loaded and responded, and whether parts of it moved while it loaded
+        </li>
+      </ul>
+      <p>
+        It doesn't use cookies or store anything in your browser. Cloudflare says it "does not
+        collect or use your visitors' personal data", doesn't fingerprint visitors, and doesn't
+        track people across websites. Cloudflare adds a small counting script to each page, loaded
+        from its own server, and the script sends the records to this site. Cloudflare keeps all of
+        them for 7 days, then a smaller sample, which we can look at for up to six months. If your
+        browser blocks the script, nothing on the site breaks. The games themselves send nothing.
       </p>
 
       <h2>Hosting</h2>
@@ -43,7 +69,7 @@ import { SOURCE_URL } from '../site.ts';
         privacy, <a href={`${SOURCE_URL}/issues`}>open an issue on GitHub</a>.
       </p>
 
-      <p class="updated">Last updated 20 December 2026.</p>
+      <p class="updated">Last updated 22 December 2026.</p>
     </div>
   </section>
 </PortalLayout>

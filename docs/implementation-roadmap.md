@@ -158,7 +158,7 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 **Progress:** in two PRs.
 - **Part 1 (PR #13, branch `feat/m5-sim-engine`):** the engine as pure, unit-tested logic (`src/logic`), all 18 scenes written in full as drafts (`src/content`, readable in `content/scenes.md`), and the balance simulator (`test/balance.test.ts`; `pnpm --filter @tanpk-games/em-simulator balance` prints the report). A run is saved as its seed, mode and actions, and restored by replaying them.
 - **First review (2026-12-21, PR #14):** Claude reviewed the scenes in the role of an engineering manager. It is a self-review and doesn't replace the real one (open question 8). The fixes: good practice now pays off later, the endings need morale, energy is 4 a week, and 3.3 escalates only when the launch looks at risk. See the end of `content/scene-outlines.md`.
-- **Part 2 (branch `feat/m5-sim-ui`):** the Svelte UI in `src/ui`: title screen with Mentor or Real, Monday focus, the week strip and four meters that tween, scene and choice cards with costs, the consequence, the Friday retro with the odds behind chance outcomes (as in 3.4), and the end-of-run report with the style profile, endings found and a "what if" replay of each key moment. The game saves after every action and reports "Week 2 of 3, Mentor mode" to the shelf. It is a **tryout**, like Vocabulary Challenge: playable from its detail page, still in the workshop everywhere else. `e2e/simulator.spec.ts` plays it by keyboard and checks every screen with axe.
+- **Part 2 (PR #15, merged 2026-12-21):** the Svelte UI in `src/ui`: title screen with Mentor or Real, Monday focus, the week strip and four meters that tween, scene and choice cards with costs, the consequence, the Friday retro with the odds behind chance outcomes (as in 3.4), and the end-of-run report with the style profile, endings found and a "what if" replay of each key moment. The game saves after every action and reports "Week 2 of 3, Mentor mode" to the shelf. It is a **tryout**, like Vocabulary Challenge: playable from its detail page, still in the workshop everywhere else. `e2e/simulator.spec.ts` plays it by keyboard and checks every screen with axe.
 
 | Task | Depends on |
 |---|---|
@@ -177,12 +177,15 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 
 ## M6: Launch polish and playtests (M)
 
+**Progress:**
+- **Part 1 (branch `feat/m6-progress-pages`):** export and import on Your shelf, with `e2e/progress.spec.ts` moving progress between two browsers. The Privacy page now lists what Cloudflare Web Analytics records, and says the export file never leaves the device. The About page credits all four fonts and says how the content is written.
+
 | Task |
 |---|
 | Playtests: 5 people for each game (think-aloud), fix the top three issues for each, then retest |
 | Daily challenge (Vocabulary) with a text result to share |
-| Export and import progress on the shelf page |
-| Privacy page in plain words, including what Cloudflare Web Analytics collects. About page with attribution for NGSL and NAWL and the fonts. |
+| Export and import progress on the shelf page *(part 1: done)* |
+| Privacy page in plain words, including what Cloudflare Web Analytics collects. About page with credits for the fonts and the content. *(part 1: done. The words weren't chosen from NGSL or NAWL, so there's nothing of theirs to credit; see first-games-concept.md.)* |
 | ~~Decide on Cloudflare Web Analytics (on or off)~~ Decided 2026-12-20: on |
 | Final Lighthouse and accessibility pass. Check social previews on Facebook, Zalo, Slack and LinkedIn. |
 | Switch the two games from "workshop" to "playable" and announce |

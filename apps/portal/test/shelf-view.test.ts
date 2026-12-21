@@ -3,7 +3,12 @@ import {
   actionLabel,
   bestLabel,
   completionsLabel,
+  exportedText,
+  IMPORT_PROBLEMS,
+  importedText,
+  importQuestion,
   lastPlayedLabel,
+  listOf,
   shelfRows,
 } from '../src/lib/shelf-view.ts';
 
@@ -56,5 +61,36 @@ describe('shelfRows', () => {
     };
     expect(shelfRows(shelf, ['old', 'recent']).map(([id]) => id)).toEqual(['recent', 'old']);
     expect(shelfRows({}, ['old'])).toEqual([]);
+  });
+});
+
+describe('moving progress', () => {
+  it('lists games the way people write them', () => {
+    expect(listOf(['Vocabulary Challenge'])).toBe('Vocabulary Challenge');
+    expect(listOf(['A', 'B'])).toBe('A and B');
+    expect(listOf(['A', 'B', 'C'])).toBe('A, B and C');
+  });
+
+  it('says what was exported, and where', () => {
+    expect(exportedText(['A', 'B'], 'tanpk-play-progress-2026-12-22.json')).toBe(
+      'Exported your progress in A and B to tanpk-play-progress-2026-12-22.json.',
+    );
+    expect(exportedText([], 'x.json')).toBe('Exported your progress to x.json.');
+  });
+
+  it('asks before an import replaces progress', () => {
+    const at = new Date(2026, 11, 22, 9).toISOString();
+    expect(importQuestion(['A'], at, false)).toBe(
+      'This file has your progress in A, exported on 22 Dec 2026.',
+    );
+    expect(importQuestion([], at, true)).toBe(
+      'This file has your progress, exported on 22 Dec 2026. Importing it replaces the progress in this browser.',
+    );
+  });
+
+  it('explains every problem in words', () => {
+    for (const text of Object.values(IMPORT_PROBLEMS)) expect(text).toMatch(/^That .+\.$/);
+    expect(importedText(true)).toMatch(/^Imported\./);
+    expect(importedText(false)).toMatch(/this visit only/);
   });
 });

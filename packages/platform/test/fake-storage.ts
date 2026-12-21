@@ -20,4 +20,12 @@ export class FakeStorage implements StorageBackend {
     if (this.failWrites) throw new Error('QuotaExceededError: the quota has been exceeded');
     this.values.delete(key);
   }
+  key(index: number): string | null {
+    if (this.failReads) throw new Error('SecurityError: storage is blocked');
+    return [...this.values.keys()][index] ?? null;
+  }
+  get length(): number {
+    if (this.failReads) throw new Error('SecurityError: storage is blocked');
+    return this.values.size;
+  }
 }
