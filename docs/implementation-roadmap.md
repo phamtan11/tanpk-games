@@ -156,7 +156,7 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 - **Scope:** as in [first-games-concept.md](first-games-concept.md): 3 weeks, 18 scenes in the pool, 4 meters plus energy, flags with delayed consequences, Mentor and Real modes, Friday retro, 5 endings (4 until 2026-12-21), style profile.
 
 **Progress:** in two PRs.
-- **Part 1 (this PR, branch `feat/m5-sim-engine`):** the engine as pure, unit-tested logic (`src/logic`), all 18 scenes written in full as drafts (`src/content`, readable in `content/scenes.md`), and the balance simulator (`test/balance.test.ts`; `pnpm --filter @tanpk-games/em-simulator balance` prints the report). A run is saved as its seed, mode and actions, and restored by replaying them.
+- **Part 1 (PR #13, branch `feat/m5-sim-engine`):** the engine as pure, unit-tested logic (`src/logic`), all 18 scenes written in full as drafts (`src/content`, readable in `content/scenes.md`), and the balance simulator (`test/balance.test.ts`; `pnpm --filter @tanpk-games/em-simulator balance` prints the report). A run is saved as its seed, mode and actions, and restored by replaying them.
 - **Part 2 (next):** the Svelte UI, saving after every scene, and the play page.
 
 | Task | Depends on |
