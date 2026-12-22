@@ -178,12 +178,13 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 ## M6: Launch polish and playtests (M)
 
 **Progress:**
-- **Part 1 (branch `feat/m6-progress-pages`):** export and import on Your shelf, with `e2e/progress.spec.ts` moving progress between two browsers. The Privacy page now lists what Cloudflare Web Analytics records, and says the export file never leaves the device. The About page credits all four fonts and says how the content is written.
+- **Part 1 (PR #16, merged 2026-12-22):** export and import on Your shelf, with `e2e/progress.spec.ts` moving progress between two browsers. The Privacy page now lists what Cloudflare Web Analytics records, and says the export file never leaves the device. The About page credits all four fonts and says how the content is written.
+- **Part 2 (branch `feat/m6-daily-challenge`):** Vocabulary Challenge's daily challenge. It has ten words a day, the same for everyone, from every pack, with no timer. The result can be copied or shared as text, with a square for each word. `GameContext` gains `shareUrl`. `e2e/vocabulary.spec.ts` plays a day's challenge, shares it, then carries it on into the next day.
 
 | Task |
 |---|
 | Playtests: 5 people for each game (think-aloud), fix the top three issues for each, then retest |
-| Daily challenge (Vocabulary) with a text result to share |
+| Daily challenge (Vocabulary) with a text result to share *(part 2: done)* |
 | Export and import progress on the shelf page *(part 1: done)* |
 | Privacy page in plain words, including what Cloudflare Web Analytics collects. About page with credits for the fonts and the content. *(part 1: done. The words weren't chosen from NGSL or NAWL, so there's nothing of theirs to credit; see first-games-concept.md.)* |
 | ~~Decide on Cloudflare Web Analytics (on or off)~~ Decided 2026-12-20: on |

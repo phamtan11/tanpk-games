@@ -235,6 +235,12 @@ Stars per pack: one star at 60% accuracy, two at 80%, three at 95% or better in 
 
 - Packs and mastery: watch the dots fill.
 - **Daily challenge:** the same 10 words for everyone each day, chosen by a date seed. The result is shareable as plain text: `Vocabulary Challenge 2026-12-20: 9/10, 1,640`.
+  - *As built (M6, `src/logic/daily.ts`):*
+    - **Words:** the day's ten come from every pack, in a 9-day cycle that shows each of the 90 words once before any comes back. The packs take turns in the cycle, so a day has 4, 3 and 3 words from the three packs. The date seeds the questions too, so everyone gets the same question types and sentences.
+    - **Timing:** always Relaxed, so nobody is rushed and every score can be compared (1,500 at most).
+    - **Result:** a day's first finish is its result. The packs' stars and bests don't change, but the words move between boxes as in any round.
+    - **Share text:** `Vocabulary Challenge, 23 Dec 2026: 9/10, 1,340 points`, then a square for each word (🟩 right first time, 🟧 not) and the detail page's address. It never names a word.
+    - **Sharing:** Copy result, plus the device's share sheet where there is one.
 - A review deck of words you've missed.
 - Personal bests for each pack and mode.
 
@@ -283,7 +289,7 @@ interface Word {
 | 3 packs (Meetings, Code review, Incidents), 30 words each, 90 in total | More packs, C1 level, Business communication |
 | Fill the gap, Meaning, Collocation | Listen, Type it, Odd one out |
 | Leitner scheduling, review deck, mastery dots, stars | FSRS scheduler |
-| Relaxed and Sprint modes, streaks, personal bests | Daily challenge and sharing (small, milestone M6) |
+| Relaxed and Sprint modes, streaks, personal bests | Daily challenge and sharing (small, milestone M6: built) |
 | Vietnamese gloss on or off | Full Vietnamese interface |
 | Keys 1–4 for answers, screen reader announcements | Pronunciation practice (microphone) |
 

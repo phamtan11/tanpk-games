@@ -8,7 +8,7 @@
  * change the word's box.
  */
 import { createRng } from '@tanpk-games/platform';
-import type { Pack, Word } from '../content/types.ts';
+import type { Word, WordSet } from '../content/types.ts';
 import type { Day } from './dates.ts';
 import {
   buildQuestion,
@@ -46,7 +46,10 @@ export interface AnswerRecord {
 }
 
 export interface Round {
+  /** The pack, or 'daily' for the daily challenge (logic/daily.ts). */
   packId: string;
+  /** The daily challenge's day. Only on a daily round. */
+  daily?: Day;
   mode: Mode;
   seed: number;
   prompts: Prompt[];
@@ -66,14 +69,14 @@ export interface Round {
 
 export type Progress = Readonly<Record<string, WordProgress>>;
 
-function wordIn(pack: Pack, id: string): Word {
+function wordIn(pack: WordSet, id: string): Word {
   const word = pack.words.find((w) => w.id === id);
   if (!word) throw new Error(`No word "${id}" in pack ${pack.id}`);
   return word;
 }
 
 /** Which ten words: due reviews (oldest first), then new words, then early practice. */
-export function chooseWords(pack: Pack, progress: Progress, today: Day, seed: number): string[] {
+export function chooseWords(pack: WordSet, progress: Progress, today: Day, seed: number): string[] {
   const rng = createRng(`${seed}:words`);
   const byDue = (a: Word, b: Word) => {
     const pa = progress[a.id];
@@ -97,19 +100,29 @@ export function chooseWords(pack: Pack, progress: Progress, today: Day, seed: nu
   return chosen.slice(0, ROUND_SIZE).map((w) => w.id);
 }
 
-function ask(pack: Pack, round: Pick<Round, 'seed' | 'stair'>, prompt: Prompt, index: number) {
+function ask(pack: WordSet, round: Pick<Round, 'seed' | 'stair'>, prompt: Prompt, index: number) {
   const rng = createRng(`${round.seed}:${index}`);
   return buildQuestion(wordIn(pack, prompt.wordId), prompt.type, pack, round.stair.level, rng);
 }
 
 export function startRound(
-  pack: Pack,
+  pack: WordSet,
   progress: Progress,
   mode: Mode,
   today: Day,
   seed: number,
 ): Round {
-  const ids = chooseWords(pack, progress, today, seed);
+  return roundWith(pack, chooseWords(pack, progress, today, seed), progress, mode, seed);
+}
+
+/** A round of these words, in this order: what startRound and the daily challenge share. */
+export function roundWith(
+  pack: WordSet,
+  ids: readonly string[],
+  progress: Progress,
+  mode: Mode,
+  seed: number,
+): Round {
   // Question types take turns, so no type comes twice in a row (interleaving).
   const offset = createRng(`${seed}:types`).int(0, QUESTION_TYPES.length - 1);
   const prompts: Prompt[] = ids.map((wordId, i) => ({
@@ -118,7 +131,7 @@ export function startRound(
     retry: false,
   }));
   const first = prompts[0];
-  if (!first) throw new Error(`Pack ${pack.id} has no words`);
+  if (!first) throw new Error(`No words for a round of ${pack.id}`);
   return {
     packId: pack.id,
     mode,
@@ -153,7 +166,7 @@ export interface Outcome {
 
 export function answer(
   round: Round,
-  pack: Pack,
+  pack: WordSet,
   input: AnswerInput,
 ): { round: Round; outcome: Outcome } {
   if (round.answered) throw new Error('This prompt has already been answered');
@@ -224,7 +237,7 @@ export function isLastPrompt(round: Round): boolean {
 }
 
 /** Moves to the next prompt after "Next word". */
-export function next(round: Round, pack: Pack): Round {
+export function next(round: Round, pack: WordSet): Round {
   if (!round.answered) throw new Error('Answer before moving on');
   if (isLastPrompt(round)) throw new Error('That was the last prompt: finish the round');
   const index = round.index + 1;

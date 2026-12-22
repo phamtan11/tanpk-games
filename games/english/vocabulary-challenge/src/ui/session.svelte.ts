@@ -5,12 +5,14 @@
  */
 import type { GameContext, PlayerSettings } from '@tanpk-games/platform';
 import { findPack, packs } from '../content/index.ts';
-import type { Pack, Word } from '../content/types.ts';
+import type { Pack, Word, WordSet } from '../content/types.ts';
+import { DAILY_ID, dailySet } from '../logic/daily.ts';
 import { dayOf } from '../logic/dates.ts';
 import { isLastPrompt, type Prompt, type Round } from '../logic/round.ts';
 import {
   advance,
   begin,
+  beginDaily,
   finish,
   parseSave,
   respond,
@@ -31,6 +33,8 @@ const WARN_AT_MS = 5000;
 const STREAK_STEPS = [4, 8];
 
 const today = () => dayOf(new Date());
+/** A daily round's words come from every pack. */
+const everyWord = dailySet(packs);
 const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
 
 export class Session {
@@ -79,6 +83,16 @@ export class Session {
     return findPack(this.save.round?.packId ?? this.save.choice.packId) ?? (packs[0] as Pack);
   }
 
+  /** The words the round in progress draws from: its pack, or every pack for a daily round. */
+  get words(): WordSet {
+    return this.round?.packId === DAILY_ID ? everyWord : this.pack;
+  }
+
+  /** The game's detail page, for the share text. */
+  get shareUrl(): string {
+    return this.#ctx.shareUrl;
+  }
+
   get prompt(): Prompt | undefined {
     return this.round?.prompts[this.round.index];
   }
@@ -120,6 +134,14 @@ export class Session {
     this.#beginPrompt();
   }
 
+  /** Today's daily challenge. Replaces a round in progress, like start(). */
+  startDaily(): void {
+    this.#sound.unlock();
+    this.#commit(beginDaily(this.save, packs, today()));
+    this.show('round');
+    this.#beginPrompt();
+  }
+
   continueRound(): void {
     if (!this.round) return;
     this.#sound.unlock();
@@ -139,7 +161,7 @@ export class Session {
     this.#countdown.stop();
     const { save, outcome } = respond(
       this.save,
-      this.pack,
+      this.words,
       { choice, msLeft, usedHint: this.peeked },
       today(),
     );
@@ -159,7 +181,7 @@ export class Session {
       this.#finish();
       return;
     }
-    this.#commit(advance(this.save, this.pack));
+    this.#commit(advance(this.save, this.words));
     this.#beginPrompt();
   }
 
@@ -184,13 +206,14 @@ export class Session {
 
   #finish(): void {
     const finished = finish(this.save);
+    const what = finished.daily ? 'Daily challenge' : this.pack.title;
     this.finished = finished;
     this.#commit(finished.save);
     const { summary } = finished;
     this.#ctx.report({
       completed: true,
       score: summary.score,
-      summary: `${summary.correct} of ${summary.total}, ${this.pack.title}`,
+      summary: `${summary.correct} of ${summary.total}, ${what}`,
     });
     this.#sound.play('end');
     this.show('summary');

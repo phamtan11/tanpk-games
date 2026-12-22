@@ -1,6 +1,6 @@
 <!--
-  The game's title card: pick a pack and a mode, turn the Vietnamese meanings on or off, then
-  start a round, or carry on with the one in progress.
+  The game's title card: play today's challenge, or pick a pack and a mode, turn the Vietnamese
+  meanings on or off, then start a round. Or carry on with the round in progress.
 -->
 <script lang="ts">
   import { findPack, packs } from '../content/index.ts';
@@ -9,9 +9,11 @@
   import { TOP_BOX } from '../logic/scheduler.ts';
   import { HINT_COST, SPRINT_SECONDS, type Mode } from '../logic/scoring.ts';
   import Dots from './Dots.svelte';
+  import ShareResult from './ShareResult.svelte';
   import Stars from './Stars.svelte';
   import { focusIf } from './focus.ts';
   import type { Session } from './session.svelte.ts';
+  import { dayText } from './share.ts';
   import { levelRange } from './words.ts';
 
   let { session }: { session: Session } = $props();
@@ -35,7 +37,15 @@
   );
   const deck = $derived(reviewDeck(packs, session.save.words).length);
   const round = $derived(session.round);
-  const roundPack = $derived(round ? findPack(round.packId) : undefined);
+  const roundName = $derived.by(() => {
+    if (!round) return '';
+    if (round.daily === today) return 'today’s challenge';
+    if (round.daily) return `the challenge for ${dayText(round.daily)}`;
+    return `a ${findPack(round.packId)?.title ?? ''} round`;
+  });
+  /** Today's result, once the player has finished today's challenge. */
+  const done = $derived(session.save.daily?.day === today ? session.save.daily : undefined);
+  const format = (n: number) => n.toLocaleString('en');
   const roundWord = $derived(
     round ? round.prompts.slice(0, round.index + 1).filter((p) => !p.retry).length : 0,
   );
@@ -53,15 +63,36 @@
 
 <div class="content">
   <div class="wrap">
-    {#if round && roundPack}
+    {#if round}
       <div class="panel resume">
-        <p>
-          You have a {roundPack.title} round in progress: word {roundWord} of {roundTotal}.
-        </p>
+        <p>You have {roundName} in progress: word {roundWord} of {roundTotal}.</p>
         <button type="button" class="btn primary" onclick={() => session.continueRound()}>
           Continue round
         </button>
       </div>
+    {/if}
+
+    {#if round?.daily !== today}
+      <section class="panel daily" aria-labelledby="vc-daily">
+        <h3 id="vc-daily">Today’s challenge</h3>
+        {#if done}
+          <p>
+            You got <strong>{done.correct} of {done.total}</strong> right first time, for
+            <strong>{format(done.score)}</strong> points. A new challenge comes tomorrow.
+          </p>
+          <ShareResult result={done} url={session.shareUrl} />
+        {:else}
+          <p>The same ten words for everyone today, from every pack, with no timer.</p>
+          <div class="actions">
+            <button type="button" class="btn" onclick={() => session.startDaily()}>
+              Play today’s challenge
+            </button>
+          </div>
+          {#if round}
+            <p class="meta">Starting it ends your round in progress.</p>
+          {/if}
+        {/if}
+      </section>
     {/if}
 
     <fieldset>
@@ -140,6 +171,14 @@
 </div>
 
 <style>
+  .daily {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .daily h3 {
+    font-size: var(--step-2);
+  }
   .resume {
     display: flex;
     flex-wrap: wrap;

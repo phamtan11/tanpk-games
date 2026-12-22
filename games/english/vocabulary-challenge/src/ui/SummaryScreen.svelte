@@ -1,18 +1,22 @@
 <!--
   End of a round: the score and stars, how many were right first time, the longest streak,
-  new words learned, the words that come back, and a personal best when it's beaten.
+  new words learned, the words that come back, and a personal best when it's beaten. After the
+  daily challenge, the result to share instead of a personal best.
 -->
 <script lang="ts">
   import { findPack } from '../content/index.ts';
   import type { Finished } from '../logic/save.ts';
+  import ShareResult from './ShareResult.svelte';
   import Stars from './Stars.svelte';
   import { focusIf } from './focus.ts';
   import type { Session } from './session.svelte.ts';
+  import { dayText } from './share.ts';
   import { wordById } from './words.ts';
 
   let { session, finished }: { session: Session; finished: Finished } = $props();
 
   const summary = $derived(finished.summary);
+  const daily = $derived(finished.daily);
   const pack = $derived(findPack(summary.packId));
   const newBest = $derived(
     finished.previousBest !== undefined && summary.score > finished.previousBest,
@@ -24,8 +28,12 @@
 
 <section class="band" aria-labelledby="vc-done">
   <div class="wrap">
-    <h2 id="vc-done" tabindex="-1" use:focusIf={true}>Round complete</h2>
-    <p class="intro">{pack?.title}, {mode}</p>
+    <h2 id="vc-done" tabindex="-1" use:focusIf={true}>
+      {daily ? 'Challenge complete' : 'Round complete'}
+    </h2>
+    <p class="intro">
+      {daily ? `Daily challenge, ${dayText(daily.day)}` : `${pack?.title}, ${mode}`}
+    </p>
   </div>
 </section>
 
@@ -49,6 +57,8 @@
         <li>
           {#if missed.length === 0}
             No words missed.
+          {:else if daily}
+            Back in their packs’ next rounds: <strong>{missed.join(', ')}</strong>
           {:else}
             Back in your next round: <strong>{missed.join(', ')}</strong>
           {/if}
@@ -56,10 +66,20 @@
       </ul>
     </div>
 
+    {#if daily}
+      <section class="panel shared" aria-labelledby="vc-share">
+        <h3 id="vc-share">Share your result</h3>
+        <p>It shows your score and which words you got right first time, but not the words.</p>
+        <ShareResult result={daily} url={session.shareUrl} preview primary />
+      </section>
+    {/if}
+
     <div class="actions">
-      <button type="button" class="btn primary" onclick={() => session.start()}>
-        Play another round
-      </button>
+      {#if !daily}
+        <button type="button" class="btn primary" onclick={() => session.start()}>
+          Play another round
+        </button>
+      {/if}
       <button type="button" class="btn" onclick={() => session.show('title')}>
         Choose a pack
       </button>
@@ -68,6 +88,14 @@
 </div>
 
 <style>
+  .shared {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .shared h3 {
+    font-size: var(--step-2);
+  }
   .result {
     display: flex;
     flex-direction: column;

@@ -49,6 +49,9 @@ export interface Pack {
   words: Word[];
 }
 
+/** The words a round draws from: a pack, or every pack for the daily challenge. */
+export type WordSet = Pick<Pack, 'id' | 'words'>;
+
 /**
  * Writes a sentence with the tested word in square brackets, and returns it with the gap
  * range: `s('Could you [elaborate] on that?')` → { text: 'Could you elaborate on that?', gap: [10, 19] }.

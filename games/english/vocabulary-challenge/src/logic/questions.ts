@@ -8,7 +8,7 @@
  * pairings where the word is in its base form. Content tests check every word has both.
  */
 import type { Rng } from '@tanpk-games/platform';
-import type { Pack, Word } from '../content/types.ts';
+import type { Word, WordSet } from '../content/types.ts';
 import type { StairLevel } from './staircase.ts';
 
 export type QuestionType = 'gap' | 'meaning' | 'collocation';
@@ -87,7 +87,7 @@ function fill(answer: string, pools: string[][], count: number): string[] {
   return chosen;
 }
 
-export function wordDistractors(word: Word, pack: Pack, level: StairLevel, rng: Rng): string[] {
+export function wordDistractors(word: Word, pack: WordSet, level: StairLevel, rng: Rng): string[] {
   const others = rng.shuffle(pack.words.filter((other) => other.id !== word.id));
   // Another part of speech can't fit the gap. 'phrase' words (idioms like "on track") can fit
   // several kinds of gap, so they are never used as the easy options.
@@ -103,7 +103,12 @@ export function wordDistractors(word: Word, pack: Pack, level: StairLevel, rng: 
   );
 }
 
-export function meaningDistractors(word: Word, pack: Pack, level: StairLevel, rng: Rng): string[] {
+export function meaningDistractors(
+  word: Word,
+  pack: WordSet,
+  level: StairLevel,
+  rng: Rng,
+): string[] {
   const others = rng.shuffle(pack.words.filter((other) => other.id !== word.id));
   const samePos = others.filter((other) => other.pos === word.pos);
   const otherPos = others.filter((other) => other.pos !== word.pos);
@@ -118,7 +123,7 @@ export function meaningDistractors(word: Word, pack: Pack, level: StairLevel, rn
 export function buildQuestion(
   word: Word,
   wanted: QuestionType,
-  pack: Pack,
+  pack: WordSet,
   level: StairLevel,
   rng: Rng,
 ): Question {

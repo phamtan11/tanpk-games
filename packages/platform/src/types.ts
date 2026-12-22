@@ -80,6 +80,8 @@ export interface GameContext<T = unknown> {
   updateSettings(changes: Partial<PlayerSettings>): void;
   /** Leave the game and return to its detail page. */
   exit(): void;
+  /** The full address of the game's detail page: the one to share, as play pages aren't indexed. */
+  shareUrl: string;
   /** Update the player's shelf summary on this device. */
   report(result: GameResult): void;
 }

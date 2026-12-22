@@ -3,7 +3,8 @@
  * returns a new SaveData, which the game saves at once: progress survives a reload mid-round.
  */
 import { isRecord } from '@tanpk-games/platform';
-import type { Pack } from '../content/types.ts';
+import type { Pack, WordSet } from '../content/types.ts';
+import { DAILY_ID, dailyResult, dailySet, startDaily, type DailyResult } from './daily.ts';
 import { isDay, type Day } from './dates.ts';
 import { QUESTION_TYPES } from './questions.ts';
 import {
@@ -32,6 +33,8 @@ export interface SaveData {
   /** The pack and mode the player chose last, offered again on the title card. */
   choice: { packId: string; mode: Mode };
   round?: Round;
+  /** The latest daily challenge finished. A day's first finish is its result. */
+  daily?: DailyResult;
 }
 
 export function emptySave(packId: string): SaveData {
@@ -66,10 +69,34 @@ function parsePack(value: unknown): PackRecord | undefined {
   return { stars, best };
 }
 
+function parseDaily(value: unknown): DailyResult | undefined {
+  if (!isRecord(value)) return undefined;
+  const { day, score, correct, total, firstTries } = value;
+  const tries = Array.isArray(firstTries) ? (firstTries as unknown[]) : [];
+  if (
+    !isDay(day) ||
+    !isScore(score) ||
+    !isCount(correct) ||
+    !isCount(total) ||
+    tries.length !== total ||
+    !tries.every((t) => typeof t === 'boolean') ||
+    tries.filter(Boolean).length !== correct
+  ) {
+    return undefined;
+  }
+  return { day, score, correct, total, firstTries: tries as boolean[] };
+}
+
+/** The words a saved round draws from: its pack, or every pack for a daily round. */
+function setOf(value: Record<string, unknown>, packs: readonly Pack[]): WordSet | undefined {
+  if (value.packId === DAILY_ID) return isDay(value.daily) ? dailySet(packs) : undefined;
+  return value.daily === undefined ? packs.find((p) => p.id === value.packId) : undefined;
+}
+
 /** A saved round is only resumed if it still matches its pack's content. */
 function parseRound(value: unknown, packs: readonly Pack[]): Round | undefined {
   if (!isRecord(value)) return undefined;
-  const pack = packs.find((p) => p.id === value.packId);
+  const pack = setOf(value, packs);
   const ids = new Set(pack?.words.map((w) => w.id));
   const round = value as unknown as Round;
   const promptsOk =
@@ -129,6 +156,8 @@ export function parseSave(data: unknown, packs: readonly Pack[]): SaveData {
   }
   const round = parseRound(data.round, packs);
   if (round) save.round = round;
+  const daily = parseDaily(data.daily);
+  if (daily) save.daily = daily;
   return save;
 }
 
@@ -140,10 +169,15 @@ export function begin(save: SaveData, pack: Pack, mode: Mode, today: Day, seed: 
   };
 }
 
+/** Today's daily challenge. The pack and mode the player chose stay as they were. */
+export function beginDaily(save: SaveData, packs: readonly Pack[], today: Day): SaveData {
+  return { ...save, round: startDaily(packs, save.words, today) };
+}
+
 /** Answers the current prompt. A first try also moves the word between boxes. */
 export function respond(
   save: SaveData,
-  pack: Pack,
+  pack: WordSet,
   input: AnswerInput,
   today: Day,
 ): { save: SaveData; outcome: Outcome } {
@@ -156,7 +190,7 @@ export function respond(
   return { save: { ...save, words, round }, outcome };
 }
 
-export function advance(save: SaveData, pack: Pack): SaveData {
+export function advance(save: SaveData, pack: WordSet): SaveData {
   if (!save.round) throw new Error('No round in progress');
   return { ...save, round: nextPrompt(save.round, pack) };
 }
@@ -166,12 +200,25 @@ export interface Finished {
   summary: RoundSummary;
   /** The best score for this pack and mode before this round, if there was one. */
   previousBest: number | undefined;
+  /** A daily round's result for its day: this round's, or an earlier finish that day's. */
+  daily?: DailyResult;
 }
 
-/** Ends the round: records the stars and the best score, and clears the round. */
+/**
+ * Ends the round and clears it. A pack round records its stars and best score. A daily round
+ * records its result instead, unless that day already has one: the first finish counts.
+ */
 export function finish(save: SaveData): Finished {
   if (!save.round) throw new Error('No round in progress');
   const summary = summarize(save.round);
+  const daily = dailyResult(save.round);
+  if (daily) {
+    const done: SaveData = { ...save };
+    delete done.round;
+    const kept = save.daily?.day === daily.day ? save.daily : daily;
+    if (!save.daily || save.daily.day < daily.day) done.daily = daily;
+    return { save: done, summary, previousBest: undefined, daily: kept };
+  }
   const record = save.packs[summary.packId] ?? { stars: 0, best: {} };
   const previousBest = record.best[summary.mode];
   const updated: PackRecord = {

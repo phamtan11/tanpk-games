@@ -107,6 +107,7 @@ export function startPlayPage(): void {
         settings.set(changes);
       },
       exit: () => location.assign(detailUrl),
+      shareUrl: new URL(detailUrl, location.href).href,
       report: (result) => {
         recordResult(store, id, result);
       },

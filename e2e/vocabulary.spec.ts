@@ -5,16 +5,19 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { packs } from '../games/english/vocabulary-challenge/src/content/index.ts';
+import { dailyWords } from '../games/english/vocabulary-challenge/src/logic/daily.ts';
 import { VOCAB_DETAIL, VOCAB_PLAY } from './servers.ts';
 
 const SAVE_KEY = 'tanpk-play:game:vocabulary-challenge';
 const SETTINGS_KEY = 'tanpk-play:settings';
 
 interface SavedRound {
+  daily?: string;
   index: number;
   score: number;
   answered: boolean;
-  prompts: { retry: boolean }[];
+  prompts: { retry: boolean; wordId: string }[];
   question: { answer: number; options: string[] };
 }
 
@@ -241,4 +244,131 @@ test('the detail page offers to try it, while the listings keep it in the worksh
   const box = page.getByRole('listitem').filter({ hasText: 'Vocabulary Challenge' });
   await expect(box).toContainText('In the workshop');
   await expect(box.getByRole('link', { name: /^Play/ })).toHaveCount(0);
+});
+
+/** Copying and the share sheet, recorded instead of done. */
+async function recordSharing(page: Page) {
+  await page.addInitScript(() => {
+    const record = window as unknown as { copied?: string; shared?: ShareData };
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: (text: string) => {
+          record.copied = text;
+          return Promise.resolve();
+        },
+      },
+    });
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: (data: ShareData) => {
+        record.shared = data;
+        return Promise.resolve();
+      },
+    });
+  });
+}
+
+const sharing = (page: Page) =>
+  page.evaluate(() => {
+    const { copied, shared } = window as unknown as { copied?: string; shared?: ShareData };
+    return { copied, shared };
+  });
+
+/** Answers until the round ends: the first answer wrong, then all right, practice too. */
+async function playMissingFirst(page: Page) {
+  await page.keyboard.press(await key(page, false));
+  for (let step = 0; step < 20; step += 1) {
+    await page.keyboard.press('Enter');
+    const { round } = await saved(page);
+    if (!round) break;
+    await expect(ask(page)).toBeFocused();
+    await page.keyboard.press(String(round.question.answer + 1));
+    await expect(result(page)).toContainText('Right');
+  }
+}
+
+const DAY = '2026-12-23';
+const daily = (page: Page) => page.getByRole('region', { name: 'Today’s challenge' });
+
+test('today’s challenge is the same for everyone, untimed, and its result can be shared', async ({
+  page,
+}) => {
+  const errors = consoleErrors(page);
+  await recordSharing(page);
+  await page.clock.setFixedTime(new Date(`${DAY}T09:00:00`));
+  await open(page);
+  // The mode chosen for packs doesn't apply: the challenge is never timed.
+  await page.getByRole('radio', { name: /^Sprint/ }).check();
+  await expect(daily(page)).toContainText('The same ten words for everyone today');
+  await daily(page).getByRole('button', { name: 'Play today’s challenge' }).click();
+  await expect(ask(page)).toBeFocused();
+  await expect(band(page)).toContainText('Word 1 of 10');
+  await expect(page.getByRole('timer')).toHaveCount(0);
+  const { round } = await saved(page);
+  expect(round?.daily).toBe(DAY);
+  expect(round?.prompts.map((p) => p.wordId)).toEqual(dailyWords(packs, DAY));
+
+  await playMissingFirst(page);
+  await expect(page.getByRole('heading', { name: 'Challenge complete' })).toBeFocused();
+  await expect(screen(page, 'summary')).toContainText('Daily challenge, 23 December 2026');
+  await expect(screen(page, 'summary')).toContainText('9 of 10 right first time');
+  await expect(screen(page, 'summary')).not.toContainText('personal best');
+  // Missed first, then 9 right in a row: 3 × 100 + 4 × 150 + 2 × 200.
+  const shared = (await page.locator('pre').textContent()) ?? '';
+  expect(shared).toMatch(
+    new RegExp(
+      `^Vocabulary Challenge, 23 Dec 2026: 9/10, 1,300 points\\n🟧🟩🟩🟩🟩🟩🟩🟩🟩🟩\\nhttp://[^/]+${VOCAB_DETAIL}$`,
+    ),
+  );
+  expect(await axe(page)).toEqual([]);
+
+  await page.getByRole('button', { name: 'Copy result' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Copied' })).toHaveText(
+    'Copied. Paste it anywhere.',
+  );
+  await page.getByRole('button', { name: 'Share', exact: true }).click();
+  expect(await sharing(page)).toEqual({ copied: shared, shared: { text: shared } });
+  expect(errors).toEqual([]);
+
+  // Done for today: the title card shows the result, and the packs' stars are untouched.
+  await page.getByRole('button', { name: 'Choose a pack' }).click();
+  await expect(daily(page)).toContainText('You got 9 of 10 right first time');
+  await expect(daily(page).getByRole('button', { name: /^Play/ })).toHaveCount(0);
+  await expect(daily(page).getByRole('button', { name: 'Copy result' })).toBeVisible();
+  await expect(page.getByRole('img', { name: '0 of 3 stars' })).toHaveCount(packs.length);
+  expect(await axe(page)).toEqual([]);
+
+  await page.goto('/shelf/');
+  const entry = page.getByRole('listitem').filter({ hasText: 'Vocabulary Challenge' });
+  await expect(entry).toContainText('9 of 10, Daily challenge');
+});
+
+test('a challenge carries on after a reload, and the next day brings a new one', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date(`${DAY}T22:00:00`));
+  await open(page);
+  await page.getByRole('button', { name: 'Play today’s challenge' }).click();
+  await page.keyboard.press(await key(page, true));
+  await expect(result(page)).toContainText('Right +100');
+
+  await page.reload();
+  await expect(screen(page, 'title')).toContainText(
+    'You have today’s challenge in progress: word 1 of 10.',
+  );
+  await expect(daily(page)).toHaveCount(0);
+
+  // After midnight, it's yesterday's challenge, and today's is waiting.
+  await page.clock.setFixedTime(new Date('2026-12-24T07:00:00'));
+  await page.reload();
+  await expect(screen(page, 'title')).toContainText(
+    'You have the challenge for 23 December 2026 in progress: word 1 of 10.',
+  );
+  await expect(daily(page)).toContainText('Starting it ends your round in progress.');
+  await page.getByRole('button', { name: 'Continue round' }).click();
+  await expect(band(page)).toContainText('100');
+  await page.getByRole('button', { name: 'Next word' }).click();
+  await expect(band(page)).toContainText('Word 2 of 10');
+  expect((await current(page)).daily).toBe(DAY);
 });
