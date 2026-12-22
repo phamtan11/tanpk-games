@@ -72,6 +72,18 @@
       </ul>
     </section>
 
+    <section class="panel" aria-labelledby="vc-how-daily">
+      <h3 id="vc-how-daily">Today’s challenge</h3>
+      <ul>
+        <li>
+          Each day has a challenge: the same {ROUND_SIZE} words for everyone, from every pack, with no
+          timer.
+        </li>
+        <li>Your first finish of the day is your result. Copy it or share it as a short text.</li>
+        <li>Its words count for your progress, like any round.</li>
+      </ul>
+    </section>
+
     <div class="actions">
       <button type="button" class="btn" onclick={() => session.show('title')}>Back</button>
     </div>

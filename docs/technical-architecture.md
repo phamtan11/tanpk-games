@@ -128,6 +128,7 @@ export interface GameContext {
   onSettingsChange(listener: (settings: PlayerSettings) => void): () => void;  // returns "stop listening"
   updateSettings(changes: Partial<PlayerSettings>): void;  // a switch inside the game; the shell's switches follow
   exit(): void;               // back to the game's detail page
+  shareUrl: string;           // the detail page's full address, for share texts (play pages aren't indexed)
   report(result: GameResult): void;   // updates Your shelf: last played, completions, best, last result
 }
 

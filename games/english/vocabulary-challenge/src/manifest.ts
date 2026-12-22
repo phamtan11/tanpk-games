@@ -14,8 +14,8 @@ const manifest: GameManifest = {
   tech: 'dom',
   howToPlay: [
     'Read a real work sentence and pick the word that fits, or the meaning that matches.',
-    'A round is ten words: new ones, and ones that are due for review.',
-    'Miss a word and it comes back in a later round, until you know it.',
+    'A round is ten words, new ones and ones due for review. Miss one and it comes back until you know it.',
+    "Each day there's a challenge too: the same ten words for everyone, and a score to share.",
   ],
   learns: [
     'Words for meetings, code reviews and incidents, at B1 to B2 level',
