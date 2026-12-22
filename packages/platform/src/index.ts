@@ -1,4 +1,19 @@
 export type * from './types.ts';
+export {
+  BACKUP_FORMAT,
+  BACKUP_VERSION,
+  MAX_BACKUP_SIZE,
+  backupFileName,
+  backupGames,
+  createBackup,
+  hasProgress,
+  isProgressKey,
+  parseBackup,
+  restoreBackup,
+  type Backup,
+  type BackupProblem,
+  type ParsedBackup,
+} from './backup.ts';
 export { createRng, seedFromString, type Rng } from './rng.ts';
 export {
   KEY_PREFIX,

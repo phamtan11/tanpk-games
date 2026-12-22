@@ -6,7 +6,7 @@
  * and `onFailure` runs once, so the shell can say "Progress can't be saved in this browser."
  */
 
-/** All keys start with this. Export and import (later) move every `tanpk-play:*` key. */
+/** All keys start with this. Export and import (backup.ts) move every `tanpk-play:*` key. */
 export const KEY_PREFIX = 'tanpk-play:';
 
 export interface KeyValueStore {
@@ -14,12 +14,14 @@ export interface KeyValueStore {
   /** Returns false if the value couldn't be stored in the browser (it is kept in memory). */
   set(key: string, value: string): boolean;
   remove(key: string): void;
+  /** The keys that start with `prefix`, sorted, including values kept in memory after a failure. */
+  keys(prefix: string): string[];
   /** True once any read or write has failed. */
   readonly failed: boolean;
 }
 
 /** The parts of the Web Storage API this uses, so tests can pass a fake. */
-export type StorageBackend = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+export type StorageBackend = Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'>;
 
 /**
  * Wraps a Storage backend. `backend` is a function so that merely touching `localStorage`,
@@ -91,6 +93,25 @@ export function createStore(
         fail();
       }
     },
+    keys(prefix) {
+      const found = new Set<string>();
+      try {
+        const target = storage();
+        for (let i = 0; target && i < target.length; i += 1) {
+          const key = target.key(i);
+          if (key?.startsWith(prefix)) found.add(key);
+        }
+      } catch {
+        fail();
+      }
+      // What memory holds is newer: values written, and keys removed, after a failure.
+      for (const [key, value] of memory) {
+        if (!key.startsWith(prefix)) continue;
+        if (value === null) found.delete(key);
+        else found.add(key);
+      }
+      return [...found].sort();
+    },
   };
 }
 
@@ -107,6 +128,8 @@ export function memoryStore(): KeyValueStore {
       getItem: (key) => values.get(key) ?? null,
       setItem: (key, value) => void values.set(key, value),
       removeItem: (key) => void values.delete(key),
+      key: (index) => [...values.keys()][index] ?? null,
+      length: values.size,
     }),
     undefined,
   );

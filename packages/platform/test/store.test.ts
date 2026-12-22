@@ -74,6 +74,36 @@ describe('createStore', () => {
     expect(store.get('a')).toBeNull();
   });
 
+  it('lists the keys with a prefix, sorted', () => {
+    const backend = new FakeStorage();
+    const store = createStore(() => backend);
+    store.set('tanpk-play:shelf', '{}');
+    store.set('other', '1');
+    store.set('tanpk-play:game:b', '{}');
+    store.set('tanpk-play:game:a', '{}');
+    expect(store.keys('tanpk-play:')).toEqual([
+      'tanpk-play:game:a',
+      'tanpk-play:game:b',
+      'tanpk-play:shelf',
+    ]);
+    expect(store.keys('tanpk-play:game:')).toEqual(['tanpk-play:game:a', 'tanpk-play:game:b']);
+  });
+
+  it('lists what memory holds after a failure, and leaves out what it removed', () => {
+    const backend = new FakeStorage();
+    const store = createStore(() => backend);
+    store.set('p:kept', '1');
+    store.set('p:gone', '1');
+    backend.failWrites = true;
+    store.set('p:new', '1');
+    store.remove('p:gone');
+    expect(store.keys('p:')).toEqual(['p:kept', 'p:new']);
+
+    backend.failReads = true;
+    expect(store.keys('p:')).toEqual(['p:new']);
+    expect(store.failed).toBe(true);
+  });
+
   it('returns nothing when a read fails', () => {
     const backend = new FakeStorage();
     const onFailure = vi.fn();

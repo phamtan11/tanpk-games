@@ -20,7 +20,7 @@ import lighthouse from 'lighthouse';
 
 const dist = resolve('apps/portal/dist');
 const reportDir = resolve('lighthouse-report');
-const PAGES = ['/', '/games/', '/games/english/vocabulary-challenge/'];
+const PAGES = ['/', '/games/', '/games/english/vocabulary-challenge/', '/shelf/'];
 const MINIMUM = { performance: 95, accessibility: 95, 'best-practices': 95, seo: 100 };
 const DEBUG_PORT = 9333;
 const RUNS = 3;

@@ -257,6 +257,7 @@ interface Word {
 ```
 
 - **Sourcing:** word lists are selected using the frequency lists NGSL and NAWL (CC BY-SA, with attribution on the About page).
+  - *As built (2026-12-22): the MVP's 90 words were chosen by topic and CEFR level, not from NGSL or NAWL, so the About page doesn't credit them. If a later pack does draw on those lists, add the attribution then.*
   - Definitions, sentences and Vietnamese glosses are written for TANPK Play: drafted with AI help, then reviewed by a fluent speaker.
   - No copying from commercial dictionaries.
 - **Quality bar for sentences:**

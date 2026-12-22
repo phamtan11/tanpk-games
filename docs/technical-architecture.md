@@ -63,7 +63,7 @@ tanpk-games/
 │     │  ├─ components/        # Header, GameBox, CategoryTile, Difficulty, Playtime, …
 │     │  ├─ layouts/           # PortalLayout, PlayLayout (no portal chrome)
 │     │  ├─ lib/               # games.ts, loaders.ts (game id → import()), shelf-view.ts
-│     │  ├─ scripts/           # play-page.ts: the play shell
+│     │  ├─ scripts/           # play-page.ts: the play shell; shelf-page.ts: Your shelf, export, import
 │     │  ├─ styles/            # tokens.css, base.css
 │     │  ├─ categories.ts      # the four categories: id, name, ink, shape, promise
 │     │  └─ registry.ts        # the list of installed games
@@ -85,7 +85,7 @@ tanpk-games/
 │                                     #   the balance report and content/scenes.md)
 ├─ packages/
 │  └─ platform/                # @tanpk-games/platform: only what at least two games need
-│     └─ src/ (types.ts, store.ts, storage.ts, settings.ts, shelf.ts, shell.ts, rng.ts)
+│     └─ src/ (types.ts, store.ts, storage.ts, settings.ts, shelf.ts, shell.ts, rng.ts, backup.ts)
 ├─ e2e/                        # Playwright tests
 │  └─ fixtures/fixture-game/   # @tanpk-games/fixture-game: a test game, in the e2e build only
 ├─ docs/
@@ -209,7 +209,7 @@ How it runs:
 | `/games/{category}/` | Category page | |
 | `/games/{category}/{slug}/` | Detail page: art, pitch, how to play, what you'll learn, your best, Play | Light, indexable, shareable. The social preview image lives here. |
 | `/games/{category}/{slug}/play/` | Full-screen game, no portal chrome. Only for playable games, and `noindex`. | Game code loads only here. Back returns to the detail page. Can be cached offline later. |
-| `/shelf/` | Your local progress: last played, bests, continue, and (later) export and import | |
+| `/shelf/` | Your local progress: last played, bests, continue, and export and import | |
 
 **Separate detail and play routes** keep the detail page fast and readable by search engines, and give the game the whole screen on a phone. Moving a game to another category changes its URL, so add an entry to `public/_redirects` when that happens.
 
@@ -222,7 +222,10 @@ How it runs:
 - A game whose `storageVersion` is above 1 exports `migrate(fromVersion, data)`. The data is migrated on load and saved in the new version. Data that is corrupt, of the wrong shape, from a newer version, or that the migration can't upgrade is copied to `<key>:corrupt`, then reset. It never crashes the game.
 - Saved data is still untrusted (the player can edit it): games check its shape before using it.
 - Every read and write goes through `try/catch` (`platform/store.ts`), because private mode or a full quota can throw. On failure the game keeps working in memory and the play page shows one notice: "Progress can't be saved in this browser."
-- Later: export and import all `tanpk-play:*` keys as a JSON file, so players can move devices without accounts.
+- **Export and import** (`platform/backup.ts`, on Your shelf) move progress between browsers without accounts:
+  - The export is a JSON file, `tanpk-play-progress-YYYY-MM-DD.json`, holding `{ format: 'tanpk-play-progress', v: 1, exportedAt, keys: { <key>: <parsed value> } }`. It has every `tanpk-play:*` key except `:corrupt` copies. A value that isn't valid JSON is left out. The file is made and read on the device; nothing is uploaded.
+  - Import refuses a file over 1 MB, one that isn't a backup, one from a newer format version, and one without progress keys. It drops any key that isn't a progress key.
+  - Import replaces: after the player confirms, it writes the file's keys, then removes progress keys the file doesn't have. It leaves `:corrupt` copies alone. Each game checks its data's shape and version on load, as it does for any saved data.
 
 ## 5. Choosing the technology for a game
 
@@ -256,7 +259,7 @@ DOM games get accessibility, real text, Vietnamese typesetting and small bundles
   - any page loads a game chunk (`_astro/game.*.js`) up front, rather than through the play page's dynamic import;
   - a game chunk, with the modules it imports statically, goes over 120 KB;
   - the production build mentions the fixture game, or the e2e build has no play page.
-- **`pnpm lighthouse`** (`scripts/lighthouse.mjs`) runs mobile Lighthouse on the home page, all games and a detail page. It serves the build the way Cloudflare does. Each page runs three times, and the median must meet the minimums, because a single run can dip when the machine is busy.
+- **`pnpm lighthouse`** (`scripts/lighthouse.mjs`) runs mobile Lighthouse on the home page, all games, a detail page and Your shelf. It serves the build the way Cloudflare does. Each page runs three times, and the median must meet the minimums, because a single run can dip when the machine is busy.
 - **Box art:** a unit test checks the size of each piece.
 - **Layout shift:** an e2e test checks it.
 
