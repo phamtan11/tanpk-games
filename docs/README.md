@@ -35,6 +35,7 @@ Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) done 2026-
 | 2026-12-24 | M7 starts with **Logic Challenge**, the third game (product-vision.md). Concept in logic-challenge-concept.md. Grids are **generated, then checked**: a solver keeps a grid only if exactly one piece fits, and the tests hold every shallow habit (copying neighbours, counting values) to at most half the grids from level 2. A playable prototype found that counting solved almost every grid at first. Rounds of ten climb seven levels on a staircase; there's no timer; a hint halves a grid's points; today's five grids are shared as text. The detail page's copy now describes the game. |
 | 2026-12-24 | PR #19 merged: the Logic Challenge concept. Part 1 decisions (logic-challenge-concept.md): a round is saved as its seed and results and rebuilt by replaying them, as in the Simulator. A grid answered after a hint counts as right for the staircase, but scores half. A wrong pick is explained by the first feature it gets wrong, in the order shape, number, size, fill. The day helpers (`dayOf`, `isDay`, `shortDay`) move into the platform, now that two games have a daily challenge. |
 | 2026-12-24 | PR #20 merged: Logic Challenge's rules engine. Part 2 decisions (logic-challenge-concept.md): How to play shows before the first round, then on demand. After a pick, focus moves to the result, which reads the broken rule with it; the hint and the next grid's level are announced in a live region. The copy and share helpers and the long date move into the platform; the copy button stays in each game. Logic Challenge becomes a tryout, like the other two. The PR preview showed the CSP blocking Chakra Petch's Vietnamese subset, which Vite had inlined as a `data:` URL: fonts now always stay files, and `pnpm budgets` fails on an inlined font. |
+| 2026-12-24 | PR #21 merged and deployed: **Logic Challenge is a tryout on production**, like the other two, and was played live in Chromium and WebKit. A playtest kit for all three games is ready (link below): 5 players a game, think-aloud, and a game passes when 4 of 5 finish unaided and would play again. |
 
 ## What's here
 
@@ -58,6 +59,8 @@ Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) done 2026-
 All four boards are interactive. It's private to you until you share it.
 
 **Logic Challenge prototype:** https://claude.ai/artifact/NPQ5KJ4UsJcHmvakzwtM7S, playable, also private to you.
+
+**Playtest kit (in Vietnamese):** https://claude.ai/artifact/2QjYq9cQY4H49cc4vau9jZ, an editable doc, private to you until you share it. It has the facilitator's script, each game's task, what to watch and what to ask, a log table, and the invitation to send.
 
 ## Proposed decisions
 
