@@ -179,7 +179,18 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 
 **Progress:**
 - **Part 1 (PR #16, merged 2026-12-22):** export and import on Your shelf, with `e2e/progress.spec.ts` moving progress between two browsers. The Privacy page now lists what Cloudflare Web Analytics records, and says the export file never leaves the device. The About page credits all four fonts and says how the content is written.
-- **Part 2 (branch `feat/m6-daily-challenge`):** Vocabulary Challenge's daily challenge. It has ten words a day, the same for everyone, from every pack, with no timer. The result can be copied or shared as text, with a square for each word. `GameContext` gains `shareUrl`. `e2e/vocabulary.spec.ts` plays a day's challenge, shares it, then carries it on into the next day.
+- **Part 2 (PR #17, merged 2026-12-23):** Vocabulary Challenge's daily challenge. It has ten words a day, the same for everyone, from every pack, with no timer. The result can be copied or shared as text, with a square for each word. `GameContext` gains `shareUrl`. `e2e/vocabulary.spec.ts` plays a day's challenge, shares it, then carries it on into the next day.
+- **Part 3 (branch `feat/m6-quality-pass`):** the final Lighthouse and accessibility pass, on the live site: all 17 pages and every game screen, in Chromium and WebKit.
+  - **Lighthouse:** every listed page scores 100 for performance, accessibility, best practices and SEO, except Your shelf on a phone, at 97 for performance. With progress saved, the page shifted (CLS 0.11) as its list appeared. Its empty state and the sections below now wait for the list, and an e2e test holds the script back to check. Play pages score 98 for performance on a phone, and lower for SEO on purpose: they aren't indexed. Lighthouse won't audit the 404 page, so axe covers it.
+  - **axe** (WCAG 2.2 AA and best practices) finds nothing on any page or game screen.
+  - **What axe can't check**, checked by hand and fixed:
+    - At 320px, category headings ran off the screen, and on phones into their shape. On phones the shape now sits beside the breadcrumb, and below 358px page titles shrink. Vocabulary's scoring table and the play page's loading card fit too.
+    - With a reader's wider text spacing (WCAG 1.4.12), a category tile cut off the end of "Management". On phones, the play bar cut each game's name to an ellipsis even without it. The name now wraps to two lines.
+    - In forced colours, Vocabulary's ✓ and ✗ and its timer disappeared, and so did the Simulator's meters, energy and current day. They now use system colours.
+    - Contrast that axe couldn't settle, over halftone dots, passes. Vocabulary's header dots are fainter (6%), so its text keeps 4.5:1 even over a dot.
+    - Every control shows a focus ring. A game box draws its ring around the whole box.
+  - **New e2e checks:** axe on every page, found by listing the build, so a new page is covered without a change to the tests. Every page is also checked at 320px and with wider text spacing, for text that runs out of its box or is cut off. Both games are checked in forced colours, in Chromium, which is where Playwright can emulate them.
+  - **Social previews:** every public page has a title, a description, a canonical URL, a 1200×630 Open Graph image with alt text, and a Twitter card. Seeing how Facebook, Zalo, Slack and LinkedIn show them takes accounts there, so the owner checks those.
 
 | Task |
 |---|
@@ -188,7 +199,7 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 | Export and import progress on the shelf page *(part 1: done)* |
 | Privacy page in plain words, including what Cloudflare Web Analytics collects. About page with credits for the fonts and the content. *(part 1: done. The words weren't chosen from NGSL or NAWL, so there's nothing of theirs to credit; see first-games-concept.md.)* |
 | ~~Decide on Cloudflare Web Analytics (on or off)~~ Decided 2026-12-20: on |
-| Final Lighthouse and accessibility pass. Check social previews on Facebook, Zalo, Slack and LinkedIn. |
+| Final Lighthouse and accessibility pass. Check social previews on Facebook, Zalo, Slack and LinkedIn. *(part 3: the pass is done, and every page's preview tags are checked. Looking at the previews in the four apps is the owner's step.)* |
 | Switch the two games from "workshop" to "playable" and announce |
 
 **Acceptance criteria:**

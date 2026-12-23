@@ -178,4 +178,6 @@ export function startShelfPage(): void {
   });
 
   render();
+  // The page now knows what to show: see the styles in pages/shelf.astro.
+  document.documentElement.dataset.shelf = 'ready';
 }

@@ -35,7 +35,8 @@
   margin-inline: auto;
 }
 
-/* The pink band at the top of every screen, with halftone dots. Navy text on pink is 5.2:1. */
+/* The pink band at the top of every screen, with halftone dots. Navy text on pink is 5.1:1,
+   and still 4.6:1 where a dot sits right under it, which is why the dots are this faint. */
 .vocab .band {
   position: relative;
   isolation: isolate;
@@ -50,7 +51,7 @@
   z-index: -1;
   background-image: radial-gradient(var(--ink) 1px, transparent 1.3px);
   background-size: 7px 7px;
-  opacity: 0.1;
+  opacity: 0.06;
   pointer-events: none;
 }
 .vocab .band h2 {

@@ -121,6 +121,8 @@ Following the Game Accessibility Guidelines (basic and intermediate) and WCAG 2.
 
 - **Every action works by keyboard;** answer tiles also map to keys 1 to 4. Touch targets are at least 44px.
 - **Text is real DOM text** in DOM games, resizable to 200% without breaking.
+- **Every screen fits 320px and the reader's own text spacing** (WCAG 1.4.10 and 1.4.12). Nothing scrolls sideways, and no text is cut off.
+- **Meaning survives forced colours** (Windows high contrast mode). Timers, meters and answer signs switch to system colours there (visual-design-system.md §2).
 - **No time limit without a no-timer mode.**
 - **Reduced motion is respected.** No flashing more than 3 times a second.
 - **Colour is never the only cue.** Text contrast is at least 4.5:1.

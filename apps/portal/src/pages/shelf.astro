@@ -209,6 +209,22 @@ const games = routedGames.map((entry) => ({
     grid-column: 2;
     justify-self: start;
   }
+  /*
+   * Until its script has read this browser's progress, the page can't know whether to show the
+   * empty state or the list. What depends on that waits out of sight, so nothing jumps down when
+   * the list appears (layout shift). If the script never runs, it all shows after 3 seconds.
+   */
+  :global(html:not([data-shelf='ready'])) .empty,
+  :global(html:not([data-shelf='ready'])) .move,
+  :global(html:not([data-shelf='ready']) .site-footer) {
+    visibility: hidden;
+    animation: shelf-reveal 0s 3s forwards;
+  }
+  @keyframes shelf-reveal {
+    to {
+      visibility: visible;
+    }
+  }
   .move {
     display: flex;
     flex-direction: column;

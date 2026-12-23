@@ -185,4 +185,18 @@
       padding: 5px 0;
     }
   }
+  /* High contrast modes drop fills: keep energy left and today visible in system colours. */
+  @media (forced-colors: active) {
+    .pip.full {
+      forced-color-adjust: none;
+      border-color: CanvasText;
+      background: CanvasText;
+    }
+    .day.today {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
 </style>

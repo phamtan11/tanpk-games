@@ -15,7 +15,11 @@ const { category, count, compact = false } = Astro.props;
 ---
 
 <a class:list={['tile', 'pressable', { compact }]} href={categoryUrl(category.id)}>
-  <Shape kind={category.shape} class="tile-shape" keyline />
+  {/* The crop is on its own layer, not the tile, so text made wider by the
+      reader's own spacing spills past the edge rather than being cut off. */}
+  <span class="crop">
+    <Shape kind={category.shape} class="tile-shape" keyline />
+  </span>
   <span class="count">{gameCount(count)}</span>
   <span class="name">{category.name}</span>
   <span class="promise">{category.promise}</span>
@@ -24,7 +28,6 @@ const { category, count, compact = false } = Astro.props;
 <style>
   .tile {
     position: relative;
-    overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -43,6 +46,12 @@ const { category, count, compact = false } = Astro.props;
   .compact {
     min-height: 200px;
   }
+  .crop {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: -1;
+  }
   .tile :global(.tile-shape) {
     position: absolute;
     right: -30px;
@@ -50,7 +59,6 @@ const { category, count, compact = false } = Astro.props;
     width: 150px;
     height: 150px;
     overflow: visible;
-    z-index: -1;
   }
   .compact :global(.tile-shape) {
     width: 110px;

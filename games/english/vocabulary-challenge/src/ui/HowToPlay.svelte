@@ -54,7 +54,15 @@
         </thead>
         <tbody>
           {#each SCORING_RULES.examples as example (example.case)}
-            <tr><td>{example.case}</td><td>{example.sum}</td></tr>
+            {@const [sum, points] = example.sum.split(' = ')}
+            <tr>
+              <td>{example.case}</td>
+              <!-- On a narrow screen the sum breaks before "=", never inside a bracket. -->
+              <td>
+                <span class="part">{sum}</span>
+                {#if points}<span class="part">= {points}</span>{/if}
+              </td>
+            </tr>
           {/each}
         </tbody>
       </table>
@@ -127,7 +135,9 @@
     background: var(--tint-pink);
   }
   td:last-child {
-    white-space: nowrap;
     font-variant-numeric: tabular-nums;
+  }
+  .part {
+    white-space: nowrap;
   }
 </style>

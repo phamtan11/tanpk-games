@@ -171,6 +171,27 @@ test('Sprint gives 12 seconds a word, and pausing stops the clock', async ({ pag
   expect((await current(page)).score).toBe(0);
 });
 
+test('in forced colours, the timer and the answer marks still show', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Playwright emulates forced colours in Chromium only');
+  // High contrast mode drops background colours, so these draw in the text colour.
+  await page.emulateMedia({ forcedColors: 'active' });
+  await stopTime(page);
+  await page.getByRole('radio', { name: /^Sprint/ }).check();
+  await page.getByRole('button', { name: 'Start round' }).click();
+  const text = await page.evaluate(() => getComputedStyle(document.body).color);
+  const style = (selector: string, property: 'backgroundColor' | 'stroke') =>
+    page.locator(selector).evaluate((el, p) => getComputedStyle(el)[p], property);
+  expect(await style('.timer .fill', 'backgroundColor')).toBe(text);
+
+  await page.keyboard.press(await key(page, false));
+  await expect(result(page)).toHaveText('Not quite');
+  expect(await style('.tile.right .sign', 'stroke')).toBe(text);
+  expect(await style('.tile.wrong .sign', 'stroke')).toBe(text);
+});
+
 test('a fast Sprint answer scores a speed bonus', async ({ page }) => {
   await stopTime(page);
   await page.getByRole('radio', { name: /^Sprint/ }).check();
@@ -227,6 +248,10 @@ test('a missed word is in the review deck, and How to play explains the score', 
   await expect(page.getByRole('heading', { name: 'How to play' })).toBeFocused();
   await expect(page.getByRole('table')).toContainText('(100 + 25) × 1.5 = 188');
   expect(await axe(page)).toEqual([]);
+
+  // The scoring table is the widest thing in the game. It still fits a 320px phone.
+  await page.setViewportSize({ width: 320, height: 640 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
 test('the detail page offers to try it, while the listings keep it in the workshop', async ({
