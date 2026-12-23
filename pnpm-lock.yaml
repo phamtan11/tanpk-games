@@ -341,6 +341,10 @@ importers:
       '@tanpk-games/platform':
         specifier: workspace:*
         version: link:../../../packages/platform
+    devDependencies:
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
 
   games/strategy/release-planner:
     dependencies:

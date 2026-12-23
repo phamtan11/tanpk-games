@@ -6,7 +6,7 @@
  * The words come from a cycle that shows every word once before any comes back. With 90 words a
  * cycle is 9 days. The packs take turns in it, so every day mixes them all.
  */
-import { createRng } from '@tanpk-games/platform';
+import { createRng, shortDay } from '@tanpk-games/platform';
 import type { Pack, WordSet } from '../content/types.ts';
 import type { Day } from './dates.ts';
 import { ROUND_SIZE, roundWith, type Progress, type Round } from './round.ts';
@@ -98,13 +98,7 @@ export function dailyResult(round: Round): DailyResult | undefined {
   };
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-/** "23 Dec 2026", the same in every browser. */
-export function shortDay(day: Day): string {
-  const [year = 0, month = 1, date = 1] = day.split('-').map(Number);
-  return `${date} ${MONTHS[month - 1] ?? ''} ${year}`;
-}
+export { shortDay };
 
 /**
  * The text to share: "Vocabulary Challenge, 23 Dec 2026: 9/10, 1,340 points", a square for each

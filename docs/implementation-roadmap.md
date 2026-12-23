@@ -220,8 +220,13 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 - **Scope:** as in [logic-challenge-concept.md](logic-challenge-concept.md): generated 3 × 3 grids with 4 features and 4 kinds of rule, 7 levels on a staircase, rounds of 10, a hint, explanations, today's five grids with a result to share, best round, highest level, 13 rules to find.
 
 **Progress:** in three PRs.
-- **Concept (branch `feat/m7-logic-concept`):** the concept, a playable prototype (a private Claude artifact, linked from the concept), and the detail page's copy. The prototype found that counting values solved almost every grid, which led to the fairness rules in the concept.
-- **Part 1:** the rules as pure, unit-tested logic in `src/logic`.
+- **Concept (PR #19, merged 2026-12-24):** the concept, a playable prototype (a private Claude artifact, linked from the concept), and the detail page's copy. The prototype found that counting values solved almost every grid, which led to the fairness rules in the concept.
+- **Part 1 (branch `feat/m7-logic-engine`):** the rules as pure, unit-tested logic in `src/logic`:
+  - pieces and rules in words, the solver, the shallow habits, and the generator with its fairness checks
+  - the round: the staircase, scoring and its "How to play" text, the hint, why a wrong piece is wrong
+  - today's grids with the share text, saved data, rules found, and the shelf summary
+
+  `test/generator.test.ts` checks 1,500 grids per level on every run. `pnpm --filter @tanpk-games/logic-challenge batch` checks 10,000 per level and prints how often each habit would be right. The day helpers (`dayOf`, `isDay`, `shortDay`) moved from Vocabulary Challenge into the platform, now that two games have a daily challenge.
 - **Part 2:** the Svelte UI, sound, keyboard and screen reader play, the play page and e2e. Like the other two games, it becomes a tryout: playable from its detail page, in the workshop everywhere else, until it has been playtested.
 
 | Task | Depends on |
@@ -233,8 +238,8 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 | e2e: a round by keyboard, today's grids shared, reload mid-round, axe on every screen, 320px, forced colours | |
 
 **Acceptance criteria:**
-- [ ] Over 10,000 grids per level, every grid has exactly one piece that fits, the answer never repeats a piece in its row or column, and the options are balanced.
-- [ ] From level 2, no shallow habit picks the right piece in more than half the grids (guessing is a quarter).
+- [x] Over 10,000 grids per level, every grid has exactly one piece that fits, the answer never repeats a piece in its row or column, and the options are balanced. *Part 1: the batch script checks 10,000 per level, and the unit tests 1,500 per level on every run. The balance is checked by the tests.*
+- [x] From level 2, no shallow habit picks the right piece in more than half the grids (guessing is a quarter). *Part 1: at most 50% (counting to three), and copying the neighbours at most 39%. At level 1, the warm-up, copying is right 54% of the time.*
 - [ ] The next grid appears within 100 ms of pressing Next on a mid-range phone.
 - [ ] The game chunk is under 120 KB gzipped.
 - [ ] A round can be played entirely by keyboard, and with a screen reader from the pieces' descriptions.
