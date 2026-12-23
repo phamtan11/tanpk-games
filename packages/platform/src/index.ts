@@ -14,8 +14,9 @@ export {
   type BackupProblem,
   type ParsedBackup,
 } from './backup.ts';
-export { addDays, dayOf, isDay, shortDay, type Day } from './days.ts';
+export { addDays, dayOf, isDay, longDay, shortDay, type Day } from './days.ts';
 export { createRng, seedFromString, type Rng } from './rng.ts';
+export { canShare, copyText, shareTextSheet, type ShareOutcome } from './share.ts';
 export {
   KEY_PREFIX,
   browserStore,

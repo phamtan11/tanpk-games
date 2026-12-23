@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, dayOf, isDay, shortDay } from '../src/days.ts';
+import { addDays, dayOf, isDay, longDay, shortDay } from '../src/days.ts';
 
 describe('days', () => {
   it('writes a local date as YYYY-MM-DD', () => {
@@ -22,5 +22,9 @@ describe('days', () => {
   it('writes a short day for share texts', () => {
     expect(shortDay('2026-12-23')).toBe('23 Dec 2026');
     expect(shortDay('2027-09-01')).toBe('1 Sep 2027');
+  });
+
+  it('writes a long day for headings', () => {
+    expect(longDay('2026-12-23')).toBe('23 December 2026');
   });
 });

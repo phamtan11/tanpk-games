@@ -146,14 +146,14 @@ The portal is consistent. Games are not, but every game must:
 4. Use **typefaces that support Vietnamese.**
 5. Have **original art** made of simple geometric forms, so it sits well on the shelf.
 
-The two first games show how far apart they can be:
+The first three games show how far apart they can be:
 
-| | Engineering Manager Simulator | Vocabulary Challenge |
-|---|---|---|
-| Mood | Late office, a week planner and a team-health dashboard | A fast, bright card game |
-| Palette | Graphite `#1E2128`, panels `#2A2E37`, orange `#FF6C2F` accent, blue, green and amber meters | Pink `#FF48B0` header with halftone, white tilted card, navy ink, green and orange answer states |
-| Type | Familjen Grotesk with Be Vietnam Pro | Rowdies with Be Vietnam Pro |
-| Signature element | Week strip (Mon–Fri, Friday demo) and four team meters that tween after each decision | Tilted word card with offset shadow, 2×2 answer tiles, streak badge, timer bar |
+| | Engineering Manager Simulator | Vocabulary Challenge | Logic Challenge |
+|---|---|---|---|
+| Mood | Late office, a week planner and a team-health dashboard | A fast, bright card game | A drafting table: calm, exact, no timer |
+| Palette | Graphite `#1E2128`, panels `#2A2E37`, orange `#FF6C2F` accent, blue, green and amber meters | Pink `#FF48B0` header with halftone, white tilted card, navy ink, green and orange answer states | Puzzle blue `#0078BF` field with drafting lines around the board only, navy board, white cards with navy shapes, yellow answer outline and main button |
+| Type | Familjen Grotesk with Be Vietnam Pro | Rowdies with Be Vietnam Pro | Chakra Petch with Be Vietnam Pro |
+| Signature element | Week strip (Mon–Fri, Friday demo) and four team meters that tween after each decision | Tilted word card with offset shadow, 2×2 answer tiles, streak badge, timer bar | 3 × 3 board with a dashed gap that the right piece drops into, and a square for each grid of the round |
 
 ## 6. Art and assets
 

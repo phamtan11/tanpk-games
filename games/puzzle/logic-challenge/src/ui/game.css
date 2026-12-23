@@ -1,0 +1,167 @@
+/*
+ * Logic Challenge's look (docs/logic-challenge-concept.md, "Visual identity"): puzzle blue with
+ * drafting lines around the board, a navy board, white cards with navy shapes, yellow for the
+ * answer and the main button. Chakra Petch for headings and numbers, Be Vietnam Pro for text.
+ * These rules are shared by the screens, under .logic; each component adds its own scoped
+ * styles. Motion only runs under .motion (the player's reduced-motion setting).
+ */
+.logic {
+  --lc-display: 'Chakra Petch', 'Arial Narrow', sans-serif;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 56px;
+}
+/* A grid is played on the blue. */
+.logic[data-logic='grid'] {
+  background: var(--blue);
+}
+
+.logic h2,
+.logic h3,
+.logic h4 {
+  font-family: var(--lc-display);
+  font-weight: 700;
+  font-stretch: normal;
+  line-height: 1.15;
+}
+
+/* Headings take focus to start a screen or a step; the focus ring is for controls. */
+.logic [tabindex='-1']:focus {
+  outline: none;
+}
+/* The portal's blue focus ring would vanish on the blue: white there, blue again on white. */
+.logic[data-logic='grid'] :focus-visible {
+  outline-color: var(--white);
+}
+.logic[data-logic='grid'] .panel :focus-visible {
+  outline-color: var(--blue);
+}
+
+.logic .wrap {
+  width: min(1040px, 100%);
+  margin-inline: auto;
+}
+
+/* The blue band at the top of the other screens. Plain blue, no lines: white on blue is 4.7:1. */
+.logic .band {
+  padding: 24px var(--margin) 28px;
+  background: var(--blue);
+  border-bottom: var(--border);
+  color: var(--white);
+}
+.logic .band .wrap,
+.logic .content .wrap {
+  width: min(720px, 100%);
+}
+.logic .band h2 {
+  font-size: var(--step-4);
+}
+.logic .band .intro {
+  margin-top: 8px;
+  max-width: 50ch;
+  font-size: var(--step-1);
+  font-weight: 500;
+}
+.logic .band :focus-visible {
+  outline-color: var(--white);
+}
+
+/* Under the band: .content holds the margins, its .wrap the column. */
+.logic .content {
+  padding: 28px var(--margin) 0;
+}
+.logic .content > .wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.logic .panel {
+  padding: 18px 20px;
+  background: var(--white);
+  border: var(--border);
+  color: var(--ink);
+}
+
+/* Buttons: pressable, so they have a hard offset shadow and move into it. Square corners, as
+   Puzzle's shape. */
+.logic .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 20px;
+  border: var(--border);
+  border-radius: 0;
+  background: var(--white);
+  box-shadow: var(--shadow-press);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.logic .btn.primary {
+  background: var(--yellow);
+}
+.logic .btn[aria-disabled='true'] {
+  box-shadow: none;
+  background: var(--neutral);
+  cursor: default;
+}
+.logic.motion .btn {
+  transition:
+    transform var(--dur-press) ease,
+    box-shadow var(--dur-press) ease;
+}
+.logic.motion .btn:not([aria-disabled='true']):hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-lift);
+}
+.logic.motion .btn:not([aria-disabled='true']):active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.logic .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* Chips: points and new bests. Always words or numbers, never colour alone. */
+.logic .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border: var(--border);
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--step--1);
+  font-weight: 700;
+  line-height: 1.5;
+}
+.logic .chip.positive {
+  background: var(--positive);
+}
+.logic .chip.negative {
+  background: var(--negative);
+}
+
+@media (max-width: 699px) {
+  .logic .band {
+    padding-top: 18px;
+    padding-bottom: 22px;
+  }
+  .logic .band h2 {
+    font-size: var(--step-3);
+  }
+  .logic .content {
+    padding-top: 22px;
+  }
+}

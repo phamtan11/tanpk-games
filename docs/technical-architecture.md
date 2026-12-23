@@ -85,7 +85,7 @@ tanpk-games/
 │                                     #   the balance report and content/scenes.md)
 ├─ packages/
 │  └─ platform/                # @tanpk-games/platform: only what at least two games need
-│     └─ src/ (types.ts, store.ts, storage.ts, settings.ts, shelf.ts, shell.ts, rng.ts, days.ts, backup.ts)
+│     └─ src/ (types.ts, store.ts, storage.ts, settings.ts, shelf.ts, shell.ts, rng.ts, days.ts, share.ts, backup.ts)
 ├─ e2e/                        # Playwright tests
 │  └─ fixtures/fixture-game/   # @tanpk-games/fixture-game: a test game, in the e2e build only
 ├─ docs/

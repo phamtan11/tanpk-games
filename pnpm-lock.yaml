@@ -338,10 +338,19 @@ importers:
 
   games/puzzle/logic-challenge:
     dependencies:
+      '@fontsource/chakra-petch':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@tanpk-games/platform':
         specifier: workspace:*
         version: link:../../../packages/platform
+      svelte:
+        specifier: ^5.61.1
+        version: 5.61.1(@typescript-eslint/types@8.76.0)
     devDependencies:
+      svelte-check:
+        specifier: ^4.8.1
+        version: 4.8.1(picomatch@4.0.7)(svelte@5.61.1(@typescript-eslint/types@8.76.0))(typescript@6.0.3)
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -972,6 +981,9 @@ packages:
 
   '@fontsource/be-vietnam-pro@5.3.1':
     resolution: {integrity: sha512-IRgg84p2LEwImHh9JfPUdBPouFkanusHC5ADv9wabs3jhjwkOmCQuihK1SIksvgTcuP31fttcKV6ghbICE5uvw==}
+
+  '@fontsource/chakra-petch@5.3.1':
+    resolution: {integrity: sha512-iaiiswPq+z+jp4eNJBheTqhEnU3ykOHTqHBVYqk/g1qOJBfWAFdzTR7d1iFGmL38ZEFdNIPw7PbYkADYdwb7UA==}
 
   '@fontsource/familjen-grotesk@5.3.1':
     resolution: {integrity: sha512-m89bd+kcczZU6IYjamEyjqSOfawIF4E3X0lnhcKsWCVRJRM1O90pBZW82fs9Ck8fq1oV7k7BtGwoD8TeK5tk7w==}
@@ -4099,6 +4111,8 @@ snapshots:
   '@fontsource-variable/anybody@5.3.1': {}
 
   '@fontsource/be-vietnam-pro@5.3.1': {}
+
+  '@fontsource/chakra-petch@5.3.1': {}
 
   '@fontsource/familjen-grotesk@5.3.1': {}
 

@@ -110,7 +110,7 @@ A perfect round scores 4,900. There's no timer: there's time to check every row,
 | Screen | Content |
 |---|---|
 | Title card | Play a round, Today's grids, How to play. Best round, highest level, rules found (for example 6 of 13). |
-| How to play | Shown on the first visit, then on demand. Three tips and the scoring table. Level 1 is the guided start: two simple rules, a gap at the bottom right. |
+| How to play | Shown before the first round, then on demand. Three tips and the scoring table. Level 1 is the guided start: two simple rules, a gap at the bottom right. |
 | Grid | The board, four pieces (keys 1–4), Hint (H), the round's progress, level and points |
 | After a pick | The answer in place, the rules, why a wrong pick is wrong, Next grid (Enter) |
 | Result | Points, grids right, highest level, best, new rules found. Play another round is the main button. |
@@ -124,7 +124,7 @@ A perfect round scores 4,900. There's no timer: there's time to check every row,
 - Five grids, levels 3 to 7, the same for everyone that day: the date seeds them, so no server is needed.
 - A day's first finish is its result. Best round and highest level don't change.
 - **Share text:** `Logic Challenge, 24 Dec 2026: 4/5, 1,900 points`, then a square for each grid, then the detail page's address. The squares are 🟦 right, 🟨 right after a hint and ⬜ missed. It never shows a grid.
-- The date is written as in Vocabulary Challenge's share text. Part 2 moves the shared parts (the date, the copy button) into the platform, if they fit both games.
+- The date is written as in Vocabulary Challenge's share text. The date and the copy and share helpers are in the platform (`shortDay`, `longDay`, `copyText`, `shareTextSheet`), shared by both games. The copy button itself stays in each game, as each has its own look.
 
 ## Replayability
 
@@ -180,7 +180,7 @@ interface Grid {
 - **No timer at all.**
 - **Motion:** with reduced motion, the drop into the gap is an instant swap.
 - **Small screens:** at 320px, the board's cells are about 80px, and the four pieces sit two by two. The smallest shape is 22% of a card, so a half fill is still visible.
-- `aria-live` announces right or wrong, and the rule that a wrong pick broke.
+- After a pick, focus moves to the result ("Not this one"), which reads the rule the pick broke with it. A polite `aria-live` region announces the hint and the next grid's level, which don't move focus.
 
 ## MVP scope
 

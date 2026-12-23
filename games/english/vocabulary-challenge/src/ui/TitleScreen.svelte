@@ -3,6 +3,7 @@
   meanings on or off, then start a round. Or carry on with the round in progress.
 -->
 <script lang="ts">
+  import { longDay } from '@tanpk-games/platform';
   import { findPack, packs } from '../content/index.ts';
   import { dayOf } from '../logic/dates.ts';
   import { packProgress, reviewDeck } from '../logic/progress.ts';
@@ -13,7 +14,6 @@
   import Stars from './Stars.svelte';
   import { focusIf } from './focus.ts';
   import type { Session } from './session.svelte.ts';
-  import { dayText } from './share.ts';
   import { levelRange } from './words.ts';
 
   let { session }: { session: Session } = $props();
@@ -40,7 +40,7 @@
   const roundName = $derived.by(() => {
     if (!round) return '';
     if (round.daily === today) return 'today’s challenge';
-    if (round.daily) return `the challenge for ${dayText(round.daily)}`;
+    if (round.daily) return `the challenge for ${longDay(round.daily)}`;
     return `a ${findPack(round.packId)?.title ?? ''} round`;
   });
   /** Today's result, once the player has finished today's challenge. */
