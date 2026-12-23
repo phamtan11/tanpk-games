@@ -1,6 +1,6 @@
 # TANPK Play: planning package
 
-Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) done 2026-12-20: a holding page is live at https://play.tanpk.id.vn. Milestone M2 (portal v1) done 2026-12-20: the full portal is live, with five games in the workshop. Milestone M3 (platform contract and play shell) done 2026-12-20: games can now mount, pause, save and report, tested with a fixture game, and Your shelf shows local progress. M4 (the Vocabulary Challenge MVP) in progress: the game is built and can be tried on the live site, but stays in the workshop until its words are reviewed and it has been playtested. M5 (the Engineering Manager Simulator MVP) in progress: the engine, all 18 scenes as drafts, and the game's screens. Like Vocabulary Challenge, it can be tried on the live site and stays in the workshop until its scenes are reviewed and it has been playtested. M6 (launch polish and playtests) in progress: players can export and import their progress, the Privacy and About pages are rewritten, and Vocabulary Challenge has a daily challenge to share.**
+Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) done 2026-12-20: a holding page is live at https://play.tanpk.id.vn. Milestone M2 (portal v1) done 2026-12-20: the full portal is live, with five games in the workshop. Milestone M3 (platform contract and play shell) done 2026-12-20: games can now mount, pause, save and report, tested with a fixture game, and Your shelf shows local progress. M4 (the Vocabulary Challenge MVP) in progress: the game is built and can be tried on the live site, but stays in the workshop until its words are reviewed and it has been playtested. M5 (the Engineering Manager Simulator MVP) in progress: the engine, all 18 scenes as drafts, and the game's screens. Like Vocabulary Challenge, it can be tried on the live site and stays in the workshop until its scenes are reviewed and it has been playtested. M6 (launch polish and playtests) in progress: players can export and import their progress, the Privacy and About pages are rewritten, Vocabulary Challenge has a daily challenge to share, and the final Lighthouse and accessibility pass is done. M7 (next games) started with Logic Challenge: its concept and a playable prototype.**
 
 ## Decisions
 
@@ -31,6 +31,8 @@ Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) done 2026-
 | 2026-12-23 | M6 part 2 decisions (first-games-concept.md, Vocabulary Challenge). The **daily challenge** draws its ten words from every pack, in a 9-day cycle that shows each word once. It is **always Relaxed**, so every score can be compared. A day's first finish is its result. It moves words between boxes, but leaves the packs' stars and bests alone. The share text is `Vocabulary Challenge, 23 Dec 2026: 9/10, 1,340 points`, a square for each word and the detail page's address, so it never gives a word away. The date is written "23 Dec 2026" rather than ISO, because "2026-12-23" breaks at its hyphens on a phone. Games get the detail page's address as `GameContext.shareUrl` (technical-architecture.md §4). |
 | 2026-12-23 | PR #17 merged and deployed: the daily challenge is live. |
 | 2026-12-23 | M6 part 3 decisions, from the final Lighthouse and accessibility pass (visual-design-system.md §2, game-design-guidelines.md §8). **Meaning survives forced colours**: fills and signs that carry meaning switch to system colours. **No text is lost** at 320px or with a reader's wider text spacing. Boxes crop art in a layer of their own, page titles shrink with the screen below 358px, the play bar wraps a game's name instead of cutting it short, and on phones category headings put their shape beside the breadcrumb. Vocabulary's header dots drop to 6% so its text keeps 4.5:1 over a dot. The e2e checks now find every page in the build themselves. |
+| 2026-12-24 | PR #18 merged and deployed: the quality pass is live. Every indexed page scores 100 in all four Lighthouse categories, except Your shelf on a phone at 99 for performance. |
+| 2026-12-24 | M7 starts with **Logic Challenge**, the third game (product-vision.md). Concept in logic-challenge-concept.md. Grids are **generated, then checked**: a solver keeps a grid only if exactly one piece fits, and the tests hold every shallow habit (copying neighbours, counting values) to at most half the grids from level 2. A playable prototype found that counting solved almost every grid at first. Rounds of ten climb seven levels on a staircase; there's no timer; a hint halves a grid's points; today's five grids are shared as text. The detail page's copy now describes the game. |
 
 ## What's here
 
@@ -43,6 +45,7 @@ Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) done 2026-
 | [technical-architecture.md](technical-architecture.md) | Monorepo, game module contract, routes, technology choices, Cloudflare and CI/CD, costs |
 | [implementation-roadmap.md](implementation-roadmap.md) | Milestones M0–M7, tasks, dependencies, acceptance criteria, risks |
 | [first-games-concept.md](first-games-concept.md) | Engineering Manager Simulator and Vocabulary Challenge in detail |
+| [logic-challenge-concept.md](logic-challenge-concept.md) | Logic Challenge, the first puzzle game: grids, rules, levels, how every grid is kept fair |
 
 **Design canvas:** "TANPK Play visual concepts", https://claude.ai/artifact/1zwdMGUHujewTxvrRTv62W. It has:
 
@@ -51,6 +54,8 @@ Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) done 2026-
 - **One game screen for each first game**
 
 All four boards are interactive. It's private to you until you share it.
+
+**Logic Challenge prototype:** https://claude.ai/artifact/NPQ5KJ4UsJcHmvakzwtM7S, playable, also private to you.
 
 ## Proposed decisions
 
