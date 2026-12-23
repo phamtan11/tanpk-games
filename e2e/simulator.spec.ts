@@ -4,7 +4,7 @@
  * its seed, mode and actions, so tests start from runs built with the game's own engine.
  */
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   act,
   currentScene,
@@ -146,6 +146,29 @@ test('a week can be played by keyboard, with the coach in Mentor mode, then the 
   const entry = page.getByRole('listitem').filter({ hasText: 'Engineering Manager Simulator' });
   await expect(entry).toContainText('Week 2 of 3, Mentor mode');
   await expect(entry.getByRole('link', { name: 'Continue' })).toHaveAttribute('href', SIM_PLAY);
+});
+
+test('in forced colours, the meters, the energy and today still show', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Playwright emulates forced colours in Chromium only');
+  // High contrast mode drops background colours: fills draw in the text colour, today in the
+  // highlight colour.
+  await page.emulateMedia({ forcedColors: 'active' });
+  await page.goto(SIM_PLAY);
+  await page.getByRole('button', { name: 'Start a run' }).click();
+  await page.getByRole('button', { name: /^Invest in 1:1s/ }).click();
+  await expect(page.getByRole('heading', { name: 'Linh goes quiet' })).toBeFocused();
+
+  const text = await page.evaluate(() => getComputedStyle(document.body).color);
+  const background = (locator: Locator) =>
+    locator.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(await background(meter(page, 'Team trust').locator('.fill'))).toBe(text);
+  expect(await background(meter(page, 'Your energy').locator('.pip.full').first())).toBe(text);
+  const days = page.getByRole('list', { name: 'Week 1', exact: true }).getByRole('listitem');
+  await expect(days.first()).toHaveAttribute('aria-current', 'step');
+  expect(await background(days.first())).not.toBe(await background(days.nth(1)));
 });
 
 test('a reload carries on where the player was', async ({ page }) => {

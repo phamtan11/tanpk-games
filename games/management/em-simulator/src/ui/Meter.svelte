@@ -85,4 +85,14 @@
   .stakeholder {
     background: var(--sim-amber);
   }
+  /* High contrast modes drop fills: draw the meter in the text colour, inside an outline. */
+  @media (forced-colors: active) {
+    .track {
+      border: 1px solid CanvasText;
+    }
+    .fill {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
 </style>

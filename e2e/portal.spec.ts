@@ -1,17 +1,21 @@
+import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
 
+// Every page of the production build, play pages included, so a new page is checked without
+// a change here. And a missing page, for the 404.
+const dist = fileURLToPath(new URL('../apps/portal/dist/', import.meta.url));
 const pages = [
-  '/',
-  '/games/',
-  '/games/english/',
-  '/games/english/vocabulary-challenge/',
-  '/games/management/engineering-manager-simulator/',
-  '/shelf/',
-  '/about/',
-  '/privacy/',
+  ...readdirSync(dist, { recursive: true, encoding: 'utf8' })
+    .filter((file) => file === 'index.html' || file.endsWith('/index.html'))
+    .map((file) => `/${file.slice(0, -'index.html'.length)}`)
+    .sort(),
   '/no-such-page/',
 ];
+if (pages.length < 10) {
+  throw new Error(`Only ${pages.length} pages in ${dist}: run pnpm build first`);
+}
 
 for (const path of pages) {
   test(`${path} has no axe violations and no console errors`, async ({ page }) => {
@@ -128,6 +132,26 @@ test('Vietnamese renders in both typefaces without fallback glyphs', async ({ pa
   expect(loaded.textOk).toBe(true);
 });
 
+/** The layout shift so far, not counting shifts after input. */
+function layoutShift(page: Page): Promise<number> {
+  return page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        new PerformanceObserver((list) => {
+          let total = 0;
+          for (const entry of list.getEntries() as (PerformanceEntry & {
+            value: number;
+            hadRecentInput: boolean;
+          })[]) {
+            if (!entry.hadRecentInput) total += entry.value;
+          }
+          resolve(total);
+        }).observe({ type: 'layout-shift', buffered: true });
+        setTimeout(() => resolve(0), 1000);
+      }),
+  );
+}
+
 test.describe('layout stability', () => {
   test.skip(({ browserName }) => browserName !== 'chromium', 'Layout shift entries: Chromium only');
 
@@ -135,23 +159,130 @@ test.describe('layout stability', () => {
     test(`${path} does not shift as it loads`, async ({ page }) => {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
-      const shift = await page.evaluate(
-        () =>
-          new Promise<number>((resolve) => {
-            new PerformanceObserver((list) => {
-              let total = 0;
-              for (const entry of list.getEntries() as (PerformanceEntry & {
-                value: number;
-                hadRecentInput: boolean;
-              })[]) {
-                if (!entry.hadRecentInput) total += entry.value;
-              }
-              resolve(total);
-            }).observe({ type: 'layout-shift', buffered: true });
-            setTimeout(() => resolve(0), 1000);
-          }),
-      );
-      expect(shift).toBeLessThan(0.05);
+      expect(await layoutShift(page)).toBeLessThan(0.05);
     });
   }
+
+  test('/shelf/ with progress saved does not shift as its list appears', async ({ page }) => {
+    await page.addInitScript((lastPlayed) => {
+      const games = {
+        'vocabulary-challenge': { lastPlayed, completions: 2, best: 1880, lastResult: '9 of 10' },
+        'em-simulator': { lastPlayed, completions: 0, lastResult: 'Week 2 of 3, Mentor mode' },
+      };
+      localStorage.setItem('tanpk-play:shelf', JSON.stringify({ v: 1, games }));
+    }, new Date().toISOString());
+    // A phone, as Lighthouse emulates one, on a slow network: the page paints before the
+    // shelf's script arrives.
+    await page.setViewportSize({ width: 412, height: 823 });
+    await page.route('**/_astro/shelf*.js', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      await route.continue();
+    });
+    await page.goto('/shelf/');
+    await expect(page.getByRole('listitem').filter({ hasText: 'Week 2 of 3' })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    expect(await layoutShift(page)).toBeLessThan(0.05);
+  });
+});
+
+// WCAG 1.4.10 and 1.4.12: a 320px screen, and the spacing a reader may set in their own style
+// sheet. axe can't see either: text that runs out of its box, or a box that cuts it off.
+const TEXT_SPACING =
+  '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }';
+
+/** Text running out of its own box. Unless the box is inline, its words don't fit in it. */
+function textSpills(page: Page) {
+  return page.evaluate(() => {
+    const spills: string[] = [];
+    const hasText = (el: Element) =>
+      [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
+    for (const el of document.querySelectorAll('body *')) {
+      const { display, overflowX } = getComputedStyle(el);
+      if (!hasText(el) || display === 'inline' || overflowX !== 'visible') continue;
+      if (el.closest('[aria-hidden="true"]')) continue; // decoration
+      if (el.scrollWidth > el.clientWidth + 1) spills.push(el.textContent?.trim().slice(0, 30));
+    }
+    return spills;
+  });
+}
+
+/** Text cut off by a box that hides its overflow, skipping text hidden on purpose. */
+function textCutOff(page: Page) {
+  return page.evaluate(() => {
+    const cut: string[] = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const el = node.parentElement;
+      if (!el || !node.textContent?.trim() || el.closest('[aria-hidden="true"]')) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const lines = [...range.getClientRects()].filter((r) => r.width > 0);
+      if (lines.length === 0) continue;
+      for (let box: Element | null = el; box && box !== document.body; box = box.parentElement) {
+        const b = box.getBoundingClientRect();
+        // A visually hidden label: a 1px box on purpose.
+        if (b.width <= 1 || b.height <= 1) break;
+        const cs = getComputedStyle(box);
+        const clipsX = ['hidden', 'clip'].includes(cs.overflowX);
+        const clipsY = ['hidden', 'clip'].includes(cs.overflowY);
+        if (!clipsX && !clipsY) continue;
+        const left = b.left + box.clientLeft;
+        const top = b.top + box.clientTop;
+        const outside = lines.some(
+          (r) =>
+            (clipsX && (r.left < left - 1 || r.right > left + box.clientWidth + 1)) ||
+            (clipsY && (r.top < top - 1 || r.bottom > top + box.clientHeight + 1)),
+        );
+        if (outside) cut.push(node.textContent.trim().slice(0, 30));
+      }
+    }
+    return cut;
+  });
+}
+
+test.describe('small screens and wider text spacing', () => {
+  test.use({ bypassCSP: true }); // to add the reader's style sheet
+
+  for (const path of pages) {
+    test(`${path} fits 320px and keeps its text with wider spacing`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(path);
+      // A play page: the game's first screen, once it has replaced the loading card.
+      if (path.endsWith('/play/')) await expect(page.locator('[data-title-card]')).toBeHidden();
+      await page.evaluate(() => document.fonts.ready);
+      const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(pageWidth, 'scrolls sideways').toBeLessThanOrEqual(320);
+      expect(await textSpills(page), 'runs out of its box').toEqual([]);
+      expect(await textCutOff(page), 'cut off').toEqual([]);
+
+      await page.addStyleTag({ content: TEXT_SPACING });
+      // 1240px: four category tiles a row, where a name has the least room.
+      for (const width of [320, 1240]) {
+        await page.setViewportSize({ width, height: 800 });
+        expect(await textCutOff(page), `cut off with wider spacing at ${width}px`).toEqual([]);
+      }
+    });
+  }
+
+  test('the loading card of a play page fits 320px', async ({ page }) => {
+    // The game's code never arrives, so the card stays: the longest title on a slow network.
+    const held: Route[] = [];
+    await page.route(/\/_astro\/game\.[\w-]+\.js$/, (route) => void held.push(route));
+    await page.setViewportSize({ width: 320, height: 640 });
+    // WebKit holds the load event, and so document.fonts.ready, for the game's code too.
+    await page.goto('/games/management/engineering-manager-simulator/play/', {
+      waitUntil: 'domcontentloaded',
+    });
+    await expect(page.locator('[data-title-card]')).toBeVisible();
+    await page.evaluate(async () => {
+      const loading: Promise<FontFace>[] = [];
+      document.fonts.forEach((font) => {
+        if (font.status === 'loading') loading.push(font.loaded);
+      });
+      await Promise.all(loading);
+    });
+    expect(await textSpills(page), 'runs out of its box').toEqual([]);
+    expect(await textCutOff(page), 'cut off').toEqual([]);
+    await Promise.all(held.map((route) => route.abort()));
+  });
 });

@@ -105,7 +105,8 @@ const back = detailUrl(game);
   }
   .card-title {
     font-family: var(--font-display);
-    font-size: var(--step-3);
+    /* Follows the screen below 353px, so "Engineering" fits the card at 320px. */
+    font-size: min(var(--step-3), 8.5vw);
     font-stretch: 118%;
     font-weight: 850;
     line-height: 1.05;

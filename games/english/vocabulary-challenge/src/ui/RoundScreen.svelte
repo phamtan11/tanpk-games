@@ -295,6 +295,18 @@
     background: var(--negative);
   }
 
+  /* High contrast modes drop fills: draw the timer bar and the answer marks in the text colour. */
+  @media (forced-colors: active) {
+    .fill,
+    .low .fill {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+    .sign {
+      stroke: CanvasText;
+    }
+  }
+
   :global(.vocab.motion) .tile {
     transition:
       transform var(--dur-press) ease,

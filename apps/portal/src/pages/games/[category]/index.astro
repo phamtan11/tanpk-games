@@ -21,10 +21,10 @@ const others = categories.filter((c) => c.id !== category.id);
 
 <PortalLayout title={`${category.name} games`} description={category.promise}>
   <section class="container head" data-ink={category.ink}>
+    <nav aria-label="Breadcrumb">
+      <a href="/games/">All games</a>
+    </nav>
     <div class="head-text">
-      <nav aria-label="Breadcrumb">
-        <a href="/games/">All games</a>
-      </nav>
       <h1 class="page-title">{category.name}</h1>
       <p class="lead">{category.promise}</p>
       <p class="count">{gameCount(games.length)}</p>
@@ -61,30 +61,52 @@ const others = categories.filter((c) => c.id !== category.id);
 <style>
   .head {
     padding-block: 32px 40px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    /* 1fr: height the tall shape adds goes below the text, not between it and the breadcrumb. */
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'crumb shape'
+      'text shape';
+    align-items: start;
+    gap: 16px 24px;
     isolation: isolate;
   }
-  .head-text {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    min-width: 0;
+  nav {
+    grid-area: crumb;
   }
   nav a {
     font-weight: 600;
+  }
+  .head-text {
+    grid-area: text;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
   }
   .count {
     font-weight: 600;
     color: var(--ink-3);
   }
   .head :global(.head-shape) {
-    flex: none;
+    grid-area: shape;
     width: clamp(88px, 20vw, 220px);
     height: clamp(88px, 20vw, 220px);
     overflow: visible;
+  }
+  @media (max-width: 699px) {
+    /* Beside the heading, the shape left too little room for words like
+       "Management", which ran into it. On phones it sits by the breadcrumb. */
+    .head {
+      grid-template-areas:
+        'crumb shape'
+        'text text';
+      align-items: center;
+    }
+    .head :global(.head-shape) {
+      width: 64px;
+      height: 64px;
+    }
   }
   .grid {
     list-style: none;

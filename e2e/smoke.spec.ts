@@ -55,15 +55,6 @@ test('both CSPs allow the Cloudflare Web Analytics beacon', async ({ page }) => 
   expect(header).toMatch(/connect-src 'self'/);
 });
 
-test('home page has no horizontal scroll at 320px', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('/');
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
-});
-
 test('unknown pages return the 404 page', async ({ page }) => {
   const response = await page.goto('/no-such-page/');
   expect(response?.status()).toBe(404);

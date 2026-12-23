@@ -124,7 +124,9 @@ a:hover {
 /* Shared page structure */
 .page-title,
 .section-title {
-  font-size: var(--step-5);
+  /* Below 358px the size follows the screen, so a word as long as
+     "Management" still fits on one line at 320px. */
+  font-size: min(var(--step-5), 9.5vw);
   font-stretch: 125%;
   letter-spacing: -0.015em;
   line-height: 1;

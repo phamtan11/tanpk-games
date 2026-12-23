@@ -62,8 +62,8 @@ Concept A can have a dark "night print" theme later: navy paper, with inks overp
 | `ink-2` | `#2E3354` | Long body text on paper |
 | `ink-3` | `#3A3F5C` | Secondary text (about 9:1 on `paper`) |
 | `blue` | `#0078BF` | Puzzle & Logic. White text on it passes (4.7:1). |
-| `pink` | `#FF48B0` | English. Navy text on it (5.2:1). |
-| `green` | `#00A95C` | Strategy & Simulation. Navy text on it (5.2:1). |
+| `pink` | `#FF48B0` | English. Navy text on it (5.1:1). |
+| `green` | `#00A95C` | Strategy & Simulation. Navy text on it (5.1:1). |
 | `orange` | `#FF6C2F` | Management & Leadership. Navy text on it (5.6:1). |
 | `yellow` | `#FFE800` | Brand highlight and the main call to action. Navy text on it. |
 | Tints | `#EAF3FA`, `#FFE9F4`, `#E9F6EF`, `#FFF1E8` | Backgrounds for box art, one per category |
@@ -75,6 +75,7 @@ Rules:
 - **Overprint (`mix-blend-mode: multiply`) only in art and the logo,** never behind text.
 - **At most two inks plus navy per illustration.**
 - **Colour is never the only signal.** Difficulty has bars and a word, results have a sign and a word, and categories have a shape.
+- **Meaning survives forced colours** (Windows high contrast mode), where the browser drops background colours. A fill or sign that carries meaning, such as a timer, a meter or the ✓ on an answer, switches to system colours there (`CanvasText`, `Highlight`) with `forced-color-adjust: none`.
 
 ### Type
 
@@ -85,7 +86,7 @@ Every typeface below supports Vietnamese, which I checked against Google Fonts m
 | Display | **Anybody** (variable: width 50–150, weight 100–900) | Headlines at width 110–140 and weight 850–900. The width axis is the personality: wide for the brand, narrower for card titles. |
 | Text and UI | **Be Vietnam Pro** (400, 500, 600, 700) | Designed by Vietnamese type designers. Clear diacritics at small sizes. |
 
-- **Scale (px):** 13, 14, 16 (body), 19 (lead), 24, 30, 38, 50, and the hero at `clamp(60px, 7.6vw, 118px)`.
+- **Scale (px):** 13, 14, 16 (body), 19 (lead), 24, 30, 38, 50, and the hero at `clamp(60px, 7.6vw, 118px)`. Below 358px, page titles shrink with the screen (`9.5vw`), so a word as long as "Management" fits at 320px.
 - **Line height:** 1.5–1.6 for body, 0.92–1.1 for display. Measure up to 70 characters.
 - **Sentence case everywhere.** No all-caps labels and no tracked-out eyebrow text.
 - **Self-host with Fontsource,** subset to `latin`, `latin-ext` and `vietnamese`. Use `font-display: swap` and preload only the display font.
@@ -94,13 +95,14 @@ Every typeface below supports Vietnamese, which I checked against Google Fonts m
 
 - **Borders and corners:** 2px ink borders and square corners on portal surfaces (print). Games may use their own corner radius.
 - **Hard offset shadows** (`4–10px 4–10px 0 ink`) only on things you can press or pick: buttons, the featured box, answer tiles. Pressing moves the element into its shadow.
-- **Halftone dots** (7px grid, 10% opacity) only on box art.
+- **Halftone dots** (7px grid, 10% opacity) only on box art. The one exception is Vocabulary Challenge's pink header, at 6%: faint enough that its text keeps 4.5:1 even where a dot sits right under it.
 - **Misregistration:** a navy keyline offset from a shape, used sparingly on category tiles.
 - **No gradients, glassmorphism or soft grey drop shadows.**
 
 ### Layout
 
 - Mobile first. Breakpoints at 700px and 1080px. Content up to 1320px wide, with 32px side margins (16px on phones).
+- **No text is lost.** Nothing scrolls sideways at 320px, and no text runs out of its box. A box that crops art crops it in a layer of its own, so text a reader has spaced wider (WCAG 1.4.12) spills past the edge instead of being cut off. e2e checks every page for all three.
 - **Home:** header, then the hero (tagline, intro and buttons beside the featured box with the playable teaser), then the four category tiles, then "On the shelf" with game boxes in a 3-column grid. The newest game spans two columns.
 - **Navigation:** three destinations (All games, Categories, Your shelf). They fit on a phone as a wrapping top bar, so there's no hamburger menu. Game pages have no portal navigation, only the game's own top bar.
 
