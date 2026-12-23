@@ -14,7 +14,14 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory' },
   outDir: e2e ? './dist-e2e' : './dist',
-  vite: { define: { __TANPK_E2E__: JSON.stringify(e2e) } },
+  vite: {
+    define: { __TANPK_E2E__: JSON.stringify(e2e) },
+    // Vite inlines small files as data: URLs, which the CSP's font-src 'self' blocks: Chakra
+    // Petch's Vietnamese subset is under the 4 KB limit. Fonts stay files. `pnpm budgets` checks.
+    build: {
+      assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
+    },
+  },
   // socialImages renders /social/<id>.png after the build, with Playwright's Chromium.
   integrations: [svelte(), socialImages()],
   // Astro adds a CSP <meta> with hashes for its own scripts and styles.
