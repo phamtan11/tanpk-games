@@ -180,7 +180,7 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 **Progress:**
 - **Part 1 (PR #16, merged 2026-12-22):** export and import on Your shelf, with `e2e/progress.spec.ts` moving progress between two browsers. The Privacy page now lists what Cloudflare Web Analytics records, and says the export file never leaves the device. The About page credits all four fonts and says how the content is written.
 - **Part 2 (PR #17, merged 2026-12-23):** Vocabulary Challenge's daily challenge. It has ten words a day, the same for everyone, from every pack, with no timer. The result can be copied or shared as text, with a square for each word. `GameContext` gains `shareUrl`. `e2e/vocabulary.spec.ts` plays a day's challenge, shares it, then carries it on into the next day.
-- **Part 3 (branch `feat/m6-quality-pass`):** the final Lighthouse and accessibility pass, on the live site: all 17 pages and every game screen, in Chromium and WebKit.
+- **Part 3 (PR #18, merged 2026-12-24):** the final Lighthouse and accessibility pass, on the live site: all 17 pages and every game screen, in Chromium and WebKit.
   - **Lighthouse:** every listed page scores 100 for performance, accessibility, best practices and SEO, except Your shelf on a phone, at 97 for performance. With progress saved, the page shifted (CLS 0.11) as its list appeared. Its empty state and the sections below now wait for the list, and an e2e test holds the script back to check. Play pages score 98 for performance on a phone, and lower for SEO on purpose: they aren't indexed. Lighthouse won't audit the 404 page, so axe covers it.
   - **axe** (WCAG 2.2 AA and best practices) finds nothing on any page or game screen.
   - **What axe can't check**, checked by hand and fixed:
@@ -209,11 +209,37 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 
 ## M7: Next (each item is its own small plan)
 
-- **Simulator:** the full 5-week run, more scenes and endings.
-- **Logic Challenge:** the first puzzle game, DOM/SVG.
+- **Logic Challenge:** the first puzzle game, DOM/SVG. **First, started 2026-12-24** (product-vision.md: "after the first two"). Plan below.
+- **Simulator:** the full 5-week run, more scenes and endings. It waits for the review of the first 18 scenes (open question 8), so new scenes don't repeat their problems.
 - **Meeting English:** dialogue choices, reusing the Simulator's scene engine if it fits.
 - **Release Planner:** the first strategy game, which will test whether Phaser is worth it.
-- **Offline play (PWA)** and a Vietnamese portal.
+- **Offline play (PWA)** and a Vietnamese portal. The portal waits for open question 2.
+
+### Logic Challenge (M–L)
+
+- **Scope:** as in [logic-challenge-concept.md](logic-challenge-concept.md): generated 3 × 3 grids with 4 features and 4 kinds of rule, 7 levels on a staircase, rounds of 10, a hint, explanations, today's five grids with a result to share, best round, highest level, 13 rules to find.
+
+**Progress:** in three PRs.
+- **Concept (branch `feat/m7-logic-concept`):** the concept, a playable prototype (a private Claude artifact, linked from the concept), and the detail page's copy. The prototype found that counting values solved almost every grid, which led to the fairness rules in the concept.
+- **Part 1:** the rules as pure, unit-tested logic in `src/logic`.
+- **Part 2:** the Svelte UI, sound, keyboard and screen reader play, the play page and e2e. Like the other two games, it becomes a tryout: playable from its detail page, in the workshop everywhere else, until it has been playtested.
+
+| Task | Depends on |
+|---|---|
+| Generator and solver: features, rules, levels, the fairness checks (one answer, no copying, balanced and plausible options, no habit above half) | Concept approved |
+| Staircase, scoring and its "How to play" text, today's grids and the share text, saved data (seed and results, replayed), rules found, shelf summary | |
+| Batch tests: 10,000 grids per level, every check above, plus the habits' success rates | |
+| UI (Svelte): title card, board, pieces as SVG, hint, the explanation, result, today's grids. Web Audio sounds. Keys 1–4, H and Enter, `aria-live`. | Part 1 |
+| e2e: a round by keyboard, today's grids shared, reload mid-round, axe on every screen, 320px, forced colours | |
+
+**Acceptance criteria:**
+- [ ] Over 10,000 grids per level, every grid has exactly one piece that fits, the answer never repeats a piece in its row or column, and the options are balanced.
+- [ ] From level 2, no shallow habit picks the right piece in more than half the grids (guessing is a quarter).
+- [ ] The next grid appears within 100 ms of pressing Next on a mid-range phone.
+- [ ] The game chunk is under 120 KB gzipped.
+- [ ] A round can be played entirely by keyboard, and with a screen reader from the pieces' descriptions.
+- [ ] Every screen fits 320px and keeps its meaning in forced colours.
+- [ ] In playtests, 4 of 5 players finish a round without help, and no one finds a grid with two answers they can defend. If someone does, the solver learns that rule.
 
 ---
 
