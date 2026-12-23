@@ -194,7 +194,7 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 
 | Task |
 |---|
-| Playtests: 5 people for each game (think-aloud), fix the top three issues for each, then retest |
+| Playtests: 5 people for each game (think-aloud), fix the top three issues for each, then retest *(the kit is ready: docs/README.md links it)* |
 | Daily challenge (Vocabulary) with a text result to share *(part 2: done)* |
 | Export and import progress on the shelf page *(part 1: done)* |
 | Privacy page in plain words, including what Cloudflare Web Analytics collects. About page with credits for the fonts and the content. *(part 1: done. The words weren't chosen from NGSL or NAWL, so there's nothing of theirs to credit; see first-games-concept.md.)* |
@@ -227,7 +227,7 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
   - today's grids with the share text, saved data, rules found, and the shelf summary
 
   `test/generator.test.ts` checks 1,500 grids per level on every run. `pnpm --filter @tanpk-games/logic-challenge batch` checks 10,000 per level and prints how often each habit would be right. The day helpers (`dayOf`, `isDay`, `shortDay`) moved from Vocabulary Challenge into the platform, now that two games have a daily challenge.
-- **Part 2 (branch `feat/m7-logic-ui`):** the Svelte UI in `src/ui`: the title card with the record and the 13 rules, How to play (shown before the first round), the board and pieces drawn as SVG in `currentColor`, the hint, the explanation after each pick, the result with a square for each grid, and today's grids with a result to copy or share. Web Audio sounds; keys 1–4, H and Enter. The game saves after every pick and reports "Grid 4 of 10, level 3" to the shelf. Like the other two games, it is a **tryout**: playable from its detail page, in the workshop everywhere else, until it has been playtested. The copy and share helpers and `longDay` moved into the platform. `e2e/logic.spec.ts` plays a round and today's grids by keyboard, reloads mid-round, and checks every screen with axe, at 320px with wider text spacing, and in forced colours.
+- **Part 2 (PR #21, merged 2026-12-24):** the Svelte UI in `src/ui`: the title card with the record and the 13 rules, How to play (shown before the first round), the board and pieces drawn as SVG in `currentColor`, the hint, the explanation after each pick, the result with a square for each grid, and today's grids with a result to copy or share. Web Audio sounds; keys 1–4, H and Enter. The game saves after every pick and reports "Grid 4 of 10, level 3" to the shelf. Like the other two games, it is a **tryout**: playable from its detail page, in the workshop everywhere else, until it has been playtested. The copy and share helpers and `longDay` moved into the platform. `e2e/logic.spec.ts` plays a round and today's grids by keyboard, reloads mid-round, and checks every screen with axe, at 320px with wider text spacing, and in forced colours.
 
 | Task | Depends on |
 |---|---|
