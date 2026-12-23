@@ -85,7 +85,7 @@ tanpk-games/
 │                                     #   the balance report and content/scenes.md)
 ├─ packages/
 │  └─ platform/                # @tanpk-games/platform: only what at least two games need
-│     └─ src/ (types.ts, store.ts, storage.ts, settings.ts, shelf.ts, shell.ts, rng.ts, days.ts, backup.ts)
+│     └─ src/ (types.ts, store.ts, storage.ts, settings.ts, shelf.ts, shell.ts, rng.ts, days.ts, share.ts, backup.ts)
 ├─ e2e/                        # Playwright tests
 │  └─ fixtures/fixture-game/   # @tanpk-games/fixture-game: a test game, in the e2e build only
 ├─ docs/
@@ -259,7 +259,8 @@ DOM games get accessibility, real text, Vietnamese typesetting and small bundles
   - the home page goes over 30 KB;
   - any page loads a game chunk (`_astro/game.*.js`) up front, rather than through the play page's dynamic import;
   - a game chunk, with the modules it imports statically, goes over 120 KB;
-  - the production build mentions the fixture game, or the e2e build has no play page.
+  - the production build mentions the fixture game, or the e2e build has no play page;
+  - a stylesheet or script inlines a font as a `data:` URL. The CSP's `font-src 'self'` blocks it on the live site, and `astro preview` doesn't send the CSP header, so only this check sees it. `astro.config.mjs` keeps fonts as files.
 - **`pnpm lighthouse`** (`scripts/lighthouse.mjs`) runs mobile Lighthouse on the home page, all games, a detail page and Your shelf. It serves the build the way Cloudflare does. Each page runs three times, and the median must meet the minimums, because a single run can dip when the machine is busy.
 - **Box art:** a unit test checks the size of each piece.
 - **Layout shift:** an e2e test checks it.

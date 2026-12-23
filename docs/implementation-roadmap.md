@@ -221,13 +221,13 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 
 **Progress:** in three PRs.
 - **Concept (PR #19, merged 2026-12-24):** the concept, a playable prototype (a private Claude artifact, linked from the concept), and the detail page's copy. The prototype found that counting values solved almost every grid, which led to the fairness rules in the concept.
-- **Part 1 (branch `feat/m7-logic-engine`):** the rules as pure, unit-tested logic in `src/logic`:
+- **Part 1 (PR #20, merged 2026-12-24):** the rules as pure, unit-tested logic in `src/logic`:
   - pieces and rules in words, the solver, the shallow habits, and the generator with its fairness checks
   - the round: the staircase, scoring and its "How to play" text, the hint, why a wrong piece is wrong
   - today's grids with the share text, saved data, rules found, and the shelf summary
 
   `test/generator.test.ts` checks 1,500 grids per level on every run. `pnpm --filter @tanpk-games/logic-challenge batch` checks 10,000 per level and prints how often each habit would be right. The day helpers (`dayOf`, `isDay`, `shortDay`) moved from Vocabulary Challenge into the platform, now that two games have a daily challenge.
-- **Part 2:** the Svelte UI, sound, keyboard and screen reader play, the play page and e2e. Like the other two games, it becomes a tryout: playable from its detail page, in the workshop everywhere else, until it has been playtested.
+- **Part 2 (branch `feat/m7-logic-ui`):** the Svelte UI in `src/ui`: the title card with the record and the 13 rules, How to play (shown before the first round), the board and pieces drawn as SVG in `currentColor`, the hint, the explanation after each pick, the result with a square for each grid, and today's grids with a result to copy or share. Web Audio sounds; keys 1–4, H and Enter. The game saves after every pick and reports "Grid 4 of 10, level 3" to the shelf. Like the other two games, it is a **tryout**: playable from its detail page, in the workshop everywhere else, until it has been playtested. The copy and share helpers and `longDay` moved into the platform. `e2e/logic.spec.ts` plays a round and today's grids by keyboard, reloads mid-round, and checks every screen with axe, at 320px with wider text spacing, and in forced colours.
 
 | Task | Depends on |
 |---|---|
@@ -240,10 +240,10 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 **Acceptance criteria:**
 - [x] Over 10,000 grids per level, every grid has exactly one piece that fits, the answer never repeats a piece in its row or column, and the options are balanced. *Part 1: the batch script checks 10,000 per level, and the unit tests 1,500 per level on every run. The balance is checked by the tests.*
 - [x] From level 2, no shallow habit picks the right piece in more than half the grids (guessing is a quarter). *Part 1: at most 50% (counting to three), and copying the neighbours at most 39%. At level 1, the warm-up, copying is right 54% of the time.*
-- [ ] The next grid appears within 100 ms of pressing Next on a mid-range phone.
-- [ ] The game chunk is under 120 KB gzipped.
-- [ ] A round can be played entirely by keyboard, and with a screen reader from the pieces' descriptions.
-- [ ] Every screen fits 320px and keeps its meaning in forced colours.
+- [ ] The next grid appears within 100 ms of pressing Next on a mid-range phone. *Part 2: the slowest of 70,000 grids took 35 ms to generate on a laptop. Still to time on a phone.*
+- [x] The game chunk is under 120 KB gzipped. *Part 2: 34.5 KB with its imports.*
+- [ ] A round can be played entirely by keyboard, and with a screen reader from the pieces' descriptions. *Part 2: the e2e tests play by keyboard and check every cell's and piece's description. Still to try with VoiceOver and NVDA.*
+- [x] Every screen fits 320px and keeps its meaning in forced colours. *Part 2: checked by `e2e/logic.spec.ts` and the portal's checks of every page.*
 - [ ] In playtests, 4 of 5 players finish a round without help, and no one finds a grid with two answers they can defend. If someone does, the solver learns that rule.
 
 ---

@@ -3,8 +3,8 @@
   and, where the device has a share sheet, a button that opens it.
 -->
 <script lang="ts">
+  import { canShare, copyText, shareTextSheet } from '@tanpk-games/platform';
   import { shareText, type DailyResult } from '../logic/daily.ts';
-  import { canShare, copy, share } from './share.ts';
 
   let {
     result,
@@ -18,13 +18,13 @@
   let status = $state('');
 
   async function onCopy() {
-    status = (await copy(text))
+    status = (await copyText(text))
       ? 'Copied. Paste it anywhere.'
       : 'Couldn’t copy it. Select the text and copy it yourself.';
   }
 
   async function onShare() {
-    const outcome = await share(text);
+    const outcome = await shareTextSheet(text);
     status = outcome === 'failed' ? 'Couldn’t open sharing. Copy the result instead.' : '';
   }
 </script>

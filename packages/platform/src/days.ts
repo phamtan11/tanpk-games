@@ -32,3 +32,15 @@ export function shortDay(day: Day): string {
   const [year = 0, month = 1, date = 1] = day.split('-').map(Number);
   return `${date} ${MONTHS[month - 1] ?? ''} ${year}`;
 }
+
+const dayFormat = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+/** "23 December 2026", for headings in a game. */
+export function longDay(day: Day): string {
+  const [year = 0, month = 1, date = 1] = day.split('-').map(Number);
+  return dayFormat.format(new Date(year, month - 1, date));
+}

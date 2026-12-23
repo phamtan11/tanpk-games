@@ -9,6 +9,9 @@
  * - No page may load game code up front. Every game's entry is src/game.ts, which Vite emits
  *   as _astro/game.<hash>.js; play pages import it dynamically, after the title card paints.
  * - The production build must not contain the e2e fixture game.
+ * - No stylesheet or script may inline a font as a data: URL. The CSP (public/_headers) has
+ *   font-src 'self', so an inlined font is blocked on the live site. `astro preview` doesn't
+ *   send the header, so the e2e tests can't see it.
  * Cloudflare's Web Analytics beacon is injected at the edge, so it isn't in the build or the count.
  *
  * Usage: node scripts/check-budgets.mjs [dist] [--e2e dist-e2e]
@@ -124,6 +127,13 @@ function check({ dir, production }) {
   }
   if (playPages.length > 0 && chunks.length === 0) {
     failures.push(`${name}: play pages exist but no _astro/game.*.js chunk was found`);
+  }
+
+  const inlined = files(dir, (path) => /\.(js|css)$/.test(path)).filter((path) =>
+    /data:(font|application\/(x-)?font)/.test(readFileSync(path, 'utf8')),
+  );
+  for (const path of inlined) {
+    failures.push(`${name}: ${relative(dir, path)} inlines a font, which the CSP blocks`);
   }
 
   if (production) {

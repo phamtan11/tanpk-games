@@ -4,13 +4,13 @@
   daily challenge, the result to share instead of a personal best.
 -->
 <script lang="ts">
+  import { longDay } from '@tanpk-games/platform';
   import { findPack } from '../content/index.ts';
   import type { Finished } from '../logic/save.ts';
   import ShareResult from './ShareResult.svelte';
   import Stars from './Stars.svelte';
   import { focusIf } from './focus.ts';
   import type { Session } from './session.svelte.ts';
-  import { dayText } from './share.ts';
   import { wordById } from './words.ts';
 
   let { session, finished }: { session: Session; finished: Finished } = $props();
@@ -32,7 +32,7 @@
       {daily ? 'Challenge complete' : 'Round complete'}
     </h2>
     <p class="intro">
-      {daily ? `Daily challenge, ${dayText(daily.day)}` : `${pack?.title}, ${mode}`}
+      {daily ? `Daily challenge, ${longDay(daily.day)}` : `${pack?.title}, ${mode}`}
     </p>
   </div>
 </section>
