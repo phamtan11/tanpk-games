@@ -62,7 +62,7 @@ One lever changes at each level (guidelines §5):
 | 6 | One rule runs down the columns. | Direction |
 | 7 | All four features follow rules, along rows or down columns. | Things at once |
 
-**The staircase:** each round starts at level 1, so the first minute is winnable. Every right answer climbs a level until the first miss. After that, two right in a row climb one level, and a miss drops one. A perfect round goes 1, 2, 3, 4, 5, 6, 7, 7, 7, 7.
+**The staircase:** each round starts at level 1, so the first minute is winnable. Every right answer climbs a level until the first miss. A grid answered after a hint counts as right here, though it scores half. After that, two right in a row climb one level, and a miss drops one. A perfect round goes 1, 2, 3, 4, 5, 6, 7, 7, 7, 7.
 
 ## Every grid is fair
 
