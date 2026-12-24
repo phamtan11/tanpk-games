@@ -1,0 +1,16 @@
+{
+  "name": "@tanpk-games/poker",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Poker: no-limit Texas Hold'em against four computer players with four styles.",
+  "type": "module",
+  "exports": {
+    "./manifest": "./src/manifest.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@tanpk-games/platform": "workspace:*"
+  }
+}

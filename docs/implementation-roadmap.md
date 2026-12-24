@@ -212,7 +212,8 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 - **Logic Challenge:** the first puzzle game, DOM/SVG. **First, started 2026-12-24** (product-vision.md: "after the first two"). Plan below.
 - **Simulator:** the full 5-week run, more scenes and endings. It waits for the review of the first 18 scenes (open question 8), so new scenes don't repeat their problems.
 - **Meeting English:** dialogue choices, reusing the Simulator's scene engine if it fits.
-- **Release Planner:** the first strategy game, which will test whether Phaser is worth it.
+- **Poker:** the first strategy game, from the owner's spec. **Second, started 2026-12-24.** Plan below.
+- **Release Planner:** a later strategy game (Poker comes first, decision 2026-12-24). It will test whether Phaser is worth it.
 - **Offline play (PWA)** and a Vietnamese portal. The portal waits for open question 2.
 
 ### Logic Challenge (M–L)
@@ -245,6 +246,40 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 - [ ] A round can be played entirely by keyboard, and with a screen reader from the pieces' descriptions. *Part 2: the e2e tests play by keyboard and check every cell's and piece's description. Still to try with VoiceOver and NVDA.*
 - [x] Every screen fits 320px and keeps its meaning in forced colours. *Part 2: checked by `e2e/logic.spec.ts` and the portal's checks of every page.*
 - [ ] In playtests, 4 of 5 players finish a round without help, and no one finds a grid with two answers they can defend. If someone does, the solver learns that rule.
+
+### Poker (L–XL)
+
+- **Scope:** as in [poker-concept.md](poker-concept.md): you and four computer players at no-limit Texas Hold'em with side pots, four styles at three difficulties, a reason for each opponent's play after the hand, pot odds, sessions and stats. It comes from the owner's spec, built the way this repo builds games.
+- **Release:** the play page goes live (`tryout: true`) only once the legal question in the concept is settled. Until then the game is played on pull request previews.
+
+**Progress:** in four PRs.
+- **Concept (PR #23):** the concept, a layout prototype on a phone (a private Claude canvas, linked from the concept), and the manifest with its box art, so the detail page is on the shelf in the workshop.
+- **Part 1:** the engine and the session, as pure, unit-tested logic in `src/logic`.
+- **Part 2:** the opponents, in `src/logic/ai`, with a batch script.
+- **Part 3:** the Svelte UI in `src/ui`, and the play page on previews.
+
+| Task | Depends on |
+|---|---|
+| Engine: cards, the crypto and seeded shuffles, the evaluator, no-limit betting, pots and side pots, showdown and odd chips, as pure functions that return structured errors | Concept approved |
+| Engine tests: every case in the spec's §20, and a random test that plays 10,000 hands of legal actions and checks that chips are never made or lost and no hand gets stuck | |
+| Session: buy-ins, stats, saving the public record, the reload rule, the shelf summary | |
+| Opponents: the observation, hand strength (a table, draws, simulation), pot odds, the four personalities, the three difficulties, the reasons. Every decision checked against the legal actions. | Part 1 |
+| Batch script: 10,000 hands per difficulty, printing each style's VPIP and PFR, results between difficulties, and decision times | |
+| UI (Svelte): title card, How to play, the table, the raise panel, hand and session summaries, stats, the menu. Cards and chips as SVG, Web Audio, keys, `aria-live`, the wide layout. A Poker column in visual-design-system.md §5. | Part 2 |
+| e2e: a fixed deal played by keyboard to a known winner, a side pot, a reload mid-hand, a change of difficulty, axe on every screen, 320px with text spacing, forced colours, and no hidden card in any accessible name | |
+
+**Acceptance criteria:**
+- [ ] The ten hand rankings, side pots and odd chips pass every unit test the spec lists (§20).
+- [ ] Over 10,000 random hands, chips are never made or lost, and no hand gets stuck.
+- [ ] Opponents never take an illegal action, and changing hidden cards never changes a decision.
+- [ ] At Normal, each style's VPIP and PFR fall in the concept's ranges. At a table of four Easy opponents, a Hard Strategic player wins chips over 10,000 hands.
+- [ ] An opponent decides in under 50 ms on a laptop, and the page never stalls while it thinks.
+- [ ] The game chunk is under 120 KB gzipped.
+- [ ] A session can be played entirely by keyboard, and with a screen reader.
+- [ ] Every screen fits 320px with text spacing and keeps its meaning in forced colours.
+- [ ] A reload mid-hand follows the reload rule, and no hidden card is ever saved.
+- [ ] The owner has settled the legal question before the play page goes live.
+- [ ] In playtests, 4 of 5 players finish 15 hands without help and would play again, and can explain one call with the pot odds.
 
 ---
 

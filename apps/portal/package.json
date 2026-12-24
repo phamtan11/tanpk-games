@@ -25,6 +25,7 @@
     "@tanpk-games/logic-challenge": "workspace:*",
     "@tanpk-games/meeting-english": "workspace:*",
     "@tanpk-games/platform": "workspace:*",
+    "@tanpk-games/poker": "workspace:*",
     "@tanpk-games/release-planner": "workspace:*",
     "@tanpk-games/vocabulary-challenge": "workspace:*",
     "astro": "^7.5.2",
