@@ -36,10 +36,8 @@ jobs:
       # The build renders the social images in Chromium.
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
-      # TANPK_PREVIEW=1: games marked `tryout: 'previews'` get play pages (astro.config.mjs).
+      # The same build as production: private games are never on a preview (registry.ts).
       - run: pnpm build
-        env:
-          TANPK_PREVIEW: '1'
       - name: Upload preview
         id: preview
         # With --json, wrangler writes its errors to stdout as JSON, so print the output on failure.

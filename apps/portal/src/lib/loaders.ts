@@ -16,8 +16,8 @@ const loaders = new Map<string, GameLoader>([
   ['logic-challenge', () => import('@tanpk-games/logic-challenge/game')],
 ]);
 
-// Tryouts for previews only: the live site's build leaves their code out.
-if (__TANPK_PREVIEW__) {
+// Private games (registry.ts): only the owner's build and the e2e build contain their code.
+if (__TANPK_PRIVATE__) {
   loaders.set('poker', () => import('@tanpk-games/poker/game'));
 }
 

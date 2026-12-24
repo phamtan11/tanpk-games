@@ -24,8 +24,8 @@ export const LOGIC_DETAIL = '/games/puzzle/logic-challenge/';
 export const LOGIC_PLAY = '/games/puzzle/logic-challenge/play/';
 
 /**
- * Poker is in the workshop, with a play page on previews only: in the e2e build, never in the
- * production one (apps/portal/src/registry.ts, tryout 'previews').
+ * Poker is a private game: its pages are in the e2e build and the owner's own build, never in the
+ * production one (apps/portal/src/registry.ts, privateGames).
  */
 export const POKER_DETAIL = '/games/strategy/poker/';
 export const POKER_PLAY = '/games/strategy/poker/play/';

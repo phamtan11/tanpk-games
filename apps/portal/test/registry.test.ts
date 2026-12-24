@@ -3,9 +3,9 @@ import type { GameManifest } from '@tanpk-games/platform';
 import teaser from '@tanpk-games/em-simulator/teaser';
 import { categories } from '../src/categories.ts';
 import { loaderFor } from '../src/lib/loaders.ts';
-import { hasPlayPage, registry, routedGames } from '../src/registry.ts';
+import { hasPlayPage, privateGames, registry, routedGames } from '../src/registry.ts';
 
-const manifests = registry.map((entry) => entry.manifest);
+const manifests = [...registry, ...privateGames].map((entry) => entry.manifest);
 
 describe('categories', () => {
   it('has the four categories, each with its own ink and shape', () => {
@@ -41,14 +41,18 @@ describe('registry', () => {
     expect(hasPlayPage({ manifest: workshop[0]!.manifest })).toBe(false);
   });
 
-  it('keeps tryouts for previews off the live site, code and all', () => {
-    const poker = registry.find((entry) => entry.manifest.id === 'poker');
-    expect(poker?.tryout).toBe('previews');
-    expect(hasPlayPage(poker!)).toBe(false);
-    expect(loaderFor('poker')).toBeUndefined();
+  it('keeps private games off every listing, and off the live site and previews, code and all', () => {
+    expect(privateGames.map((entry) => entry.manifest.id)).toEqual(['poker']);
+    for (const entry of privateGames) {
+      expect(registry.map((listed) => listed.manifest.id)).not.toContain(entry.manifest.id);
+      expect(routedGames).not.toContain(entry);
+      expect(loaderFor(entry.manifest.id)).toBeUndefined();
+      // In the owner's build it has a play page, so it needs a loader there.
+      expect(hasPlayPage(entry)).toBe(true);
+    }
   });
 
-  it('gives pages to the listed games only, outside the e2e build', () => {
+  it('gives pages to the listed games only, outside the e2e and private builds', () => {
     expect(routedGames).toEqual(registry);
     expect(loaderFor('fixture-game')).toBeUndefined();
   });

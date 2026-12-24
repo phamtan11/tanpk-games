@@ -11,6 +11,7 @@ export default defineConfig(
     ignores: [
       '**/dist/',
       '**/dist-e2e/',
+      '**/dist-private/',
       '**/.astro/',
       '**/.wrangler/',
       'coverage/',
