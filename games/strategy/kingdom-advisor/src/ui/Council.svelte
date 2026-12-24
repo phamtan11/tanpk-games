@@ -9,7 +9,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
   import { MEASURES, type Measure } from '../content/types.ts';
-  import { stabilityWord } from '../logic/kingdom.ts';
   import {
     advisor,
     amount,
@@ -17,12 +16,11 @@
     capital,
     list,
     optionChips,
-    seasonLabel,
     uncertainChips,
     type Chip,
   } from '../logic/present.ts';
+  import { seasonLabel, seasonWord, stabilityLabel } from '../logic/words.ts';
   import { eventById, type Heard, type ReignState } from '../logic/reign.ts';
-  import { seasonName } from '../logic/season.ts';
   import Icon from './art/Icon.svelte';
   import Portrait from './art/Portrait.svelte';
   import { ROOM } from './art/room.ts';
@@ -64,11 +62,11 @@
 
   const name = (who: Heard['who']) => advisor(who).name;
   const NOW: Record<Measure, (v: number) => string> = {
-    gold: (v) => `${amount(v)} gold`,
-    food: (v) => `${v} ${v === 1 ? 'month' : 'months'} of food`,
-    military: (v) => `military ${v}`,
-    happiness: (v) => `happiness ${v}`,
-    stability: (v) => `stability ${v}, ${stabilityWord(v)}`,
+    gold: (v) => `${amount(v)} vàng`,
+    food: (v) => `${v} tháng lương thực`,
+    military: (v) => `quân lực ${v}`,
+    happiness: (v) => `lòng dân ${v}`,
+    stability: (v) => `ổn định ${v}, ${stabilityLabel(v)}`,
   };
   const realmNow = $derived.by((): Chip[] => {
     if (!sealed) return [];
@@ -142,9 +140,9 @@
   </div>
   <div class="council-in" style:--sheet-max={sheetMax ? `${sheetMax}px` : undefined}>
     <div class="plaque">
-      <h2 tabindex="-1" bind:this={title} use:focusIf={session.moved}>Royal council</h2>
+      <h2 tabindex="-1" bind:this={title} use:focusIf={session.moved}>Hội đồng hoàng gia</h2>
       <p class="mcount">
-        {#if matter}Matter {number} of {reign.plan.length} · {when}{:else}{when}{/if}
+        {#if matter}Việc {number}/{reign.plan.length} · {when}{:else}{when}{/if}
       </p>
     </div>
 
@@ -157,7 +155,7 @@
         {#if event.because && reign.kingdom.flags.includes(event.because.flag)}
           <p class="cause">
             {event.because.text}
-            <ViewLink {session} to="chronicle">In the Chronicle</ViewLink>
+            <ViewLink {session} to="chronicle">Xem trong Sử ký</ViewLink>
           </p>
         {/if}
       </article>
@@ -166,7 +164,7 @@
         class="advisors"
         class:focus={litBy.length > 0}
         style:--n={matter.heard.length}
-        aria-label="The council's advice"
+        aria-label="Lời khuyên của hội đồng"
       >
         {#each matter.heard as h (h.who)}
           <li class="adv" class:lit={litBy.includes(h.who)} data-id={h.who}>
@@ -174,7 +172,7 @@
             <blockquote><p>{h.says}</p></blockquote>
             <div class="plate">
               <cite>{name(h.who)}<span>{advisor(h.who).role}</span></cite>
-              <span class="wants"><Icon name="key" />Wants: {advisor(h.who).wants}</span>
+              <span class="wants"><Icon name="key" />Muốn: {advisor(h.who).wants}</span>
             </div>
           </li>
         {/each}
@@ -183,8 +181,8 @@
       {#if !drafted}
         <fieldset class="options">
           <legend>
-            Your decision {#if session.letterKeys}<span class="keys">
-                Keys 1 to {event.options.length}
+            Quyết định của bạn {#if session.letterKeys}<span class="keys">
+                Phím 1 đến {event.options.length}
               </span>{/if}
           </legend>
           <div class="opts" style:--n={event.options.length}>
@@ -219,10 +217,10 @@
                   {#if by.length}
                     {#each by as who (who)}<span class="med" aria-hidden="true">
                         {name(who)[0]}
-                      </span>{/each}Backed by
+                      </span>{/each}Ủng hộ:
                     {list(by.map(name))}
                   {:else}
-                    No advisor backs this
+                    Không cố vấn nào ủng hộ
                   {/if}
                 </span>
               </label>
@@ -236,14 +234,14 @@
           style:--sheet-max={sheetMax ? `${sheetMax}px` : undefined}
           style:--sheet-bottom={sheetMax ? `${sheetBottom}px` : undefined}
         >
-          <h3 id="decree-{id}" tabindex="-1" use:focusIf={!sealed}>The decree</h3>
-          <p class="draft">By order of the crown: {drafted.decree}.</p>
-          <Chips chips={optionChips(drafted)} label="Its effects" />
+          <h3 id="decree-{id}" tabindex="-1" use:focusIf={!sealed}>Sắc lệnh</h3>
+          <p class="draft">Theo lệnh triều đình: {drafted.decree}.</p>
+          <Chips chips={optionChips(drafted)} label="Hệ quả" />
           {#if uncertainChips(drafted).length}
             <p class="unsure">
               <Icon name="unk" /><span>
-                The effects marked ? depend on something the council disagrees about. You'll know at
-                the end of the season.
+                Các hệ quả đánh dấu ? tuỳ thuộc vào điều hội đồng đang tranh cãi. Cuối mùa bạn sẽ
+                biết.
               </span>
             </p>
           {/if}
@@ -256,11 +254,11 @@
               onclick={() => session.seal()}
             >
               <span class="disc"><Seal /></span>
-              <span class="seal-label">{sealed ? 'Sealed' : 'Seal the decree'}</span>
+              <span class="seal-label">{sealed ? 'Đã đóng dấu' : 'Đóng dấu sắc lệnh'}</span>
             </button>
             {#if !sealed}
               <button type="button" class="secondary" onclick={() => session.unchoose()}>
-                Change my choice
+                Chọn lại
               </button>
             {/if}
           </div>
@@ -268,14 +266,14 @@
             <div class="after">
               <div class="now">
                 {#if realmNow.length}
-                  <span>The realm now</span>
+                  <span>Vương quốc lúc này</span>
                   <Chips chips={realmNow} />
                 {:else}
-                  <span>Nothing changes yet. The effects come later.</span>
+                  <span>Chưa có gì đổi. Hệ quả sẽ đến sau.</span>
                 {/if}
               </div>
               <button type="button" class="primary" use:focusIf={true} onclick={next}>
-                {sealed.last ? 'Close the council' : `Next matter: ${nextTitle}`}
+                {sealed.last ? 'Bế mạc hội đồng' : `Việc tiếp theo: ${nextTitle}`}
               </button>
             </div>
           {/if}
@@ -283,8 +281,8 @@
       {/if}
     {:else if adjourned}
       <section class="adjourned" aria-labelledby="adj-{id}">
-        <h3 id="adj-{id}" tabindex="-1" use:focusIf={true}>The council is adjourned</h3>
-        <p class="lede">Your decrees this {seasonName(reign.season)}, now in the Chronicle:</p>
+        <h3 id="adj-{id}" tabindex="-1" use:focusIf={true}>Hội đồng đã bế mạc</h3>
+        <p class="lede">Sắc lệnh của bạn mùa {seasonWord(reign.season)} này, đã ghi vào Sử ký:</p>
         <ul class="sealed-list">
           {#each sealedNow as d (d.event)}
             {@const option = eventById(d.event).options.find((o) => o.id === d.option)}
@@ -293,10 +291,10 @@
         </ul>
         <div class="adj-buttons">
           <button type="button" class="primary" onclick={() => session.toPolicy()}>
-            <Icon name="treasury" />Set the season's policy
+            <Icon name="treasury" />Đặt chính sách
           </button>
           <button type="button" class="secondary" onclick={() => session.go('realm')}>
-            Back to the realm
+            Về vương quốc
           </button>
         </div>
       </section>

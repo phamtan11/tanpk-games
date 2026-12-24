@@ -22,36 +22,36 @@
 
 <Modal class="yearend" labelledby="ye-{id}" onclose={() => session.closeDialog()}>
   <div class="yein">
-    <h2 id="ye-{id}" tabindex="-1">The end of year {year}</h2>
+    <h2 id="ye-{id}" tabindex="-1">Hết năm {year}</h2>
     <ol class="yeseasons">
       {#each lines as l (l.season)}
         <li><b>{l.season}.</b> {l.text}</li>
       {/each}
     </ol>
-    <h3>Whose advice held up</h3>
+    <h3>Lời khuyên của ai đã đúng</h3>
     {#if held.length}
       <ul class="yeheld">
         {#each held as h (h.who)}
           <li class={h.verdict}>
             <Icon name={h.verdict} /><span>
               <b>{advisor(h.who).name}</b>
-              {h.tally.right} of {heldOf(h.tally)}
+              {h.tally.right}/{heldOf(h.tally)}
             </span>
           </li>
         {/each}
       </ul>
     {:else}
-      <p class="yeprin">No advice was judged this year.</p>
+      <p class="yeprin">Năm nay chưa lời khuyên nào được chấm.</p>
     {/if}
     {#if summary.principle}
-      <h3>The year's principle</h3>
+      <h3>Nguyên tắc của năm</h3>
       <p class="yeprin">“{principleName(summary.principle)}.” {summary.lesson}</p>
     {/if}
     <div class="yebtns">
       <button type="button" class="primary" onclick={() => session.nextYear()}>
-        Begin year {year + 1}
+        Bắt đầu năm {year + 1}
       </button>
-      <button type="button" class="secondary" onclick={() => session.closeDialog()}>Close</button>
+      <button type="button" class="secondary" onclick={() => session.closeDialog()}>Đóng</button>
     </div>
   </div>
 </Modal>

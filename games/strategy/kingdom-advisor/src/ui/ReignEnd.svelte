@@ -5,17 +5,11 @@
 -->
 <script lang="ts">
   import { MEASURES } from '../content/types.ts';
-  import { stabilityWord } from '../logic/kingdom.ts';
-  import {
-    advisor,
-    amount,
-    followedView,
-    plural,
-    principleName,
-    recordLine,
-  } from '../logic/present.ts';
+  import { advisor, amount, followedView, principleName, recordLine } from '../logic/present.ts';
   import { SEASONS, type ReignState } from '../logic/reign.ts';
-  import { seasonName, yearOf } from '../logic/season.ts';
+  import { yearOf } from '../logic/season.ts';
+  import { capital } from '../logic/present.ts';
+  import { numberWord, seasonWord, stabilityLabel } from '../logic/words.ts';
   import { mainPrinciple, resolved, title } from '../logic/summary.ts';
   import Icon from './art/Icon.svelte';
   import Chart from './Chart.svelte';
@@ -28,30 +22,15 @@
   const t = $derived(title(reign));
   const seasons = $derived(reign.seasons.length);
   const last = $derived(reign.seasons.at(-1)!.season);
-  const WORDS = [
-    'No',
-    'One',
-    'Two',
-    'Three',
-    'Four',
-    'Five',
-    'Six',
-    'Seven',
-    'Eight',
-    'Nine',
-    'Ten',
-    'Eleven',
-    'Twelve',
-  ];
   const span = $derived(
-    `${WORDS[seasons]} ${seasons === 1 ? 'season' : 'seasons'}, from the spring of year 1 to the ${seasonName(last)} of year ${yearOf(last)}`,
+    `${capital(numberWord(seasons))} mùa, từ mùa xuân năm 1 đến mùa ${seasonWord(last)} năm ${yearOf(last)}`,
   );
   const reason = $derived(
     reign.end === 'revolt'
-      ? `The reign ended early, in the ${seasonName(last)} of year ${yearOf(last)}: stability fell to nothing, and the people rose.`
+      ? `Triều đại kết thúc sớm vào mùa ${seasonWord(last)} năm ${yearOf(last)}: ổn định tan tành, và dân chúng nổi dậy.`
       : reign.end === 'bankrupt'
-        ? `The reign ended early, in the ${seasonName(last)} of year ${yearOf(last)}: two seasons in debt, and the bankers called in the crown.`
-        : `A full reign of ${SEASONS} seasons.`,
+        ? `Triều đại kết thúc sớm vào mùa ${seasonWord(last)} năm ${yearOf(last)}: hai mùa mắc nợ, và các chủ ngân hàng đòi lấy vương miện.`
+        : `Một triều đại trọn ${SEASONS} mùa.`,
   );
   const f = $derived(followedView(reign));
   const followedCount = $derived(f.byAdvisor.reduce((n, r) => n + r.followed, 0));
@@ -59,30 +38,29 @@
   const principle = $derived(mainPrinciple(resolved(reign)));
   const k = $derived(reign.kingdom.measures);
   const NOW = $derived({
-    gold: `${amount(k.gold)} crowns`,
-    food: plural(k.food, 'month'),
+    gold: `${amount(k.gold)} đồng`,
+    food: `${k.food} tháng`,
     military: String(k.military),
     happiness: String(k.happiness),
-    stability: `${k.stability}, ${stabilityWord(k.stability)}`,
+    stability: `${k.stability}, ${stabilityLabel(k.stability)}`,
   });
 </script>
 
 <div class="content wide" id="v-reign">
   <div class="screen-head">
-    <h2 tabindex="-1" use:focusIf={true}>The end of the reign</h2>
+    <h2 tabindex="-1" use:focusIf={true}>Hồi kết triều đại</h2>
     <p>{reason}</p>
   </div>
   <div class="screen">
     <section class="paper titlepage" aria-labelledby="rt-{id}">
-      <p class="rk">Here ends the reign of Halvorne's ruler,</p>
+      <p class="rk">Khép lại triều đại của người trị vì Halvorne, được sử sách gọi là</p>
       <h3 id="rt-{id}">{t.name}</h3>
       <p class="rspan">{span}</p>
       <p class="epitaph">“{t.epitaph}”</p>
     </section>
     <section class="dark charts reigncharts" aria-labelledby="rch-{id}">
       <h3 id="rch-{id}">
-        The kingdom over {WORDS[seasons]!.toLowerCase()}
-        {seasons === 1 ? 'season' : 'seasons'}
+        Vương quốc qua {numberWord(seasons)} mùa
       </h3>
       <div class="chartrow five">
         {#each MEASURES as m (m)}
@@ -92,8 +70,8 @@
     </section>
     <div class="reignrow">
       <section class="paper" aria-labelledby="rf-{id}">
-        <h3 id="rf-{id}">The advice you followed</h3>
-        <p class="bignum"><b>{followedCount}</b> of {plural(f.heard, 'piece')} of advice</p>
+        <h3 id="rf-{id}">Lời khuyên bạn đã làm theo</h3>
+        <p class="bignum"><b>{followedCount}</b> trên {f.heard} lời khuyên</p>
         {#if f.followed}
           <div class="stack" aria-hidden="true">
             <i class="s-right" style:flex-grow={f.tally.right}></i><i
@@ -102,16 +80,15 @@
             ></i><i class="s-wrong" style:flex-grow={f.tally.wrong}></i>
           </div>
           <ul class="stackkey">
-            <li class="right"><Icon name="right" />{f.tally.right} held up</li>
+            <li class="right"><Icon name="right" />{f.tally.right} đúng</li>
             <li class="mixed">
-              <Icon name="mixed" />{f.tally.mixed}
-              {f.tally.mixed === 1 ? 'was' : 'were'} mixed
+              <Icon name="mixed" />{f.tally.mixed} đúng một phần
             </li>
-            <li class="wrong"><Icon name="wrong" />{f.tally.wrong} didn't</li>
+            <li class="wrong"><Icon name="wrong" />{f.tally.wrong} không đúng</li>
           </ul>
         {/if}
         {#if f.byAdvisor.length}
-          <h4 class="fbh">Whose advice you followed</h4>
+          <h4 class="fbh">Bạn đã nghe theo ai</h4>
           <ul class="fbars">
             {#each [...f.byAdvisor].sort((a, b) => b.followed - a.followed) as r (r.who)}
               <li>
@@ -120,7 +97,7 @@
                   aria-hidden="true"
                 >
                   <i style:width="{(r.followed / most) * 100}%"></i>
-                </span><span class="fb-c">{r.followed} of {r.heard}</span>
+                </span><span class="fb-c">{r.followed}/{r.heard}</span>
               </li>
             {/each}
           </ul>
@@ -128,13 +105,13 @@
         {#if principle}
           <p class="principle">
             <Icon name="lamp" /><span>
-              The principle that came up most: <b>{principleName(principle).toLowerCase()}.</b>
+              Nguyên tắc xuất hiện nhiều nhất: <b>{principleName(principle).toLowerCase()}.</b>
             </span>
           </p>
         {/if}
       </section>
       <section class="paper" aria-labelledby="rr-{id}">
-        <h3 id="rr-{id}">The council's record</h3>
+        <h3 id="rr-{id}">Thành tích hội đồng</h3>
         <ul class="rrec">
           {#each f.byAdvisor as r (r.who)}
             {@const a = advisor(r.who)}
@@ -150,10 +127,10 @@
     </div>
     <div class="reignend">
       <button type="button" class="primary" onclick={() => session.newReign()}>
-        <Icon name="crown" />Begin a new reign
+        <Icon name="crown" />Bắt đầu triều đại mới
       </button>
       <button type="button" class="secondary dk" onclick={() => session.go('chronicle')}>
-        Back to the Chronicle
+        Về Sử ký
       </button>
     </div>
   </div>

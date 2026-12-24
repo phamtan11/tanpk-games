@@ -16,22 +16,25 @@ import {
   type Option,
   type ThreatId,
 } from '../content/types.ts';
-import {
-  need,
-  relationWord,
-  threatTargets,
-  threatWord,
-  type Kingdom,
-  type Relation,
-} from './kingdom.ts';
+import { need, relationWord, threatTargets, type Kingdom, type Relation } from './kingdom.ts';
 import { eventById, type Decision, type ReignState } from './reign.ts';
-import { HARVEST, seasonName, tradeIncome, yearOf, type Policy } from './season.ts';
+import { HARVEST, seasonName, tradeIncome, type Policy } from './season.ts';
 import { advisorTallies, followed, heldOf, records, type Tally } from './summary.ts';
 import type { Verdict } from './verdict.ts';
+import {
+  MEASURE_WORDS,
+  numberWord,
+  relationLabel,
+  seasonLabel,
+  seasonWord,
+  threatLabel,
+} from './words.ts';
+
+export { seasonLabel } from './words.ts';
 
 export type Tone = 'up' | 'down' | 'unk';
 
-/** One effect, as a sign: "+120 gold", "? food", "−1 raids in 2 seasons". */
+/** One effect, as a sign: "+120 vàng", "? lương thực", "−1 cướp phá sau 2 mùa". */
 export interface Chip {
   readonly tone: Tone;
   readonly text: string;
@@ -42,38 +45,34 @@ export const advisor = (id: AdvisorId) => ADVISORS.find((a) => a.id === id)!;
 export const neighbour = (id: NeighbourId) => NEIGHBOURS.find((n) => n.id === id)!;
 export const principleName = (id: string) => PRINCIPLES.find((p) => p.id === id)!.name;
 
-/** 1,240 */
-export const fmt = (n: number) => Math.abs(n).toLocaleString('en-GB');
+/** 1.240 */
+export const fmt = (n: number) => Math.abs(n).toLocaleString('vi-VN');
 /** +120, −80 or 0, with a true minus sign. */
 export const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${fmt(n)}`;
 /** −80, with a true minus sign, or 120. */
 export const amount = (n: number) => `${n < 0 ? '−' : ''}${fmt(n)}`;
 
 export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-/** "Tomas", "Tomas and Odran", "Tomas, Odran and Wren" */
+/** "Tomas", "Tomas và Odran", "Tomas, Odran và Wren" */
 export function list(items: readonly string[]): string {
   if (items.length <= 1) return items.join('');
-  return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+  return `${items.slice(0, -1).join(', ')} và ${items.at(-1)}`;
 }
-export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 export const THREAT_NAMES: Record<ThreatId, string> = {
-  raids: 'raids',
-  pirates: 'pirates',
-  border: 'the border',
+  raids: 'cướp phá',
+  pirates: 'hải tặc',
+  border: 'biên giới',
 };
 
-const months = (n: number) => (Math.abs(n) === 1 ? 'month' : 'months');
-
-/** A measure's change in words: "+3 months food", "−240 gold", "+6 military". */
+/** A measure's change in words: "+3 tháng lương thực", "−240 vàng", "+6 quân lực". */
 export function measureText(measure: Measure, change: number): string {
-  if (measure === 'food') return `${signed(change)} ${months(change)} food`;
-  return `${signed(change)} ${measure}`;
+  if (measure === 'food') return `${signed(change)} tháng lương thực`;
+  return `${signed(change)} ${MEASURE_WORDS[measure]}`;
 }
 
-/** When a later effect arrives: "next season", "in 2 seasons". */
-export const whenText = (seasons: number) =>
-  seasons === 1 ? 'next season' : `in ${seasons} seasons`;
+/** When a later effect arrives: "mùa sau", "sau 2 mùa". */
+export const whenText = (seasons: number) => (seasons === 1 ? 'mùa sau' : `sau ${seasons} mùa`);
 
 const MEASURE_KEYS: readonly Measure[] = ['gold', 'food', 'military', 'happiness', 'stability'];
 
@@ -109,7 +108,7 @@ export function effectChips(effects: Effects | undefined, when?: string): Chip[]
     if (open !== undefined) {
       chips.push({
         tone: open ? 'up' : 'down',
-        text: `Trade with ${neighbour(id).name} ${open ? 'opens' : 'closes'}`,
+        text: `${open ? 'Mở' : 'Ngừng'} giao thương với ${neighbour(id).name}`,
         ...extra,
       });
     }
@@ -117,13 +116,15 @@ export function effectChips(effects: Effects | undefined, when?: string): Chip[]
   return chips;
 }
 
-/** What an uncertain effect touches, as "?" signs: "? gold", "? Sael". */
+/** What an uncertain effect touches, as "?" signs: "? vàng", "? Sael". */
 export function uncertainChips(option: Option): Chip[] {
   const a = option.ifTrue ?? {};
   const b = option.ifFalse ?? {};
   const has = (get: (e: Effects) => unknown) => get(a) !== undefined || get(b) !== undefined;
   const chips: Chip[] = [];
-  for (const m of MEASURE_KEYS) if (has((e) => e[m])) chips.push({ tone: 'unk', text: `? ${m}` });
+  for (const m of MEASURE_KEYS) {
+    if (has((e) => e[m])) chips.push({ tone: 'unk', text: `? ${MEASURE_WORDS[m]}` });
+  }
   for (const id of NEIGHBOUR_IDS) {
     if (has((e) => e.relations?.[id] ?? e.trade?.[id]))
       chips.push({ tone: 'unk', text: `? ${neighbour(id).name}` });
@@ -166,86 +167,85 @@ export function regions(k: Kingdom): Region[] {
   return [
     {
       id: 'fenlands',
-      name: 'Fenlands',
-      state: food === 0 ? 'Starving' : food < 3 ? 'Hungry' : 'Fed',
+      name: 'Đầm Lầy',
+      state: food === 0 ? 'Chết đói' : food < 3 ? 'Thiếu ăn' : 'Đủ ăn',
       warn: food < 3,
       up: false,
       text:
         food === 0
-          ? 'The granaries are empty, and the villages are leaving for the towns.'
-          : `The kingdom's granaries hold ${plural(food, 'month')} of food.`,
+          ? 'Kho thóc đã rỗng, và dân làng bỏ lên phố.'
+          : `Kho thóc của vương quốc còn ${food} tháng lương thực.`,
       view: 'treasury',
-      link: 'See the food stores in the Treasury',
+      link: 'Xem kho lương ở Ngân khố',
     },
     {
       id: 'northmarch',
-      name: 'Northmarch',
-      state: raids >= 3 ? 'Raided' : raids === 2 ? 'Watchful' : 'Calm',
+      name: 'Trấn Bắc',
+      state: raids >= 3 ? 'Bị cướp' : raids === 2 ? 'Cảnh giác' : 'Yên ổn',
       warn: raids >= 3,
       up: false,
       text:
         raids >= 3
-          ? 'Riders from over the Dunmarch border are burning farms.'
+          ? 'Kỵ sĩ từ bên kia biên giới Dunmarch đang đốt phá trang trại.'
           : raids === 2
-            ? 'Riders have been seen on the Dunmarch border.'
-            : 'The Dunmarch border is quiet.',
+            ? 'Đã thấy kỵ sĩ lảng vảng ở biên giới Dunmarch.'
+            : 'Biên giới Dunmarch yên tĩnh.',
       view: 'military',
-      link: 'See the threats in Military',
+      link: 'Xem các mối đe doạ ở Quân sự',
     },
     {
       id: 'crownvale',
-      name: 'Crown Vale',
-      state: happiness < 35 ? 'Restless' : stability < 40 ? 'Uneasy' : 'Calm',
+      name: 'Vương Cốc',
+      state: happiness < 35 ? 'Bất mãn' : stability < 40 ? 'Bất an' : 'Yên ổn',
       warn: happiness < 35 || stability < 40,
       up: false,
       text:
         happiness < 35
-          ? "The capital's taverns are full of complaint."
+          ? 'Quán rượu ở kinh thành đầy tiếng oán thán.'
           : stability < 40
-            ? 'The court whispers about the crown.'
-            : "The capital's markets are busy, and the court is calm.",
+            ? 'Triều đình đang xì xầm về ngai vàng.'
+            : 'Chợ kinh thành tấp nập, và triều đình yên ắng.',
       view: 'chronicle',
-      link: 'See the decrees in the Chronicle',
+      link: 'Xem các sắc lệnh trong Sử ký',
     },
     {
       id: 'riverholds',
-      name: 'Riverholds',
-      state: trading ? 'Prospering' : 'Quiet',
+      name: 'Bến Sông',
+      state: trading ? 'Sung túc' : 'Đìu hiu',
       warn: false,
       up: trading,
       text: trading
-        ? 'River trade brings in gold every season.'
-        : 'The river barges sit idle: no trade is open.',
+        ? 'Buôn bán đường sông mang vàng về mỗi mùa.'
+        : 'Sà lan nằm không: chưa có giao thương nào được mở.',
       view: 'treasury',
-      link: 'See trade in the Treasury',
+      link: 'Xem giao thương ở Ngân khố',
     },
     {
       id: 'saltmere',
-      name: 'Saltmere',
-      state: pirates >= 3 ? 'Pirates' : 'Calm',
+      name: 'Cảng Muối',
+      state: pirates >= 3 ? 'Bị hải tặc' : 'Yên ổn',
       warn: pirates >= 3,
       up: false,
       text:
         pirates >= 3
-          ? 'Pirates prey on the ships off Saltmere.'
+          ? 'Hải tặc đang rình rập tàu bè ngoài Cảng Muối.'
           : k.trade.sael
-            ? "The port is busy. Sael's ships call each week."
-            : 'The port is quiet.',
+            ? 'Bến cảng tấp nập. Tàu Sael ghé mỗi tuần.'
+            : 'Bến cảng vắng lặng.',
       view: 'diplomacy',
-      link: 'See Sael in Diplomacy',
+      link: 'Xem Sael ở Ngoại giao',
     },
   ];
 }
 
-/** The realm screen's one line: "Five regions: one hungry, one raided." */
+/** The realm screen's one line: "Năm vùng: một thiếu ăn, một bị cướp." */
 export function realmSummary(k: Kingdom): string {
   const troubled = regions(k).filter((r) => r.warn);
-  if (troubled.length === 0) return 'Five regions, all at peace.';
+  if (troubled.length === 0) return 'Năm vùng, tất cả đều yên ổn.';
   const counts = new Map<string, number>();
   for (const r of troubled)
     counts.set(r.state.toLowerCase(), (counts.get(r.state.toLowerCase()) ?? 0) + 1);
-  const words = ['no', 'one', 'two', 'three', 'four', 'five'];
-  return `Five regions: ${list([...counts].map(([s, n]) => `${words[n]} ${s}`))}.`;
+  return `Năm vùng: ${list([...counts].map(([s, n]) => `${numberWord(n)} ${s}`))}.`;
 }
 
 export type Trend = 'rising' | 'falling' | 'steady';
@@ -259,9 +259,9 @@ export function relationTrend(state: ReignState, id: NeighbourId): Trend {
 }
 
 export const TREND_WORDS: Record<Trend, string> = {
-  rising: 'Warming',
-  falling: 'Cooling',
-  steady: 'Steady',
+  rising: 'Ấm lên',
+  falling: 'Lạnh đi',
+  steady: 'Không đổi',
 };
 
 export interface NeighbourView {
@@ -280,10 +280,10 @@ export interface NeighbourView {
 }
 
 const FLAG_NOTES: Partial<Record<string, [NeighbourId, string]>> = {
-  loan: ['kerrowan', "Kerrowan's bankers hold Halvorne's loan."],
-  alliance: ['sael', "Halvorne is in Sael's alliance."],
-  match: ['kerrowan', "A royal marriage binds Halvorne to Kerrowan's house."],
-  hostage: ['dunmarch', "The chief's son lives at Crown Vale as a guest."],
+  loan: ['kerrowan', 'Chủ ngân hàng Kerrowan đang nắm khoản nợ của Halvorne.'],
+  alliance: ['sael', 'Halvorne ở trong liên minh của Sael.'],
+  match: ['kerrowan', 'Một cuộc hôn nhân hoàng gia gắn Halvorne với hoàng tộc Kerrowan.'],
+  hostage: ['dunmarch', 'Con trai thủ lĩnh đang sống ở Vương Cốc như một vị khách.'],
 };
 
 /** Whether an event's options touch a neighbour. */
@@ -307,15 +307,17 @@ export function neighbours(state: ReignState): NeighbourView[] {
       character: n.character,
       relation: relationWord(k.relations[id]),
       value: k.relations[id],
-      trade: k.trade[id] ? `Trade open: +${income} gold a season` : 'No trade agreement',
+      trade: k.trade[id]
+        ? `Đang giao thương: +${income} vàng mỗi mùa`
+        : 'Chưa có hiệp định giao thương',
       trend: relationTrend(state, id),
       history: recent.map((r, i) => ({
-        season: capital(seasonName(r.season)),
+        season: capital(seasonWord(r.season)),
         relation: relationWord(r.relations[id]),
         now: i === recent.length - 1,
       })),
       inForce: [
-        ...(k.trade[id] ? [`River trade: +${income} gold a season`] : []),
+        ...(k.trade[id] ? [`Buôn bán đường sông: +${income} vàng mỗi mùa`] : []),
         ...k.flags.flatMap((f) => {
           const note = FLAG_NOTES[f];
           return note && note[0] === id ? [note[1]] : [];
@@ -340,19 +342,19 @@ export interface ThreatView {
 
 const THREAT_INFO: Record<ThreatId, { name: string; source: string; why: string }> = {
   raids: {
-    name: 'Dunmarch raiders',
-    source: 'Riders over the Dunmarch border, in Northmarch.',
-    why: "Raids follow Dunmarch's mood.",
+    name: 'Quân cướp Dunmarch',
+    source: 'Kỵ sĩ từ bên kia biên giới Dunmarch, ở Trấn Bắc.',
+    why: 'Cướp phá tuỳ theo thái độ của Dunmarch.',
   },
   pirates: {
-    name: 'Pirates on the Narrow Sea',
-    source: 'Ships off Saltmere.',
-    why: 'The ships of Sael patrol while Sael trades with Halvorne.',
+    name: 'Hải tặc Biển Hẹp',
+    source: 'Tàu cướp ngoài khơi Cảng Muối.',
+    why: 'Tàu Sael tuần tra khi Sael còn buôn bán với Halvorne.',
   },
   border: {
     name: 'Kerrowan',
-    source: "Kerrowan's army, on the eastern border.",
-    why: "The border follows Kerrowan's mood.",
+    source: 'Quân đội Kerrowan, ở biên giới phía đông.',
+    why: 'Biên giới tuỳ theo thái độ của Kerrowan.',
   },
 };
 
@@ -362,11 +364,11 @@ export function threats(k: Kingdom): ThreatView[] {
     const level = k.threats[id];
     const trend: Trend =
       targets[id] > level ? 'rising' : targets[id] < level ? 'falling' : 'steady';
-    return { id, ...THREAT_INFO[id], level, word: threatWord(level), trend };
+    return { id, ...THREAT_INFO[id], level, word: threatLabel(level), trend };
   });
 }
 
-/** "The army needs 54 to hold off the raids. It has 48." */
+/** The soldiers needed against the worst threat, and how far the army falls short. */
 export function armyNeed(k: Kingdom): { need: number; short: number; worst: ThreatId } {
   const worst = THREAT_IDS.reduce((a, b) => (k.threats[b] > k.threats[a] ? b : a));
   return { need: need(k), short: Math.max(0, need(k) - k.measures.military), worst };
@@ -374,10 +376,10 @@ export function armyNeed(k: Kingdom): { need: number; short: number; worst: Thre
 
 // The ledger and policy
 
-export const TAX_WORDS = { low: 'low', fair: 'fair', high: 'high' } as const;
-export const ARMY_WORDS = { cut: 'cut', hold: 'held', raise: 'raised' } as const;
+export const TAX_WORDS = { low: 'thấp', fair: 'vừa phải', high: 'cao' } as const;
+export const ARMY_WORDS = { cut: 'cắt giảm', hold: 'giữ nguyên', raise: 'tăng cường' } as const;
 
-/** The food the season's harvest should bring, before its luck: "1 to 3". */
+/** The food the season's harvest should bring, before its luck: 1 to 3. */
 export function harvestRange(season: number): [number, number] {
   const base = HARVEST[seasonName(season)];
   return [Math.max(0, base - 1), base + 1];
@@ -389,11 +391,11 @@ export function policyLines(
   k: Kingdom,
 ): { taxes: string; trade: string; army: string } {
   const open = NEIGHBOUR_IDS.filter((id) => policy.trade[id]).map((id) =>
-    k.trade[id] ? neighbour(id).name : `${neighbour(id).name}, if it agrees`,
+    k.trade[id] ? neighbour(id).name : `${neighbour(id).name}, nếu họ đồng ý`,
   );
   return {
-    taxes: policy.tax,
-    trade: open.length ? list(open) : 'none',
+    taxes: TAX_WORDS[policy.tax],
+    trade: open.length ? list(open) : 'không',
     army: ARMY_WORDS[policy.army],
   };
 }
@@ -401,10 +403,10 @@ export function policyLines(
 // The Chronicle
 
 export const VERDICT_WORDS: Record<Verdict | 'pending', string> = {
-  right: 'Held up',
-  mixed: 'Mixed',
-  wrong: "Didn't hold up",
-  pending: 'Still to come',
+  right: 'Đúng',
+  mixed: 'Đúng một phần',
+  wrong: 'Không đúng',
+  pending: 'Còn chờ',
 };
 
 export function decreeOf(d: Decision): string {
@@ -439,7 +441,7 @@ export function entry(d: Decision): Entry {
     id: `${d.season}-${d.event}`,
     season: d.season,
     title: event.title,
-    decree: `By order of the crown: ${option.decree}.`,
+    decree: `Theo lệnh triều đình: ${option.decree}.`,
     advice: d.heard.map((h) => ({
       who: h.who,
       said: h.says,
@@ -451,7 +453,7 @@ export function entry(d: Decision): Entry {
     principle: known ? principleName(event.principle) : null,
     lesson: known ? event.lesson : null,
     later: option.later
-      ? `${list(effectChips(option.later.effects).map((c) => c.text))}, ${whenText(option.later.in)} after the decree.`
+      ? `${list(effectChips(option.later.effects).map((c) => c.text))}, ${whenText(option.later.in)} kể từ sắc lệnh.`
       : null,
   };
 }
@@ -468,27 +470,26 @@ export interface SeasonPage {
 export function seasonPages(state: ReignState): SeasonPage[] {
   return Array.from({ length: state.season + 1 }, (_, season) => ({
     season,
-    name: `${capital(seasonName(season))}, year ${yearOf(season)}`,
-    short: capital(seasonName(season)),
+    name: seasonLabel(season),
+    short: capital(seasonWord(season)),
     now: season === state.season && state.phase !== 'ended' && state.phase !== 'year',
     entries: state.decisions.filter((d) => d.season === season).map(entry),
   }));
 }
 
 const DOMAIN_WORDS: Record<Domain, string> = {
-  gold: 'gold',
-  food: 'food',
-  war: 'war',
-  neighbours: 'the neighbours',
-  people: 'the people',
+  gold: 'ngân khố',
+  food: 'lương thực',
+  war: 'chiến trận',
+  neighbours: 'láng giềng',
+  people: 'dân chúng',
 };
 
 /** Right if most of it held up, wrong if most didn't, mixed if half did. */
 const share = (right: number, of: number): Verdict =>
   right * 2 > of ? 'right' : right * 2 === of ? 'mixed' : 'wrong';
 
-const times = (n: number) =>
-  n === 0 ? 'never' : n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`;
+const times = (n: number) => (n === 0 ? 'chưa lần nào' : `${n} lần`);
 
 export interface RecordView {
   readonly who: AdvisorId;
@@ -509,30 +510,30 @@ export function councilRecord(state: ReignState): RecordView[] {
       byDomain[a.id],
     ).map(([domain, { right, of }]) => ({
       verdict: share(right, of),
-      text: `Held up about ${DOMAIN_WORDS[domain as Domain]}: ${right} of ${of}`,
+      text: `Về ${DOMAIN_WORDS[domain as Domain]}: đúng ${right}/${of}`,
     }));
     if (pending)
       lines.push({
         verdict: 'pending',
-        text: `${plural(pending, 'piece')} of advice still to come`,
+        text: `${pending} lời khuyên còn chờ kết quả`,
       });
     return {
       who: a.id,
       heard: heard
-        ? `Heard ${times(heard)}, followed ${times(f.byAdvisor[a.id])}.`
-        : 'Not yet heard.',
+        ? `Đã lên tiếng ${heard} lần, bạn làm theo ${times(f.byAdvisor[a.id])}.`
+        : 'Chưa lên tiếng.',
       lines,
     };
   });
 }
 
-/** "Right 4 of 7 times about war, 1 of 4 about gold." */
+/** "Đúng 4/7 lần về chiến trận, 1/4 về ngân khố." */
 export function recordLine(state: ReignState, who: AdvisorId): string {
   const byDomain = Object.entries(records(state.decisions)[who]).sort((a, b) => b[1].of - a[1].of);
-  if (byDomain.length === 0) return 'Never spoke this reign.';
+  if (byDomain.length === 0) return 'Chưa lên tiếng trong triều đại này.';
   const parts = byDomain.map(
     ([domain, { right, of }], i) =>
-      `${i === 0 ? 'Held up ' : ''}${right} of ${of} ${i === 0 ? 'times ' : ''}about ${DOMAIN_WORDS[domain as Domain]}`,
+      `${i === 0 ? 'Đúng ' : ''}${right}/${of} ${i === 0 ? 'lần ' : ''}về ${DOMAIN_WORDS[domain as Domain]}`,
   );
   return `${parts.join(', ')}.`;
 }
@@ -551,10 +552,6 @@ export function heldUp(
     .sort((a, b) => b.tally.right / heldOf(b.tally) - a.tally.right / heldOf(a.tally));
 }
 
-/** "Autumn, year 1" */
-export const seasonLabel = (season: number) =>
-  `${capital(seasonName(season))}, year ${yearOf(season)}`;
-
 // What changed, and what's to come
 
 export interface Line {
@@ -563,10 +560,10 @@ export interface Line {
 }
 
 const PRESSURE_WHY: Record<string, string> = {
-  food: 'Stores running low',
-  gold: 'The treasury in debt',
-  army: 'An army too small for the threats',
-  happiness: 'The mood of the people',
+  food: 'Kho lương đang cạn',
+  gold: 'Ngân khố đang nợ',
+  army: 'Quân đội quá nhỏ so với mối đe doạ',
+  happiness: 'Lòng dân',
 };
 
 /** What the last season's end did, line by line. */
@@ -578,24 +575,24 @@ export function lastSeason(state: ReignState): Line[] {
   if (gold)
     lines.push({
       chip: { tone: gold > 0 ? 'up' : 'down', text: measureText('gold', gold) },
-      why: 'Taxes, trade and spending',
+      why: 'Thuế, giao thương và chi tiêu',
     });
   const food = record.harvest + record.ledger.eaten;
   if (food)
     lines.push({
       chip: { tone: food > 0 ? 'up' : 'down', text: measureText('food', food) },
-      why: 'The harvest, less what was eaten',
+      why: 'Vụ mùa, trừ phần đã ăn',
     });
   if (record.hungry)
     lines.push({
       chip: { tone: 'down', text: measureText('happiness', -8) },
-      why: 'The food ran out',
+      why: 'Hết lương thực',
     });
   if (record.policy.tax !== 'fair') {
     const change = record.policy.tax === 'low' ? 3 : -6;
     lines.push({
       chip: { tone: change > 0 ? 'up' : 'down', text: measureText('happiness', change) },
-      why: `${capital(record.policy.tax)} taxes`,
+      why: `Thuế ${TAX_WORDS[record.policy.tax]}`,
     });
   }
   for (const d of state.decisions.filter((x) => x.season === record.season)) {
@@ -608,26 +605,26 @@ export function lastSeason(state: ReignState): Line[] {
     for (const chip of effectChips(p.effects)) {
       lines.push({
         chip,
-        why: p.from === 'army' ? "The army's pay, two seasons ago" : eventById(p.from).title,
+        why: p.from === 'army' ? 'Lương quân đội, từ hai mùa trước' : eventById(p.from).title,
       });
     }
   }
   for (const chip of effectChips(record.raid))
-    lines.push({ chip, why: 'Raids the army could not stop' });
+    lines.push({ chip, why: 'Cướp phá mà quân không chặn được' });
   for (const id of record.opened)
     lines.push({
-      chip: { tone: 'up', text: `Trade with ${neighbour(id).name} opens` },
-      why: "The season's policy",
+      chip: { tone: 'up', text: `Mở giao thương với ${neighbour(id).name}` },
+      why: 'Chính sách của mùa',
     });
   for (const id of record.closed)
     lines.push({
-      chip: { tone: 'down', text: `Trade with ${neighbour(id).name} closes` },
-      why: "The season's policy",
+      chip: { tone: 'down', text: `Ngừng giao thương với ${neighbour(id).name}` },
+      why: 'Chính sách của mùa',
     });
   for (const id of record.refused) {
     lines.push({
-      chip: { tone: 'down', text: `${neighbour(id).name} refused to trade` },
-      why: `${neighbour(id).name} is ${relationWord(state.kingdom.relations[id]).toLowerCase()}`,
+      chip: { tone: 'down', text: `${neighbour(id).name} từ chối buôn bán` },
+      why: `${neighbour(id).name} đang ${relationLabel(state.kingdom.relations[id]).toLowerCase()}`,
     });
   }
   for (const p of record.pressures) {
@@ -646,18 +643,18 @@ export function stillToCome(state: ReignState): Line[] {
     const option = eventById(d.event).options.find((o) => o.id === d.option)!;
     for (const chip of uncertainChips(option)) {
       lines.push({
-        chip: { ...chip, when: 'at the end of the season' },
+        chip: { ...chip, when: 'cuối mùa' },
         why: eventById(d.event).title,
       });
     }
   }
   for (const p of state.pending) {
     const wait = p.due - state.season;
-    const when = wait <= 0 ? 'at the end of the season' : whenText(wait);
+    const when = wait <= 0 ? 'cuối mùa' : whenText(wait);
     for (const chip of effectChips(p.effects)) {
       lines.push({
         chip: { ...chip, when },
-        why: p.from === 'army' ? "The army's pay" : eventById(p.from).title,
+        why: p.from === 'army' ? 'Lương quân đội' : eventById(p.from).title,
       });
     }
   }
@@ -677,8 +674,8 @@ export function yearLines(state: ReignState, year: number): { season: string; te
         .filter((d) => d.season === s)
         .map((d) => eventById(d.event).options.find((o) => o.id === d.option)!.label);
       return {
-        season: capital(seasonName(s)),
-        text: labels.length ? `${labels.join('. ')}.` : 'No decree.',
+        season: `Mùa ${seasonWord(s)}`,
+        text: labels.length ? `${labels.join('. ')}.` : 'Không có sắc lệnh.',
       };
     });
 }

@@ -57,6 +57,7 @@ const more = gamesIn(game.category).filter((other) => other.id !== game.id);
         <h1 class="title">{game.title}</h1>
         <p class="lead">{game.pitch}</p>
         <MetaRow game={game} />
+        {game.language && <p class="language">Played in Vietnamese.</p>}
         {playable ? (
           <Button href={playUrl(game)} variant="ink" size="large" class="play">
             Play {game.title}
@@ -166,6 +167,9 @@ const more = gamesIn(game.category).filter((other) => other.id !== game.id);
     font-stretch: 118%;
     letter-spacing: -0.015em;
     line-height: 1;
+  }
+  .language {
+    font-weight: 700;
   }
   .workshop {
     max-width: 52ch;

@@ -22,7 +22,6 @@ import {
   neighbour,
   neighbours,
   optionChips,
-  plural,
   policyLines,
   principleName,
   realmSummary,
@@ -63,34 +62,32 @@ const states = (end: ReignState) =>
 
 describe('words and numbers', () => {
   it('writes numbers with separators and a true minus sign', () => {
-    expect(fmt(-1240)).toBe('1,240');
+    expect(fmt(-1240)).toBe('1.240');
     expect(signed(120)).toBe('+120');
     expect(signed(-80)).toBe('−80');
     expect(signed(0)).toBe('0');
     expect(amount(-460)).toBe('−460');
-    expect(amount(1200)).toBe('1,200');
+    expect(amount(1200)).toBe('1.200');
   });
 
-  it('joins lists and counts things', () => {
+  it('joins lists and names seasons', () => {
     expect(list([])).toBe('');
     expect(list(['Tomas'])).toBe('Tomas');
-    expect(list(['Tomas', 'Odran'])).toBe('Tomas and Odran');
-    expect(list(['Tomas', 'Odran', 'Wren'])).toBe('Tomas, Odran and Wren');
-    expect(plural(1, 'month')).toBe('1 month');
-    expect(plural(3, 'month')).toBe('3 months');
-    expect(capital('spring')).toBe('Spring');
-    expect(seasonLabel(6)).toBe('Autumn, year 2');
+    expect(list(['Tomas', 'Odran'])).toBe('Tomas và Odran');
+    expect(list(['Tomas', 'Odran', 'Wren'])).toBe('Tomas, Odran và Wren');
+    expect(capital('mùa xuân')).toBe('Mùa xuân');
+    expect(seasonLabel(6)).toBe('Mùa thu, năm 2');
   });
 
   it('names measures, advisors, neighbours and principles', () => {
-    expect(measureText('food', 1)).toBe('+1 month food');
-    expect(measureText('food', -3)).toBe('−3 months food');
-    expect(measureText('gold', -240)).toBe('−240 gold');
-    expect(whenText(1)).toBe('next season');
-    expect(whenText(2)).toBe('in 2 seasons');
-    expect(advisor('ancel').name).toBe('Mother Ancel');
+    expect(measureText('food', 1)).toBe('+1 tháng lương thực');
+    expect(measureText('food', -3)).toBe('−3 tháng lương thực');
+    expect(measureText('gold', -240)).toBe('−240 vàng');
+    expect(whenText(1)).toBe('mùa sau');
+    expect(whenText(2)).toBe('sau 2 mùa');
+    expect(advisor('ancel').name).toBe('Giáo mẫu Ancel');
     expect(neighbour('sael').name).toBe('Sael');
-    expect(principleName('gain')).toBe('Ask what the advisor gains');
+    expect(principleName('gain')).toBe('Hỏi xem cố vấn được lợi gì');
   });
 });
 
@@ -104,19 +101,19 @@ describe('effects as signs', () => {
         threats: { raids: 1, pirates: -1 },
         trade: { kerrowan: true, dunmarch: false },
       },
-      'in 2 seasons',
+      'sau 2 mùa',
     );
     expect(chips.map((c) => [c.tone, c.text])).toEqual([
-      ['up', '+120 gold'],
-      ['down', '−1 month food'],
+      ['up', '+120 vàng'],
+      ['down', '−1 tháng lương thực'],
       ['up', '+5 Sael'],
       ['down', '−4 Dunmarch'],
-      ['down', '+1 raids'],
-      ['up', '−1 pirates'],
-      ['up', 'Trade with Kerrowan opens'],
-      ['down', 'Trade with Dunmarch closes'],
+      ['down', '+1 cướp phá'],
+      ['up', '−1 hải tặc'],
+      ['up', 'Mở giao thương với Kerrowan'],
+      ['down', 'Ngừng giao thương với Dunmarch'],
     ]);
-    expect(chips.every((c) => c.when === 'in 2 seasons')).toBe(true);
+    expect(chips.every((c) => c.when === 'sau 2 mùa')).toBe(true);
     expect(effectChips(undefined)).toEqual([]);
     expect(effectChips({ gold: 10 })[0]).not.toHaveProperty('when');
   });
@@ -132,15 +129,19 @@ describe('effects as signs', () => {
       later: { in: 2, effects: { military: 6 } },
       outcome: ['a', 'b'],
     };
-    expect(uncertainChips(option).map((c) => c.text)).toEqual(['? food', '? Sael', '? the border']);
-    expect(optionChips(option).map((c) => c.text)).toEqual([
-      '−100 gold',
-      '? food',
+    expect(uncertainChips(option).map((c) => c.text)).toEqual([
+      '? lương thực',
       '? Sael',
-      '? the border',
-      '+6 military',
+      '? biên giới',
     ]);
-    expect(optionChips(option).at(-1)?.when).toBe('in 2 seasons');
+    expect(optionChips(option).map((c) => c.text)).toEqual([
+      '−100 vàng',
+      '? lương thực',
+      '? Sael',
+      '? biên giới',
+      '+6 quân lực',
+    ]);
+    expect(optionChips(option).at(-1)?.when).toBe('sau 2 mùa');
   });
 
   it('lists who backs an option, in the order they spoke', () => {
@@ -156,40 +157,40 @@ describe('effects as signs', () => {
 
 describe('the realm', () => {
   it('reads each region from the measures and threats', () => {
-    expect(realmSummary(START)).toBe('Five regions: one raided.');
+    expect(realmSummary(START)).toBe('Năm vùng: một bị cướp.');
     const calm = kingdom({ threats: { raids: 1, pirates: 1, border: 0 } });
-    expect(realmSummary(calm)).toBe('Five regions, all at peace.');
+    expect(realmSummary(calm)).toBe('Năm vùng, tất cả đều yên ổn.');
     const bad = kingdom({
       measures: { food: 0, happiness: 30 },
       threats: { raids: 2, pirates: 4, border: 0 },
       trade: { sael: false, kerrowan: false, dunmarch: false },
     });
     const byId = Object.fromEntries(regions(bad).map((r) => [r.id, r]));
-    expect(byId.fenlands?.state).toBe('Starving');
-    expect(byId.northmarch?.state).toBe('Watchful');
-    expect(byId.crownvale?.state).toBe('Restless');
-    expect(byId.riverholds?.state).toBe('Quiet');
-    expect(byId.saltmere?.state).toBe('Pirates');
-    expect(realmSummary(bad)).toBe('Five regions: one starving, one restless and one pirates.');
+    expect(byId.fenlands?.state).toBe('Chết đói');
+    expect(byId.northmarch?.state).toBe('Cảnh giác');
+    expect(byId.crownvale?.state).toBe('Bất mãn');
+    expect(byId.riverholds?.state).toBe('Đìu hiu');
+    expect(byId.saltmere?.state).toBe('Bị hải tặc');
+    expect(realmSummary(bad)).toBe('Năm vùng: một chết đói, một bất mãn và một bị hải tặc.');
     const uneasy = kingdom({ measures: { food: 2, stability: 30 } });
     expect(regions(uneasy).map((r) => r.state)).toEqual([
-      'Hungry',
-      'Raided',
-      'Uneasy',
-      'Prospering',
-      'Calm',
+      'Thiếu ăn',
+      'Bị cướp',
+      'Bất an',
+      'Sung túc',
+      'Yên ổn',
     ]);
     expect(
       regions(kingdom({ trade: { sael: false, kerrowan: true, dunmarch: false } }))[4]?.text,
-    ).toBe('The port is quiet.');
+    ).toBe('Bến cảng vắng lặng.');
   });
 
   it('shows the threats, their trend, and the army they need', () => {
     const list = threats(START);
     expect(list.map((t) => [t.id, t.level, t.word])).toEqual([
-      ['raids', 3, 'Raids'],
-      ['pirates', 2, 'Watchful'],
-      ['border', 1, 'Quiet'],
+      ['raids', 3, 'Quấy phá'],
+      ['pirates', 2, 'Cảnh giác'],
+      ['border', 1, 'Yên'],
     ]);
     expect(list.map((t) => t.trend)).toEqual(['steady', 'falling', 'steady']);
     expect(threats(kingdom({ threats: { raids: 0, pirates: 2, border: 1 } }))[0]?.trend).toBe(
@@ -206,9 +207,9 @@ describe('the realm', () => {
       ['Friendly', 'steady', 0],
       ['Wary', 'steady', 0],
     ]);
-    expect(neighbours(s0)[0]?.trade).toBe('Trade open: +120 gold a season');
-    expect(neighbours(s0)[1]?.trade).toBe('No trade agreement');
-    expect(neighbours(s0)[0]?.inForce).toEqual(['River trade: +120 gold a season']);
+    expect(neighbours(s0)[0]?.trade).toBe('Đang giao thương: +120 vàng mỗi mùa');
+    expect(neighbours(s0)[1]?.trade).toBe('Chưa có hiệp định giao thương');
+    expect(neighbours(s0)[0]?.inForce).toEqual(['Buôn bán đường sông: +120 vàng mỗi mùa']);
     const s = play(5, weigh);
     for (const n of neighbours(s)) {
       expect(n.history.length).toBe(4);
@@ -227,16 +228,16 @@ describe('the policy', () => {
       START,
     );
     expect(lines).toEqual({
-      taxes: 'high',
-      trade: 'Sael and Kerrowan, if it agrees',
-      army: 'raised',
+      taxes: 'cao',
+      trade: 'Sael và Kerrowan, nếu họ đồng ý',
+      army: 'tăng cường',
     });
     expect(
       policyLines(
         { tax: 'low', army: 'cut', trade: { sael: false, kerrowan: false, dunmarch: false } },
         START,
       ).trade,
-    ).toBe('none');
+    ).toBe('không');
   });
 });
 
@@ -246,7 +247,7 @@ describe('the Chronicle', () => {
     const option = current(s)!.event.options[0]!;
     s = apply(s, { type: 'decide', option: option.id });
     const pending = entry(s.decisions[0]!);
-    expect(pending.decree).toBe(`By order of the crown: ${option.decree}.`);
+    expect(pending.decree).toBe(`Theo lệnh triều đình: ${option.decree}.`);
     expect(decreeOf(s.decisions[0]!)).toBe(option.decree);
     expect(pending.advice.every((a) => a.verdict === 'pending')).toBe(true);
     expect(pending.outcome).toBeNull();
@@ -262,7 +263,7 @@ describe('the Chronicle', () => {
     expect(known.lesson).toBeTruthy();
     expect(known.advice.some((a) => a.followed)).toBe(true);
     expect(known.advice.every((a) => a.verdict !== 'pending')).toBe(true);
-    expect(seasonPages(done).map((p) => p.name)).toEqual(['Spring, year 1', 'Summer, year 1']);
+    expect(seasonPages(done).map((p) => p.name)).toEqual(['Mùa xuân, năm 1', 'Mùa hè, năm 1']);
   });
 
   it('says when a decree has effects still to come', () => {
@@ -274,7 +275,7 @@ describe('the Chronicle', () => {
       option: later!.o.id,
       heard: [],
     }).later;
-    expect(text).toMatch(/(next season|in \d seasons) after the decree\.$/);
+    expect(text).toMatch(/(mùa sau|sau \d mùa) kể từ sắc lệnh\.$/);
   });
 
   it("keeps the council's record by domain", () => {
@@ -282,10 +283,10 @@ describe('the Chronicle', () => {
     const record = councilRecord(s);
     expect(record).toHaveLength(6);
     for (const r of record) {
-      expect(r.heard).toMatch(/^(Heard .+, followed .+\.|Not yet heard\.)$/);
-      for (const line of r.lines) expect(line.text).toMatch(/^Held up about .+: \d+ of \d+$/);
+      expect(r.heard).toMatch(/^(Đã lên tiếng .+, bạn làm theo .+\.|Chưa lên tiếng\.)$/);
+      for (const line of r.lines) expect(line.text).toMatch(/^Về .+: đúng \d+\/\d+$/);
       expect(recordLine(s, r.who)).toMatch(
-        /^(Held up \d+ of \d+ times about .+\.|Never spoke this reign\.)$/,
+        /^(Đúng \d+\/\d+ lần về .+\.|Chưa lên tiếng trong triều đại này\.)$/,
       );
     }
     const mid = start(4);
@@ -293,7 +294,7 @@ describe('the Chronicle', () => {
     expect(councilRecord(decided).some((r) => r.lines.some((l) => l.verdict === 'pending'))).toBe(
       true,
     );
-    expect(councilRecord(mid).every((r) => r.heard === 'Not yet heard.')).toBe(true);
+    expect(councilRecord(mid).every((r) => r.heard === 'Chưa lên tiếng.')).toBe(true);
   });
 
   it('ranks whose advice held up, best first', () => {
@@ -318,12 +319,12 @@ describe('what changed, and what is to come', () => {
     const s = firstSeason();
     const lines = lastSeason(s);
     const whys = lines.map((l) => l.why);
-    expect(whys).toContain('Taxes, trade and spending');
-    expect(whys).toContain('Low taxes');
+    expect(whys).toContain('Thuế, giao thương và chi tiêu');
+    expect(whys).toContain('Thuế thấp');
     expect(lines.every((l) => l.chip.text && l.why)).toBe(true);
     // The army was raised in the first season: its soldiers come at the end of the next.
     expect(
-      stillToCome(s).some((l) => l.why === "The army's pay" && l.chip.when === 'next season'),
+      stillToCome(s).some((l) => l.why === 'Lương quân đội' && l.chip.when === 'mùa sau'),
     ).toBe(true);
   });
 
@@ -332,15 +333,13 @@ describe('what changed, and what is to come', () => {
     const decided = apply(s, { type: 'decide', option: current(s)!.event.options[1]!.id });
     const option = current(s)!.event.options[1]!;
     const unsure = uncertainChips(option).length;
-    expect(
-      stillToCome(decided).filter((l) => l.chip.when === 'at the end of the season').length,
-    ).toBe(unsure);
+    expect(stillToCome(decided).filter((l) => l.chip.when === 'cuối mùa').length).toBe(unsure);
   });
 
   it('sums up a year and the advice followed', () => {
     const s = play(8, weigh);
     const year = yearLines(s, 1);
-    expect(year.map((l) => l.season)).toEqual(['Spring', 'Summer', 'Autumn', 'Winter']);
+    expect(year.map((l) => l.season)).toEqual(['Mùa xuân', 'Mùa hè', 'Mùa thu', 'Mùa đông']);
     expect(year.every((l) => l.text.endsWith('.'))).toBe(true);
     expect(yearLines(start(4), 2)).toEqual([]);
     const f = followedView(s);

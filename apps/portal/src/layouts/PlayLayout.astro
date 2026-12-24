@@ -10,6 +10,7 @@ import BaseHead from '../components/BaseHead.astro';
 import Shape from '../components/Shape.astro';
 import SoundToggle from '../components/SoundToggle.astro';
 import { detailUrl } from '../lib/games.ts';
+import { playStrings } from '../lib/play-strings.ts';
 import { SITE_NAME } from '../site.ts';
 
 interface Props {
@@ -18,12 +19,17 @@ interface Props {
 
 const { game } = Astro.props;
 const category = getCategory(game.category);
+const lang = game.language?.code ?? 'en';
+const strings = playStrings(lang);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
-    <BaseHead title={`Play ${game.title}: ${SITE_NAME}`} description={game.pitch} />
+    <BaseHead
+      title={`${strings.pageTitle(game.title)}: ${SITE_NAME}`}
+      description={game.language?.pitch ?? game.pitch}
+    />
     <!-- The detail page is the one to index and share. -->
     <meta name="robots" content="noindex" />
   </head>
@@ -34,7 +40,8 @@ const category = getCategory(game.category);
           <path d="M15 5 8 12l7 7" />
         </svg>
         <span class="label">
-          Back<span class="visually-hidden"> to {game.title}</span>
+          {strings.back}
+          <span class="visually-hidden">{strings.backTo(game.title)}</span>
         </span>
       </a>
       <div class="title">
@@ -42,12 +49,12 @@ const category = getCategory(game.category);
         <h1>{game.title}</h1>
       </div>
       <div class="controls">
-        <SoundToggle />
+        <SoundToggle label={strings.sound} />
         <button type="button" class="control" data-pause disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M8 5v14M16 5v14" />
           </svg>
-          <span class="label">Pause</span>
+          <span class="label">{strings.pause}</span>
         </button>
       </div>
     </header>

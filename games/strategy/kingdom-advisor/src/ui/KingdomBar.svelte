@@ -5,9 +5,9 @@
 -->
 <script lang="ts">
   import type { Measure } from '../content/types.ts';
-  import { stabilityWord } from '../logic/kingdom.ts';
   import { amount, fmt, seasonLabel } from '../logic/present.ts';
   import type { ReignState } from '../logic/reign.ts';
+  import { stabilityLabel } from '../logic/words.ts';
   import Emblem from './art/Emblem.svelte';
   import Icon from './art/Icon.svelte';
   import type { Session } from './session.svelte.ts';
@@ -17,20 +17,18 @@
   let open = $state(false);
 
   const m = $derived(reign.kingdom.measures);
-  const word = $derived(stabilityWord(m.stability));
+  const word = $derived(stabilityLabel(m.stability));
   const ITEMS: {
     id: Exclude<Measure, 'stability'>;
     label: string;
     unit?: string;
     more?: boolean;
   }[] = [
-    { id: 'gold', label: 'Gold', unit: 'crowns' },
-    { id: 'food', label: 'Food', unit: 'months' },
-    { id: 'military', label: 'Military', more: true },
-    { id: 'happiness', label: 'Happiness', more: true },
+    { id: 'gold', label: 'Vàng', unit: 'đồng' },
+    { id: 'food', label: 'Lương thực', unit: 'tháng' },
+    { id: 'military', label: 'Quân lực', more: true },
+    { id: 'happiness', label: 'Lòng dân', more: true },
   ];
-  const unitFor = (item: (typeof ITEMS)[number]) =>
-    item.id === 'food' && m.food === 1 ? 'month' : item.unit;
 </script>
 
 {#snippet change(measure: Measure)}
@@ -38,14 +36,14 @@
   {#if v}
     <span class="chg {v > 0 ? 'up' : 'down'}">
       <span aria-hidden="true">{v > 0 ? '▲' : '▼'}</span><span class="vh">
-        {v > 0 ? 'up' : 'down'}
+        {v > 0 ? 'tăng' : 'giảm'}
       </span>
       {fmt(v)}
     </span>
   {/if}
 {/snippet}
 
-<section class="kbar" aria-label="The kingdom">
+<section class="kbar" aria-label="Vương quốc">
   <div class="realm-id">
     <Emblem />
     <div>
@@ -60,8 +58,8 @@
           <Icon name={item.id} />
           <dt>{item.label}</dt>
           <dd>
-            <span>{amount(m[item.id])}</span>{#if unitFor(item)}<span class="unit">
-                {unitFor(item)}
+            <span>{amount(m[item.id])}</span>{#if item.unit}<span class="unit">
+                {item.unit}
               </span>{/if}
             {@render change(item.id)}
           </dd>
@@ -69,7 +67,7 @@
       {/each}
       <div class="m stab">
         <Icon name="stability" />
-        <dt>Stability</dt>
+        <dt>Ổn định</dt>
         <dd>
           <span>{m.stability}</span> <span class="word">{word}</span>{@render change('stability')}
         </dd>
@@ -77,7 +75,7 @@
           <span
             class="meter"
             role="meter"
-            aria-label="Stability"
+            aria-label="Ổn định"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={m.stability}
@@ -96,7 +94,7 @@
       aria-controls="measures-{id}"
       onclick={() => (open = !open)}
     >
-      {open ? 'Less' : 'More'}
+      {open ? 'Thu gọn' : 'Thêm'}
     </button>
   </div>
 </section>

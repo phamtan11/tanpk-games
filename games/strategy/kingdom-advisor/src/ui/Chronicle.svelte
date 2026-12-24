@@ -8,13 +8,13 @@
   import {
     advisor,
     councilRecord,
-    plural,
     seasonPages,
     VERDICT_WORDS,
     type Entry,
   } from '../logic/present.ts';
   import { SEASONS, type ReignState } from '../logic/reign.ts';
-  import { seasonName, yearOf } from '../logic/season.ts';
+  import { yearOf } from '../logic/season.ts';
+  import { seasonWord } from '../logic/words.ts';
   import type { Verdict } from '../logic/verdict.ts';
   import Icon from './art/Icon.svelte';
   import type { IconName } from './art/icons.ts';
@@ -40,7 +40,7 @@
     const pending =
       reign.decisions.filter((d) => d.fact === undefined).length +
       reign.pending.filter((p) => p.from !== 'army').length;
-    return `Year ${year}: ${plural(decrees, 'decree')}, ${plural(pending, 'effect')} still to come.`;
+    return `Năm ${year}: ${decrees} sắc lệnh, ${pending} hệ quả còn chờ.`;
   });
 
   const VERDICT_ICON: Record<Verdict | 'pending', IconName> = {
@@ -49,7 +49,7 @@
     wrong: 'wrong',
     pending: 'later',
   };
-  const count = (n: number) => (n ? plural(n, 'decree') : 'None yet');
+  const count = (n: number) => (n ? `${n} sắc lệnh` : 'Chưa có');
 
   async function pickTab(next: 'book' | 'record', focus = false) {
     tab = next;
@@ -78,14 +78,14 @@
   <article class="entry" class:first aria-labelledby="e-{id}-{e.id}">
     <h4 id="e-{id}-{e.id}"><span class="vh">{season}: </span>{e.title}</h4>
     <p class="dec">{e.decree}</p>
-    <ul class="advice" aria-label="The advice">
+    <ul class="advice" aria-label="Lời khuyên">
       {#each e.advice as a (a.who)}
         <li>
           <span class="med" aria-hidden="true">{advisor(a.who).name[0]}</span>
           <div>
             <span class="who">
               {advisor(a.who).name}, {advisor(a.who).role}{#if a.followed}<span class="fol">
-                  . You followed this.
+                  . Bạn đã làm theo.
                 </span>{/if}
               {@render verdict(a.verdict, VERDICT_WORDS[a.verdict])}
             </span><span class="said">“{a.said}”</span>
@@ -94,18 +94,18 @@
       {/each}
     </ul>
     {#if e.outcome}
-      <p class="outcome"><b>What happened:</b> {e.reveal} {e.outcome}</p>
+      <p class="outcome"><b>Chuyện đã xảy ra:</b> {e.reveal} {e.outcome}</p>
     {:else}
-      <p class="outcome"><b>Still to come:</b> we will know at the end of the season.</p>
+      <p class="outcome"><b>Còn chờ:</b> cuối mùa sẽ rõ.</p>
     {/if}
     {#if e.later}
-      <p class="outcome"><b>Later:</b> {e.later}</p>
+      <p class="outcome"><b>Về sau:</b> {e.later}</p>
     {/if}
     {#if e.principle}
       <p class="principle"><Icon name="lamp" /><span><b>{e.principle}.</b> {e.lesson}</span></p>
     {:else}
       <p class="principle later">
-        <Icon name="lamp" /><span>The principle is written when the outcome is known.</span>
+        <Icon name="lamp" /><span>Nguyên tắc được ghi khi đã rõ kết quả.</span>
       </p>
     {/if}
   </article>
@@ -113,11 +113,11 @@
 
 <div class="content wide" id="v-chronicle">
   <div class="screen-head">
-    <h2 tabindex="-1" use:focusIf={session.moved && session.dialog !== 'year'}>Chronicle</h2>
+    <h2 tabindex="-1" use:focusIf={session.moved && session.dialog !== 'year'}>Sử ký</h2>
     <p>{summary}</p>
   </div>
   <NextCard {session} {reign} />
-  <div class="lead-note booktabs" role="tablist" aria-label="Chronicle">
+  <div class="lead-note booktabs" role="tablist" aria-label="Sử ký">
     <button
       type="button"
       role="tab"
@@ -128,7 +128,7 @@
       onclick={() => pickTab('book')}
       onkeydown={onTabKey}
     >
-      The decrees
+      Sắc lệnh
     </button>
     <button
       type="button"
@@ -140,7 +140,7 @@
       onclick={() => pickTab('record')}
       onkeydown={onTabKey}
     >
-      The council's record
+      Thành tích hội đồng
     </button>
   </div>
   <div class="screen">
@@ -151,9 +151,9 @@
       aria-labelledby="tab-{id}-book"
       hidden={tab !== 'book'}
     >
-      <nav class="page left" aria-label="Seasons">
+      <nav class="page left" aria-label="Các mùa">
         {#each years as y (y)}
-          <p class="ph4">Year {y}</p>
+          <p class="ph4">Năm {y}</p>
           <ul class="seasons">
             {#each pages.filter((p) => yearOf(p.season) === y) as p (p.season)}
               <li>
@@ -164,7 +164,7 @@
                 >
                   <span>
                     {p.short}
-                    {#if p.now}<span class="cnt">(now)</span>{/if}
+                    {#if p.now}<span class="cnt">(nay)</span>{/if}
                   </span><span class="cnt">{count(p.entries.length)}</span>
                 </button>
               </li>
@@ -172,8 +172,8 @@
           </ul>
         {/each}
         {#if year < 3}
-          <p class="ph4 dim">{year === 1 ? 'Years 2 and 3' : 'Year 3'}</p>
-          <p class="dimtext">Still to be written.</p>
+          <p class="ph4 dim">{year === 1 ? 'Năm 2 và 3' : 'Năm 3'}</p>
+          <p class="dimtext">Chưa được viết.</p>
         {/if}
       </nav>
       <div class="page right">
@@ -191,14 +191,16 @@
             {:else}
               {#if p.now && reign.phase === 'council'}
                 <p class="empty">
-                  No decree yet this {seasonName(p.season)}. <ViewLink {session} to="council">
-                    The council awaits.
+                  Mùa {seasonWord(p.season)} này chưa có sắc lệnh. <ViewLink {session} to="council">
+                    Hội đồng đang chờ.
                   </ViewLink>
                 </p>
               {:else if p.now}
-                <p class="empty">No matters came before the council this {seasonName(p.season)}.</p>
+                <p class="empty">
+                  Mùa {seasonWord(p.season)} này không có việc gì đưa ra hội đồng.
+                </p>
               {:else}
-                <p class="empty">No decree this season.</p>
+                <p class="empty">Mùa này không có sắc lệnh.</p>
               {/if}
             {/each}
           </details>
@@ -213,8 +215,8 @@
       hidden={tab !== 'record'}
     >
       <div class="page full">
-        <h3>The council's record</h3>
-        <p class="rlede">Whether each advisor's advice held up, whether you followed it or not.</p>
+        <h3>Thành tích hội đồng</h3>
+        <p class="rlede">Lời khuyên của mỗi cố vấn có đúng không, dù bạn có làm theo hay không.</p>
         <ul class="reclist">
           {#each record as r (r.who)}
             {@const a = advisor(r.who)}
@@ -223,7 +225,7 @@
                 <span class="med" aria-hidden="true">{a.name[0]}</span>
                 <div><span class="rname">{a.name}</span><span class="rrole">{a.role}</span></div>
               </div>
-              <p class="rwants"><Icon name="key" />Wants: {a.wants}</p>
+              <p class="rwants"><Icon name="key" />Muốn: {a.wants}</p>
               <p class="rheard">{r.heard}</p>
               {#if r.lines.length}
                 <p class="rv">
@@ -234,7 +236,7 @@
           {/each}
         </ul>
         {#if reign.seasons.length < SEASONS}
-          <p class="rlede">Advice is judged when its season ends.</p>
+          <p class="rlede">Lời khuyên được chấm khi hết mùa.</p>
         {/if}
       </div>
     </div>

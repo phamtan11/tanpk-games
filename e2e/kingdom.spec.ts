@@ -1,7 +1,8 @@
 /**
  * Kingdom Advisor in the real play page, on the production build. It's in the workshop as a
- * tryout: it has a play page, but the listings don't offer it. A reign is saved as its seed and
- * actions, so tests can start from any point of one by replaying the game's own rules.
+ * tryout: it has a play page, but the listings don't offer it. It's played in Vietnamese, so the
+ * names here are the ones on screen. A reign is saved as its seed and actions, so tests can
+ * start from any point of one by replaying the game's own rules.
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -12,6 +13,7 @@ import {
   start,
   type ReignState,
 } from '../games/strategy/kingdom-advisor/src/logic/reign.ts';
+import { advisor } from '../games/strategy/kingdom-advisor/src/logic/present.ts';
 import { shelfSummary, title } from '../games/strategy/kingdom-advisor/src/logic/summary.ts';
 import { play, weigh } from '../games/strategy/kingdom-advisor/test/simulate.ts';
 import { TEXT_SPACING, textCutOff, textSpills } from './layout.ts';
@@ -46,7 +48,7 @@ async function openWith(page: Page, data: object) {
 
 async function open(page: Page) {
   await page.goto(KINGDOM_PLAY);
-  await expect(page.getByRole('heading', { name: 'The Crown & The Council' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Vương miện và Hội đồng' })).toBeVisible();
 }
 
 const reignOf = (s: ReignState) => ({ seed: s.seed, log: s.log });
@@ -92,35 +94,32 @@ const heading = (page: Page, name: string, level = 2) =>
 /** Decides every matter before the council with key 1, sealing each decree. */
 async function holdCouncil(page: Page) {
   await page.keyboard.press('c');
-  await expect(heading(page, 'Royal council')).toBeFocused();
+  await expect(heading(page, 'Hội đồng hoàng gia')).toBeFocused();
   for (let i = 0; i < 3; i += 1) {
     await page.keyboard.press('1');
-    await expect(heading(page, 'The decree', 3)).toBeFocused();
-    await page.getByRole('button', { name: 'Seal the decree' }).click();
+    await expect(heading(page, 'Sắc lệnh', 3)).toBeFocused();
+    await page.getByRole('button', { name: 'Đóng dấu sắc lệnh' }).click();
     const next = page.locator('.decree .after .primary');
     await expect(next).toBeFocused();
-    await expect(live(page)).toContainText('Sealed.');
-    const last = (await next.textContent())?.includes('Close the council');
+    await expect(live(page)).toContainText('Đã đóng dấu.');
+    const last = (await next.textContent())?.includes('Bế mạc hội đồng');
     await page.keyboard.press('Enter');
     if (last) break;
-    await expect(heading(page, 'Royal council')).toBeFocused();
+    await expect(heading(page, 'Hội đồng hoàng gia')).toBeFocused();
   }
-  await expect(heading(page, 'The council is adjourned', 3)).toBeFocused();
+  await expect(heading(page, 'Hội đồng đã bế mạc', 3)).toBeFocused();
 }
 
 /** Plays the season from the realm: the council if one is due, then the policy as it stands. */
 async function playSeason(page: Page) {
-  if (await card(page).getByRole('button', { name: 'Convene the council' }).count()) {
+  if (await card(page).getByRole('button', { name: 'Họp hội đồng' }).count()) {
     await holdCouncil(page);
-    await page
-      .locator('.adjourned')
-      .getByRole('button', { name: "Set the season's policy" })
-      .click();
+    await page.locator('.adjourned').getByRole('button', { name: 'Đặt chính sách' }).click();
   } else {
-    await card(page).getByRole('button', { name: "Set the season's policy" }).click();
+    await card(page).getByRole('button', { name: 'Đặt chính sách' }).click();
   }
   await expect(page.locator('#v-treasury .policy h3')).toBeFocused();
-  await card(page).getByRole('button', { name: 'End the season' }).click();
+  await card(page).getByRole('button', { name: 'Kết thúc mùa' }).click();
 }
 
 test('a first reign starts with How to play, then a year plays by keyboard, through a reload', async ({
@@ -129,46 +128,49 @@ test('a first reign starts with How to play, then a year plays by keyboard, thro
   test.setTimeout(120_000);
   const errors = consoleErrors(page);
   await open(page);
+  // The play page and its shell are in Vietnamese too.
+  await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+  await expect(page).toHaveTitle('Chơi Kingdom Advisor: TANPK Play');
+  await expect(page.getByRole('button', { name: 'Tạm dừng' })).toBeEnabled();
+  await expect(page.getByRole('banner').getByRole('button', { name: 'Âm thanh' })).toBeVisible();
   expect(await axe(page)).toEqual([]);
 
   // The first reign shows How to play, once.
-  await page.getByRole('button', { name: 'Begin your reign' }).click();
-  await expect(heading(page, 'How to play')).toBeFocused();
-  await expect(page.getByRole('dialog', { name: 'How to play' })).toContainText(
-    'Read the Chronicle to see who was right.',
+  await page.getByRole('button', { name: 'Lên ngôi' }).click();
+  await expect(heading(page, 'Cách chơi')).toBeFocused();
+  await expect(page.getByRole('dialog', { name: 'Cách chơi' })).toContainText(
+    'Đọc Sử ký để biết ai đã đúng.',
   );
   expect(await axe(page)).toEqual([]);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
 
-  await expect(heading(page, 'Realm')).toBeVisible();
-  await expect(page.locator('.kbar')).toContainText('Spring, year 1');
-  await expect(card(page)).toContainText('The council awaits');
-  await expect(page.locator('.side')).toContainText('Your reign begins this spring.');
+  await expect(heading(page, 'Vương quốc')).toBeVisible();
+  await expect(page.locator('.kbar')).toContainText('Mùa xuân, năm 1');
+  await expect(card(page)).toContainText('Hội đồng đang chờ');
+  await expect(page.locator('.side')).toContainText('Triều đại của bạn bắt đầu từ mùa xuân này.');
   expect(await axe(page)).toEqual([]);
 
   // A region on the map, from its list.
-  await page.getByRole('button', { name: /^Northmarch/ }).click();
-  await expect(page.getByRole('button', { name: /^Northmarch/ })).toHaveAttribute(
+  await page.getByRole('button', { name: /^Trấn Bắc/ }).click();
+  await expect(page.getByRole('button', { name: /^Trấn Bắc/ })).toHaveAttribute(
     'aria-expanded',
     'true',
   );
-  await expect(page.locator('.detail h3')).toHaveText('Northmarch: raided');
+  await expect(page.locator('.detail h3')).toHaveText('Trấn Bắc: bị cướp');
 
   // The council: the event, the advice with what each advisor wants, and the options.
   await page.keyboard.press('c');
-  await expect(heading(page, 'Royal council')).toBeFocused();
-  await expect(page.locator('.mcount')).toContainText('Matter 1 of 1 · Spring, year 1');
+  await expect(heading(page, 'Hội đồng hoàng gia')).toBeFocused();
+  await expect(page.locator('.mcount')).toContainText('Việc 1/1 · Mùa xuân, năm 1');
   await expect(
-    page.getByRole('list', { name: "The council's advice" }).getByRole('listitem'),
+    page.getByRole('list', { name: 'Lời khuyên của hội đồng' }).getByRole('listitem'),
   ).toHaveCount(3);
-  await expect(page.locator('.advisors')).toContainText(
-    'Wants: full granaries and a calm countryside',
-  );
+  await expect(page.locator('.advisors')).toContainText(`Muốn: ${advisor('tomas').wants}`);
   expect(await axe(page)).toEqual([]);
   await page.keyboard.press('2');
-  await expect(heading(page, 'The decree', 3)).toBeFocused();
-  await expect(page.locator('.decree .draft')).toContainText('By order of the crown:');
+  await expect(heading(page, 'Sắc lệnh', 3)).toBeFocused();
+  await expect(page.locator('.decree .draft')).toContainText('Theo lệnh triều đình:');
   expect(await axe(page)).toEqual([]);
   // Escape goes back to the options, with the drafted one in focus.
   await page.keyboard.press('Escape');
@@ -177,78 +179,78 @@ test('a first reign starts with How to play, then a year plays by keyboard, thro
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('.decree')).toHaveCount(0);
   await page.keyboard.press('Enter');
-  await expect(heading(page, 'The decree', 3)).toBeFocused();
-  await page.getByRole('button', { name: 'Seal the decree' }).click();
-  await expect(page.getByRole('button', { name: 'Close the council' })).toBeFocused();
-  await expect(live(page)).toContainText(/^Sealed\. .+ Stability \d+, \w+\.$/);
+  await expect(heading(page, 'Sắc lệnh', 3)).toBeFocused();
+  await page.getByRole('button', { name: 'Đóng dấu sắc lệnh' }).click();
+  await expect(page.getByRole('button', { name: 'Bế mạc hội đồng' })).toBeFocused();
+  await expect(live(page)).toContainText(/^Đã đóng dấu\. .+ Ổn định \d+, [\p{Ll} ]+\.$/u);
   expect(await axe(page)).toEqual([]);
   await page.keyboard.press('Enter');
-  await expect(heading(page, 'The council is adjourned', 3)).toBeFocused();
+  await expect(heading(page, 'Hội đồng đã bế mạc', 3)).toBeFocused();
   expect(await axe(page)).toEqual([]);
 
   // The policy: high taxes, kept through a reload.
-  await page.getByRole('button', { name: "Set the season's policy" }).click();
+  await page.getByRole('button', { name: 'Đặt chính sách' }).click();
   await expect(page.locator('#v-treasury .policy h3')).toBeFocused();
-  await page.locator('#v-treasury label.po').filter({ hasText: 'High' }).click();
-  await expect(page.locator('.ltable').first()).toContainText('Taxes, high');
-  await expect(card(page)).toContainText('Taxes: high');
+  await page.locator('#v-treasury label.po').filter({ hasText: 'Cao' }).click();
+  await expect(page.locator('.ltable').first()).toContainText('Thuế, cao');
+  await expect(card(page)).toContainText('Thuế: cao');
   expect(await axe(page)).toEqual([]);
   expect((await saved(page)).draft?.tax).toBe('high');
 
   await page.reload();
-  await page.getByRole('button', { name: 'Continue: year 1, spring' }).click();
-  await expect(heading(page, 'Treasury')).toBeVisible();
+  await page.getByRole('button', { name: 'Tiếp tục: năm 1, mùa xuân' }).click();
+  await expect(heading(page, 'Ngân khố')).toBeVisible();
   await expect(
-    page.locator('#v-treasury label.po').filter({ hasText: 'High' }).locator('input'),
+    page.locator('#v-treasury label.po').filter({ hasText: 'Cao' }).locator('input'),
   ).toBeChecked();
 
   // The other screens, by their letter keys.
   for (const [key, name] of [
-    ['m', 'Military'],
-    ['d', 'Diplomacy'],
-    ['h', 'Chronicle'],
-    ['g', 'Realm'],
+    ['m', 'Quân sự'],
+    ['d', 'Ngoại giao'],
+    ['h', 'Sử ký'],
+    ['g', 'Vương quốc'],
   ] as const) {
     await page.keyboard.press(key);
     await expect(heading(page, name)).toBeFocused();
     expect(await axe(page), name).toEqual([]);
   }
   await page.keyboard.press('h');
-  await expect(page.locator('#v-chronicle')).toContainText('Year 1: 1 decree, ');
-  await page.getByRole('tab', { name: 'The decrees' }).focus();
+  await expect(page.locator('#v-chronicle')).toContainText('Năm 1: 1 sắc lệnh, ');
+  await page.getByRole('tab', { name: 'Sắc lệnh' }).focus();
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('tab', { name: "The council's record" })).toBeFocused();
-  await expect(page.getByRole('tab', { name: "The council's record" })).toHaveAttribute(
+  await expect(page.getByRole('tab', { name: 'Thành tích hội đồng' })).toBeFocused();
+  await expect(page.getByRole('tab', { name: 'Thành tích hội đồng' })).toHaveAttribute(
     'aria-selected',
     'true',
   );
   expect(await axe(page)).toEqual([]);
 
   // The end of the season: back to the realm, with what changed.
-  await card(page).getByRole('button', { name: 'End the season' }).click();
-  await expect(heading(page, 'Realm')).toBeFocused();
-  await expect(live(page)).toContainText('Spring, year 1 ends.');
-  await expect(page.locator('.kbar')).toContainText('Summer, year 1');
-  await expect(page.locator('.side')).toContainText('Last season: spring');
-  await expect(page.locator('.side')).toContainText('High taxes');
+  await card(page).getByRole('button', { name: 'Kết thúc mùa' }).click();
+  await expect(heading(page, 'Vương quốc')).toBeFocused();
+  await expect(live(page)).toContainText('Hết mùa xuân, năm 1.');
+  await expect(page.locator('.kbar')).toContainText('Mùa hè, năm 1');
+  await expect(page.locator('.side')).toContainText('Mùa trước: mùa xuân');
+  await expect(page.locator('.side')).toContainText('Thuế cao');
   expect(await axe(page)).toEqual([]);
 
   // The rest of the year, then its page.
   for (let i = 0; i < 3; i += 1) await playSeason(page);
-  await expect(heading(page, 'The end of year 1')).toBeFocused();
+  await expect(heading(page, 'Hết năm 1')).toBeFocused();
   await expect(page.locator('.yeseasons li')).toHaveCount(4);
   expect(await axe(page)).toEqual([]);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(card(page)).toContainText('The year is over');
+  await expect(card(page)).toContainText('Năm đã hết');
   // Letter keys wait while it's open; it opens again from the next step card.
-  await card(page).getByRole('button', { name: "Read the year's page" }).click();
-  await expect(heading(page, 'The end of year 1')).toBeFocused();
+  await card(page).getByRole('button', { name: 'Đọc trang của năm' }).click();
+  await expect(heading(page, 'Hết năm 1')).toBeFocused();
   await page.keyboard.press('g');
-  await expect(heading(page, 'The end of year 1')).toBeFocused();
-  await page.getByRole('dialog').getByRole('button', { name: 'Begin year 2' }).click();
-  await expect(heading(page, 'Realm')).toBeFocused();
-  await expect(page.locator('.kbar')).toContainText('Spring, year 2');
+  await expect(heading(page, 'Hết năm 1')).toBeFocused();
+  await page.getByRole('dialog').getByRole('button', { name: 'Bắt đầu năm 2' }).click();
+  await expect(heading(page, 'Vương quốc')).toBeFocused();
+  await expect(page.locator('.kbar')).toContainText('Mùa xuân, năm 2');
   expect(errors).toEqual([]);
 
   // Your shelf has the reign.
@@ -259,17 +261,18 @@ test('a first reign starts with How to play, then a year plays by keyboard, thro
   );
   await page.goto('/shelf/');
   const entry = page.getByRole('listitem').filter({ hasText: 'Kingdom Advisor' });
-  await expect(entry).toContainText(`Year 2, spring, stability ${summary}`);
+  await expect(entry).toContainText(`Năm 2, mùa xuân, ổn định ${summary}`);
+  await expect(entry.locator('[data-field="lastResult"]')).toHaveAttribute('lang', 'vi');
 });
 
 test('the end of a year comes back after a reload', async ({ page }) => {
   const errors = consoleErrors(page);
   const year = atYearEnd();
   await openWith(page, { ...SEEN, reign: reignOf(year) });
-  await page.getByRole('button', { name: 'Continue: year 1, winter' }).click();
-  await expect(heading(page, 'The end of year 1')).toBeFocused();
-  await page.getByRole('button', { name: 'Close' }).click();
-  await expect(heading(page, 'Chronicle')).toBeVisible();
+  await page.getByRole('button', { name: 'Tiếp tục: năm 1, mùa đông' }).click();
+  await expect(heading(page, 'Hết năm 1')).toBeFocused();
+  await page.getByRole('button', { name: 'Đóng', exact: true }).click();
+  await expect(heading(page, 'Sử ký')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -280,16 +283,16 @@ test('a finished reign ends on its own page', async ({ page }) => {
   await openWith(page, { ...SEEN, reign: reignOf(done) });
   const name = title(done).name;
   await expect(page.locator('.titlecard')).toContainText(
-    `Your last reign ended after ${done.seasons.length} seasons: ${name}.`,
+    `Triều đại trước kết thúc sau ${done.seasons.length} mùa: ${name}.`,
   );
-  await page.getByRole('button', { name: 'Read its last page' }).click();
-  await expect(heading(page, 'The end of the reign')).toBeFocused();
+  await page.getByRole('button', { name: 'Đọc trang cuối' }).click();
+  await expect(heading(page, 'Hồi kết triều đại')).toBeFocused();
   await expect(page.getByRole('heading', { name, level: 3 })).toBeVisible();
   await expect(page.locator('.reigncharts figure')).toHaveCount(5);
   expect(await axe(page)).toEqual([]);
 
-  await page.getByRole('button', { name: 'Begin a new reign' }).click();
-  await expect(page.locator('.kbar')).toContainText('Spring, year 1');
+  await page.getByRole('button', { name: 'Bắt đầu triều đại mới' }).click();
+  await expect(page.locator('.kbar')).toContainText('Mùa xuân, năm 1');
   expect(errors).toEqual([]);
 
   await page.goto('/shelf/');
@@ -303,8 +306,8 @@ test.describe('small screens and wider text spacing', () => {
   test('the realm, the council, the decree and the treasury fit 320px', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await openWith(page, { ...SEEN, reign: reignOf(atCouncil()) });
-    await page.getByRole('button', { name: /^Continue/ }).click();
-    await expect(heading(page, 'Realm')).toBeVisible();
+    await page.getByRole('button', { name: /^Tiếp tục/ }).click();
+    await expect(heading(page, 'Vương quốc')).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
 
     const fits = async (where: string) => {
@@ -315,16 +318,16 @@ test.describe('small screens and wider text spacing', () => {
     };
     await page.addStyleTag({ content: TEXT_SPACING });
     await fits('the realm');
-    await page.getByRole('button', { name: 'Convene the council' }).click();
-    await expect(heading(page, 'Royal council')).toBeFocused();
+    await page.getByRole('button', { name: 'Họp hội đồng' }).click();
+    await expect(heading(page, 'Hội đồng hoàng gia')).toBeFocused();
     await fits('the council');
     await page.locator('.opt').first().click();
-    await expect(heading(page, 'The decree', 3)).toBeFocused();
-    await expect(page.getByRole('button', { name: 'Seal the decree' })).toBeInViewport();
+    await expect(heading(page, 'Sắc lệnh', 3)).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Đóng dấu sắc lệnh' })).toBeInViewport();
     await fits('the decree');
-    await page.getByRole('button', { name: 'Seal the decree' }).click();
-    await page.getByRole('button', { name: 'Close the council' }).click();
-    await page.getByRole('button', { name: "Set the season's policy" }).click();
+    await page.getByRole('button', { name: 'Đóng dấu sắc lệnh' }).click();
+    await page.getByRole('button', { name: 'Bế mạc hội đồng' }).click();
+    await page.getByRole('button', { name: 'Đặt chính sách' }).click();
     await expect(page.locator('#v-treasury .policy h3')).toBeFocused();
     await fits('the treasury');
   });
@@ -337,7 +340,7 @@ test('in forced colours, the seal, the choices and the stability meter still sho
   test.skip(browserName !== 'chromium', 'Playwright emulates forced colours in Chromium only');
   await page.emulateMedia({ forcedColors: 'active' });
   await openWith(page, { ...SEEN, reign: reignOf(atCouncil()) });
-  await page.getByRole('button', { name: /^Continue/ }).click();
+  await page.getByRole('button', { name: /^Tiếp tục/ }).click();
 
   const system = (name: string) =>
     page.evaluate((colour) => {
@@ -357,7 +360,7 @@ test('in forced colours, the seal, the choices and the stability meter still sho
   );
 
   await page.keyboard.press('c');
-  await page.locator('.opt').filter({ hasNotText: 'No advisor backs this' }).first().hover();
+  await page.locator('.opt').filter({ hasNotText: 'Không cố vấn nào ủng hộ' }).first().hover();
   expect(
     await page
       .locator('.adv.lit')
@@ -380,6 +383,7 @@ test('the detail page offers to try it, while the listings keep it in the worksh
     'href',
     KINGDOM_PLAY,
   );
+  await expect(page.getByText('Played in Vietnamese.')).toBeVisible();
 
   await page.goto('/games/');
   const box = page.getByRole('listitem').filter({ hasText: 'Kingdom Advisor' });

@@ -16,9 +16,7 @@ import {
   type PauseState,
 } from '@tanpk-games/platform';
 import { loaderFor } from '../lib/loaders.ts';
-
-const STORAGE_NOTICE = "Progress can't be saved in this browser.";
-const AWAY_REASON = 'The game paused while you were away.';
+import { playStrings } from '../lib/play-strings.ts';
 
 function find<T extends Element>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -31,6 +29,7 @@ export function startPlayPage(): void {
   const id = root.dataset.gameId ?? '';
   const version = Number(root.dataset.storageVersion);
   const detailUrl = root.dataset.detailUrl ?? '/';
+  const strings = playStrings(document.documentElement.lang);
 
   const titleCard = find<HTMLElement>('[data-title-card]');
   const errorCard = find<HTMLElement>('[data-load-error]');
@@ -42,7 +41,7 @@ export function startPlayPage(): void {
 
   // One notice, the first time a read or write fails; the game keeps its data in memory.
   const store = browserStore(() => {
-    notice.textContent = STORAGE_NOTICE;
+    notice.textContent = strings.cantSave;
   });
   const settings = createSettings(store, {
     prefersReducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -65,7 +64,7 @@ export function startPlayPage(): void {
   const wirePause = (game: GameHandle) => {
     const controller = createPauseController(game);
     const openMenu = (state: PauseState) => {
-      reason.textContent = state.reason === 'player' ? '' : AWAY_REASON;
+      reason.textContent = state.reason === 'player' ? '' : strings.away;
       if (!menu.open) menu.showModal();
     };
     controller.subscribe((state) => {

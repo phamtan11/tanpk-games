@@ -8,6 +8,12 @@ const manifest: GameManifest = {
   title: 'Kingdom Advisor',
   pitch:
     'Your council always has advice. Work out whose interests it serves, then seal the decree.',
+  // Played in Vietnamese; the portal's pages about it stay English.
+  language: {
+    code: 'vi',
+    pitch:
+      'Hội đồng lúc nào cũng sẵn lời khuyên. Hãy tìm xem nó phục vụ lợi ích của ai, rồi đóng dấu sắc lệnh.',
+  },
   status: 'workshop',
   difficulty: { level: 2, label: 'One council, twelve seasons' },
   playtime: { minutes: 12, per: 'session' },

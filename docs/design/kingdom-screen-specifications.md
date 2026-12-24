@@ -2,6 +2,8 @@
 
 *Stage 2 of the Kingdom Advisor plan. Components and tokens are in [kingdom-design-system.md](kingdom-design-system.md). The game's rules are in [kingdom-advisor-concept.md](../kingdom-advisor-concept.md).*
 
+**Language.** The game is played in Vietnamese. The strings quoted below are in English to show what each one says; the words on screen are in the game's source. Vietnamese stacks accents above and below letters, so a display heading that can wrap takes a line height of at least 1.15.
+
 Six screens. Realm and Royal council are the primary screens: they were prototyped first (stages 3 and 4), and the owner approved their look on 24 December 2026 (gate 1). The other four were drawn in stage 6, and the owner approved them on the same day (gate 2).
 
 Each screen is described at three widths:

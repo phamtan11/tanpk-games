@@ -5,8 +5,9 @@
 import { ADVISORS, PRINCIPLES, TITLES } from '../content/index.ts';
 import type { AdvisorId, Domain, PrincipleId, Title, TitleId } from '../content/types.ts';
 import { eventById, SEASONS, type Decision, type ReignState } from './reign.ts';
-import { seasonName, yearOf } from './season.ts';
+import { yearOf } from './season.ts';
 import type { Verdict } from './verdict.ts';
+import { seasonWord } from './words.ts';
 
 export interface Tally {
   right: number;
@@ -126,13 +127,12 @@ export function title(state: ReignState): Title {
   return TITLES.find((t) => EARNED[t.id](state))!;
 }
 
-/** The shelf's line: "Year 2, summer, stability 64", or "12 seasons, the Prudent". */
+/** The shelf's line: "Năm 2, mùa hè, ổn định 64", or "12 mùa, Người cẩn trọng". */
 export function shelfSummary(state: ReignState): string {
   if (state.phase === 'ended') {
-    const seasons = state.seasons.length;
-    return `${seasons} season${seasons === 1 ? '' : 's'}, ${title(state).name}`;
+    return `${state.seasons.length} mùa, ${title(state).name}`;
   }
-  return `Year ${yearOf(state.season)}, ${seasonName(state.season)}, stability ${state.kingdom.measures.stability}`;
+  return `Năm ${yearOf(state.season)}, mùa ${seasonWord(state.season)}, ổn định ${state.kingdom.measures.stability}`;
 }
 
 /** Whether the reign is over, and lasted all twelve seasons. */

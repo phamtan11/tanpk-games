@@ -11,51 +11,48 @@
   const id = $props.id();
 
   const STEPS = [
+    ['Nghe hội đồng.', 'Mỗi mùa có một hai việc được đưa ra hội đồng. Hai, ba cố vấn lên tiếng.'],
     [
-      'Hear the council.',
-      'Each season, one or two matters come before the council. Two or three advisors speak.',
+      'Xem mỗi cố vấn muốn gì.',
+      'Cố vấn nào cũng muốn một điều, và điều đó nhuốm vào lời khuyên. Mỗi người chỉ biết một phần sự thật.',
     ],
     [
-      'Check what each advisor wants.',
-      'Every advisor wants something, and it colours their advice. Each knows only part of the truth.',
+      'Chọn, rồi đóng dấu sắc lệnh.',
+      'Mỗi phương án cho biết hệ quả ngay, điều chưa chắc (đánh dấu ?) và điều đến sau.',
     ],
     [
-      'Choose, and seal the decree.',
-      'Each option shows what it does now, what is uncertain (marked ?), and what comes later.',
+      'Đặt chính sách cho mùa.',
+      'Thuế và giao thương ở Ngân khố, chi quân đội ở Quân sự. Rồi kết thúc mùa.',
     ],
     [
-      "Set the season's policy.",
-      'Taxes and trade in the Treasury, army spending in Military. Then end the season.',
-    ],
-    [
-      'Read the Chronicle to see who was right.',
-      'When a season ends, the Chronicle shows what happened, whose advice held up, and why.',
+      'Đọc Sử ký để biết ai đã đúng.',
+      'Hết mùa, Sử ký cho thấy chuyện gì đã xảy ra, lời khuyên của ai đúng, và vì sao.',
     ],
   ] as const;
 
   const KEYS = [
-    ['1 to 4', 'Choose an option in the council'],
-    ['Enter', 'Draft the decree from the option in focus'],
-    ['Escape', 'Change your choice, or close a page'],
-    ['C', 'Convene the council'],
-    ['G, T, M, D, H', 'Realm, Treasury, Military, Diplomacy, Chronicle'],
-    ['?', 'How to play'],
+    ['1 đến 4', 'Chọn một phương án trong hội đồng'],
+    ['Enter', 'Soạn sắc lệnh từ phương án đang chọn'],
+    ['Esc', 'Chọn lại, hoặc đóng trang'],
+    ['C', 'Họp hội đồng'],
+    ['G, T, M, D, H', 'Vương quốc, Ngân khố, Quân sự, Ngoại giao, Sử ký'],
+    ['?', 'Cách chơi'],
   ] as const;
 </script>
 
 <Modal class="yearend howto" labelledby="how-{id}" onclose={() => session.closeDialog()}>
   <div class="hin">
-    <h2 id="how-{id}" tabindex="-1">How to play</h2>
+    <h2 id="how-{id}" tabindex="-1">Cách chơi</h2>
     <p class="hlede">
-      You rule Halvorne for three years, twelve seasons. Keep the kingdom stable, and learn whose
-      advice to trust.
+      Bạn trị vì Halvorne ba năm, mười hai mùa. Giữ vương quốc ổn định, và học xem nên tin lời
+      khuyên của ai.
     </p>
     <ol class="steps">
       {#each STEPS as [step, text], i (i)}
         <li><span class="sn" aria-hidden="true">{i + 1}</span><span><b>{step}</b> {text}</span></li>
       {/each}
     </ol>
-    <h3>Keys</h3>
+    <h3>Phím tắt</h3>
     <dl class="keylist">
       {#each KEYS as [key, does] (key)}
         <div>
@@ -69,11 +66,11 @@
         type="checkbox"
         checked={session.letterKeys}
         onchange={(e) => session.setLetterKeys(e.currentTarget.checked)}
-      /><span>Letter keys (C, G, T, M, D and H)</span>
+      /><span>Dùng phím chữ (C, G, T, M, D và H)</span>
     </label>
     <div class="hbtns">
       <button type="button" class="primary" onclick={() => session.closeDialog()}>
-        <Icon name="crown" />Got it
+        <Icon name="crown" />Đã hiểu
       </button>
     </div>
   </div>

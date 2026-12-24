@@ -144,11 +144,16 @@ describe('the writing', () => {
     }
   });
 
-  it('starts headings with a capital, decrees in lower case after "By order of the crown:"', () => {
+  it('starts headings with a capital, decrees in lower case after "Theo lệnh triều đình:"', () => {
     for (const { kind, text } of lines) {
-      if (kind === 'heading') expect(text, text).toMatch(/^[A-Z].*[^.]$/);
-      if (kind === 'decree') expect(text, text).toMatch(/^[a-z].*[^.]$/);
-      if (kind === 'sentence') expect(text, text).toMatch(/^[A-Z"'].*[.?!]$/);
+      if (kind === 'heading') expect(text, text).toMatch(/^\p{Lu}.*[^.]$/u);
+      if (kind === 'decree') expect(text, text).toMatch(/^\p{Ll}.*[^.]$/u);
+      if (kind === 'sentence') expect(text, text).toMatch(/^[\p{Lu}"'].*[.?!]$/u);
     }
+  });
+
+  // Decomposed accents can render apart from their letters in a display font.
+  it('keeps Vietnamese accents composed (NFC)', () => {
+    for (const { text } of lines) expect(text, text).toBe(text.normalize('NFC'));
   });
 });

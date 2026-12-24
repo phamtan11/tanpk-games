@@ -110,6 +110,7 @@ export interface GameManifest {
   slug: string;               // URL segment, usually = id
   title: string;
   pitch: string;              // one sentence
+  language?: { code: 'vi'; pitch: string };  // a game not in the portal's English (below)
   status: 'playable' | 'workshop';
   difficulty: { level: 1 | 2 | 3; label: string };          // label: "Adapts to you"
   playtime: { minutes: number; per: 'round' | 'session' | 'week' | 'grid' | 'meeting' };
@@ -188,6 +189,7 @@ How it runs:
 
 - **Build time.** Astro pages import only `manifest.ts` from each game, so portal pages never pull in game code. `getStaticPaths()` creates the category, detail and play pages from `registry.ts`.
 - **Play page.** `PlayLayout` renders the top bar and the game's title card as static HTML, so first paint is instant. The page's script (`scripts/play-page.ts`) calls the game's loader, which Vite splits into its own chunk (`_astro/game.<hash>.js`), then `mount(el, ctx)`.
+- **Language.** A game with `language` in its manifest (Kingdom Advisor, in Vietnamese) gets a play page in that language: `<html lang>`, the shell's words (`lib/play-strings.ts`), and the manifest's pitch on the loading card. Its detail page says what it's played in, and Your shelf marks the game's last-result line with the language. Every other portal page stays English.
   - The top bar has Back (to the detail page), the title (the page's `h1`, so games start their headings at `h2`), Sound and Pause. Sound is a toggle button (`aria-pressed`) saved in the settings.
   - Pause, a hidden tab and `pagehide` all call `pause()`, through one pause controller (`platform/shell.ts`). A player pause or a hidden tab opens the pause menu, a native `<dialog>`: Resume, Escape and closing it resume the game. A hidden tab never resumes by itself. On `pagehide` the game saves without the menu, which opens if the page comes back from the back-forward cache.
   - The pause menu has Resume, Sound and Leave the game. Restart and How to play are the game's own, until a second game needs them in the shell.
