@@ -11,7 +11,7 @@ It should feel like an indie studio's shelf of games, not a course catalogue and
 
 ## Who it's for
 
-These segments are assumptions to confirm (see open questions in [README.md](README.md)).
+These segments are assumptions, to be checked in the playtests (question 2 in [README.md](README.md)). Version 1 is in English, with Vietnamese hints inside the games.
 
 | Segment | Who | What they want | Where they play |
 |---|---|---|---|

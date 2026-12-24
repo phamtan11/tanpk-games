@@ -215,7 +215,7 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 - **Poker:** a strategy game, from the owner's spec. **Second, started 2026-12-24.** Built, and private: the owner plays it alone (decision 2026-12-24). Plan below.
 - **Kingdom Advisor:** the first public strategy game, from the owner's brief "The Crown & The Council". **Third, started 2026-12-24:** designed now, played after the Simulator's playtests. Plan below.
 - **Release Planner:** a later strategy game (Poker and Kingdom Advisor come first, decisions of 2026-12-24). It will test whether Phaser is worth it.
-- **Offline play (PWA)** and a Vietnamese portal. The portal waits for open question 2.
+- **Offline play (PWA)** and a Vietnamese portal. Version 1 is in English (open question 2), so the Vietnamese portal comes after it.
 
 ### Logic Challenge (M–L)
 

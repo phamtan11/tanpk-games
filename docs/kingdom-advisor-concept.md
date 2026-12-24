@@ -198,7 +198,7 @@ Painted backgrounds and portraits come from the owner (generated from the prompt
 | One reign of 12 seasons with 6 advisors, 3 neighbours and 24 events | Battles as a mini-game, conquering territory |
 | The policy step, the Chronicle and the summary at the end of the reign | Choosing between kingdoms or rulers |
 | One difficulty | Easier or harder councils, until the playtests ask for them |
-| Desktop and phone, portrait and landscape | Music tracks, voice, a Vietnamese interface (open question 2), a daily challenge |
+| Desktop and phone, portrait and landscape | Music tracks, voice, a Vietnamese interface (after version 1, open question 2), a daily challenge |
 
 ## How the brief maps to the repo
 

@@ -32,7 +32,7 @@ flowchart LR
 | Decision | Choice | Alternatives considered | Why |
 |---|---|---|---|
 | Portal framework | **Astro 7, static output** | Next.js, SvelteKit, plain Vite | Ships no JavaScript by default. Islands only where a page needs a component framework (the play page, "Your shelf"). The hero teaser and the all-games filters are small plain scripts over pre-rendered HTML. Content-driven pages. First-class on Cloudflare, which now owns Astro. |
-| UI for DOM games | **Svelte 5** | Preact, Solid, vanilla TS | Small runtime, scoped CSS, built-in transitions and tweened values for meters and cards, first-class Astro integration. Preact is the fallback if you prefer the React style. |
+| UI for DOM games | **Svelte 5** | Preact, Solid, vanilla TS | Small runtime, scoped CSS, built-in transitions and tweened values for meters and cards, first-class Astro integration. Chosen by the owner (open question 9), and used by every game. |
 | Game engine | **Phaser 4 only where needed** | PixiJS, Kaplay, raw Canvas | Phaser is the most complete 2D engine (scenes, input, loader, audio, tweens, physics). It's overkill for text and choice games. See section 5. |
 | Language | **TypeScript 6.0.3** (strict) | TypeScript 7.1 | `@astrojs/check` 0.9.12 accepts only TypeScript 5 or 6. Move to 7 when it does. |
 | Package manager | **pnpm workspaces** | npm workspaces, Turborepo, Nx | Strict, fast, good for monorepos. Turborepo isn't needed with one deployable and a few packages. Add it when builds pass about a minute. |
@@ -311,7 +311,7 @@ Preloading the fonts matters. Without it, a font that arrives after the first pa
 |---|---|---|---|
 | Local | `pnpm dev` / `pnpm preview` | localhost | |
 | Owner's own build | `pnpm play:private` | the owner's machine and local network | Adds the private games (§4). Never deployed. |
-| PR preview | PR opened or updated (same-repo branches only) | `pr-<n>` Workers Preview on workers.dev | Public with `noindex` by default. Can be put behind Cloudflare Access (free for up to 50 users) if previews should be private. Deleted when the PR closes. |
+| PR preview | PR opened or updated (same-repo branches only) | `pr-<n>` Workers Preview on workers.dev | Public with `noindex`, as the owner chose (open question 6). Cloudflare Access (free for up to 50 users) could make them private if that changes. Deleted when the PR closes. |
 | Production | Push to `main` after CI passes | play.tanpk.id.vn | GitHub Environment `production`. One deploy at a time (concurrency group). Rollback with `wrangler rollback`. |
 
 The app has no runtime secrets. The only secrets are CI's: `CLOUDFLARE_API_TOKEN` (scoped to Workers Scripts: Edit, plus Workers Routes and DNS edit on the `tanpk.id.vn` zone for the custom domain) and `CLOUDFLARE_ACCOUNT_ID`.
@@ -373,7 +373,7 @@ jobs:
 | Adding Worker code (an API route, `run_worker_first`) | Medium, as features grow | Those requests count toward 100,000 a day. Above that, they fail with 429 or error 1027. The Free plan doesn't bill, it refuses. | Keep the site fully static. Any server need gets its own decision record and budget. The Workers Paid plan ($5 a month) is the fallback. |
 | A file over 25 MiB (long audio, video) | Low | Deploy fails | Compress audio (Opus or AAC, mono, 64 kbps). Put large media on R2 (10 GB free) if ever needed. |
 | More than 20,000 files in one version | Very low | Deploy fails | One hashed chunk per game, sprite atlases for Phaser games |
-| Public PR previews | Medium | Unfinished work is visible to anyone with the URL | `noindex` by default. Put them behind Cloudflare Access if it matters. |
+| Public PR previews | Medium | Unfinished work is visible to anyone with the URL | `noindex`, and the owner accepted public previews (open question 6). The private game is never in a preview. Cloudflare Access is there if that changes. |
 | GitHub Actions minutes (private repo) | Medium | 2,000 free minutes a month. A full CI run is about 4 to 6 minutes. | Make the repo public (unlimited minutes), or cache Playwright browsers and skip e2e on docs-only PRs |
 | Web Analytics | n/a | Free, no cookies | On since 2026-12-20 (automatic setup) |
 | Domain renewal | Certain | The only fixed cost | |

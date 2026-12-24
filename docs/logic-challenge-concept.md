@@ -190,7 +190,7 @@ interface Grid {
 | Rounds of 10 on the staircase, the hint, explanations | Pieces with two layers, each with its own rules |
 | Today's grids with a result to share | A timed mode |
 | Best round, highest level, 13 rules to find | A level picker, practice on one chosen rule |
-| Keyboard and screen reader play, Web Audio sounds | A Vietnamese interface (open question 2) |
+| Keyboard and screen reader play, Web Audio sounds | A Vietnamese interface (after version 1, open question 2) |
 
 ## Example player journey
 
