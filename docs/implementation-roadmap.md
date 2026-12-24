@@ -254,7 +254,12 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 
 **Progress:** in four PRs.
 - **Concept (PR #23):** the concept, a layout prototype on a phone (a private Claude canvas, linked from the concept), and the manifest with its box art, so the detail page is on the shelf in the workshop.
-- **Part 1:** the engine and the session, as pure, unit-tested logic in `src/logic`.
+- **Part 1 (PR #24):** the engine and the session, as pure, unit-tested logic in `src/logic`:
+  - cards, the crypto shuffle for play and the seeded one for tests, and the evaluator with the hand in words and the draws
+  - the hand: blinds, no-limit betting with the reopening rule, pots and side pots, the showdown and odd chips
+  - the session with buy-ins and top-ups, the stats, the save with only the public record of a hand, the reload rule, the history in words and the shelf summary
+
+  `test/random.test.ts` plays 10,000 hands of random legal actions on every run (`POKER_HANDS` changes the count). The evaluator does about 590,000 seven-card hands a second on a laptop.
 - **Part 2:** the opponents, in `src/logic/ai`, with a batch script.
 - **Part 3:** the Svelte UI in `src/ui`, and the play page on previews.
 
@@ -269,15 +274,15 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 | e2e: a fixed deal played by keyboard to a known winner, a side pot, a reload mid-hand, a change of difficulty, axe on every screen, 320px with text spacing, forced colours, and no hidden card in any accessible name | |
 
 **Acceptance criteria:**
-- [ ] The ten hand rankings, side pots and odd chips pass every unit test the spec lists (§20).
-- [ ] Over 10,000 random hands, chips are never made or lost, and no hand gets stuck.
+- [x] The ten hand rankings, side pots and odd chips pass every unit test the spec lists (§20). *Part 1: deck, evaluator, betting and pot tests, and whole hands to the showdown, at 99% coverage. The AI and e2e tests come with parts 2 and 3.*
+- [x] Over 10,000 random hands, chips are never made or lost, and no hand gets stuck. *Part 1: `test/random.test.ts`, which also checks that every card is dealt once and every pot goes to a player who could win it.*
 - [ ] Opponents never take an illegal action, and changing hidden cards never changes a decision.
 - [ ] At Normal, each style's VPIP and PFR fall in the concept's ranges. At a table of four Easy opponents, a Hard Strategic player wins chips over 10,000 hands.
 - [ ] An opponent decides in under 50 ms on a laptop, and the page never stalls while it thinks.
 - [ ] The game chunk is under 120 KB gzipped.
 - [ ] A session can be played entirely by keyboard, and with a screen reader.
 - [ ] Every screen fits 320px with text spacing and keeps its meaning in forced colours.
-- [ ] A reload mid-hand follows the reload rule, and no hidden card is ever saved.
+- [ ] A reload mid-hand follows the reload rule, and no hidden card is ever saved. *Part 1: the rule and the save are unit-tested, including that a saved hand holds no card. The e2e test comes in part 3.*
 - [ ] The owner has settled the legal question before the play page goes live.
 - [ ] In playtests, 4 of 5 players finish 15 hands without help and would play again, and can explain one call with the pot odds.
 
