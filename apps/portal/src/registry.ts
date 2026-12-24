@@ -11,6 +11,7 @@
 import type { GameManifest } from '@tanpk-games/platform';
 import emSimulator from '@tanpk-games/em-simulator/manifest';
 import fixtureGame from '@tanpk-games/fixture-game/manifest';
+import kingdomAdvisor from '@tanpk-games/kingdom-advisor/manifest';
 import logicChallenge from '@tanpk-games/logic-challenge/manifest';
 import meetingEnglish from '@tanpk-games/meeting-english/manifest';
 import poker from '@tanpk-games/poker/manifest';
@@ -31,6 +32,7 @@ export const registry: readonly RegistryEntry[] = [
   { manifest: vocabularyChallenge, tryout: true },
   { manifest: emSimulator, tryout: true },
   { manifest: logicChallenge, tryout: true },
+  { manifest: kingdomAdvisor, tryout: true },
   { manifest: meetingEnglish },
   { manifest: releasePlanner },
 ];

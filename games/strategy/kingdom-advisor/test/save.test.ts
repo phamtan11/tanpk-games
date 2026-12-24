@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { apply, current, draftPolicy, start, type ReignState } from '../src/logic/reign.ts';
-import { emptySave, parseSave, restore, withoutReign, withReign } from '../src/logic/save.ts';
+import {
+  emptySave,
+  parseSave,
+  report,
+  restore,
+  withDraft,
+  withHowToSeen,
+  withLetterKeys,
+  withoutDraft,
+  withoutReign,
+  withReign,
+  withView,
+} from '../src/logic/save.ts';
 import { title } from '../src/logic/summary.ts';
 import { play, weigh } from './simulate.ts';
 
@@ -86,5 +98,56 @@ describe('saved data', () => {
     const save = roundTrip(withReign(emptySave(), s));
     expect(save.reign?.log.map((a) => a.type)).toContain('next');
     expect(restore(save.reign!)).toEqual(s);
+  });
+});
+
+describe('where the player was', () => {
+  const policy = {
+    tax: 'high',
+    army: 'raise',
+    trade: { sael: true, kerrowan: true, dunmarch: false },
+  } as const;
+
+  it('keeps the screen, the policy being set, and the settings through a reload', () => {
+    const s = underway();
+    let save = withReign(emptySave(), s);
+    save = withHowToSeen(withLetterKeys(withDraft(withView(save, 'treasury'), policy), false));
+    const back = roundTrip(save);
+    expect(back).toEqual({
+      reign: { seed: 8, log: s.log },
+      titles: [],
+      view: 'treasury',
+      draft: policy,
+      howToSeen: true,
+      letterKeysOff: true,
+    });
+    expect(withLetterKeys(back, true)).not.toHaveProperty('letterKeysOff');
+    expect(withoutDraft(back)).not.toHaveProperty('draft');
+    expect(withoutReign(back)).toEqual({ titles: [], howToSeen: true, letterKeysOff: true });
+  });
+
+  it('drops a screen, a policy or a setting it cannot read', () => {
+    const reign = { seed: 8, log: underway().log };
+    const save = parseSave({
+      reign,
+      titles: [],
+      view: 'throne',
+      draft: { tax: 'fair', army: 'hold', trade: { sael: 'yes' } },
+      howToSeen: 'yes',
+      letterKeysOff: 1,
+    });
+    expect(save).toEqual({ reign, titles: [] });
+    // A policy with no reign to set it for is dropped too.
+    expect(parseSave({ titles: [], draft: policy })).toEqual({ titles: [] });
+  });
+
+  it('reports the reign to the shelf', () => {
+    expect(report(underway())).toEqual({
+      completed: false,
+      summary: 'Year 1, summer, stability ' + underway().kingdom.measures.stability,
+    });
+    const done = play(9, weigh);
+    expect(report(done).summary).toBe(`12 seasons, ${title(done).name}`);
+    expect(report(done).completed).toBe(done.end === 'complete');
   });
 });

@@ -14,6 +14,7 @@ const loaders = new Map<string, GameLoader>([
   ['vocabulary-challenge', () => import('@tanpk-games/vocabulary-challenge/game')],
   ['em-simulator', () => import('@tanpk-games/em-simulator/game')],
   ['logic-challenge', () => import('@tanpk-games/logic-challenge/game')],
+  ['kingdom-advisor', () => import('@tanpk-games/kingdom-advisor/game')],
 ]);
 
 // Private games (registry.ts): only the owner's build and the e2e build contain their code.

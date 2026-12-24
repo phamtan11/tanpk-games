@@ -1,0 +1,50 @@
+/** Line icons on a 24px grid, drawn with the current stroke colour. */
+export const ICONS = {
+  gold: ['2', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'],
+  food: ['2', '<path d="M12 21V8M12 8 8 3M12 8l4-5M12 8V2M7 21l5-6 5 6M8 12h8"/>'],
+  military: [
+    '2',
+    '<path d="M5 4h11v7c0 5-5.5 9-5.5 9S5 16 5 11z"/><path d="M20 2v20M18 5l2-3 2 3"/>',
+  ],
+  happiness: ['2', '<circle cx="12" cy="5.5" r="2.5"/><path d="M3 20l9-7 9 7M6 18v3h12v-3"/>'],
+  stability: ['2', '<path d="M5 4h14M7 7h10M8 7v11M12 7v11M16 7v11M6 18h12M4 21h16"/>'],
+  swords: ['2', '<path d="M4 21 18 7M15 4l6-1-1 6M20 21 6 7M9 4 3 3l1 6"/>'],
+  ship: ['2', '<path d="M3 16h18l-3 5H6zM12 3v13M12 4l6 9h-6"/>'],
+  tower: ['2', '<path d="M6 21V8h12v13M6 8V4h3v2h2V4h2v2h2V4h3v4M10 21v-5h4v5"/>'],
+  rising: ['2.4', '<path d="M6 15l6-6 6 6"/>'],
+  falling: ['2.4', '<path d="M6 9l6 6 6-6"/>'],
+  steady: ['2.4', '<path d="M5 12h14"/>'],
+  later: ['2.4', '<path d="M7 3h10M7 21h10M8 3c0 6 8 6 8 9s-8 3-8 9M16 3c0 6-8 6-8 9s8 3 8 9"/>'],
+  unk: [
+    '2.2',
+    '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5M12 16.5v.5"/>',
+  ],
+  right: ['2.6', '<path d="M4 12.5l5 5L20 6.5"/>'],
+  wrong: ['2.6', '<path d="M6 6l12 12M18 6 6 18"/>'],
+  mixed: [
+    '2.2',
+    '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>',
+  ],
+  lamp: [
+    '2',
+    '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',
+  ],
+  key: ['2', '<circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/>'],
+  crown: ['2', '<path d="M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z"/>'],
+  'rel-allied': ['2', '<circle cx="8.5" cy="12" r="5"/><circle cx="15.5" cy="12" r="5"/>'],
+  'rel-friendly': ['2', '<circle cx="12" cy="12" r="7"/>'],
+  'rel-wary': ['2', '<path d="M12 4l9 16H3z"/>'],
+  realm: ['2', '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>'],
+  treasury: ['2', '<path d="M3 11h18v9H3zM3 11c0-4 3-6 9-6s9 2 9 6M10 14h4v3h-4z"/>'],
+  diplomacy: ['2', '<path d="M3 6h18v13H3zM3 6l9 7 9-7"/><circle cx="12" cy="15" r="2"/>'],
+  chronicle: ['2', '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/>'],
+  leaf: ['2', '<path d="M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l9-9"/>'],
+  warn: ['2.2', '<path d="M12 3 22 21H2zM12 10v5M12 17.5v.5"/>'],
+  ok: ['2.2', '<circle cx="12" cy="12" r="4"/>'],
+  up: ['2.4', '<path d="M6 15l6-6 6 6"/>'],
+  down: ['2.4', '<path d="M6 9l6 6 6-6"/>'],
+  trade: ['2', '<path d="M3 16h18l-3 5H6zM12 3v13M12 4l6 9h-6"/>'],
+  'military-tab': ['2', '<path d="M4 21 18 7M15 4l6-1-1 6M20 21 6 7M9 4 3 3l1 6"/>'],
+} as const satisfies Record<string, readonly [string, string]>;
+
+export type IconName = keyof typeof ICONS;

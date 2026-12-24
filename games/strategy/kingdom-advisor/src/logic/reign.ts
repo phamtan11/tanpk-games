@@ -16,6 +16,7 @@ import {
   type Effects,
   type Measures,
   type NeighbourId,
+  type ThreatId,
 } from '../content/types.ts';
 import { applyEffects, clamp, holds, START, type Kingdom } from './kingdom.ts';
 import {
@@ -106,6 +107,9 @@ export interface SeasonRecord {
   readonly arrived: readonly Pending[];
   readonly before: Measures;
   readonly after: Measures;
+  /** The relations and threats at the end of the season. */
+  readonly relations: Readonly<Record<NeighbourId, number>>;
+  readonly threats: Readonly<Record<ThreatId, number>>;
 }
 
 export type Reliability = Readonly<Record<AdvisorId, Readonly<Record<Domain, number>>>>;
@@ -389,6 +393,8 @@ function endSeason(state: ReignState, policy: Policy): ReignState {
     arrived,
     before,
     after: kingdom.measures,
+    relations: kingdom.relations,
+    threats: kingdom.threats,
   };
   const ended: ReignState = {
     ...state,
