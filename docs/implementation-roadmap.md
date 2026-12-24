@@ -250,7 +250,11 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 ### Poker (L–XL)
 
 - **Scope:** as in [poker-concept.md](poker-concept.md): you and four computer players at no-limit Texas Hold'em with side pots, four styles at three difficulties, a reason for each opponent's play after the hand, pot odds, sessions and stats. It comes from the owner's spec, built the way this repo builds games.
-- **Release:** the play page goes live (`tryout: true`) only once the legal question in the concept is settled. Until then the game is played on pull request previews.
+- **Release:** the play page goes live (`tryout: true`) only once the legal question in the concept is settled. Until then the game is played on pull request previews (`tryout: 'previews'`). Going live then takes:
+  1. `tryout: true` for Poker in `apps/portal/src/registry.ts`, and the registry test changed to match.
+  2. Playfair Display credited on the About page, as the other games' fonts are. It isn't yet, because the live site doesn't serve it until the play page is there.
+  3. `e2e/poker.spec.ts` moved to the production build, in place of its check that there's no play page.
+  4. Playing it on the live site in Chromium and WebKit, as for the other games.
 
 **Progress:** in four PRs.
 - **Concept (PR #23):** the concept, a layout prototype on a phone (a private Claude canvas, linked from the concept), and the manifest with its box art, so the detail page is on the shelf in the workshop.
@@ -267,7 +271,11 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
   - a reason in words for every decision, and a safety net that would correct an illegal action, which the tests require never to be needed
 
   `pnpm --filter @tanpk-games/poker batch` plays 10,000 hands per table and prints each style's VPIP and PFR, how the difficulties do against each other, and decision times. A decision over 50 ms is timed again on the same hand, so a pause of the whole program isn't counted as slow play.
-- **Part 3:** the Svelte UI in `src/ui`, and the play page on previews.
+- **Part 3 (PR #26):** the screens, and the play page on previews only:
+  - the portal's `tryout: 'previews'`: a play page built only where `__TANPK_PREVIEW__` is true, the pull request previews and the e2e build. Production has neither the page nor the game's code.
+  - `src/logic/explain.ts`: the quick sizes, the pot odds line, the board and each deal in words, and the summary after a hand, with the note on your biggest call or fold
+  - `src/ui`: the title card, How to play with the hand rankings, the table, the raise panel, the hand and session summaries, the stats and the menu. Cards, suits, chips and avatars are SVG and CSS; sounds are Web Audio.
+  - the e2e build can fix the deal and the opponents' actions, so `e2e/poker.spec.ts` knows who wins
 
 | Task | Depends on |
 |---|---|
@@ -284,11 +292,11 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 - [x] Over 10,000 random hands, chips are never made or lost, and no hand gets stuck. *Part 1: `test/random.test.ts`, which also checks that every card is dealt once and every pot goes to a player who could win it.*
 - [x] Opponents never take an illegal action, and changing hidden cards never changes a decision. *Part 2: `test/opponents.test.ts` plays tables at every difficulty with no action corrected, and before each decision deals everyone else's cards and the deck again to check the decision stays the same.*
 - [x] At Normal, each style's VPIP and PFR fall in the concept's ranges. At a table of four Easy opponents, a Hard Strategic player wins chips over 10,000 hands. *Part 2, from the batch script: Hà 17.3% and 10.5%, Dũng 37.9% and 27.7%, Mai 47.9% and 9.9%, Quân 25.8% and 17.4%. A Hard Strategic player wins 92.8 big blinds per 100 hands against four Easy opponents. Against four Normal ones, Hard wins 32.8 and Normal 26.2: a difference that luck alone could make. Hard's extras (no size tell, bluffs, reads) are aimed at a person, so the playtests will tell whether it feels harder.*
-- [ ] An opponent decides in under 50 ms on a laptop, and the page never stalls while it thinks. *Part 2, on a laptop: at Hard 1.3 ms on average, 4.9 ms for the slowest 1%, 49.2 ms at most. Whether the page stalls is checked with the screens in part 3, on a phone.*
-- [ ] The game chunk is under 120 KB gzipped.
-- [ ] A session can be played entirely by keyboard, and with a screen reader.
-- [ ] Every screen fits 320px with text spacing and keeps its meaning in forced colours.
-- [ ] A reload mid-hand follows the reload rule, and no hidden card is ever saved. *Part 1: the rule and the save are unit-tested, including that a saved hand holds no card. The e2e test comes in part 3.*
+- [ ] An opponent decides in under 50 ms on a laptop, and the page never stalls while it thinks. *Part 2, on a laptop: at Hard 1.3 ms on average, 4.9 ms for the slowest 1%, 49.2 ms at most. Part 3: with Chromium's CPU slowed four times, 25 hands against Hard opponents had no long task while they decided. Still to try on a real phone, on the preview.*
+- [x] The game chunk is under 120 KB gzipped. *Part 3: 46.3 KB with its imports.*
+- [ ] A session can be played entirely by keyboard, and with a screen reader. *Part 3: the e2e tests play by keyboard, and check every seat's line, the board, the cards and the live region. Still to try with VoiceOver and NVDA.*
+- [x] Every screen fits 320px with text spacing and keeps its meaning in forced colours. *Part 3: `e2e/poker.spec.ts` checks the table, the raise panel and the summary at 320px with wider spacing, and the turn ring, cards and empty places in forced colours; axe passes on every screen.*
+- [x] A reload mid-hand follows the reload rule, and no hidden card is ever saved. *Part 1: the rule and the save are unit-tested, including that a saved hand holds no card. Part 3: the e2e test reloads in the middle of a hand, and checks the save and the page for cards no one showed.*
 - [ ] The owner has settled the legal question before the play page goes live.
 - [ ] In playtests, 4 of 5 players finish 15 hands without help and would play again, and can explain one call with the pot odds.
 

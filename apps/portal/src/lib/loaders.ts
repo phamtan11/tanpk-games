@@ -16,6 +16,11 @@ const loaders = new Map<string, GameLoader>([
   ['logic-challenge', () => import('@tanpk-games/logic-challenge/game')],
 ]);
 
+// Tryouts for previews only: the live site's build leaves their code out.
+if (__TANPK_PREVIEW__) {
+  loaders.set('poker', () => import('@tanpk-games/poker/game'));
+}
+
 if (__TANPK_E2E__) {
   loaders.set('fixture-game', () => import('@tanpk-games/fixture-game/game'));
 }

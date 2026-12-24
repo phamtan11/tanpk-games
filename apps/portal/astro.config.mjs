@@ -7,6 +7,10 @@ import socialImages from './integrations/social-images.mjs';
 // dist-e2e, which is never deployed. In the production build __TANPK_E2E__ is false, so the
 // bundler drops the fixture: `pnpm budgets` checks that dist doesn't mention it.
 const e2e = process.env.TANPK_E2E === '1';
+// Pull request previews build with TANPK_PREVIEW=1 (.github/workflows/preview.yml). They and the
+// e2e build give play pages to games marked `tryout: 'previews'` in registry.ts; the live site
+// never does, and its build doesn't contain their code.
+const preview = e2e || process.env.TANPK_PREVIEW === '1';
 
 export default defineConfig({
   site: 'https://play.tanpk.id.vn',
@@ -15,7 +19,7 @@ export default defineConfig({
   build: { format: 'directory' },
   outDir: e2e ? './dist-e2e' : './dist',
   vite: {
-    define: { __TANPK_E2E__: JSON.stringify(e2e) },
+    define: { __TANPK_E2E__: JSON.stringify(e2e), __TANPK_PREVIEW__: JSON.stringify(preview) },
     // Vite inlines small files as data: URLs, which the CSP's font-src 'self' blocks: Chakra
     // Petch's Vietnamese subset is under the 4 KB limit. Fonts stay files. `pnpm budgets` checks.
     build: {

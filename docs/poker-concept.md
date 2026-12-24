@@ -107,7 +107,7 @@ Four seats, each a character with one of the portal's four shapes as an avatar, 
 ## Session, chips and stats
 
 - **A session** starts with 1,000 chips for everyone, and lasts until you leave the table or start a new one. It survives closing the tab: Continue on the title card goes back to the next hand.
-- **Running out:** an opponent who runs out buys in again for 1,000 before the next hand ("Mai buys in again"), so the table always has five. When you run out, the session summary offers Buy in again (1,000 more, same session) or New session.
+- **Running out:** an opponent who runs out buys in again for 1,000 before the next hand ("Mai buys in again"), so the table always has five. When you run out, the hand's summary offers Buy in again (1,000 more, same session) or Leave table, and the session summary after leaving offers New session. *(As built in part 3: the choice is on the hand's summary, where you see that you ran out, rather than on a screen of its own.)*
 - **Top up to 1,000:** between hands, when you have less than 1,000, the menu can top you up (the spec's "reset player stack"). Every buy-in counts, so a session's result is your stack minus the chips you bought in.
 - **Chips are only for play.** They can't be bought, cashed out or spent on anything. They are a score, not a currency (game-design-guidelines.md: no fake currency). The detail page and How to play say so.
 - **Stats,** kept across sessions until you reset them:
@@ -128,7 +128,9 @@ The spec allows a fresh hand after a reload (§18), and never wants hidden cards
 - **Never saved:** the deck, its seed, or anyone's cards, yours included.
 - **Reloading mid-hand counts as a fold.** Your chips already in the pot are lost, and shared by the opponents still in the hand, with odd chips going in seat order. Each opponent gets their own chips back, and the next hand starts. How to play says so.
 
-That rule also stops a reload from undoing a hand that's going badly. Through the shell's pause, nothing moves: no opponent acts while the game is paused.
+That rule also stops a reload from undoing a hand that's going badly. Through the shell's pause, nothing moves: no opponent acts while the game is paused. Leaving the table, or starting a new session, in the middle of a hand counts as a fold in the same way, and the menu says so.
+
+Hard opponents' reads are kept in memory for the session, not saved, so they start again after a reload. They hold no cards, only counts of public actions, but they'd add a save format for little gain.
 
 ## Loops
 
@@ -148,17 +150,17 @@ That rule also stops a reload from undoing a hand that's going badly. Through th
 | Table | The status line (hand, blinds, difficulty), Stats and Menu; four seats, the pot, the board, your seat; the buttons and the pot odds; the hand's history, folded away |
 | Raise panel | The amount, a slider from the least raise to all in, quick sizes and All in. Back returns to the buttons. |
 | Hand summary | As in Explaining the game. Next hand is the main button. |
-| Session summary | When you leave or run out: hands, result, biggest pot, and what each style did against you |
+| Session summary | When you leave: hands, result, difficulty and the biggest pot you've won. *(As built in part 3: not yet what each style did against you. That needs a count per opponent kept through the session and saved; it waits for the playtests to show players want it.)* |
 | Stats | As in Session, chips and stats |
 
 - **Menu:** Stats, How to play, Difficulty, Speed, Top up to 1,000, Leave table, New session.
-- **Quick sizes:** with no bet yet before the flop, 2x, 2.5x and 3x mean times the big blind. Facing a bet, they mean times that bet. Pot is a pot-sized raise: call, then raise by the whole pot. Every size stays between the least raise and all in.
+- **Quick sizes:** with no bet yet before the flop, 2x, 2.5x and 3x mean times the big blind. Facing a bet, they mean times that bet. After the flop with no bet yet, ½ pot and ¾ pot take their place, since a bet there is sized against the pot. Pot is a pot-sized raise: call, then raise by the whole pot. Every size stays between the least raise and all in, sizes that come out the same are shown once, and All in is always last.
 - **Pace:** an opponent takes 0.6–1.2 s to act at Normal speed, and 0.2 s at Fast. There's never a timer on you.
 
 ## Feedback
 
 - **Motion:** cards are dealt and turned, chips slide to the pot, and the pot slides to the winner, each in 250 ms or less. Nothing waits for an animation to finish before you can act. With reduced motion they are instant.
-- **One queue:** the engine's state is the only truth, and the UI never changes it (spec §17). Opponents' actions and animations run through one queue in the session, so a hand can't advance twice, and pausing stops the queue.
+- **One queue:** the engine's state is the only truth, and the UI never changes it (spec §17). Opponents' actions and animations run through one queue in the session, so a hand can't advance twice, and pausing stops the queue. The queue also stops while you're on another screen, such as Stats or How to play.
 - **Sound** (Web Audio, as in the other games): a card, chips, your turn, a win. Never the only signal.
 
 ## Replayability
@@ -219,11 +221,15 @@ interface Evaluation {
 - **DOM with Svelte 5** (technical-architecture.md §5: cards and choices). No Phaser.
 - **The engine** (`src/logic`): pure functions over immutable state, as the spec asks (§13): `newHand`, `legalActions`, `apply`, `evaluate`, `pots`, `share`, `stacksAfter`. A hand pays out by itself once betting ends. Every action is validated, and a wrong one returns a structured error. Nothing in it knows about the UI or the opponents.
 - **Opponents** (`src/logic/ai`): `observe` builds the observation; `strength` judges the hand (`startingStrength`, `madeStrength`, `simulate`, `outs`, `drawChance`); `personality` holds the styles, the difficulties and the targets; `reads` counts each seat's public aggression; `decide` picks the action and its reason, and `legalise` checks it; `reasons` puts it in words; `table` lets computer players play on their own for the tests and the batch script.
+- **What the table says** (`src/logic/explain.ts`): the quick sizes, the pot odds line, the board and each deal in words, each seat's winnings and the winning cards, and the summary after a hand with the note on your biggest decision. Pure and unit-tested, like the rest of `src/logic`.
+- **The screens** (`src/ui`) are Svelte. A session class holds the hand on the table, runs the one queue, saves after every action, paces the opponents and fills the live region; each screen is a component (`App`, `TitleScreen`, `HowToPlay`, `TableScreen` with `Seat`, `YourSeat`, `Controls`, `RaisePanel`, `HandSummary`, `Menu` and `History`, `StatsScreen`, `SessionOver`).
 - **Randomness:** a Fisher-Yates shuffle over a random source that's passed in. In play it uses `crypto.getRandomValues`, with rejection sampling so no card is more likely. In tests and the batch script it uses the platform's `createRng(seed)`. `Math.random` is never used.
 - **The evaluator** has no dependencies and must do at least 500,000 seven-card evaluations a second on a laptop, so that simulation stays cheap.
 - **Simulation** is capped by a number of deals and by 30 ms, so a decision stays under 50 ms with room for a pause. If part 3 measures more than 50 ms on a mid-range phone, it moves to a Web Worker. The worker's script loads from the site itself, which the CSP allows (`worker-src` falls back to `script-src 'self'`); that gets checked on the preview.
-- **Size:** about 50–70 KB gzipped, against the 120 KB budget (the spec allowed 300 KB). There are no images: cards, chips and avatars are SVG and CSS.
-- **Tests set the deal.** The e2e tests need to know who wins, so they fix the shuffle. Only the e2e build accepts a fixed shuffle, never production.
+  - *Part 3: no worker needed so far. With Chromium's CPU slowed four times, as a stand-in for a mid-range phone, 25 hands against Hard opponents had no long task (over 50 ms) while they decided. The one long task was drawing the table the first time, 259 ms slowed down. A real phone on the preview is the owner's check.*
+- **Size:** about 50–70 KB gzipped, against the 120 KB budget (the spec allowed 300 KB). There are no images: cards, chips and avatars are SVG and CSS. *Part 3: 46.3 KB with its imports, Svelte included.*
+- **Tests set the deal.** The e2e tests need to know who wins, so they fix the shuffle. Only the e2e build accepts a fixed shuffle, never production. *As built: a test sets `window.__TANPK_POKER__` with each hand's cards, the first button, the opponents' actions in order and their pace (`src/ui/random.ts`). The game reads it only when `__TANPK_E2E__` is true, so the production and preview builds don't contain the code.*
+- **Play page on previews only.** The registry marks Poker `tryout: 'previews'`: its play page and code are built only where `__TANPK_PREVIEW__` is true, the pull request previews and the e2e build (technical-architecture.md §4).
 
 ## Visual identity
 
@@ -242,10 +248,11 @@ The spec asks for a realistic casino table. This keeps its materials (felt, rail
 
 ## Accessibility notes
 
-- **Every card is in words:** "Ace of hearts". The board is a group, "The board: King of hearts, Eight of hearts, Four of clubs, two cards to come".
+- **Every card is in words:** "Ace of hearts". The board reads as one line, "The board: King of hearts, Eight of hearts, Four of clubs, two cards to come". *(As built: one image with that name, which screen readers say more reliably than a group.)* A card in the winning hand adds ", in the winning hand".
 - **Each seat reads as one line:** "Dũng, aggressive. 1,140 chips. Bet 120." Accessible names never include hidden cards, and the e2e tests check that.
-- **Announcements:** a polite live region says each action as it happens ("Dũng bets 120") and "Your turn. 120 to call." With Fast speed, actions between your turns are said together.
+- **Announcements:** a polite live region says each action as it happens ("Dũng bets 120") and "Your turn. 120 to call." With Fast speed, actions between your turns are said together. New cards are said with the street ("Flop: King of hearts, …"; after an all-in, "Turn and river: …"), and at the end, who won each pot and the hands shown.
 - **Keyboard:** F fold, C check or call, R raise (opens the panel), A all in. In the panel, the arrow keys move the slider by one big blind, 1–5 pick a quick size, Enter confirms and Escape goes back. After a hand, Enter goes to the next one. Targets are at least 44px.
+- **The buttons stay in place** between your turns, unavailable, so focus stays where it was and nothing jumps. Each new hand moves focus to its heading ("Hand 15"), and the summary to its own ("You win 950").
 - **No time limit,** and the pace of the opponents can be changed.
 - **Forced colours:** cards keep their edges, and the turn ring and winning cards use system highlight colours.
 - **Small screens:** at 320px the four seats sit two by two above the board, as in the prototype. Laying it out there moved the dealer and blind tags off the name line, so a style as long as "Conservative" still fits, and made the felt's corners less round, so the top seats sit on the rail.
