@@ -252,6 +252,7 @@ DOM games get accessibility, real text, Vietnamese typesetting and small bundles
 | DOM game chunk | Under 120 KB gzipped, including Svelte |
 | Phaser game first load | Measure Phaser 4 at the first such game. Load only on its play page, show a progress bar, and cache it under a long-lived hashed filename. |
 | Box art | SVG under 4 KB each |
+| Painted images in a game | AVIF with a WebP fallback, two widths each, through `<picture>`, loaded only on the play page. A full-screen background up to 180 KB (90 KB for its phone crop), a portrait up to 30 KB, a small scene up to 40 KB. Each game's artwork manifest lists its images (Kingdom Advisor's is the first). |
 | Lighthouse (portal) | 95 or higher for performance, accessibility and best practices; 100 for SEO |
 
 **How the budgets are checked** (each one runs in CI):
@@ -264,6 +265,7 @@ DOM games get accessibility, real text, Vietnamese typesetting and small bundles
   - a stylesheet or script inlines a font as a `data:` URL. The CSP's `font-src 'self'` blocks it on the live site, and `astro preview` doesn't send the CSP header, so only this check sees it. `astro.config.mjs` keeps fonts as files.
 - **`pnpm lighthouse`** (`scripts/lighthouse.mjs`) runs mobile Lighthouse on the home page, all games, a detail page and Your shelf. It serves the build the way Cloudflare does. Each page runs three times, and the median must meet the minimums, because a single run can dip when the machine is busy.
 - **Box art:** a unit test checks the size of each piece.
+- **Painted images:** when the first one is added (Kingdom Advisor, stage 7), `pnpm budgets` will check every AVIF and WebP in the build against its budget.
 - **Layout shift:** an e2e test checks it.
 
 Preloading the fonts matters. Without it, a font that arrives after the first paint re-wraps text and moves the game grid. Lighthouse measured that as a layout shift of 0.2 on /games/.

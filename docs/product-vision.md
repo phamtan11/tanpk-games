@@ -56,7 +56,7 @@ Three sketches to design against:
 | Management & Leadership | Make the call in situations real teams face | Engineering Manager Simulator | 1:1 Coach, Incident Commander, Hiring Loop |
 | Puzzle & Logic | Simple rules, hard to put down | Logic Challenge (after the first two) | Sequence Lab, Memory Grid |
 | English | Words and phrases for work, learned by using them | Vocabulary Challenge | Meeting English, Sentence Builder, Listening Stand-up |
-| Strategy & Simulation | Plan with too little time and too many options | Poker (in the workshop, see poker-concept.md) | Release Planner, Server Room, Startup Runway |
+| Strategy & Simulation | Plan with too little time and too many options | Kingdom Advisor (in design, see kingdom-advisor-concept.md). Poker is built but private: the owner plays it alone. | Release Planner, Server Room, Startup Runway |
 
 ### In scope for version 1
 
