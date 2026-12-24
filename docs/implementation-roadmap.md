@@ -318,8 +318,10 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 **Progress:**
 - **Stages 1–2 (PR #29, merged 2026-12-24):** the concept and the five design documents.
 - **Stage 3 (PR #30, merged 2026-12-24):** the Realm prototype, a private Claude artifact linked from docs/README.md, after four review rounds. The rounds moved the next step's button into a card at the top of the side panel, and the specification changed to match.
-- **Stage 4:** the Royal council prototype, on the same page, after two review rounds. The decree now shows "The realm now" after the seal, and on phones it's a sheet fitted between the kingdom bar and the tabs.
-- **Next:** gate 1, the owner's approval of both screens. The paintings can replace the stand-ins before or after it, with one more round when they do.
+- **Stage 4 (PR #31, merged 2026-12-24):** the Royal council prototype, on the same page, after two review rounds. The decree now shows "The realm now" after the seal, and on phones it's a sheet fitted between the kingdom bar and the tabs.
+- **Gate 1 (approved by the owner 2026-12-24):** the look of Realm and the council. The paintings can replace the stand-ins at any time, with one more round when they do.
+- **Stage 6:** Treasury, Military, Diplomacy and the Chronicle, with the end of a year and the end of the reign, in the same artifact, after three review rounds. An interaction test of 105 checks plays them in Chromium and WebKit, with axe in every state.
+- **Next:** gate 2, the owner's approval of the four screens.
 
 | Task | Depends on |
 |---|---|
@@ -334,7 +336,7 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 
 **Acceptance criteria:**
 - [ ] Every text pair on every screen meets 4.5:1 (3:1 for large text and the edges of controls). *Stage 2: the design system's tables list every pair, and two colours were changed to pass.*
-- [ ] The owner approves the look of Realm and the council (gate 1), then of the other four screens (gate 2).
+- [ ] The owner approves the look of Realm and the council (gate 1), then of the other four screens (gate 2). *Gate 1 approved 2026-12-24.*
 - [ ] On a phone with 4G and CPU throttling, the council screen's LCP is under 2.5 s, with its painting and three portraits.
 - [ ] Every painted image has its provenance recorded, and the tool's terms allow public use.
 - [ ] The game chunk is under 120 KB gzipped, and each image is within its budget.

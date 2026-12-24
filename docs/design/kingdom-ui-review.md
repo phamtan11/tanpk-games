@@ -30,6 +30,8 @@ The brief asks for review by screenshot: look, find the biggest problems, fix th
 - controls smaller than 44 × 44 px
 - whether the primary button is in sight without scrolling
 
+Since stage 4, an interaction test plays each screen by keyboard and by touch, and runs axe in each state. From stage 6 it also checks that every `id` on the page is unique.
+
 **Measured as well:**
 - contrast of every text pair (against the design system's tables)
 - the council screen's LCP on a phone, in Lighthouse with 4G and CPU throttling. The target is under 2.5 s.
@@ -213,3 +215,102 @@ What still needs work:
 - **With text spacing at 320px,** the seal is reached by scrolling inside the sheet, as the specification allows.
 
 **Next:** gate 1. The owner looks at both screens in the prototype and approves their visual direction, or asks for changes.
+
+### Gate 1, 2026-12-24
+
+The owner approved the visual direction of Realm and the Royal council, and asked for stage 6 to start.
+
+### Round 1: Treasury, Military, Diplomacy and Chronicle, 2026-12-24
+
+First build of the four screens, on the same page as Realm and the council. The Chronicle includes the end of a year, a modal, and the end of the reign, a page. Shot at every size in seven states: Treasury, Military, Diplomacy, the Chronicle, its record tab, the end of a year, and the end of the reign.
+
+Two bugs came first:
+- **Military couldn't be found.** Its screen and the kingdom bar's military measure had the same id. The measures' ids changed.
+- **On phones, Military showed under every screen.** A `display: flex` rule overrode `hidden`.
+
+Five biggest weaknesses, ranked:
+1. **The Treasury's charts look broken.** Three seasons on a twelve-season axis, with no starting value, read as missing data, not an early reign. And the ledger reads like a spreadsheet.
+2. **Military shows the army's strength, but not whether it's enough.** 48 means nothing without the size of the threat. And Brenna's advice sits at the foot of the side panel, far from the spending she argues about.
+3. **The Chronicle's entries are hard to scan.**
+   - Default `h4` margins open large gaps between entries.
+   - Each verdict sits at the far right, away from the advisor it judges.
+   - The sample buttons wrap.
+   - Cormorant's old-style figures make "year 1" read as "year ı".
+4. **In WebKit on a phone, the end of the reign scrolls sideways.** The visually hidden tables behind the charts grow past their 1px width.
+5. **The end of the reign's advice panel is half empty,** beside a full council's record.
+
+Also seen:
+- Diplomacy's timeline marked the current season with a class the council already used, so it took the council's styles.
+- Kerrowan's letter mentions its offer of trade, with no way to act on it.
+- In forced colours, the current tab's icon stayed gold.
+- The ledger's total had no colour until the policy changed.
+
+Fixes:
+1. **The charts** show the value at the start beside the value now, and shade the seasons still to come, labelled "Ten seasons to come". The ledger's two tables went side by side.
+2. **Military** gained a line under the army: "The raids need about 55 to stop, by Brenna's count. Wren puts it at 45." Two advisors' estimates, so the player weighs them. The option Brenna recommends says "Backed by Brenna".
+3. **The Chronicle:**
+   - heading margins are reset
+   - verdicts come right after the advisor's name
+   - the sample pages have their own section, "Samples", with full-width buttons
+   - lining figures are set on `body`
+4. **The hidden tables** sit inside a visually hidden `<div>`.
+5. **The advice panel** gained a bar for each advisor: how often you followed them.
+
+Also fixed:
+- the timeline's class has its own name
+- Kerrowan's letter links to the Treasury, and Dunmarch's to the council
+- forced colours draw the current tab's icon in `CanvasText`
+- the ledger is worked out once on load
+
+### Round 2: the same four, 2026-12-24
+
+Same sizes, browsers and states. The script found no errors, no sideways scrolling and no text cut off.
+
+Five biggest weaknesses, ranked:
+1. **The old-style figures are still there.** The setting on `body` doesn't reach the Cormorant headings, because their `font` shorthand resets `font-variant-numeric`.
+2. **Side by side, the ledger's tables are cramped.** "The harvest" and "The season" wrap in the food table, and "Interest to Kerrowan's bankers" takes three lines.
+3. **Military's "need" line is below the fold at 1440 × 900.**
+4. **With text spacing at 320, the primary button is below the fold** on Treasury (at 739px) and Military (at 716px).
+5. **At 1440, Diplomacy has an empty band** under its heading, beside the next step card.
+
+Fixes:
+1. **`lining-nums` on every element,** with `!important`.
+2. **The ledger's tables are one above the other again,** ruled like an account book: hairlines between the money columns, and a double rule under the total. The line is now "Interest on Kerrowan's loan".
+3. **Accepted.** The heading's line says the same thing above the fold ("Strength 48 against raids in Northmarch"), and the map's labels show each threat's level.
+4. **Accepted,** as on Realm. The checklist asks for the button to be in sight at 1440, and reachable at 320.
+5. **Accepted.** On wide screens the card is short, and the letters start right under it.
+
+### Round 3: the same four, 2026-12-24
+
+Prototype version `1798115777-9944`.
+
+- **The script found nothing** in any of the seven states, at any size. The only targets under 44px are links inside sentences, which WCAG 2.5.8 exempts.
+- **Looking at the shots:** the figures are lining, and the ledger reads as an account book at every width.
+- **Interactions:** a new test of 105 checks passes in Chromium at 1440 and in WebKit on an iPhone 15, with no page errors:
+  - G, T, M, D and H open each screen and put focus on its heading. They work from a switch, and wait while the end of a year is open.
+  - Each policy setting changes the ledger's expected column, and the army's spending reaches the Treasury.
+  - After the council, "Set the season's policy" opens Treasury with focus on the policy. The next step card follows the policy as it changes.
+  - The council's sealed decrees appear under autumn, "Still to come".
+  - The seasons, the tabs by arrow keys, and the disclosures on phones work.
+  - The end of a year opens, closes with Escape, and returns focus. The end of the reign opens, and leads back.
+  - The letters lead to the Treasury and the council.
+  - The Royal council's 50 checks and Realm's checks still pass.
+- **axe:** no violations on any of the seven screens, in Chromium at 1440 and in WebKit on a phone.
+  - In forced colours, axe reports contrast failures. It compares the authored text colours with the forced white background; the shots show black text on white.
+
+Found and fixed in this round:
+1. **The Sael letter was named "120".** Its heading's id was also the id of the ledger's Sael cell, so `aria-labelledby` found the cell. The letters' ids changed, and the test now checks that every id on the page is unique.
+2. **The kingdom bar's "More" button sat inside the measures' `<dl>`,** which axe reports on phones. It had been there since Realm's first round. It now sits beside the list, and the bar looks the same.
+3. **Letter keys did nothing when focus was on a switch.** They now work from switches, as from radio buttons.
+4. **A balanced season would have shown in green.** A total of 0 is now neither colour.
+5. **Be Vietnam Pro has no tabular figures.** This was measured both from Google Fonts and from the portal's own `@fontsource` copy. Right-aligned columns already line up. The design system now says how a number that changes in place keeps its width.
+
+Also: the epitaph on the end of the reign left its last word alone on a line. It's balanced now.
+
+What still needs work:
+- **The stand-ins:** Brenna's portrait on Military, and the medallions in the Chronicle, until the paintings arrive.
+- **The charts** are drawn from sample numbers. Stage 7 draws them from the saved reign.
+- **"End the season", "Begin year 2" and "Begin a new reign"** only say that they're gameplay, for stage 7.
+- **With text spacing at 320,** the primary button is reached by scrolling on Treasury and Military.
+
+**Next:** gate 2. The owner looks at the four screens in the prototype and approves them, or asks for changes.

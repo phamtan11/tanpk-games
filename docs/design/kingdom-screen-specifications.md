@@ -2,7 +2,7 @@
 
 *Stage 2 of the Kingdom Advisor plan. Components and tokens are in [kingdom-design-system.md](kingdom-design-system.md). The game's rules are in [kingdom-advisor-concept.md](../kingdom-advisor-concept.md).*
 
-Six screens. Realm and Royal council are the primary screens: they're prototyped first (stages 3 and 4), and the owner approves their look before the other four are drawn (gate 1).
+Six screens. Realm and Royal council are the primary screens: they were prototyped first (stages 3 and 4), and the owner approved their look on 24 December 2026 (gate 1). The other four were drawn in stage 6, for gate 2.
 
 Each screen is described at three widths:
 - **Desktop,** 1440 × 900
@@ -30,6 +30,10 @@ The game sits inside the portal's `<main>`, so it has no `<main>` of its own.
 | The council is done | "Set the season's policy" |
 | The policy is set | "End the season" |
 
+**Wide screens.** Diplomacy and the Chronicle use the full width under the heading. Their next step card sits beside the heading and shows only its title, the primary button and what follows. The end of the reign has no next step card.
+
+**The policy step.** "Set the season's policy" opens Treasury: see Treasury, "Interaction".
+
 **The URL.** Moving between screens doesn't change the URL. The screen is part of the saved state, so a reload comes back to it.
 
 **Keyboard:**
@@ -48,7 +52,7 @@ The game sits inside the portal's `<main>`, so it has no `<main>` of its own.
 | Escape | Closes a modal or a toggletip, or steps back from the decree |
 | ? | Opens How to play |
 
-Letter keys only work when focus isn't in a text field, and they're listed in How to play. They're single keys without modifiers, so the game has a setting to turn them off (WCAG 2.1.4).
+Letter keys only work when focus isn't in a text field, and while no modal is open. They work from a radio button or a switch. They're listed in How to play. They're single keys without modifiers, so the game has a setting to turn them off (WCAG 2.1.4).
 
 **Screen reader.** Moving to a screen:
 1. focus goes to its `h2`
@@ -256,26 +260,60 @@ In order:
 
 ## 3. Treasury
 
-**Purpose:** see where the gold comes from and goes, and set taxes and trade in the policy step.
+**Purpose:** see where the gold comes from and goes, and set taxes and trade for the season.
 
 **Data shown:**
-- **Gold:** the balance, and the income and spending for the season, by line (taxes, trade, the army, the court, debts)
-- **Taxes:** the current rate, and its effect on happiness
-- **Trade:** each agreement and its income
-- **Food:** stores in months, and the season's harvest and use
-- **History:** gold and food over the reign so far
+- **Gold:** the balance, and the season's income and spending, by line: taxes, trade, tolls and markets, the army, the court, interest on loans
+- **Food:** stores in months, and the season's harvest and what is eaten
+- **Two columns:** last season, and this season as expected. The expected column follows the policy as it's changed, and decrees are added when they're sealed.
+- **Uncertain amounts** show as a range with "?", such as "? 1 to 3" for a harvest, with a dotted underline. A note under the ledger says what is uncertain and who expects what.
+- **Over the reign:** gold and food, one chart each
+- **The season's policy:** taxes and trade
 
-**Layout:**
-- **Desktop:** a ledger on parchment on the left, with income and spending as a real table and a total line. On the right, the policy controls, on emerald, and two small charts: gold and food over seasons.
-- **Phone:** the ledger, then the charts, then the policy, stacked.
+### Desktop, 1440 × 900
 
-**Policy controls:**
-- **Taxes:** a radio group (Low, Fair, High), with the effect of each shown as chips.
-- **Trade:** a switch per neighbour. Each is a real checkbox with its label: "Trade with Sael: +40 gold a season".
+```
+┌ Treasury · 1,240 crowns. Spending outruns… ─────────┬ Next step card ───┐
+├ The ledger (parchment) ─────────────────────────────┼ Policy (dark) ────┤
+│  Gold, in crowns          Summer │ Autumn, expected │  Taxes            │
+│  Income …                        │                  │   Low, Fair, High │
+│  Spending …                      │                  │  Trade            │
+│  The season                  −80 │ −80              │   a switch each   │
+│  Food, in months of stores …                        │  Army: Military   │
+├ Over the reign (dark): gold │ food ─────────────────┤                   │
+│  two charts, the seasons to come shaded             │                   │
+└─────────────────────────────────────────────────────┴───────────────────┘
+```
 
-**Charts:**
-- SVG with a `<title>` and a table beside them, readable by screen readers.
-- Gold in gold-text and food in gain, each also with a marker shape (a circle or a square).
+- **The left column:** the ledger on parchment, with gold and food as two tables, one above the other. Under it, "Over the reign", on dark.
+- **The right column:** the next step card, then the season's policy on emerald.
+
+### Phone, 390 × 844, and small phone, 320 × 640
+
+The heading, the next step card, the ledger, the charts, then the policy, in one column. The ledger keeps both columns at 320; long labels wrap.
+
+### The season's policy
+
+- **Taxes:** a radio group (Low, Fair, High). Each has its effects as chips, and the current one says "now".
+- **Trade:** a switch per neighbour, each a real checkbox with `role="switch"`:
+  - "Trade with Sael", described by "+120 gold a season"
+  - "Trade with Kerrowan", described by "? up to +60 gold. If Kerrowan agrees. Ilse thinks it will."
+  - "Trade with Dunmarch" is disabled while the council decides it, and says so
+- **Army spending** is part of the same policy, set in Military. A link says so.
+- **When it applies:** the policy can be changed all season, and takes effect when the season ends. The panel says so.
+
+### Interaction
+
+- Changing the policy updates the ledger's expected column at once, total included.
+- **The policy step.** After the council, "Set the season's policy" opens Treasury with focus on "The season's policy".
+  - The next step card becomes "The season's policy". It lists the taxes, trade and army settings, each with a link to where it's changed, then "End the season" and "Then winter begins."
+  - The card follows the policy as it's changed.
+
+### Screen reader
+
+- **The ledger** is a table with a caption ("Gold, in crowns"), column headers, row headers, and a heading for each group of rows.
+- **Each switch's effect** is its description (`aria-describedby`), so it's heard after its name and state.
+- **The charts:** see the design system, "Chart".
 
 ---
 
@@ -284,32 +322,76 @@ In order:
 **Purpose:** weigh the army against threats, and set military spending.
 
 **Data shown:**
-- **The army:** its strength, its cost per season, and its morale
-- **Threats:** each threat with its level (5 pips and a word), its source, and how it's changing
-- **Spending:** the current level (cut, hold or raise), with effects shown as chips
+- **The army:** its strength, its cost per season, its morale, and its garrisons
+- **What the threat needs:** "The raids need about 55 to stop, by Brenna's count. Wren puts it at 45." Two advisors' estimates, so the player weighs them, as in the council.
+- **Effects to come:** "Brenna's new levies: +6 in 2 seasons"
+- **Threats:** each with its level (pips, a word and a count), its source, and its trend
+- **Spending:** cut, hold or raise, with effects as chips
+- **The Marshal:** her standing advice and what she wants
 
-**Layout:**
-- **Desktop:** a war table. The kingdom map is darker, with threats as markers on the borders, a list of threats beside it, and the army's summary on wood.
-- **Phone:** the army summary, the list of threats, then the spending control. The map is shown small, or not at all.
+The heading's line says it in one sentence: "Strength 48 against raids in Northmarch."
 
-**Note:** this screen is the Marshal's ground. Her portrait sits with her standing advice and agenda, so the bias stays visible here too.
+### Desktop, 1440 × 900
+
+```
+┌ Military · Strength 48 against raids. ──────────────┬ Next step card ───┐
+├ The war table (the map, darker) ────────────────────┼ Threats (dark) ───┤
+│  threat labels with pips on the borders             │  Raiders ■■■□□    │
+│  garrisons as numbers                               │  Pirates ■■□□□    │
+│                                                     │  Kerrowan ■□□□□   │
+├ The army (wood) ─────────┬ Spending (dark) ─────────┼ Brenna ───────────┤
+│  strength, cost,         │  Cut · Hold · Raise      │  her portrait,    │
+│  morale, garrisons       │  "Backed by Brenna"      │  standing advice  │
+│  what the raids need     │                          │  and what she     │
+│  levies to come          │                          │  wants            │
+└──────────────────────────┴──────────────────────────┴───────────────────┘
+```
+
+- **The war table** is the Realm map, darker, with each threat as a label on its border and each garrison as a number.
+- **Under it,** the army on wood and the spending on emerald, side by side, so the strength and the choice that changes it are read together.
+- **The right column:** the next step card, the threats, then Brenna's standing advice.
+
+### Phone, 390 × 844, and small phone, 320 × 640
+
+Under 700px the war table is hidden: the threats list says everything it shows. The order is the heading, the next step card, the army, the threats, the spending, then Brenna.
+
+### Interaction
+
+- **Spending** is a radio group inside the season's policy. It changes the army's cost here and the ledger in Treasury.
+- **"Backed by Brenna"** sits on the option she recommends, so this screen shows her bias too.
+
+### Screen reader
+
+- **The war table** is a `<figure>` whose caption sums it up: "The war table: raids on the Dunmarch border, a quiet Kerrowan border, and a watch on the Narrow Sea. 48 soldiers in four garrisons."
+- **The army's numbers** are a `<dl>`, and the garrisons a list.
 
 ---
 
 ## 5. Diplomacy
 
-**Purpose:** see each neighbour's relation, its trend and its promises, and respond to envoys.
+**Purpose:** see each neighbour's relation, its trend and its promises.
 
 **Data shown, for each neighbour:**
 - its arms, its name and its character
-- its relation (icon and word) and the trend over the last 4 seasons
+- its relation (icon and word) and its trend
+- the last four seasons of the relation, as a timeline
 - agreements in force, and what it last asked for
 
-**Layout:**
-- **Desktop:** three letters on parchment side by side, one per neighbour, sealed at the top with that kingdom's arms. Each letter has the history of the relation as a short timeline.
+### Layout
+
+A wide screen: the letters take the full width under the heading, and the next step card sits beside the heading, without its list of matters.
+- **Desktop:** three letters side by side (design system, "Letter").
 - **Phone:** the three letters stacked.
 
-**Interaction:** diplomatic actions happen in the council, as events, or in the policy step, through trade. This screen is for reading. A note says where to act ("Offers and requests come to the council").
+### Interaction
+
+This screen is for reading. Diplomatic actions happen in the council, as events, or in the policy step, through trade:
+- **A note under the heading** says so: "Offers and requests come to the council. Trade is set in the Treasury."
+- **Each request links to where it's decided:** "Open it in the Treasury" for an offer of trade, "Hear it in the council" for an envoy waiting there.
+
+### Screen reader
+
+The letters are a list, "The neighbours". Each letter is named by its heading, the neighbour's name.
 
 ---
 
@@ -325,41 +407,56 @@ This is where the learning happens.
 **Data shown:**
 - **Entries,** one per sealed decree, by season:
   - the decision
-  - the advice given
+  - the advice given, with each verdict
   - the outcome when known
   - the principle
 - **Effects still pending,** marked "Still to come".
 - **Each advisor's record:** right, wrong or mixed, by domain.
 
-**Layout:**
-- **Desktop:** an open book on wood.
-  - The left page lists the seasons. The right page shows the chosen season's entries.
-  - An entry is a short paragraph in Cormorant, an illuminated initial on the first entry of each year, and a line in Be Vietnam Pro naming the principle.
-  - A tab at the top switches to "The council's record".
-- **Phone:** a list of seasons, each expanding into its entries (a disclosure, `<details>`), then the council's record.
+The heading's line counts them: "Year 1: 6 decrees, 3 effects still to come."
+
+### Layout
+
+A wide screen, like Diplomacy. Two tabs sit over the book: "The decrees" and "The council's record".
+- **Desktop:** an open book on wood (design system, "Book").
+  - The left page lists the year's seasons with their counts, and the current one says "(now)". Years still to come say "Still to be written."
+  - The right page shows the chosen season's entries. At first, that's the latest season with entries.
+- **Phone:** each season is a disclosure (`<details>`) with its count in the summary. The chosen season is open.
+- **The council's record,** on its tab: each advisor with what they want, how often you heard them, and their record by domain.
+
+**Prototype only:** the left page has "Samples", to open the end of a year and the end of the reign early. In the game, those pages come when the year or the reign ends.
+
+### Interaction
+
+- **Decrees sealed in the council** appear at once under the current season, with every verdict "Still to come".
+- **A season with no decree** says so, with a link: "No decree yet this autumn. The council awaits."
+- **Choosing a season** keeps focus on its button.
+- **The tabs:** arrow keys move between them.
 
 ### End of a year
 
-A modal page of the Chronicle:
-- the four seasons' decisions
-- which advice held up
-- the year's principle
-- the button "Begin year 2"
+A modal (`<dialog>`), over the Chronicle:
+- the four seasons, one line each
+- whose advice held up: each advisor, with an icon and "2 of 2"
+- the year's principle, with the reason it fits this year
+- "Begin year 2" (the primary button) and "Close"
+
+Escape closes it, and focus returns to what opened it. Letter keys wait while it's open.
 
 ### End of the reign
 
-The last page of the Chronicle:
-- the ruler's title and epitaph
-- the measures over the 12 seasons, as small charts with tables
-- the advice followed, and how often it was right
-- each advisor's record
-- the button "Begin a new reign"
+The last page of the Chronicle. It's a page, not a modal: the Chronicle tab stays current, and there's no next step card.
+1. **The title page:** "Here ends the reign of Halvorne's ruler," then the title ("the Prudent"), the span of seasons, and the epitaph.
+2. **The kingdom over twelve seasons:** the five measures as charts with tables.
+3. **The advice you followed:** "17 of 29 pieces of advice". A bar shows how many held up, were mixed or didn't, with a key in words. Under it, bars show whose advice was followed and how often, then the principle used most.
+4. **The council's record:** one line per advisor, with their accuracy by domain.
+5. **"Begin a new reign"** (the primary button), and "Back to the Chronicle".
 
 An early end (a revolt or bankruptcy) uses the same page, with the reason first.
 
 ### Screen reader
 
-Each entry is an `<article>` with a heading: "Spring, year 1: The northern granaries."
+Each entry is an `<article>` with a heading: "Spring, year 1: The northern granaries." The season is visually hidden, since the page already shows it.
 
 ---
 
@@ -376,3 +473,5 @@ Checked in every review round (see [the UI review](kingdom-ui-review.md)):
 - **Focus** is visible, and never under a sticky bar.
 - **Forced colours:** in Chromium, every meaning survives.
 - **Reduced motion:** nothing moves on its own.
+- **No `style` attributes:** the widths of bars and meters are set from script, because the site's CSP blocks `style` attributes.
+- **Unique ids:** every `id` on the page is unique, since a label that points at a repeated id names the wrong thing.
