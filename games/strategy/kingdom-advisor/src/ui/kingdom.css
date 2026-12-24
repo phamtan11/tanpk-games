@@ -903,7 +903,9 @@
     gap: 0;
   }
   .kingdom .tabs li {
-    flex: 1;
+    /* A longer name takes more of the bar, so it stays on one line while there's room. */
+    flex: 1 1 auto;
+    min-width: 44px;
   }
   .kingdom .tabs .tab {
     flex-direction: column;
@@ -1317,6 +1319,7 @@
 }
 .kingdom .options legend .keys {
   margin-left: 10px;
+  white-space: nowrap;
   font: 500 13px/1 var(--k-sans);
   color: var(--k-ivory-soft);
 }
@@ -2549,7 +2552,7 @@
   border: 2px solid var(--k-ink);
 }
 .kingdom .timeline .cur-s .tw b::after {
-  content: ' (now)';
+  content: ' (nay)';
   font-weight: 500;
 }
 .kingdom .tw {
@@ -2889,7 +2892,8 @@
 }
 .kingdom .titlepage h3 {
   margin-top: 6px;
-  font: 600 clamp(48px, 6vw, 72px)/1 var(--k-serif);
+  font: 600 clamp(48px, 6vw, 72px)/1.15 var(--k-serif);
+  text-wrap: balance;
 }
 .kingdom .rspan {
   margin-top: 10px;
@@ -3542,5 +3546,9 @@
   }
   .kingdom .stab .meter {
     max-width: 150px;
+  }
+  /* One chart a row, so "Năm 1" under each stays on one line. */
+  .kingdom .chartrow.five {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

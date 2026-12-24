@@ -12,17 +12,17 @@
   let { session, reign }: { session: Session; reign: ReignState } = $props();
 
   const TABS: { view: View; label: string; icon: IconName; key: string }[] = [
-    { view: 'realm', label: 'Realm', icon: 'realm', key: 'G' },
-    { view: 'treasury', label: 'Treasury', icon: 'treasury', key: 'T' },
-    { view: 'military', label: 'Military', icon: 'swords', key: 'M' },
-    { view: 'diplomacy', label: 'Diplomacy', icon: 'diplomacy', key: 'D' },
-    { view: 'chronicle', label: 'Chronicle', icon: 'chronicle', key: 'H' },
+    { view: 'realm', label: 'Vương quốc', icon: 'realm', key: 'G' },
+    { view: 'treasury', label: 'Ngân khố', icon: 'treasury', key: 'T' },
+    { view: 'military', label: 'Quân sự', icon: 'swords', key: 'M' },
+    { view: 'diplomacy', label: 'Ngoại giao', icon: 'diplomacy', key: 'D' },
+    { view: 'chronicle', label: 'Sử ký', icon: 'chronicle', key: 'H' },
   ];
   const tab = $derived(session.view === 'reign' ? 'chronicle' : session.view);
   const done = $derived(reign.seasons.length);
 </script>
 
-<nav class="tabs" aria-label="Kingdom">
+<nav class="tabs" aria-label="Vương quốc">
   <ul>
     {#each TABS as t (t.view)}
       <li>
@@ -44,7 +44,7 @@
     {/each}
   </ul>
   <div class="reign">
-    <p class="rl">The reign</p>
+    <p class="rl">Triều đại</p>
     <ol class="pips" aria-hidden="true">
       {#each { length: SEASONS }, i (i)}
         <li
@@ -54,7 +54,7 @@
       {/each}
     </ol>
     <p class="rs">
-      Season {Math.min(reign.season + 1, SEASONS)} of {SEASONS}<br />Year {yearOf(reign.season)} of 3
+      Mùa {Math.min(reign.season + 1, SEASONS)}/{SEASONS}<br />Năm {yearOf(reign.season)}/3
     </p>
   </div>
 </nav>

@@ -14,6 +14,11 @@ export interface GameManifest {
   title: string;
   /** One sentence a player would understand. */
   pitch: string;
+  /**
+   * Set for a game played in a language other than the portal's English: the play page and its
+   * shell take that language, and show this pitch while the game loads.
+   */
+  language?: { code: 'vi'; pitch: string };
   status: 'playable' | 'workshop';
   difficulty: { level: 1 | 2 | 3; label: string };
   /** "round" and "session" read as "5 min"; the others add the unit: "15 min a week". */

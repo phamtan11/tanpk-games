@@ -3,8 +3,9 @@
   the buttons. Until the title painting (P1) arrives, the emblem on emerald stands in.
 -->
 <script lang="ts">
-  import { seasonName, yearOf } from '../logic/season.ts';
+  import { yearOf } from '../logic/season.ts';
   import { title } from '../logic/summary.ts';
+  import { seasonWord } from '../logic/words.ts';
   import Emblem from './art/Emblem.svelte';
   import Icon from './art/Icon.svelte';
   import { focusIf } from './focus.ts';
@@ -15,39 +16,40 @@
 
   const saved = $derived(session.saved);
   const ended = $derived(session.reign?.phase === 'ended' ? session.reign : undefined);
-  const where = $derived(saved ? `year ${yearOf(saved.season)}, ${seasonName(saved.season)}` : '');
+  const where = $derived(
+    saved ? `năm ${yearOf(saved.season)}, mùa ${seasonWord(saved.season)}` : '',
+  );
 </script>
 
 <section class="titlecard" aria-labelledby="tc-{id}">
   <div class="tin">
     <Emblem class="big" />
-    <h2 id="tc-{id}" tabindex="-1" use:focusIf={session.moved}>The Crown &amp; The Council</h2>
-    <p class="line">Your council always has advice. Work out whose interests it serves.</p>
+    <h2 id="tc-{id}" tabindex="-1" use:focusIf={session.moved}>Vương miện và Hội đồng</h2>
+    <p class="line">Hội đồng lúc nào cũng sẵn lời khuyên. Hãy tìm xem nó phục vụ lợi ích của ai.</p>
     <div class="tbtns">
       {#if saved}
         <button type="button" class="primary" onclick={() => session.continueReign()}>
-          <Icon name="crown" />Continue: {where}
+          <Icon name="crown" />Tiếp tục: {where}
         </button>
         <button type="button" class="secondary dk" onclick={() => session.begin()}>
-          Begin a new reign
+          Bắt đầu triều đại mới
         </button>
       {:else}
         <button type="button" class="primary" onclick={() => session.begin()}>
-          <Icon name="crown" />Begin your reign
+          <Icon name="crown" />Lên ngôi
         </button>
       {/if}
       <button type="button" class="secondary dk" onclick={() => session.openDialog('how')}>
-        How to play
+        Cách chơi
       </button>
     </div>
     {#if saved}
-      <p class="note">Beginning a new reign ends the one in progress.</p>
+      <p class="note">Bắt đầu triều đại mới sẽ kết thúc triều đại đang dở.</p>
     {:else if ended}
       <p class="note">
-        Your last reign ended after {ended.seasons.length}
-        {ended.seasons.length === 1 ? 'season' : 'seasons'}: {title(ended).name}.
+        Triều đại trước kết thúc sau {ended.seasons.length} mùa: {title(ended).name}.
         <button type="button" class="vlink" onclick={() => session.continueReign()}>
-          Read its last page
+          Đọc trang cuối
         </button>
       </p>
     {/if}
@@ -79,8 +81,10 @@
     filter: drop-shadow(0 8px 18px rgb(0 0 0 / 55%));
   }
   h2 {
-    font: 600 clamp(38px, 7vw, 64px) / 1.05 var(--k-serif);
+    /* Room for stacked Vietnamese accents, and no word left alone on the second line. */
+    font: 600 clamp(38px, 7vw, 64px) / 1.15 var(--k-serif);
     color: var(--k-gold-text);
+    text-wrap: balance;
   }
   .line {
     font: italic 500 clamp(21px, 3vw, 26px) / 1.4 var(--k-serif);

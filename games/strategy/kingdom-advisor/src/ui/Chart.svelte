@@ -6,6 +6,7 @@
 <script lang="ts">
   import type { Measure } from '../content/types.ts';
   import { amount, capital, seasonLabel } from '../logic/present.ts';
+  import { MEASURE_WORDS, numberWord } from '../logic/words.ts';
   import { SEASONS } from '../logic/reign.ts';
   import Icon from './art/Icon.svelte';
 
@@ -26,30 +27,16 @@
     toCome?: boolean;
   } = $props();
 
-  const LOOK: Record<Measure, { label: string; unit: string; cls: string; marker: string }> = {
-    gold: { label: 'Gold', unit: 'crowns', cls: 'c-gold', marker: 'circle' },
-    food: { label: 'Food', unit: 'months of stores', cls: 'c-food', marker: 'square' },
-    military: { label: 'Military', unit: '', cls: 'c-ivory', marker: 'triangle' },
-    happiness: { label: 'Happiness', unit: '', cls: 'c-ivory', marker: 'diamond' },
-    stability: { label: 'Stability', unit: '', cls: 'c-gold', marker: 'circle' },
+  const LOOK: Record<Measure, { unit: string; cls: string; marker: string }> = {
+    gold: { unit: 'đồng vàng', cls: 'c-gold', marker: 'circle' },
+    food: { unit: 'tháng dự trữ', cls: 'c-food', marker: 'square' },
+    military: { unit: '', cls: 'c-ivory', marker: 'triangle' },
+    happiness: { unit: '', cls: 'c-ivory', marker: 'diamond' },
+    stability: { unit: '', cls: 'c-gold', marker: 'circle' },
   };
-  const WORDS = [
-    'No',
-    'One',
-    'Two',
-    'Three',
-    'Four',
-    'Five',
-    'Six',
-    'Seven',
-    'Eight',
-    'Nine',
-    'Ten',
-    'Eleven',
-    'Twelve',
-  ];
 
   const look = $derived(LOOK[measure]);
+  const label = $derived(capital(MEASURE_WORDS[measure]));
   const W = 300;
   const H = 96;
   const P = 10;
@@ -77,7 +64,7 @@
 
 <figure class="minichart">
   <figcaption>
-    <span class="mc-t"><Icon name={measure} />{look.label}</span><span class="mc-v">
+    <span class="mc-t"><Icon name={measure} />{label}</span><span class="mc-v">
       {now}
     </span>{#if start}<span class="mc-s">{start}</span>{/if}
   </figcaption>
@@ -122,22 +109,21 @@
     </svg>
     {#if toCome && values.length < 7}
       <span class="tocome" aria-hidden="true">
-        {WORDS[left]}
-        {left === 1 ? 'season' : 'seasons'} to come
+        Còn {numberWord(left)} mùa
       </span>
     {/if}
   </div>
   <div class="yrs" aria-hidden="true">
-    <span>Year 1</span><span>Year 2</span><span>Year 3</span>
+    <span>Năm 1</span><span>Năm 2</span><span>Năm 3</span>
   </div>
   <div class="vh">
     <table>
-      <caption>{look.label} over the reign{look.unit ? `, in ${look.unit}` : ''}</caption>
-      <thead><tr><th scope="col">Season</th><th scope="col">Value</th></tr></thead>
+      <caption>{label} qua triều đại{look.unit ? `, tính bằng ${look.unit}` : ''}</caption>
+      <thead><tr><th scope="col">Mùa</th><th scope="col">Giá trị</th></tr></thead>
       <tbody>
         {#each values as v, i (i)}
           <tr>
-            <th scope="row">{i === 0 ? 'At the start' : capital(seasonLabel(i - 1))}</th><td>
+            <th scope="row">{i === 0 ? 'Lúc đầu' : seasonLabel(i - 1)}</th><td>
               {value(v)}
             </td>
           </tr>

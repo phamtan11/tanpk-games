@@ -11,8 +11,7 @@ import {
   type Measures,
   type NeighbourId,
 } from '../content/types.ts';
-import { stabilityWord } from '../logic/kingdom.ts';
-import { measureText, seasonLabel } from '../logic/present.ts';
+import { fmt, measureText } from '../logic/present.ts';
 import { apply, current, draftPolicy, eventById, start, type ReignState } from '../logic/reign.ts';
 import {
   parseSave,
@@ -29,6 +28,7 @@ import {
   type SavedView,
 } from '../logic/save.ts';
 import { willTrade, type ArmyLevel, type Policy, type Tax } from '../logic/season.ts';
+import { MEASURE_WORDS, seasonLabel, stabilityLabel } from '../logic/words.ts';
 import { Sound } from './sound.ts';
 
 export type View = SavedView | 'reign';
@@ -49,14 +49,14 @@ const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
 const diff = (before: Measures, after: Measures): Partial<Record<Measure, number>> =>
   Object.fromEntries(MEASURES.map((m) => [m, after[m] - before[m]]));
 
-/** "Gold down 150, food up 3 months." */
+/** "Vàng giảm 150, lương thực tăng 3 tháng." */
 function told(changes: Partial<Record<Measure, number>>): string {
   const parts = MEASURES.filter((m) => changes[m]).map((m) => {
     const v = changes[m]!;
-    const unit = m === 'food' ? (Math.abs(v) === 1 ? ' month' : ' months') : '';
-    return `${m} ${v > 0 ? 'up' : 'down'} ${Math.abs(v).toLocaleString('en-GB')}${unit}`;
+    const unit = m === 'food' ? ' tháng' : '';
+    return `${MEASURE_WORDS[m]} ${v > 0 ? 'tăng' : 'giảm'} ${fmt(v)}${unit}`;
   });
-  if (parts.length === 0) return 'Nothing changes yet.';
+  if (parts.length === 0) return 'Chưa có gì đổi.';
   const text = parts.join(', ');
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
 }
@@ -222,7 +222,7 @@ export class Session {
     this.#ctx.report(report(next));
     this.#sound.play('seal');
     const stability = next.kingdom.measures.stability;
-    this.announcement = `Sealed. ${told(this.changes)} Stability ${stability}, ${stabilityWord(stability)}.`;
+    this.announcement = `Đã đóng dấu. ${told(this.changes)} Ổn định ${stability}, ${stabilityLabel(stability)}.`;
   }
 
   /** After the seal: the next matter, or the adjourned council. */
@@ -293,19 +293,19 @@ export class Session {
     this.#commit(withReign(withoutDraft(this.save), next));
     this.#ctx.report(report(next));
     const stability = next.kingdom.measures.stability;
-    const summary = `${told(this.changes)} Stability ${stability}, ${stabilityWord(stability)}.`;
+    const summary = `${told(this.changes)} Ổn định ${stability}, ${stabilityLabel(stability)}.`;
     if (next.phase === 'ended') {
       this.#sound.play(next.end === 'complete' ? 'reign' : 'fall');
       this.announcement = '';
       this.go('reign');
     } else if (next.phase === 'year') {
       this.#sound.play('page');
-      this.announcement = `The year ends. ${summary}`;
+      this.announcement = `Hết năm. ${summary}`;
       this.go('chronicle');
       this.openDialog('year');
     } else {
       this.#sound.play('page');
-      this.announcement = `${seasonLabel(ended)} ends. ${summary} ${seasonLabel(next.season)} begins.`;
+      this.announcement = `Hết ${seasonLabel(ended).toLowerCase()}. ${summary} ${seasonLabel(next.season)} bắt đầu.`;
       this.go('realm');
     }
   }
@@ -320,7 +320,7 @@ export class Session {
     this.changes = {};
     this.#commit(withReign(this.save, next));
     this.#ctx.report(report(next));
-    this.announcement = `${seasonLabel(next.season)} begins.`;
+    this.announcement = `${seasonLabel(next.season)} bắt đầu.`;
     this.go('realm');
   }
 

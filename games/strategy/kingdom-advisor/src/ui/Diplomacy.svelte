@@ -4,8 +4,10 @@
   the last decree that touched it.
 -->
 <script lang="ts">
-  import { neighbours, TREND_WORDS } from '../logic/present.ts';
+  import { list as joined, neighbours, TREND_WORDS } from '../logic/present.ts';
+  import { numberWord, RELATION_LABELS } from '../logic/words.ts';
   import { eventById, type ReignState } from '../logic/reign.ts';
+  import type { Relation } from '../logic/kingdom.ts';
   import type { NeighbourId } from '../content/types.ts';
   import Arms from './art/Arms.svelte';
   import Icon from './art/Icon.svelte';
@@ -24,14 +26,12 @@
     Wary: 'rel-wary',
     Hostile: 'swords',
   };
-  const WORDS = ['no', 'one', 'two', 'three'];
   const summary = $derived.by(() => {
-    const count = (r: string) => list.filter((n) => n.relation === r).length;
-    const parts = ['Allied', 'Friendly', 'Wary', 'Hostile']
-      .filter((r) => count(r) > 0)
-      .map((r) => `${WORDS[count(r)]} ${r.toLowerCase()}`);
-    if (parts.length === 1) return `Three neighbours, all ${parts[0]!.split(' ')[1]}.`;
-    return `Three neighbours: ${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}.`;
+    const count = (r: Relation) => list.filter((n) => n.relation === r).length;
+    const held = (['Allied', 'Friendly', 'Wary', 'Hostile'] as const).filter((r) => count(r) > 0);
+    const word = (r: Relation) => RELATION_LABELS[r].toLowerCase();
+    if (held.length === 1) return `Ba láng giềng, đều ${word(held[0]!)}.`;
+    return `Ba láng giềng: ${joined(held.map((r) => `${numberWord(count(r))} ${word(r)}`))}.`;
   });
 
   /** A matter before the council this season concerns the neighbour. */
@@ -50,17 +50,17 @@
 
 <div class="content wide" id="v-diplomacy">
   <div class="screen-head">
-    <h2 tabindex="-1" use:focusIf={session.moved}>Diplomacy</h2>
+    <h2 tabindex="-1" use:focusIf={session.moved}>Ngoại giao</h2>
     <p>{summary}</p>
   </div>
   <NextCard {session} {reign} />
   <p class="lead-note">
-    Offers and requests come to the council. Trade is set in the <ViewLink {session} to="treasury">
-      Treasury
+    Đề nghị và thỉnh cầu được đưa ra hội đồng. Giao thương đặt ở <ViewLink {session} to="treasury">
+      Ngân khố
     </ViewLink>.
   </p>
   <div class="screen">
-    <ul class="letters" aria-label="The neighbours">
+    <ul class="letters" aria-label="Các láng giềng">
       {#each list as n (n.id)}
         <li class="letter" aria-labelledby="let-{n.id}">
           <span class="lseal"><Arms of={n.id} class="larms" /></span>
@@ -68,12 +68,12 @@
           <p class="char">{n.character}</p>
           <p class="lrel">
             <span class="relw">
-              <Icon name={REL_ICON[n.relation] ?? 'rel-wary'} />{n.relation}
+              <Icon name={REL_ICON[n.relation] ?? 'rel-wary'} />{RELATION_LABELS[n.relation]}
             </span><span class="trend {n.trend}">
               <Icon name={n.trend} />{TREND_WORDS[n.trend]}
             </span>
           </p>
-          <h4>The last four seasons</h4>
+          <h4>Bốn mùa gần nhất</h4>
           {#if n.history.length}
             <ol class="timeline">
               {#each n.history as h, i (i)}
@@ -81,25 +81,25 @@
                   <span class="ti"><Icon name={REL_ICON[h.relation] ?? 'rel-wary'} /></span><span
                     class="tw"
                   >
-                    <b>{h.season}</b>{h.relation}
+                    <b>{h.season}</b>{RELATION_LABELS[h.relation]}
                   </span>
                 </li>
               {/each}
             </ol>
           {:else}
-            <p class="asked">The reign has just begun.</p>
+            <p class="asked">Triều đại vừa mới bắt đầu.</p>
           {/if}
-          <h4>In force</h4>
+          <h4>Đang hiệu lực</h4>
           <ul class="force">
             {#each n.inForce as f, i (i)}<li>{f}</li>{:else}<li>
-                Nothing. No agreement binds you.
+                Không có. Chưa thoả thuận nào ràng buộc bạn.
               </li>{/each}
           </ul>
-          <h4>Last decree</h4>
+          <h4>Sắc lệnh gần nhất</h4>
           <p class="asked">
-            {n.last ?? 'None yet this reign.'}
+            {n.last ?? 'Chưa có trong triều đại này.'}
             {#if inCouncil(n.id)}
-              <ViewLink {session} to="council">Hear it in the council</ViewLink>
+              <ViewLink {session} to="council">Nghe tại hội đồng</ViewLink>
             {/if}
           </p>
         </li>

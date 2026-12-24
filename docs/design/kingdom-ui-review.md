@@ -341,3 +341,18 @@ What still needs work:
 - **LCP** on a throttled phone, once the council has its painting.
 
 **Next:** a playtest of 5 players.
+
+### Vietnamese, 2026-12-25
+
+The game's text is now Vietnamese. A whole reign was played by a script in the production build, and every screen shot at 1440, 390 and 320.
+
+Found and fixed:
+1. **The game's name broke inside "Hội đồng"** on the title card at 390. The heading now balances its lines, with more room between them for the accents. The title at the end of the reign does the same.
+2. **"Vương quốc" wrapped in the phone's tab bar** at 390. A longer name now takes more of the bar.
+3. **The council's key hint split** as "Phím 1 đến / 3" at 320. It now moves to the next line whole.
+4. **The pause menu split "Âm thanh", "Rời trò chơi" and "tạm dừng"** at 320. Its row wraps instead, and "tạm dừng" holds together.
+5. **"Năm 1" broke under the end-of-reign charts** at 320. Below 360px, they're one to a row.
+
+Found, older than this change, and left: on a phone, the season's policy card on Military is narrower than the screen.
+
+**Next:** the owner proofreads the Vietnamese.

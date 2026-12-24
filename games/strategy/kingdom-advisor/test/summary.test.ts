@@ -212,12 +212,12 @@ describe('titles', () => {
 
 describe('the shelf', () => {
   it('shows where a reign stands, or how it ended', () => {
-    expect(shelfSummary(start(1))).toBe('Year 1, spring, stability 61');
+    expect(shelfSummary(start(1))).toBe('Năm 1, mùa xuân, ổn định 61');
     const s = play(9, weigh);
-    expect(shelfSummary(s)).toBe(`12 seasons, ${title(s).name}`);
+    expect(shelfSummary(s)).toBe(`12 mùa, ${title(s).name}`);
     expect(completed(s)).toBe(true);
     const short = { ...s, end: 'revolt' as const, seasons: s.seasons.slice(0, 1) };
-    expect(shelfSummary(short)).toBe('1 season, the Overthrown');
+    expect(shelfSummary(short)).toBe('1 mùa, Người bị lật đổ');
     expect(completed(short)).toBe(false);
   });
 });

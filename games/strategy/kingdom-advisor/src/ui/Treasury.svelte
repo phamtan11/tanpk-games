@@ -5,14 +5,12 @@
 -->
 <script lang="ts">
   import { NEIGHBOUR_IDS, type NeighbourId } from '../content/types.ts';
-  import { relationWord } from '../logic/kingdom.ts';
   import {
     amount,
     capital,
     fmt,
     harvestRange,
     neighbour,
-    plural,
     signed,
     TAX_WORDS,
     ARMY_WORDS,
@@ -21,7 +19,6 @@
   import {
     HIGH_TAX_UNHAPPY,
     ledger,
-    seasonName,
     TAX_RATES,
     TAXES,
     tradeIncome,
@@ -29,6 +26,7 @@
     type Tax,
   } from '../logic/season.ts';
   import { applyEffects } from '../logic/kingdom.ts';
+  import { relationLabel, seasonWord } from '../logic/words.ts';
   import Icon from './art/Icon.svelte';
   import Chart from './Chart.svelte';
   import { focusIf } from './focus.ts';
@@ -43,8 +41,8 @@
   const draft = $derived(session.draft);
   const last = $derived(reign.seasons.at(-1));
   const book = $derived(ledger(k, draft, reign.season));
-  const now = $derived(capital(seasonName(reign.season)));
-  const lastName = $derived(last ? capital(seasonName(last.season)) : '');
+  const now = $derived(capital(seasonWord(reign.season)));
+  const lastName = $derived(last ? capital(seasonWord(last.season)) : '');
   const harvest = $derived(harvestRange(reign.season));
   const ended = $derived(reign.phase === 'ended' || reign.phase === 'year');
   const cols = $derived(1 + (last ? 1 : 0) + (ended ? 0 : 1));
@@ -53,10 +51,10 @@
     NEIGHBOUR_IDS.filter((n) => draft.trade[n] || k.trade[n] || (last?.ledger.trade[n] ?? 0) > 0),
   );
   const summary = $derived.by(() => {
-    const gold = `${amount(k.measures.gold)} crowns.`;
-    if (book.total < 0) return `${gold} Spending outruns income by ${fmt(book.total)} a season.`;
-    if (book.total > 0) return `${gold} Income outruns spending by ${fmt(book.total)} a season.`;
-    return `${gold} Income and spending are even.`;
+    const gold = `${amount(k.measures.gold)} đồng vàng.`;
+    if (book.total < 0) return `${gold} Chi vượt thu ${fmt(book.total)} mỗi mùa.`;
+    if (book.total > 0) return `${gold} Thu vượt chi ${fmt(book.total)} mỗi mùa.`;
+    return `${gold} Thu chi cân bằng.`;
   });
 
   const cls = (n: number) => (n < 0 ? 'n neg' : n > 0 ? 'n pos' : 'n');
@@ -69,10 +67,10 @@
     const gold = rate.gold - cur.gold;
     const happiness = rate.happiness - cur.happiness;
     if (happiness)
-      chips.push({ tone: happiness > 0 ? 'up' : 'down', text: `${signed(happiness)} happiness` });
-    if (gold) chips.push({ tone: gold > 0 ? 'up' : 'down', text: `${signed(gold)} gold` });
+      chips.push({ tone: happiness > 0 ? 'up' : 'down', text: `${signed(happiness)} lòng dân` });
+    if (gold) chips.push({ tone: gold > 0 ? 'up' : 'down', text: `${signed(gold)} vàng` });
     if (tax === 'high' && k.measures.happiness < HIGH_TAX_UNHAPPY.below + 6)
-      chips.push({ tone: 'unk', text: '? stability' });
+      chips.push({ tone: 'unk', text: '? ổn định' });
     return chips;
   }
 
@@ -83,51 +81,53 @@
   } {
     const name = neighbour(n).name;
     if (session.tradeInCouncil(n))
-      return { why: `Decided in the council this ${seasonName(reign.season)}.` };
+      return { why: `Hội đồng sẽ quyết định trong mùa ${seasonWord(reign.season)} này.` };
     if (k.trade[n]) {
-      const chip = { tone: 'up' as const, text: `+${tradeIncome(k, n)} gold a season` };
-      return draft.trade[n] ? { chip } : { chip, why: `Closing it costs ${name}'s goodwill.` };
+      const chip = { tone: 'up' as const, text: `+${tradeIncome(k, n)} vàng mỗi mùa` };
+      return draft.trade[n]
+        ? { chip }
+        : { chip, why: `Ngừng buôn bán sẽ mất thiện cảm của ${name}.` };
     }
     if (!willTrade(k, n))
       return {
-        why: `${name} is ${relationWord(k.relations[n]).toLowerCase()}: it won't trade until it's friendly.`,
+        why: `${name} đang ${relationLabel(k.relations[n]).toLowerCase()}: chưa thân thiện thì chưa chịu buôn bán.`,
       };
     const income = tradeIncome(applyEffects(k, { trade: { [n]: true } }), n);
     return {
-      chip: { tone: 'up', text: `+${income} gold a season` },
-      why: `${name} is ${relationWord(k.relations[n]).toLowerCase()}, and will agree.`,
+      chip: { tone: 'up', text: `+${income} vàng mỗi mùa` },
+      why: `${name} đang ${relationLabel(k.relations[n]).toLowerCase()}, và sẽ đồng ý.`,
     };
   }
 </script>
 
 <div class="content" id="v-treasury">
   <div class="screen-head">
-    <h2 tabindex="-1" use:focusIf={session.moved && !session.policyStep}>Treasury</h2>
+    <h2 tabindex="-1" use:focusIf={session.moved && !session.policyStep}>Ngân khố</h2>
     <p>{summary}</p>
   </div>
   <NextCard {session} {reign} />
   <div class="screen">
     <section class="paper ledger" aria-labelledby="ledger-{id}">
-      <h3 id="ledger-{id}">The ledger</h3>
+      <h3 id="ledger-{id}">Sổ ngân khố</h3>
       <table class="ltable">
-        <caption>Gold, in crowns</caption>
+        <caption>Vàng, tính bằng đồng</caption>
         <thead>
           <tr>
-            <th scope="col">Line</th>
+            <th scope="col">Khoản</th>
             {#if last}<th scope="col" class="n">{lastName}</th>{/if}
-            {#if !ended}<th scope="col" class="n">{now}, expected</th>{/if}
+            {#if !ended}<th scope="col" class="n">{now}, dự kiến</th>{/if}
           </tr>
         </thead>
         <tbody>
-          <tr class="grp"><th scope="rowgroup" colspan={cols}>Income</th></tr>
+          <tr class="grp"><th scope="rowgroup" colspan={cols}>Thu</th></tr>
           <tr>
-            <th scope="row">Taxes, {TAX_WORDS[draft.tax]}</th>
+            <th scope="row">Thuế, {TAX_WORDS[draft.tax]}</th>
             {#if last}<td class="n">{amount(last.ledger.tax)}</td>{/if}
             {#if !ended}<td class="n">{amount(book.tax)}</td>{/if}
           </tr>
           {#each tradeRows as n (n)}
             <tr>
-              <th scope="row">Trade with {neighbour(n).name}</th>
+              <th scope="row">Giao thương với {neighbour(n).name}</th>
               {#if last}<td class="n">
                   {last.ledger.trade[n] ? amount(last.ledger.trade[n]) : '—'}
                 </td>{/if}
@@ -135,62 +135,62 @@
             </tr>
           {/each}
           <tr>
-            <th scope="row">Tolls and markets</th>
+            <th scope="row">Thuế cầu đường và chợ</th>
             {#if last}<td class="n">{amount(last.ledger.markets)}</td>{/if}
             {#if !ended}<td class="n">{amount(book.markets)}</td>{/if}
           </tr>
-          <tr class="grp"><th scope="rowgroup" colspan={cols}>Spending</th></tr>
+          <tr class="grp"><th scope="rowgroup" colspan={cols}>Chi</th></tr>
           <tr>
-            <th scope="row">The army, {ARMY_WORDS[draft.army]}</th>
+            <th scope="row">Quân đội, {ARMY_WORDS[draft.army]}</th>
             {#if last}<td class="n neg">{amount(last.ledger.army)}</td>{/if}
             {#if !ended}<td class="n neg">{amount(book.army)}</td>{/if}
           </tr>
           <tr>
-            <th scope="row">The court</th>
+            <th scope="row">Triều đình</th>
             {#if last}<td class="n neg">{amount(last.ledger.court)}</td>{/if}
             {#if !ended}<td class="n neg">{amount(book.court)}</td>{/if}
           </tr>
         </tbody>
         <tfoot>
           <tr>
-            <th scope="row">The season</th>
+            <th scope="row">Cả mùa</th>
             {#if last}<td class={cls(last.ledger.total)}>{amount(last.ledger.total)}</td>{/if}
             {#if !ended}<td class={cls(book.total)}>{amount(book.total)}</td>{/if}
           </tr>
         </tfoot>
       </table>
       <table class="ltable food">
-        <caption>Food, in months of stores</caption>
+        <caption>Lương thực, tính bằng tháng dự trữ</caption>
         <thead>
           <tr>
-            <th scope="col">Line</th>
+            <th scope="col">Khoản</th>
             {#if last}<th scope="col" class="n">{lastName}</th>{/if}
-            {#if !ended}<th scope="col" class="n">{now}, expected</th>{/if}
+            {#if !ended}<th scope="col" class="n">{now}, dự kiến</th>{/if}
           </tr>
         </thead>
         <tbody>
           <tr>
-            <th scope="row">The harvest</th>
+            <th scope="row">Vụ mùa</th>
             {#if last}<td class="n">{last.harvest}</td>{/if}
             {#if !ended}<td class="n">
-                <span class="q">? {harvest[0]} to {harvest[1]}</span>
+                <span class="q">? {harvest[0]} đến {harvest[1]}</span>
               </td>{/if}
           </tr>
           <tr>
-            <th scope="row">Eaten</th>
+            <th scope="row">Đã ăn</th>
             {#if last}<td class="n neg">{amount(last.ledger.eaten)}</td>{/if}
             {#if !ended}<td class="n neg">{amount(book.eaten)}</td>{/if}
           </tr>
         </tbody>
         <tfoot>
           <tr>
-            <th scope="row">The season</th>
+            <th scope="row">Cả mùa</th>
             {#if last}<td class={cls(last.harvest + last.ledger.eaten)}>
                 {amount(last.harvest + last.ledger.eaten)}
               </td>{/if}
             {#if !ended}<td class="n">
                 <span class="q">
-                  ? {amount(harvest[0] + book.eaten)} to {amount(harvest[1] + book.eaten)}
+                  ? {amount(harvest[0] + book.eaten)} đến {amount(harvest[1] + book.eaten)}
                 </span>
               </td>{/if}
           </tr>
@@ -199,43 +199,44 @@
       {#if !ended}
         <p class="lnote">
           <Icon name="unk" /><span>
-            {now} is expected with this season's policy. Decrees add to it when they're sealed, and the
-            harvest is uncertain. The stores hold {plural(k.measures.food, 'month')} of food.
+            Số dự kiến của mùa {seasonWord(reign.season)} tính theo chính sách đang đặt. Sắc lệnh được
+            cộng thêm khi đóng dấu, còn vụ mùa thì chưa chắc. Kho đang có {k.measures.food} tháng lương
+            thực.
           </span>
         </p>
       {/if}
     </section>
     <section class="dark charts" aria-labelledby="charts-{id}">
-      <h3 id="charts-{id}">Over the reign</h3>
+      <h3 id="charts-{id}">Qua triều đại</h3>
       <div class="chartrow">
         <Chart
           measure="gold"
           values={reign.history.map((m) => m.gold)}
-          now="{amount(k.measures.gold)} now"
-          start="{amount(reign.history[0]!.gold)} at the start"
+          now="{amount(k.measures.gold)} hiện tại"
+          start="{amount(reign.history[0]!.gold)} lúc đầu"
           toCome
         />
         <Chart
           measure="food"
           values={reign.history.map((m) => m.food)}
-          now="{plural(k.measures.food, 'month')} now"
-          start="{reign.history[0]!.food} at the start"
+          now="{k.measures.food} tháng hiện tại"
+          start="{reign.history[0]!.food} lúc đầu"
           toCome
         />
       </div>
     </section>
   </div>
-  <aside class="side" aria-label="The season's policy">
+  <aside class="side" aria-label="Chính sách mùa này">
     <section class="dark policy" aria-labelledby="policy-{id}">
       <h3 id="policy-{id}" tabindex="-1" use:focusIf={session.moved && session.policyStep}>
-        The season's policy
+        Chính sách mùa này
       </h3>
       {#if ended}
-        <p class="plede">The policy is set again when the next season begins.</p>
+        <p class="plede">Chính sách sẽ được đặt lại khi mùa sau bắt đầu.</p>
       {:else}
-        <p class="plede">It takes effect when the season ends. You can change it until then.</p>
+        <p class="plede">Có hiệu lực khi hết mùa. Trước đó bạn đổi được.</p>
         <fieldset class="pol">
-          <legend>Taxes</legend>
+          <legend>Thuế</legend>
           {#each TAXES as tax (tax)}
             {@const chips = taxChips(tax)}
             <label class="po">
@@ -246,18 +247,18 @@
                 checked={draft.tax === tax}
                 onchange={() => session.setTax(tax)}
               /><span class="pt">
-                {capital(tax)}{#if reign.policy.tax === tax}
-                  <span class="cur">now</span>{/if}
+                {capital(TAX_WORDS[tax])}{#if reign.policy.tax === tax}
+                  <span class="cur">hiện tại</span>{/if}
               </span><span class="pc">
                 {#if chips.length}{#each chips as c, i (i)}<span class="chip {c.tone}">
                       {c.text}
-                    </span>{/each}{:else}<span class="nochg">No change</span>{/if}
+                    </span>{/each}{:else}<span class="nochg">Không đổi</span>{/if}
               </span>
             </label>
           {/each}
         </fieldset>
         <fieldset class="pol">
-          <legend>Trade</legend>
+          <legend>Giao thương</legend>
           {#each NEIGHBOUR_IDS as n (n)}
             {@const note = tradeNote(n)}
             {@const can = session.canTrade(n)}
@@ -270,7 +271,7 @@
                 disabled={!can}
                 aria-describedby="tr-{id}-{n}"
                 onchange={(e) => session.setTrade(n, e.currentTarget.checked)}
-              /><span class="st">Trade with {neighbour(n).name}</span><span
+              /><span class="st">Buôn bán với {neighbour(n).name}</span><span
                 class="pc"
                 id="tr-{id}-{n}"
               >
@@ -282,7 +283,7 @@
           {/each}
         </fieldset>
         <p class="pnote">
-          Army spending is set in <ViewLink {session} to="military">Military</ViewLink>.
+          Chi cho quân đội đặt ở <ViewLink {session} to="military">Quân sự</ViewLink>.
         </p>
       {/if}
     </section>

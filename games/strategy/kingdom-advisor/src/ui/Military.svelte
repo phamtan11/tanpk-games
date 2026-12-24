@@ -5,7 +5,15 @@
 -->
 <script lang="ts">
   import type { ThreatId } from '../content/types.ts';
-  import { advisor, armyNeed, capital, signed, threats, whenText } from '../logic/present.ts';
+  import {
+    advisor,
+    armyNeed,
+    ARMY_WORDS,
+    capital,
+    signed,
+    threats,
+    whenText,
+  } from '../logic/present.ts';
   import type { ReignState } from '../logic/reign.ts';
   import { ARMY_DELAY, ARMY_LEVELS, ARMY_PAY, type ArmyLevel } from '../logic/season.ts';
   import Icon from './art/Icon.svelte';
@@ -28,16 +36,16 @@
 
   const ICON: Record<ThreatId, IconName> = { raids: 'swords', pirates: 'ship', border: 'tower' };
   const WHERE: Record<ThreatId, string> = {
-    raids: 'the raids in Northmarch',
-    pirates: 'the pirates off Saltmere',
-    border: "Kerrowan's army on the border",
+    raids: 'quân cướp ở Trấn Bắc',
+    pirates: 'hải tặc ngoài Cảng Muối',
+    border: 'quân Kerrowan ở biên giới',
   };
-  const TREND: Record<string, string> = { rising: 'Rising', falling: 'Falling', steady: 'Steady' };
+  const TREND: Record<string, string> = { rising: 'Tăng', falling: 'Giảm', steady: 'Không đổi' };
 
   const summary = $derived(
     k.threats[need.worst] >= 2
-      ? `Strength ${strength} against ${WHERE[need.worst]}.`
-      : `Strength ${strength}. The borders are quiet.`,
+      ? `Quân lực ${strength}, đối phó với ${WHERE[need.worst]}.`
+      : `Quân lực ${strength}. Biên giới yên tĩnh.`,
   );
 
   /** Where the soldiers stand: half at the castle, the rest spread over the fort and the towns. */
@@ -46,20 +54,20 @@
     const fort = Math.round(strength / 4);
     const salt = Math.round(strength / 6);
     return [
-      { id: 'castle', name: 'Crown Vale castle', short: 'Castle', n: castle },
-      { id: 'fort', name: 'Northmarch fort', short: 'Fort', n: fort },
-      { id: 'saltmere', name: 'Saltmere', short: 'Saltmere', n: salt },
+      { id: 'castle', name: 'Lâu đài Vương Cốc', short: 'Lâu đài', n: castle },
+      { id: 'fort', name: 'Đồn Trấn Bắc', short: 'Đồn bắc', n: fort },
+      { id: 'saltmere', name: 'Cảng Muối', short: 'Cảng Muối', n: salt },
       {
         id: 'riverholds',
-        name: 'Riverholds',
-        short: 'Riverholds',
+        name: 'Bến Sông',
+        short: 'Bến Sông',
         n: Math.max(0, strength - castle - fort - salt),
       },
     ];
   });
 
   const cap = $derived(
-    `The war table. ${list.map((t) => `${t.name}: ${t.word.toLowerCase()}, ${t.level} of 5.`).join(' ')} ${strength} soldiers in four garrisons.`,
+    `Bàn tác chiến. ${list.map((t) => `${t.name}: ${t.word.toLowerCase()}, ${t.level}/5.`).join(' ')} ${strength} lính ở bốn đồn.`,
   );
 
   /** An army level's effect, against the level set now. */
@@ -68,11 +76,11 @@
     const pay = ARMY_PAY[level];
     const gold = pay.gold - cur.gold;
     const chips: { tone: 'up' | 'down' | 'later'; text: string; later?: boolean }[] = [];
-    if (gold) chips.push({ tone: gold > 0 ? 'up' : 'down', text: `${signed(gold)} gold` });
+    if (gold) chips.push({ tone: gold > 0 ? 'up' : 'down', text: `${signed(gold)} vàng` });
     if (pay.military)
       chips.push({
         tone: pay.military > 0 ? 'up' : 'down',
-        text: `${signed(pay.military)} military`,
+        text: `${signed(pay.military)} quân lực`,
       });
     if (pay.military) chips.push({ tone: 'later', text: whenText(ARMY_DELAY), later: true });
     return chips;
@@ -81,14 +89,14 @@
   const brenna = advisor('brenna');
   const standing = $derived(
     need.short > 0
-      ? `Raise the spending. We are ${need.short} spears short of what the threats need, and new levies take two seasons to train.`
-      : 'Raise the spending anyway. Peace never lasts, and spears take two seasons to train.',
+      ? `Tăng chi đi. Ta đang thiếu ${need.short} tay giáo so với mức cần, mà tân binh phải luyện hai mùa.`
+      : 'Cứ tăng chi. Hoà bình chẳng kéo dài đâu, mà giáo binh phải luyện hai mùa.',
   );
 </script>
 
 <div class="content" id="v-military">
   <div class="screen-head">
-    <h2 tabindex="-1" use:focusIf={session.moved}>Military</h2>
+    <h2 tabindex="-1" use:focusIf={session.moved}>Quân sự</h2>
     <p>{summary}</p>
   </div>
   <NextCard {session} {reign} />
@@ -121,52 +129,51 @@
     </figure>
     <div class="armyrow">
       <section class="army" aria-labelledby="army-{id}">
-        <h3 id="army-{id}">The army</h3>
+        <h3 id="army-{id}">Quân đội</h3>
         <dl class="armystats">
           <div>
-            <dt>Strength</dt>
+            <dt>Quân lực</dt>
             <dd class="big">{strength}</dd>
           </div>
           <div>
-            <dt>Cost</dt>
-            <dd>{-ARMY_PAY[session.draft.army].gold} gold a season</dd>
+            <dt>Chi phí</dt>
+            <dd>{-ARMY_PAY[session.draft.army].gold} vàng mỗi mùa</dd>
           </div>
           <div>
-            <dt>Needed</dt>
-            <dd>About {need.need}</dd>
+            <dt>Cần</dt>
+            <dd>Khoảng {need.need}</dd>
           </div>
         </dl>
-        <ul class="garrisons" aria-label="Garrisons">
+        <ul class="garrisons" aria-label="Đồn quân">
           {#each garrisons as g (g.id)}<li><span>{g.name}</span><b>{g.n}</b></li>{/each}
         </ul>
         <p class="need">
           <Icon name="swords" /><span>
-            {#if need.short > 0}The threats need about <b>{need.need}</b> soldiers to hold off. The
-              army is
-              {need.short} short, and the raids will cost gold and goodwill.{:else}The threats need
-              about
-              <b>{need.need}</b> soldiers to hold off. The army is enough.{/if}
+            {#if need.short > 0}Cần khoảng <b>{need.need}</b> lính để chặn các mối đe doạ. Quân ta
+              đang thiếu
+              {need.short}, và cướp phá sẽ làm mất vàng và lòng dân.{:else}Cần khoảng
+              <b>{need.need}</b> lính để chặn các mối đe doạ. Quân ta đủ.{/if}
           </span>
         </p>
         {#each levies as p, i (i)}
           {@const wait = p.due - reign.season}
           <p class="coming">
             <Icon name="later" /><span>
-              {(p.effects.military ?? 0) > 0 ? 'New levies' : 'Soldiers leaving'}:
+              {(p.effects.military ?? 0) > 0 ? 'Tân binh' : 'Lính giải ngũ'}:
               <b>{signed(p.effects.military ?? 0)}</b>
-              {wait <= 0 ? 'at the end of the season' : whenText(wait)}
+              {wait <= 0 ? 'cuối mùa' : whenText(wait)}
             </span>
           </p>
         {/each}
       </section>
       <section class="dark spend" aria-labelledby="spend-{id}">
-        <h3 id="spend-{id}">Spending</h3>
+        <h3 id="spend-{id}">Chi quân sự</h3>
         {#if ended}
-          <p class="plede">The policy is set again when the next season begins.</p>
+          <p class="plede">Chính sách sẽ được đặt lại khi mùa sau bắt đầu.</p>
         {:else}
-          <p class="plede">Part of the season's policy. It takes effect when the season ends.</p>
+          <p class="plede">Thuộc chính sách của mùa. Có hiệu lực khi hết mùa.</p>
           <fieldset class="pol">
-            <legend class="vh">Army spending</legend>
+            <legend class="vh">Chi cho quân đội</legend>
             {#each ARMY_LEVELS as level (level)}
               {@const chips = armyChips(level)}
               <label class="po">
@@ -177,14 +184,14 @@
                   checked={session.draft.army === level}
                   onchange={() => session.setArmy(level)}
                 /><span class="pt">
-                  {capital(level)}{#if reign.policy.army === level}
-                    <span class="cur">now</span>{/if}
+                  {capital(ARMY_WORDS[level])}{#if reign.policy.army === level}
+                    <span class="cur">hiện tại</span>{/if}
                 </span><span class="pc">
                   {#if chips.length}{#each chips as c, i (i)}<span class="chip {c.tone}">
                         {#if c.later}<Icon name="later" />{/if}{c.text}
-                      </span>{/each}{:else}<span class="nochg">No change</span>{/if}
+                      </span>{/each}{:else}<span class="nochg">Không đổi</span>{/if}
                 </span>{#if level === 'raise'}<span class="pb">
-                    <span class="med" aria-hidden="true">B</span>Backed by {brenna.name}
+                    <span class="med" aria-hidden="true">B</span>{brenna.name} ủng hộ
                   </span>{/if}
               </label>
             {/each}
@@ -193,9 +200,9 @@
       </section>
     </div>
   </div>
-  <aside class="side" aria-label="Threats and the Marshal">
+  <aside class="side" aria-label="Mối đe doạ và Thống chế">
     <section class="dark threats" aria-labelledby="threats-{id}">
-      <h3 id="threats-{id}">Threats</h3>
+      <h3 id="threats-{id}">Mối đe doạ</h3>
       <ul class="tlist">
         {#each list as t (t.id)}
           <li class:hot={t.level >= 3}>
@@ -205,7 +212,7 @@
               <span class="tlv">
                 <span class="pips5" aria-hidden="true">
                   {#each { length: 5 }, i (i)}<i class:on={i < t.level}></i>{/each}
-                </span>{t.word}, {t.level} of 5
+                </span>{t.word}, {t.level}/5
               </span>
               <span class="tsrc">{t.source}</span>
               <span class="trend" class:falling-bad={t.trend === 'rising'}>
@@ -218,13 +225,13 @@
         {/each}
       </ul>
     </section>
-    <ul class="advisors standing" aria-label="The Marshal's standing advice">
+    <ul class="advisors standing" aria-label="Lời khuyên thường trực của Thống chế">
       <li class="adv lit" data-id="brenna">
         <div class="portrait"><Portrait who="brenna" /></div>
         <blockquote><p>{standing}</p></blockquote>
         <div class="plate">
           <cite>{brenna.name}<span>{brenna.role}</span></cite>
-          <span class="wants"><Icon name="key" />Wants: {brenna.wants}</span>
+          <span class="wants"><Icon name="key" />Muốn: {brenna.wants}</span>
         </div>
       </li>
     </ul>

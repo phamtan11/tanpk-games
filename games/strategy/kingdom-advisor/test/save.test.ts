@@ -144,10 +144,10 @@ describe('where the player was', () => {
   it('reports the reign to the shelf', () => {
     expect(report(underway())).toEqual({
       completed: false,
-      summary: 'Year 1, summer, stability ' + underway().kingdom.measures.stability,
+      summary: 'Năm 1, mùa hè, ổn định ' + underway().kingdom.measures.stability,
     });
     const done = play(9, weigh);
-    expect(report(done).summary).toBe(`12 seasons, ${title(done).name}`);
+    expect(report(done).summary).toBe(`12 mùa, ${title(done).name}`);
     expect(report(done).completed).toBe(done.end === 'complete');
   });
 });

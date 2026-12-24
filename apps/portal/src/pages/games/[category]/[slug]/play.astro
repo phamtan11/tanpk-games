@@ -11,6 +11,7 @@ import Button from '../../../../components/Button.astro';
 import SoundToggle from '../../../../components/SoundToggle.astro';
 import PlayLayout from '../../../../layouts/PlayLayout.astro';
 import { detailUrl } from '../../../../lib/games.ts';
+import { playStrings } from '../../../../lib/play-strings.ts';
 import { hasPlayPage, routedGames } from '../../../../registry.ts';
 
 export function getStaticPaths() {
@@ -29,6 +30,7 @@ interface Props {
 const { game } = Astro.props;
 const category = getCategory(game.category);
 const back = detailUrl(game);
+const strings = playStrings(game.language?.code);
 ---
 
 <PlayLayout game={game}>
@@ -43,20 +45,20 @@ const back = detailUrl(game);
       <BoxArt art={game.art} ink={category.ink} />
       <div class="card-body">
         <p class="card-title">{game.title}</p>
-        <p class="pitch">{game.pitch}</p>
-        <p class="loading">Loading the game…</p>
+        <p class="pitch">{game.language?.pitch ?? game.pitch}</p>
+        <p class="loading">{strings.loading}</p>
       </div>
     </section>
 
     <section class="card error" aria-labelledby="error-title" data-load-error hidden>
       <h2 id="error-title" tabindex="-1">
-        This game failed to load.
+        {strings.failed}
       </h2>
-      <p>Check your connection, then try again. Your saved progress is safe.</p>
+      <p>{strings.failedHelp}</p>
       <div class="actions">
-        <Button data-retry>Try again</Button>
+        <Button data-retry>{strings.retry}</Button>
         <Button href={back} variant="secondary">
-          Back to {game.title}
+          {strings.backToGame(game.title)}
         </Button>
       </div>
     </section>
@@ -64,16 +66,16 @@ const back = detailUrl(game);
     <div class="stage" data-stage></div>
 
     <dialog class="pause-menu" aria-labelledby="pause-title" data-pause-menu>
-      <h2 id="pause-title">Paused</h2>
+      <h2 id="pause-title">{strings.paused}</h2>
       <p class="pause-reason" data-pause-reason></p>
       <form method="dialog">
         <Button type="submit" size="large" autofocus>
-          Resume
+          {strings.resume}
         </Button>
       </form>
       <div class="pause-more">
-        <SoundToggle />
-        <a href={back}>Leave the game</a>
+        <SoundToggle label={strings.sound} />
+        <a href={back}>{strings.leave}</a>
       </div>
     </dialog>
   </div>
@@ -163,6 +165,7 @@ const back = detailUrl(game);
   .pause-menu h2 {
     font-size: var(--step-3);
     font-stretch: 118%;
+    text-wrap: balance;
   }
   .pause-reason:empty {
     display: none;
@@ -172,9 +175,11 @@ const back = detailUrl(game);
   }
   .pause-more {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    white-space: nowrap;
     padding-top: 4px;
     font-weight: 600;
   }

@@ -14,8 +14,8 @@
     TREND_WORDS,
     type Region,
   } from '../logic/present.ts';
+  import { RELATION_LABELS, seasonWord } from '../logic/words.ts';
   import type { ReignState } from '../logic/reign.ts';
-  import { seasonName } from '../logic/season.ts';
   import Arms from './art/Arms.svelte';
   import Icon from './art/Icon.svelte';
   import { ABOVE, below, REGION_FILLS, REGION_PATHS } from './art/map.ts';
@@ -67,7 +67,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="content" id="v-realm" onkeydown={onKey}>
   <div class="screen-head">
-    <h2 tabindex="-1" use:focusIf={session.moved}>Realm</h2>
+    <h2 tabindex="-1" use:focusIf={session.moved}>Vương quốc</h2>
     <p id="summary-{id}">{summary}</p>
   </div>
   <NextCard {session} {reign} />
@@ -103,11 +103,11 @@
           <span class="place foreign p-dunmarch"><Arms of="dunmarch" class="x" />Dunmarch</span>
           <span class="place foreign p-kerrowan"><Arms of="kerrowan" class="x" />Kerrowan</span>
           <span class="place foreign p-sael"><Arms of="sael" class="x" />Sael</span>
-          <span class="place sea p-sea">The Narrow Sea</span>
+          <span class="place sea p-sea">Biển Hẹp</span>
         </div>
       </div>
     </figure>
-    <ul class="regions" aria-label="Regions">
+    <ul class="regions" aria-label="Các vùng">
       {#each list as r (r.id)}
         <li>
           <button
@@ -140,21 +140,21 @@
     </div>
   </div>
 
-  <aside class="side" aria-label="The season">
+  <aside class="side" aria-label="Mùa này">
     <section class="dark" aria-labelledby="last-{id}">
       {#if last}
-        <h3 id="last-{id}">Last season: {seasonName(last.season)}</h3>
-        <SeasonLines {lines} empty="Nothing changed." />
+        <h3 id="last-{id}">Mùa trước: mùa {seasonWord(last.season)}</h3>
+        <SeasonLines {lines} empty="Không có gì đổi." />
       {:else}
-        <h3 id="last-{id}">The first season</h3>
-        <p class="lede">Your reign begins this spring.</p>
+        <h3 id="last-{id}">Mùa đầu tiên</h3>
+        <p class="lede">Triều đại của bạn bắt đầu từ mùa xuân này.</p>
       {/if}
-      <h4>Still to come</h4>
-      <SeasonLines lines={coming} empty="Nothing yet." />
+      <h4>Còn chờ</h4>
+      <SeasonLines lines={coming} empty="Chưa có gì." />
     </section>
 
     <section class="dark" aria-labelledby="nbrs-{id}">
-      <h3 id="nbrs-{id}">Neighbours</h3>
+      <h3 id="nbrs-{id}">Láng giềng</h3>
       <ul class="nbrs">
         {#each nbrs as n (n.id)}
           <li>
@@ -162,7 +162,7 @@
             <div><span class="n">{n.name}</span><span class="trade">{n.trade}</span></div>
             <span class="rel">
               <Icon name={REL_ICON[n.relation] ?? 'rel-wary'} /><span>
-                {n.relation}<small>{TREND_WORDS[n.trend]}</small>
+                {RELATION_LABELS[n.relation]}<small>{TREND_WORDS[n.trend]}</small>
               </span>
             </span>
           </li>

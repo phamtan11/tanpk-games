@@ -198,6 +198,13 @@ The six from the brief:
 
 The game also has the screens every game has: a title card, How to play and the pause menu. [Screen specifications](design/kingdom-screen-specifications.md) has each one in detail.
 
+## Language
+
+The game is played in Vietnamese (README.md, 25 December 2026): every screen, event and advisor's line, and the play page's own controls. These documents describe it in English, so a string quoted here or in the screen specifications shows what's said, not the words on screen.
+
+- **Names** of places and people stay as they are: Halvorne, Sael, Kerrowan, Dunmarch, Odran, Brenna, Ilse, Tomas and Wren. Mother Ancel is Giáo mẫu Ancel.
+- **In the code,** the rules keep English ids. `logic/words.ts` holds the Vietnamese for them, and the content files hold the prose.
+
 ## Tech
 
 - **Stack:** DOM with Svelte 5, like the other games (technical-architecture.md §5). No Canvas: the screens are panels, text, an SVG map and images.
@@ -240,7 +247,7 @@ Painted backgrounds and portraits come from the owner (generated from the prompt
 | One reign of 12 seasons with 6 advisors, 3 neighbours and 24 events | Battles as a mini-game, conquering territory |
 | The policy step, the Chronicle and the summary at the end of the reign | Choosing between kingdoms or rulers |
 | One difficulty | Easier or harder councils, until the playtests ask for them |
-| Desktop and phone, portrait and landscape | Music tracks, voice, a Vietnamese interface (after version 1, open question 2), a daily challenge |
+| Desktop and phone, portrait and landscape | Music tracks, voice, an English version or a language switch, a daily challenge |
 
 ## How the brief maps to the repo
 

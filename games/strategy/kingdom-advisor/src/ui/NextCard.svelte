@@ -4,7 +4,7 @@
   season; at the end of a year, the next year.
 -->
 <script lang="ts">
-  import { advisor, list, policyLines, seasonLabel } from '../logic/present.ts';
+  import { advisor, list, policyLines } from '../logic/present.ts';
   import { eventById, SEASONS, type ReignState } from '../logic/reign.ts';
   import Icon from './art/Icon.svelte';
   import Seal from './art/Seal.svelte';
@@ -12,6 +12,7 @@
   import ViewLink from './ViewLink.svelte';
   import { yearOf } from '../logic/season.ts';
   import { kindIcon } from './kinds.ts';
+  import { seasonWord } from '../logic/words.ts';
 
   let { session, reign }: { session: Session; reign: ReignState } = $props();
   const id = $props.id();
@@ -23,22 +24,17 @@
   const lines = $derived(policyLines(session.draft, reign.kingdom));
   const then = $derived(
     reign.season === SEASONS - 1
-      ? 'Then the reign ends.'
+      ? 'Sau đó triều đại khép lại.'
       : reign.season % 4 === 3
-        ? 'Then the year ends.'
-        : `Then ${seasonLabel(reign.season + 1)
-            .split(',')[0]!
-            .toLowerCase()} begins.`,
+        ? 'Sau đó hết năm.'
+        : `Sau đó mùa ${seasonWord(reign.season + 1)} bắt đầu.`,
   );
 </script>
 
 <section class="paper nextcard" aria-labelledby="next-{id}">
   {#if reign.phase === 'council'}
-    <h3 id="next-{id}">The council awaits</h3>
-    <ul
-      class="matters"
-      aria-label="{matters.length === 1 ? 'One matter' : 'Two matters'} this season"
-    >
+    <h3 id="next-{id}">Hội đồng đang chờ</h3>
+    <ul class="matters" aria-label="{matters.length === 1 ? 'Một việc' : 'Hai việc'} mùa này">
       {#each matters as event (event.id)}
         <li>
           <span class="kind"><Icon name={kindIcon(event)} /></span><span class="t">
@@ -49,78 +45,80 @@
                 {advisor(a.who).name[0]}
               </span>{/each}<span>
               {list(event.advice.map((a) => advisor(a.who).name))}
-              <span class="ws">will speak</span>
+              <span class="ws">sẽ lên tiếng</span>
             </span>
           </span>
         </li>
       {/each}
     </ul>
     <button type="button" class="primary" onclick={() => session.go('council')}>
-      <Icon name="crown" />Convene the council
+      <Icon name="crown" />Họp hội đồng
     </button>
-    <p class="then">Then set the season's policy.</p>
+    <p class="then">Sau đó đặt chính sách cho mùa.</p>
   {:else if reign.phase === 'policy' && !session.policyStep}
-    <h3 id="next-{id}">The season's policy</h3>
+    <h3 id="next-{id}">Chính sách mùa này</h3>
     {#if sealedNow.length}
-      <ul class="matters" aria-label="Sealed this season">
+      <ul class="matters" aria-label="Đã đóng dấu mùa này">
         {#each sealedNow as d (d.event)}
           <li>
             <span class="kind"><Seal small /></span><span class="t">
               {eventById(d.event).title}
-            </span><span class="speakers">Sealed</span>
+            </span><span class="speakers">Đã đóng dấu</span>
           </li>
         {/each}
       </ul>
     {:else}
-      <p class="lede">No matters before the council this season. Set the policy.</p>
+      <p class="lede">Mùa này không có việc gì đưa ra hội đồng. Hãy đặt chính sách.</p>
     {/if}
     <button type="button" class="primary" onclick={() => session.toPolicy()}>
-      <Icon name="treasury" />Set the season's policy
+      <Icon name="treasury" />Đặt chính sách
     </button>
-    <p class="then">Then end the season.</p>
+    <p class="then">Sau đó kết thúc mùa.</p>
   {:else if reign.phase === 'policy'}
-    <h3 id="next-{id}">The season's policy</h3>
-    <ul class="matters" aria-label="This season's policy">
+    <h3 id="next-{id}">Chính sách mùa này</h3>
+    <ul class="matters" aria-label="Chính sách mùa này">
       <li>
-        <span class="kind"><Icon name="gold" /></span><span class="t">Taxes: {lines.taxes}</span>
+        <span class="kind"><Icon name="gold" /></span><span class="t">Thuế: {lines.taxes}</span>
         <span class="speakers">
-          <ViewLink {session} to="treasury">Change in the Treasury</ViewLink>
+          <ViewLink {session} to="treasury">Đổi ở Ngân khố</ViewLink>
         </span>
       </li>
       <li>
-        <span class="kind"><Icon name="trade" /></span><span class="t">Trade: {lines.trade}</span>
+        <span class="kind"><Icon name="trade" /></span><span class="t">
+          Giao thương: {lines.trade}
+        </span>
         <span class="speakers">
-          <ViewLink {session} to="treasury">Change in the Treasury</ViewLink>
+          <ViewLink {session} to="treasury">Đổi ở Ngân khố</ViewLink>
         </span>
       </li>
       <li>
         <span class="kind"><Icon name="swords" /></span><span class="t">
-          The army: {lines.army}
+          Quân đội: {lines.army}
         </span>
         <span class="speakers">
-          <ViewLink {session} to="military">Change in Military</ViewLink>
+          <ViewLink {session} to="military">Đổi ở Quân sự</ViewLink>
         </span>
       </li>
     </ul>
     <button type="button" class="primary" onclick={() => session.endSeason()}>
-      <Icon name="leaf" />End the season
+      <Icon name="leaf" />Kết thúc mùa
     </button>
     <p class="then">{then}</p>
   {:else if reign.phase === 'year'}
-    <h3 id="next-{id}">The year is over</h3>
+    <h3 id="next-{id}">Năm đã hết</h3>
     <p class="lede">
-      Year {yearOf(reign.season)} is in the Chronicle.
+      Năm {yearOf(reign.season)} đã vào Sử ký.
       <button type="button" class="vlink" onclick={() => session.openDialog('year')}>
-        Read the year's page
+        Đọc trang của năm
       </button>
     </p>
     <button type="button" class="primary" onclick={() => session.nextYear()}>
-      <Icon name="leaf" />Begin year {yearOf(reign.season) + 1}
+      <Icon name="leaf" />Bắt đầu năm {yearOf(reign.season) + 1}
     </button>
   {:else}
-    <h3 id="next-{id}">The reign is over</h3>
+    <h3 id="next-{id}">Triều đại đã kết thúc</h3>
     <button type="button" class="primary" onclick={() => session.go('reign')}>
-      <Icon name="crown" />See the end of the reign
+      <Icon name="crown" />Xem hồi kết triều đại
     </button>
   {/if}
 </section>
