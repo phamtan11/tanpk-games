@@ -285,7 +285,7 @@ Its Article 43(1) lists conditions for licensing a G1 game. Among them, the game
 | Pot odds, your hand in words, a note on your biggest decision | Tournaments and rising blinds |
 | Sessions, buy-ins, stats, the last 20 sessions | An "odds to win" coach shown during the hand |
 | Keyboard and screen reader play, Web Audio sounds | Opponents powered by a language model, a GTO solver (spec §24) |
-| Phone and desktop, portrait and landscape | A daily deal, replays of past hands, a four-colour deck, a Vietnamese interface (open question 2) |
+| Phone and desktop, portrait and landscape | A daily deal, replays of past hands, a four-colour deck, a Vietnamese interface (after version 1, open question 2) |
 
 ## How the spec maps to the repo
 

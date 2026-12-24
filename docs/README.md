@@ -47,6 +47,7 @@ Status: **approved 2026-12-20. Milestone M1 (foundation and pipeline) done 2026-
 | 2026-12-24 | PR #30 merged. Stage 4: the Royal council prototype, on the same page as Realm, after two review rounds. The review changed the specification: the decree shows "The realm now" after the seal, because the kingdom bar can be off screen; on phones the decree is a sheet fitted between the kingdom bar and the tabs; the seal is announced without a toast; number keys work while an option has focus; on paper, the primary button has an ink border. Gate 1 is next: the owner approves both screens. |
 | 2026-12-24 | PR #31 merged, and the owner approved Realm and the Royal council at gate 1. Stage 6: Treasury, Military, Diplomacy and the Chronicle, with the end of a year and the end of the reign, in the same prototype, after three review rounds. The review changed the specifications: Diplomacy and the Chronicle use the full width, with a short next step card; the season's policy can be changed all season and takes effect when it ends; Military says what the threat needs, by two advisors' counts; the ledger is ruled like an account book; figures are lining everywhere, and the design system records that Be Vietnam Pro has no tabular figures. Gate 2 is next: the owner approves the four screens. |
 | 2026-12-24 | PR #32 merged, and the owner approved Treasury, Military, Diplomacy and the Chronicle at gate 2, with no changes. Kingdom Advisor's design stages are done. Next: the paintings, P0 first, each with one more review round when it arrives; then gameplay (stage 7), after the Simulator's playtests, about 18 January 2027. |
+| 2026-12-24 | The owner took Claude's recommendations on four open questions. **Language** (question 2): English for version 1, with Vietnamese hints inside the games; a Vietnamese interface comes after version 1. **Previews** (question 6): public, with `noindex`. **UI framework** (question 9): Svelte 5, as built. **Names** (question 10): the working titles stay until the playtests, then the owner decides from what players say. Still open: who reviews the Simulator's scenes (question 8) and the Vocabulary packs (question 11). |
 
 ## What's here
 
@@ -104,18 +105,18 @@ All four boards are interactive. It's private to you until you share it.
 ## Open questions
 
 1. ~~**Visual direction:** go with Concept A, or prefer B or a mix?~~ Answered: Concept A.
-2. **Audience and language:** are Vietnamese tech professionals the primary audience? Should the portal be English only for version 1, with Vietnamese hints inside the English games? Or do you want a Vietnamese interface from the start?
+2. ~~**Audience and language:** are Vietnamese tech professionals the primary audience? Should the portal be English only for version 1, with Vietnamese hints inside the English games? Or do you want a Vietnamese interface from the start?~~ Answered: English for version 1, the portal and the games, with Vietnamese hints inside the games (such as Vocabulary Challenge's glosses). A Vietnamese interface comes after version 1. The audience stays the assumption in product-vision.md, to be checked in the playtests.
 3. ~~**Build order:** is it OK to build Vocabulary Challenge first?~~ Answered: yes.
 4. ~~**Repository visibility:** public or private?~~ Answered: public.
 5. ~~**Domain:** is `tanpk.id.vn` already a zone in the Cloudflare account you'll deploy from?~~ Answered: yes.
-6. **Previews:** public URLs with `noindex` are fine, or should previews sit behind Cloudflare Access?
+6. ~~**Previews:** public URLs with `noindex` are fine, or should previews sit behind Cloudflare Access?~~ Answered: public, with `noindex`. The repo is public, previews hold nothing private, and Poker is never in a preview.
 7. ~~**Analytics:** none, or Cloudflare Web Analytics, which is cookie-free?~~ Answered: Cloudflare Web Analytics, on.
 8. **Simulator content:**
    - Will you write or review the scenes yourself?
    - Is a Vietnamese product company with an Australian client the right setting?
    - Who could be the outside engineering manager reviewer?
-9. **UI framework:** Svelte 5 (recommended), or Preact if you prefer React-style components?
-10. **Names:** keep the working titles "Engineering Manager Simulator" and "Vocabulary Challenge", or choose new names?
+9. ~~**UI framework:** Svelte 5 (recommended), or Preact if you prefer React-style components?~~ Answered: Svelte 5, which all four games already use.
+10. ~~**Names:** keep the working titles "Engineering Manager Simulator" and "Vocabulary Challenge", or choose new names?~~ Answered: keep the working titles until the playtests, then decide from what players say.
 11. **Vocabulary content review:** who will review the three draft packs (Meetings, Code review, Incidents: 90 words)? For each word: the level, the Vietnamese gloss, that the sentences sound like real work talk, and that exactly one option fits each gap. Vocabulary Challenge stays in the workshop until then.
 
 ## After approval
