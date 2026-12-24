@@ -317,7 +317,9 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 
 **Progress:**
 - **Stages 1–2 (PR #29, merged 2026-12-24):** the concept and the five design documents.
-- **Stage 3 (PR #30):** the Realm prototype, a private Claude artifact linked from docs/README.md, after four review rounds. The rounds moved the next step's button into a card at the top of the side panel, and the specification changed to match.
+- **Stage 3 (PR #30, merged 2026-12-24):** the Realm prototype, a private Claude artifact linked from docs/README.md, after four review rounds. The rounds moved the next step's button into a card at the top of the side panel, and the specification changed to match.
+- **Stage 4:** the Royal council prototype, on the same page, after two review rounds. The decree now shows "The realm now" after the seal, and on phones it's a sheet fitted between the kingdom bar and the tabs.
+- **Next:** gate 1, the owner's approval of both screens. The paintings can replace the stand-ins before or after it, with one more round when they do.
 
 | Task | Depends on |
 |---|---|

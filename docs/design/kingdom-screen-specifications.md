@@ -189,25 +189,30 @@ In order:
 ┌ Portal top bar ─────────────────────────────────────────────────────────┐
 ├ Kingdom bar ────────────────────────────────────────────────────────────┤
 │ ░░░░░ painted council chamber (background, night scrim at the edges) ░░ │
-│ ┌─ Event (parchment, centre, 760px) ──────────┐   Matter 1 of 2         │
-│ │ ✿ Spring · Harvest                          │                          │
-│ │ The northern granaries are half empty       │                          │
-│ │ narrative…                                   │                          │
-│ │ Because you closed trade with Sael in winter│                          │
-│ └─────────────────────────────────────────────┘                          │
+│ ┌ Royal council · Matter 1 of 2 ┐  (a plaque, top left)                 │
+│ └───────────────────────────────┘                                       │
+│         ┌─ Event (parchment, centre, 760px) ───────────┐                │
+│         │ Harvest                                      │                │
+│         │ Grain for the Fenlands                       │                │
+│         │ narrative…                                   │                │
+│         │ Because the Fenlands' harvest failed.        │                │
+│         └──────────────────────────────────────────────┘                │
 │  ┌Portrait┐ "Buy now, before…"   ┌Portrait┐ "Wait. Prices…"  ┌Portrait┐ │
-│  │ Tomas  │  Wants: full         │ Odran  │  Wants: a full    │ Wren   │ │
-│  └────────┘  granaries           └────────┘  treasury         └────────┘ │
+│  │ Tomas  │ Wants: full          │ Odran  │ Wants: a full    │ Wren   │ │
+│  └────────┘ granaries            └────────┘ treasury         └────────┘ │
 │ ┌ Options (parchment shade, a row of 2–4) ────────────────────────────┐ │
-│ │ 1 Buy all now  │ 2 Buy half now │ 3 Wait for summer │ 4 Ask Kerrowan │ │
-│ │ −300 gold ...  │ −150 gold ...  │ ? food, in 1 season │ ? relations   │ │
+│ │ 1 Buy all now  │ 2 Buy half now │ 3 Wait for prices │ 4 Ask Kerrowan│ │
+│ │ −300 gold ...  │ −150 gold ...  │ ? gold, in winter │ ? Kerrowan    │ │
 │ └─────────────────────────────────────────────────────────────────────┘ │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
 - **Tabs:** the navigation tabs collapse to icons on this screen, to give the room space, but keep their labels as tooltips and accessible names. The council is a moment, not a place to browse.
 - **The background** is the painted chamber, with a vignette. Every text sits on parchment or a scrim.
-- **When an option is chosen,** the decree rises over the options, with the seal at its foot. "Change my choice" returns to the options.
+- **The heading** is a plaque at the top left: "Royal council" in Cormorant, and "Matter 1 of 2 · Autumn, year 1" beside it.
+- **When an option is chosen,** the decree takes the options' place, with the seal at its foot. "Change my choice" returns to the options.
+- **After the seal,** the decree shows "The realm now": the new value of each measure that changed, as chips ("1,090 gold", "6 months of food"). Then a primary button, "Next matter: …", or "Close the council" after the last. At 1440 × 900 the decree can push the kingdom bar off screen, so this line is where the player sees the effect.
+- **The painting's placeholder label,** while there is one, sits in the room's empty top-right corner, and isn't shown on phones.
 
 ### Phone, 390 × 844
 
@@ -217,20 +222,20 @@ In order:
    - the name and role, then the agenda
    - the advice in italic
 3. **The options,** stacked, each at full width.
-4. **The decree,** as a sheet rising from the bottom, at about 70% of the height, with the seal and both secondary buttons.
+4. **The decree,** as a sheet rising from the bottom, at most 70% of the height, with the seal and "Change my choice". It sits between the tabs and the kingdom bar, while that bar is on screen, and is fitted again on scroll. The page leaves room under it, so every advisor can still be scrolled into view above it.
 
 The background painting uses its 4:5 crop, darkened behind the scroll.
 
 ### Small phone, 320 × 640
 
-- Portraits drop to 72px. The speech goes under the name instead of beside it.
+- Portraits drop to 72px. On every phone, the speech goes under the name instead of beside it.
 - Option effects wrap onto a second line. No chip is cut.
 - The decree sheet scrolls inside itself if the text is spaced wider. The seal is always reachable.
 
 ### Interaction
 
-- **Reading order:** the event, then the advisors, then the options. Choosing is a radio group, so arrow keys and 1–4 both work.
-- **Choosing:** opens the decree, and focus moves to its heading. Sealing applies the effects and announces them in the live region. Then the next matter appears, or the council closes with "The council is adjourned" and the primary button moves on to the policy.
+- **Reading order:** the event, then the advisors, then the options. Choosing is a radio group, so arrow keys and 1–4 both work, the number keys also while an option has focus. Arrow keys only move the choice; Enter, Space, a click or a tap drafts the decree. Hovering or focusing an option outlines the advisors who back it and dims the others' portraits.
+- **Choosing:** opens the decree, and focus moves to its heading. Escape, before the seal, returns to the options with focus on the chosen one. Sealing applies the effects and announces them in a visually hidden live region, not a toast, since the decree already shows them. Then the next matter appears, or the council closes with "The council is adjourned" and the primary button moves on to the policy.
 - **Undo:** nothing happens until the seal. Once sealed, the decision is in the Chronicle and can't be changed.
 
 ### Screen reader

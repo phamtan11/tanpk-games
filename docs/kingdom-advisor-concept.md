@@ -11,7 +11,7 @@ This is the first public strategy game (decision of 2026-12-24 in [README.md](RE
   - [Screen specifications](design/kingdom-screen-specifications.md)
   - [Artwork manifest](design/kingdom-artwork-manifest.md)
   - [UI review log](design/kingdom-ui-review.md)
-- **Prototype.** The Realm screen, as a private Claude artifact: https://claude.ai/artifact/EAL5iYqKZ8wu3QETiPjUaR.
+- **Prototype.** Realm and the Royal council, as a private Claude artifact: https://claude.ai/artifact/EAL5iYqKZ8wu3QETiPjUaR.
 - **When gameplay starts.** Gameplay waits for the Engineering Manager Simulator's playtests, around 18 January 2027. Both games run on the same loop (a situation, a choice, its consequences), so the Simulator's lessons come first.
 - **Tuning.** Numbers marked *(to tune)* are set when gameplay is built.
 
