@@ -176,7 +176,7 @@ The portal's rule is that hard offset shadows mean "you can press this". The sof
 
 | Kind | Look | States |
 |---|---|---|
-| **Primary** ("Convene the council", "Set the season's policy", "End the season") | Gold fill, night text in Be Vietnam Pro 600 16px, 2px gold-text border, 48px tall | Hover: gold-text fill. Pressed: `#B8934C`, moved down 1px. Disabled: emerald-raised fill, ivory-soft text, a dashed border, and the reason in text beside it. |
+| **Primary** ("Convene the council", "Set the season's policy", "End the season") | Gold fill, night text in Be Vietnam Pro 600 16px, 2px gold-text border, 48px tall. On paper the border is ink: gold on parchment is 1.9:1, so without it the button reads as a highlight. | Hover: gold-text fill. Pressed: `#B8934C`, moved down 1px. Disabled: emerald-raised fill, ivory-soft text, a dashed border, and the reason in text beside it. |
 | **Secondary** | On dark: no fill, a 1px gold-text border, gold-text text. On paper: no fill, a 1px ink-soft border, ink text. | Hover: emerald-raised fill on dark, parchment-shade fill on paper |
 | **Seal the decree** | A 72px red wax disc with the crown emblem. "Seal the decree" is written beside it in Be Vietnam Pro, never only inside it. Hard offset shadow. | Pressed: into its shadow, then sealed: the disc flattens, wax spreads, and the label changes to "Sealed" |
 | **Text link** | Underlined, gold-text on dark, ink on paper | — |
@@ -270,10 +270,14 @@ Be Vietnam Pro 600 14px, with an icon, a sign and a word:
 
 A parchment sheet at level 2, with three parts:
 1. **The draft:** "By order of the crown: buy half the grain from Sael now", in Cormorant 500 italic.
-2. **Its effects,** as chips.
-3. **The seal,** with two secondary buttons: "Change my choice" and "Back to the council".
+2. **Its effects,** as chips, and a line for what is uncertain, saying who expects what.
+3. **The seal,** with one secondary button, "Change my choice".
 
-It's a non-modal region that receives focus when it appears. Escape goes back to the options.
+Once sealed, "Change my choice" goes, and the decree gains a fourth part under a rule:
+
+4. **The realm now:** the new value of each measure that changed, as chips, then the primary button to the next matter.
+
+It's a non-modal region. When it appears, focus moves to its heading, which draws no focus ring because the script put it there. Escape goes back to the options until the seal. On phones it's a sheet: see the screen specifications.
 
 ### Status indicators
 
@@ -299,7 +303,7 @@ A small "?" button that opens a popover on click, Enter or Space. Hover alone sh
 
 ### Announcements
 
-One polite `aria-live` region per game, for outcomes: "Sealed. Gold down 300, food up 2 months. Stability 66, steady."
+One polite `aria-live` region per game, for outcomes: "Sealed. Gold down 300, food up 2 months. Stability 66, steady." It's visually hidden: the screen already shows the outcome, and a toast would cover the next button.
 
 ## Forced colours
 

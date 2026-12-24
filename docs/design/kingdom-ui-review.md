@@ -145,3 +145,71 @@ Prototype version `1798108940-e82b`.
   - **LCP on a phone** waits for the council screen, which has the paintings. Realm has none.
 
 **Next:** the Royal council prototype (stage 4), then gate 1.
+
+### Round 1: Royal council, 2026-12-24
+
+First build of the council, on the same page as Realm: the event, three advisors, four options, the decree and the seal, a second matter, and the adjourned council. The chamber is an SVG stand-in for painting A01, and the portraits are silhouettes.
+
+The first shots showed two layout bugs before anything could be judged. Realm stayed on screen under the council, because a `display: grid` rule overrode `hidden`. And the council fell into the 72px column the folded tabs had left. With those fixed, the script found only the advisors' initials at 12px, now 13px. The shots covered the matter as it opens and the decree drafted with key 2.
+
+Five biggest weaknesses, ranked:
+1. **The seal has no visible result, and on phones the decree hides its own heading.** The sheet rose to 74% of the screen and slid under the kingdom bar, cutting "The decree" in half. And a player who has scrolled down to the options seals a decree whose effects change a bar that is off screen. The same happens at 1440 × 900, where drafting the decree scrolls the kingdom bar away.
+2. **The label for the stand-in painting lands on things.** On phones it sits over "Royal council". On desktop it covers a corner of the options, and later of the decree.
+3. **The whole decree gets a focus ring.** Focus moved to the section, so a gold and ink frame drew round it. It reads as a selected state and competes with the seal.
+4. **The phone medallions are too small and crowd the name.** They were 84px, under the specification's 96px. Their 12px margin overflowed the 84px column, so the name touched the medallion.
+5. **The event is wider than specified, and its text doesn't fill it.** The card was 800px with the narrative held to 62ch, which left an empty band on the right. Also, in forced colours, the stand-in chamber showed through behind every backplate.
+
+Fixes:
+1. **The sheet and the result.**
+   - On phones the sheet sits between the kingdom bar, while that bar is on screen, and the tabs, at most 70% of the height. It's fitted again on scroll.
+   - The page leaves room under the sheet, so every advisor can be scrolled into view above it.
+   - After the seal, the decree shows "The realm now", with the new value of each measure that changed: "1,090 gold", "6 months of food", "stability 63".
+2. **The label** sits in the room's empty top-right corner on desktop. Phones don't show it, because the footer already says the chamber is a stand-in.
+3. **Focus moves to the decree's heading,** as the specification says. A heading that the script focuses draws no ring.
+4. **Medallions are 96px, and 72px under 360px,** in a column wide enough for their margin.
+5. **The event, the decree and the adjourned card are 760px,** and the narrative fills the card. Forced colours hide the chamber.
+
+### Round 2: Royal council, 2026-12-24
+
+Prototype version `1798110370-3a74`.
+
+Shot in three states at every size:
+- the matter as it opens
+- an option tapped, after scrolling to it as a player would
+- the decree sealed
+
+The script now also checks that, after drafting, the decree's heading is really visible, and that after sealing the next button is. Both must not be under the kingdom bar, the tabs or anything else.
+
+Five biggest weaknesses, ranked:
+1. **On phones, the seal's message covered the next button.** The prototype's note toast announced the seal, on top of "The realm now" and "Next matter".
+2. **"Change my choice" stayed after sealing.** A class's `display` rule overrode `hidden`, so a sealed decree still offered to change it.
+3. **Keys 1 to 4 did nothing while an option had focus.** The page ignored keys typed in any input, radio buttons included. After "Change my choice" returned focus to an option, the specification's keys stopped working.
+4. **In WebKit on a phone, the next button stayed below the sheet's fold after sealing.** WebKit didn't scroll the sheet to the focused button.
+5. **The gold button on parchment had no edge.** Gold on parchment is 1.9:1, so "Next matter" looked like a highlight, not a button. The announcement also said "Sealed. gold down 150, food up 2", in lower case and without units.
+
+Fixes:
+1. **The seal is announced in a visually hidden live region:** "Sealed. Gold down 150, food up 2 months, stability up 2. Stability 63, uneasy." The decree shows the change itself.
+2. **Hidden buttons stay hidden.**
+3. **The number keys work** unless the focus is in a field that takes text.
+4. **After sealing, the sheet scrolls** to the next button.
+5. **On paper, the primary button has an ink border.**
+
+After the fixes:
+- **The script found nothing** in any of the three states, and Realm's shots are unchanged.
+- **Interactions:** 50 checks pass in Chromium at 1440 and WebKit on an iPhone 15, with no page errors:
+  - arrow keys move the choice without drafting, and Enter, a number key, a click or a tap drafts it
+  - Escape returns to the options with focus on the chosen one, and does nothing once sealed
+  - the seal updates the kingdom bar and can't be pressed twice
+  - matter 2 has three options, and key 4 does nothing
+  - "Close the council" leads to the adjourned council, with both decrees listed
+  - back on Realm, the next step has moved on to the season's policy
+- **axe:** no violations with the matter open, the decree drafted, the decree sealed, or the council adjourned.
+
+What still needs work:
+- **The chamber and the portraits are stand-ins.** The round after paintings A01 to A07 arrive will judge the screen's atmosphere, which the stand-ins can't.
+- **LCP on a phone** waits for painting A01.
+- **At 1440 × 900,** drafting the decree scrolls the kingdom bar out of view. Accepted: "The realm now" shows the effect where the player is looking.
+- **On phones, the options start three advisors down.** Accepted: hearing the advisors before choosing is the game's learning goal.
+- **With text spacing at 320px,** the seal is reached by scrolling inside the sheet, as the specification allows.
+
+**Next:** gate 1. The owner looks at both screens in the prototype and approves their visual direction, or asks for changes.
