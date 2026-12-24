@@ -111,8 +111,8 @@ Two families. Both have full Vietnamese:
 | Body and help text | Be Vietnam Pro 400 | 16px | 16px | 1.55 |
 | Labels, buttons | Be Vietnam Pro 600 | 15px | 15px | 1.3 |
 | Small labels | Be Vietnam Pro 500 | 13px | 13px | 1.35 |
-| Numbers, large | Be Vietnam Pro 600, tabular figures | 28px | 22px | 1.1 |
-| Numbers, inline | Be Vietnam Pro 600, tabular figures | 16px | 16px | 1.3 |
+| Numbers, large | Be Vietnam Pro 600, lining figures | 28px | 22px | 1.1 |
+| Numbers, inline | Be Vietnam Pro 600, lining figures | 16px | 16px | 1.3 |
 
 - **Smallest size:** 13px for any text, and 20px for Cormorant. Below 20px its hairlines thin out, so anything smaller uses Be Vietnam Pro.
 - **Line length:** at most 65 characters for narrative.
@@ -120,7 +120,12 @@ Two families. Both have full Vietnamese:
   - Each is about 23 KB for Latin and 7 KB for Vietnamese, as `woff2`.
   - They load with the game chunk, through `unicode-range`, so a page in English doesn't fetch the Vietnamese file.
   - They're never preloaded on portal pages.
-- **Tabular figures:** Be Vietnam Pro's `tnum` is checked in the prototype. If it's missing, numbers sit in fixed-width boxes.
+- **Lining figures everywhere.** Cormorant's default figures are old-style, so "year 1" reads as "year ı".
+  - Every `font` shorthand resets `font-variant-numeric`, so a setting on `body` doesn't reach the headings.
+  - The game sets `lining-nums` on every element, with `!important`.
+- **No tabular figures.** Be Vietnam Pro has no `tnum`: it was measured in the prototype, both from Google Fonts and from `@fontsource/be-vietnam-pro` 5.3.1.
+  - In tables, numbers are right-aligned, so their last digits line up.
+  - A number that changes in place, such as a measure in the kingdom bar, sits in a box wide enough for its largest value, so nothing around it shifts.
 
 ## Space, size and layout
 
@@ -221,7 +226,11 @@ It says what's next ("The council awaits", with each matter and the advisors who
 
 - **Parchment sheet:** grain texture, a torn-edge mask on large sheets, a level 1 shadow, and 24px padding (16px on phones).
 - **Dark panel:** emerald, with a 1px gold rule inset 6px.
-- **Ledger table:** parchment, ruled with ink-soft hairlines, and numbers right-aligned in tabular figures. It's a real `<table>`, with a `<caption>`.
+- **Ledger table:** parchment, ruled like an account book.
+  - Ink-soft hairlines run across every row and down between the money columns. A 2px ink rule sits over the total, and a double rule under it.
+  - Numbers are right-aligned. Spending is in wax, with a true minus sign (−).
+  - It's a real `<table>`, with a `<caption>`, row headers, and a heading for each group ("Income", "Spending").
+  - Gold and food are two tables, one above the other. Side by side, their labels wrapped (review round 2 of stage 6).
 
 ### Event card
 
@@ -288,14 +297,62 @@ It's a non-modal region. When it appears, focus moves to its heading, which draw
   - Steady (65 and up)
 
   The word is always shown. The fill is gold-text on dark, and turns wax text with a warning icon in Unrest or Revolt. It's an element with `role="meter"` and `aria-valuetext` ("64, uneasy"), because a native `<meter>` doesn't let screen readers hear the word.
-- **Threat level:** five pips plus a word (Quiet, Watchful, Raids, Danger, War).
+- **Threat level:** five square pips plus a word and a count: "Raids, 3 of 5". The levels are Quiet, Watchful, Raids, Danger and War. Pips for the level are filled; the rest are outlined. On the war map, the same pips sit in the label on the border.
 - **Relation:** an icon from the relation set, plus a word.
+
+### Policy controls
+
+The season's policy is set on dark panels (Treasury and Military):
+- **A policy option** is a radio card, like an option in the council, but on emerald:
+  - the setting's name, with a "now" tag on the current one
+  - its effects as chips, or "No change"
+  - "Backed by Brenna", with her medallion, when an advisor recommends it
+- **A switch** is a real checkbox with `role="switch"`. It's square, with 2px corners like every control, and its thumb is gold-text when on.
+  - A disabled switch has a dashed border and says why: "Decided in the council this autumn".
+- **Every control says when it takes effect:** "It takes effect when the season ends. You can change it until then."
+
+### Chart
+
+A small line chart on a dark panel (Treasury and the end of the reign):
+- **Above it:** the measure's icon and name, its value now ("1,240 now"), and its value at the start ("1,200 at the start").
+- **The chart:** SVG, 300 × 96, with a rule for each year and a tick for each season.
+  - The line is gold-text for gold and gain for food, with markers of different shapes (circles and squares), so colour isn't the only cue.
+  - The seasons still to come are shaded and labelled ("Ten seasons to come"), so a chart early in the reign doesn't look broken.
+- **For screen readers:** the SVG has a `<title>`, and a visually hidden table holds the values.
+  - The table sits inside a visually hidden `<div>`, because WebKit lets a table grow past a 1px width, and the page scrolled sideways.
+
+### Letter
+
+One per neighbour, in Diplomacy:
+- **A parchment sheet,** sealed at the top with the neighbour's arms on a wax disc.
+- **The name** (h3) and its character, in Cormorant italic.
+- **The relation:** its icon and word, and the trend ("Warming").
+- **The last four seasons,** as a timeline of relation icons. The current season is in bold, with "(now)".
+- **"In force"** and **"Last asked",** with a link to where the matter is decided: "Open it in the Treasury", or "Hear it in the council".
+
+### Book
+
+The Chronicle, as an open book on wood:
+- **Two tabs above it,** "The decrees" and "The council's record". They're ARIA tabs: arrow keys move between them, and only the selected one is a tab stop.
+- **The left page** lists the seasons as buttons, each with its count ("2 decrees"). The chosen one has `aria-current`.
+- **The right page** shows the chosen season's entries.
+
+**An entry** is an `<article>` with an h4:
+1. the decree, in Cormorant
+2. the advice, one line per advisor:
+   - a medallion, the advisor's name and role, and "You followed this" when you did
+   - the verdict, right after the name: an icon and a word ("Held up", "Didn't hold up", "Mixed" or "Still to come")
+   - what they said, in Cormorant italic
+3. "What happened", or "Still to come" with when it will be known
+4. the principle, with a lamp icon, on a parchment-shade band
+
+The first entry of a year opens with an illuminated initial on wax.
 
 ### Modal
 
 - A parchment sheet at level 2, over a night backdrop at 70%.
 - A `<dialog>` with `showModal()`, a heading, and a close button. Escape closes it, and focus returns to the control that opened it.
-- **Used for:** How to play, the end-of-year page, the end of the reign, and confirming "Abdicate and start again".
+- **Used for:** How to play, the end of a year, and confirming "Abdicate and start again". The end of the reign is a page of the Chronicle, not a modal.
 
 ### Toggletip
 
@@ -308,7 +365,7 @@ One polite `aria-live` region per game, for outcomes: "Sealed. Gold down 300, fo
 ## Forced colours
 
 In Windows high contrast mode, the browser drops background colours and images behind text. Meaning must survive:
-- **Panels and option cards** get a 1px `CanvasText` border, so their shape stays.
+- **Panels and option cards** get a 1px `CanvasText` border, so their shape stays. So do policy options, switches, letters, the book's pages, the ledger and the end-of-year page.
 - **The selected option** gets a 2px `Highlight` border and keeps its "Chosen" ribbon.
 - **The active tab** gets `Highlight` with `forced-color-adjust: none` on its marker bar.
 - **The stability meter** and threat pips draw in `CanvasText` with `forced-color-adjust: none`. Their words are already there.
