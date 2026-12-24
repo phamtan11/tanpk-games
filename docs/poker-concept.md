@@ -37,10 +37,11 @@ The source is the owner's product spec, "Poker Game – Product Requirements & T
 A hand runs: dealer button, blinds, two cards each, betting before the flop, the flop (3 cards), betting, the turn, betting, the river, betting, showdown, pots paid out.
 
 - **The button** starts at a random seat and moves one seat clockwise each hand. The small blind sits to its left and the big blind next. Before the flop, the player left of the big blind acts first. After it, the first player still in, left of the button.
-- **Actions:** fold, check, call, bet, raise, all in. Only legal actions are offered, and you can't act twice in a row in a betting round.
-- **Short all-ins:** you can always go all in, even for less than a call or a full raise. An all-in for less than a full raise doesn't reopen the betting: players who have already acted can only call or fold.
+- **Actions:** fold, check, call, bet, raise, all in. Only legal actions are offered, and you can't act twice in a row in a betting round. Fold is offered only when you face a bet: with nothing to call, you check. A bet or raise is offered only while someone else still has chips to answer it.
+- **Short all-ins:** you can always go all in, even for less than a call or a full raise. An all-in for less than a full raise doesn't reopen the betting: a player who has already acted may raise again only when facing at least a full raise since they acted. So two short all-ins that add up to a full raise do reopen it.
 - **When betting is over early,** because everyone left is all in or only one player can still act, the remaining cards are dealt without more betting rounds.
 - **A hand ends** as soon as only one player is left. Their cards stay hidden.
+- **Dealing:** two cards to each seat in seat order, then the board, with no burned cards. With a shuffled deck, neither changes anything a player could see.
 - **Showdown:** every player still in shows their cards. Folded cards are never shown, not even after the hand.
 - **Hand rankings:** the ten standard ones, from royal flush to high card. Each player's hand is the best five of their seven cards. An ace counts high, or low in A-2-3-4-5. Ties go to the kickers, and identical hands split the pot.
 - **Side pots:** each all-in caps a pot at what that player could match. Each pot goes to the best hand among the players who can win it, and the last side pot is paid first.
@@ -114,6 +115,7 @@ Four seats, each a character with one of the portal's four shapes as an avatar, 
   - the biggest pot you won, and your current stack
   - the last 20 sessions: date, difficulty, hands, result
 - **Reset statistics** asks first, and keeps the session going.
+- **The history** records the difficulty you were playing when you left.
 - **Shelf:** "Hand 14, 1,510 chips" during a session, and "+510 chips over 34 hands" after it.
 
 ## Saving, and reloading in the middle of a hand
@@ -181,26 +183,26 @@ type Action =
   | { kind: 'fold' | 'check' | 'call' | 'all-in' }
   | { kind: 'bet' | 'raise'; to: number };    // raise *to* a total, as players say it
 
-interface Seat {
-  id: string;                                  // 'you', 'ha', 'dung', 'mai', 'quan'
+interface Seat {                               // in seat order, clockwise from you
   stack: number;
   street: number;                              // chips put in this street
-  hand: number;                                // chips put in this hand
+  total: number;                               // chips put in this hand
   status: 'active' | 'folded' | 'all-in' | 'out';
 }
 
-interface HandState {
+interface Hand {
   seats: Seat[];
   button: number;
   street: Street;
   board: Card[];
   holes: Card[][];                             // never in an observation or a save
   deck: Card[];                                // the same
-  toAct: number;
+  toAct: number | null;                        // null once the hand is over
   bet: number;                                 // the street's highest bet
-  lastRaise: number;                           // the least raise
-  actedSinceRaise: boolean[];                  // who may still raise
+  minRaise: number;                            // the last full raise: the least a raise adds
+  actedAt: (number | null)[];                  // the bet each seat last acted at: who may raise
   log: PublicAction[];
+  result: HandResult | null;                   // pots, winners, chips won, hands shown
 }
 
 interface Evaluation {
@@ -213,7 +215,7 @@ interface Evaluation {
 ## Tech
 
 - **DOM with Svelte 5** (technical-architecture.md §5: cards and choices). No Phaser.
-- **The engine** (`src/logic`): pure functions over immutable state, as the spec asks (§13): `newHand`, `legalActions`, `apply`, `evaluate`, `pots`, `showdown`. Every action is validated, and a wrong one returns a structured error. Nothing in it knows about the UI or the opponents.
+- **The engine** (`src/logic`): pure functions over immutable state, as the spec asks (§13): `newHand`, `legalActions`, `apply`, `evaluate`, `pots`, `share`, `stacksAfter`. A hand pays out by itself once betting ends. Every action is validated, and a wrong one returns a structured error. Nothing in it knows about the UI or the opponents.
 - **Opponents** (`src/logic/ai`): `observe` builds the observation, then `strength`, `odds`, the personalities and `decide`.
 - **Randomness:** a Fisher-Yates shuffle over a random source that's passed in. In play it uses `crypto.getRandomValues`, with rejection sampling so no card is more likely. In tests and the batch script it uses the platform's `createRng(seed)`. `Math.random` is never used.
 - **The evaluator** has no dependencies and must do at least 500,000 seven-card evaluations a second on a laptop, so that simulation stays cheap.
