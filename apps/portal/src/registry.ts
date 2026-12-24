@@ -2,7 +2,7 @@
  * The games on the shelf. Adding a game is one entry here: the home page, the all-games page,
  * its category page and its own detail page all come from this list. A playable game also
  * needs a loader in lib/loaders.ts, for its play page, and so does a workshop game marked
- * `tryout` (behind `__TANPK_PREVIEW__` when it's `'previews'`).
+ * `tryout`. Private games are kept apart, in `privateGames`.
  *
  * Pages import only manifests (metadata), never game code.
  *
@@ -22,32 +22,41 @@ export interface RegistryEntry {
   /**
    * A workshop game that can already be tried: it gets a play page, and its detail page offers
    * "Try <game>". Everywhere else it stays in the workshop (no "New" tag, no Play button on its
-   * box) until its status is `playable`. `'previews'`: only on pull request previews and in the
-   * e2e build, never on the live site (Poker, until the legal question in its concept is settled).
+   * box) until its status is `playable`.
    */
-  tryout?: boolean | 'previews';
+  tryout?: boolean;
 }
 
 export const registry: readonly RegistryEntry[] = [
   { manifest: vocabularyChallenge, tryout: true },
   { manifest: emSimulator, tryout: true },
   { manifest: logicChallenge, tryout: true },
-  { manifest: poker, tryout: 'previews' },
   { manifest: meetingEnglish },
   { manifest: releasePlanner },
 ];
 
 /**
- * Every game that gets its own pages: detail, play, social image, and a line on Your shelf.
- * That is the registry, plus the test fixture game in the e2e build only. The fixture is never
- * listed with the other games, so the listing pages are the same in both builds.
+ * Games for the owner alone. They are built only into the owner's own build (`pnpm play:private`,
+ * on their machine) and the e2e build, where they get their pages and a line on Your shelf. They
+ * are never listed, so the listing pages are the same in every build. The live site and pull
+ * request previews have no page for them, no social image and none of their code.
+ *
+ * Poker is private: the owner plays it alone (docs/poker-concept.md, the legal question).
  */
-export const routedGames: readonly RegistryEntry[] = __TANPK_E2E__
-  ? [...registry, { manifest: fixtureGame }]
-  : registry;
+export const privateGames: readonly RegistryEntry[] = [{ manifest: poker, tryout: true }];
 
-/** Playable games and tryouts have a play page; tryouts for previews only in preview builds. */
+/**
+ * Every game that gets its own pages: detail, play, social image, and a line on Your shelf.
+ * That is the registry, plus the private games in the owner's build and the e2e build, plus the
+ * test fixture game in the e2e build only. Neither is listed with the other games.
+ */
+export const routedGames: readonly RegistryEntry[] = [
+  ...registry,
+  ...(__TANPK_PRIVATE__ ? privateGames : []),
+  ...(__TANPK_E2E__ ? [{ manifest: fixtureGame }] : []),
+];
+
+/** Playable games and tryouts have a play page. */
 export function hasPlayPage(entry: RegistryEntry): boolean {
-  if (entry.manifest.status === 'playable' || entry.tryout === true) return true;
-  return entry.tryout === 'previews' && __TANPK_PREVIEW__;
+  return entry.manifest.status === 'playable' || entry.tryout === true;
 }

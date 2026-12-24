@@ -1,6 +1,7 @@
 /**
- * Poker in the real play page. Its play page is built for previews only, so these tests use the
- * e2e build, and check that the production build has no play page. The e2e build lets a test fix
+ * Poker in the real play page. Poker is a private game (apps/portal/src/registry.ts): only the
+ * owner's own build and the e2e build have its pages, so these tests use the e2e build, and check
+ * that the production build has no trace of it. The e2e build lets a test fix
  * the deal and the opponents' actions through `window.__TANPK_POKER__` (src/ui/random.ts), so
  * it knows who wins.
  */
@@ -436,16 +437,17 @@ test.describe('on a preview', () => {
     expect(await empty.evaluate((el) => getComputedStyle(el).borderTopStyle)).toBe('dashed');
   });
 
-  test('the detail page offers to try it on a preview', async ({ page }) => {
+  test('the detail page offers to try it, in the builds that have it', async ({ page }) => {
     await page.goto(POKER_DETAIL);
     await expect(page.getByRole('link', { name: 'Try Poker' })).toHaveAttribute('href', POKER_PLAY);
   });
 });
 
-test('on the live site, Poker has no play page yet', async ({ page }) => {
-  await page.goto(POKER_DETAIL);
-  await expect(page.getByText(/^In the workshop\. This game isn't playable yet/)).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Try Poker' })).toHaveCount(0);
-  const response = await page.goto(POKER_PLAY);
-  expect(response?.status()).toBe(404);
+test('on the live site, Poker has no page and no listing', async ({ page }) => {
+  expect((await page.goto(POKER_DETAIL))?.status()).toBe(404);
+  expect((await page.goto(POKER_PLAY))?.status()).toBe(404);
+  for (const path of ['/', '/games/', '/games/strategy/', '/shelf/']) {
+    await page.goto(path);
+    await expect(page.locator('main')).not.toContainText('Poker');
+  }
 });

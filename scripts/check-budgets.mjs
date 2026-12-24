@@ -8,7 +8,8 @@
  * - Each game chunk, with the modules it imports statically, must stay under 120 KB.
  * - No page may load game code up front. Every game's entry is src/game.ts, which Vite emits
  *   as _astro/game.<hash>.js; play pages import it dynamically, after the title card paints.
- * - The production build must not contain the e2e fixture game.
+ * - The production build must not contain the e2e fixture game, or a private game
+ *   (apps/portal/src/registry.ts, privateGames).
  * - No stylesheet or script may inline a font as a data: URL. The CSP (public/_headers) has
  *   font-src 'self', so an inlined font is blocked on the live site. `astro preview` doesn't
  *   send the header, so the e2e tests can't see it.
@@ -25,6 +26,8 @@ const HOME_JS_BUDGET = 30 * 1024;
 const GAME_JS_BUDGET = 120 * 1024;
 const GAME_CHUNK = /[\\/]_astro[\\/]game\.[\w-]+\.js$/;
 const FIXTURE_ID = 'fixture-game';
+/** The ids of apps/portal/src/registry.ts's privateGames. */
+const PRIVATE_IDS = ['poker'];
 
 const args = process.argv.slice(2);
 const e2eAt = args.indexOf('--e2e');
@@ -144,6 +147,16 @@ function check({ dir, production }) {
       failures.push(`${name}: the test fixture game is in ${relative(dir, path)}`);
     }
     if (leaks.length === 0) console.log('No test fixtures in the production build.');
+    for (const id of PRIVATE_IDS) {
+      const found = files(dir, (path) => /\.(html|js|css|json|txt|xml|png)$/.test(path)).filter(
+        (path) =>
+          path.includes(id) || (!path.endsWith('.png') && readFileSync(path, 'utf8').includes(id)),
+      );
+      for (const path of found) {
+        failures.push(`${name}: the private game ${id} is in ${relative(dir, path)}`);
+      }
+      if (found.length === 0) console.log(`No trace of the private game ${id}.`);
+    }
   } else if (playPages.length === 0) {
     failures.push(`${name}: the e2e build has no play pages; is TANPK_E2E=1 set?`);
   }

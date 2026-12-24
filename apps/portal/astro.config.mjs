@@ -7,19 +7,20 @@ import socialImages from './integrations/social-images.mjs';
 // dist-e2e, which is never deployed. In the production build __TANPK_E2E__ is false, so the
 // bundler drops the fixture: `pnpm budgets` checks that dist doesn't mention it.
 const e2e = process.env.TANPK_E2E === '1';
-// Pull request previews build with TANPK_PREVIEW=1 (.github/workflows/preview.yml). They and the
-// e2e build give play pages to games marked `tryout: 'previews'` in registry.ts; the live site
-// never does, and its build doesn't contain their code.
-const preview = e2e || process.env.TANPK_PREVIEW === '1';
+// The owner's own build (`pnpm play:private`, TANPK_PRIVATE=1) is written to dist-private and is
+// never deployed. It and the e2e build include the private games in registry.ts. The live site
+// and pull request previews never do, and their builds don't contain those games' code.
+const own = process.env.TANPK_PRIVATE === '1';
+const withPrivate = e2e || own;
 
 export default defineConfig({
   site: 'https://play.tanpk.id.vn',
   // Matches Cloudflare's "auto-trailing-slash" html_handling in wrangler.jsonc.
   trailingSlash: 'always',
   build: { format: 'directory' },
-  outDir: e2e ? './dist-e2e' : './dist',
+  outDir: e2e ? './dist-e2e' : own ? './dist-private' : './dist',
   vite: {
-    define: { __TANPK_E2E__: JSON.stringify(e2e), __TANPK_PREVIEW__: JSON.stringify(preview) },
+    define: { __TANPK_E2E__: JSON.stringify(e2e), __TANPK_PRIVATE__: JSON.stringify(withPrivate) },
     // Vite inlines small files as data: URLs, which the CSP's font-src 'self' blocks: Chakra
     // Petch's Vietnamese subset is under the 4 KB limit. Fonts stay files. `pnpm budgets` checks.
     build: {

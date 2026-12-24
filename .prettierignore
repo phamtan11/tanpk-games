@@ -1,6 +1,7 @@
 pnpm-lock.yaml
 dist/
 dist-e2e/
+dist-private/
 .astro/
 .wrangler/
 coverage/

@@ -12,7 +12,6 @@ const pages = [
   { path: '/games/english/vocabulary-challenge/', image: '/social/vocabulary-challenge.png' },
   { path: '/games/management/engineering-manager-simulator/', image: '/social/em-simulator.png' },
   { path: '/games/strategy/release-planner/', image: '/social/release-planner.png' },
-  { path: '/games/strategy/poker/', image: '/social/poker.png' },
 ];
 
 test.describe('social images', () => {

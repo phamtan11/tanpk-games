@@ -9,6 +9,7 @@
     "build:e2e": "TANPK_E2E=1 astro build",
     "preview": "astro preview",
     "preview:e2e": "TANPK_E2E=1 astro preview",
+    "play:private": "TANPK_PRIVATE=1 astro build && TANPK_PRIVATE=1 astro preview --host",
     "typecheck": "astro check"
   },
   "devDependencies": {

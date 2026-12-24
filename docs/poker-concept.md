@@ -8,7 +8,7 @@ The source is the owner's product spec, "Poker Game – Product Requirements & T
 
 **Prototype:** "Poker table layout", https://claude.ai/artifact/6QCmcDqDMTaYLRK2VaWFre. It is a layout prototype, not a game: one made-up hand on a phone at 390px and 320px, with the raise panel and the summary after the hand. It's private to you until you share it.
 
-**Before anyone can play it on the live site,** the owner settles the legal question below. Until then, the game is played only on pull request previews.
+**Private:** the owner plays it alone, on their own machine (`pnpm play:private`). The site doesn't have it: neither the live site nor pull request previews have its pages or code. Publishing it would first need the legal question below settled.
 
 **Pitch:** Four opponents, four styles. Count the odds, read the bets, make the call.
 
@@ -226,10 +226,10 @@ interface Evaluation {
 - **Randomness:** a Fisher-Yates shuffle over a random source that's passed in. In play it uses `crypto.getRandomValues`, with rejection sampling so no card is more likely. In tests and the batch script it uses the platform's `createRng(seed)`. `Math.random` is never used.
 - **The evaluator** has no dependencies and must do at least 500,000 seven-card evaluations a second on a laptop, so that simulation stays cheap.
 - **Simulation** is capped by a number of deals and by 30 ms, so a decision stays under 50 ms with room for a pause. If part 3 measures more than 50 ms on a mid-range phone, it moves to a Web Worker. The worker's script loads from the site itself, which the CSP allows (`worker-src` falls back to `script-src 'self'`); that gets checked on the preview.
-  - *Part 3: no worker needed so far. With Chromium's CPU slowed four times, as a stand-in for a mid-range phone, 25 hands against Hard opponents had no long task (over 50 ms) while they decided. The one long task was drawing the table the first time, 259 ms slowed down. A real phone on the preview is the owner's check.*
+  - *Part 3: no worker needed so far. With Chromium's CPU slowed four times, as a stand-in for a mid-range phone, 25 hands against Hard opponents had no long task (over 50 ms) while they decided. The one long task was drawing the table the first time, 259 ms slowed down. A real phone on the owner's own build is the owner's check.*
 - **Size:** about 50–70 KB gzipped, against the 120 KB budget (the spec allowed 300 KB). There are no images: cards, chips and avatars are SVG and CSS. *Part 3: 46.3 KB with its imports, Svelte included.*
 - **Tests set the deal.** The e2e tests need to know who wins, so they fix the shuffle. Only the e2e build accepts a fixed shuffle, never production. *As built: a test sets `window.__TANPK_POKER__` with each hand's cards, the first button, the opponents' actions in order and their pace (`src/ui/random.ts`). The game reads it only when `__TANPK_E2E__` is true, so the production and preview builds don't contain the code.*
-- **Play page on previews only.** The registry marks Poker `tryout: 'previews'`: its play page and code are built only where `__TANPK_PREVIEW__` is true, the pull request previews and the e2e build (technical-architecture.md §4).
+- **Private.** Part 3 built the play page for pull request previews only. Then the owner chose to keep the game for themselves: the portal lists it in `privateGames`, built only into the owner's own build and the e2e build (technical-architecture.md §4).
 
 ## Visual identity
 
@@ -272,7 +272,7 @@ Its Article 43(1) lists conditions for licensing a G1 game. Among them, the game
 - [Pháp luật phát triển](https://phapluatphattrien.vn/quy-dinh-ve-vat-pham-ao-diem-thuong-trong-tro-choi-dien-tu-tu-25-12-2024-d2659.html): the G1–G4 definitions (Article 37)
 - [Thư viện pháp luật](https://thuvienphapluat.vn/chinh-sach-phap-luat-moi/vn/ho-tro-phap-luat/chinh-sach-moi/75526/chinh-thuc-khong-duoc-phat-hanh-game-danh-bai-giai-tri-tai-viet-nam-tu-25-12-2024): its headline says card games may no longer be released in Vietnam from 25 December 2024
 
-**So:** the game is built and played on pull request previews. Its play page goes live (`tryout: true`) only after the owner has asked a lawyer, or decided to accept the risk. The detail page, with the box art, is on the shelf in the workshop from the concept onwards.
+**So:** the game is private. The owner plays it alone on their own machine, and the site has no page for it. It would go public only after the owner has asked a lawyer, or decided to accept the risk.
 
 **Brand:** poker on a site for growing professionals can read as gambling. The game says "Chips are only for play: no money, nothing to buy, nothing to win" on its detail page and in How to play, and the learning goal (pot odds) leads its copy.
 
@@ -309,6 +309,8 @@ Its Article 43(1) lists conditions for licensing a G1 game. Among them, the game
 6. Twenty hands later Minh leaves the table at +510. The next evening he continues the session on Hard.
 
 ## Playtest questions
+
+Not planned while the game is private.
 
 1. Without help, do players know when it's their turn, and what each button will cost?
 2. Do they read the pot odds line? Does it change a call?
