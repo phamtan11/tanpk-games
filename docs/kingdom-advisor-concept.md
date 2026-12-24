@@ -4,7 +4,7 @@
 
 This is the first public strategy game (decision of 2026-12-24 in [README.md](README.md)). Poker is private, and Release Planner waits. The source is the owner's design brief, "The Crown & The Council – Kingdom Advisor". The brief is about the look, so this concept adds the game itself, because the brief's screens need to know what they show. It follows the template in game-design-guidelines.md §10.
 
-**Stage:** design done (gates 1 and 2 approved 2026-12-24). Gameplay is next.
+**Stage:** design done (gates 1 and 2 approved 2026-12-24). Gameplay is being built (stage 7): part 1, the rules and the content, is in `games/strategy/kingdom-advisor`.
 - **Design documents.** The look is planned in five documents, as the brief asks:
   - [Art direction](design/kingdom-art-direction.md)
   - [Design system](design/kingdom-design-system.md)
@@ -12,8 +12,8 @@ This is the first public strategy game (decision of 2026-12-24 in [README.md](RE
   - [Artwork manifest](design/kingdom-artwork-manifest.md)
   - [UI review log](design/kingdom-ui-review.md)
 - **Prototype.** All six screens, as a private Claude artifact: https://claude.ai/artifact/EAL5iYqKZ8wu3QETiPjUaR.
-- **When gameplay starts.** Gameplay waits for the Engineering Manager Simulator's playtests, around 18 January 2027. Both games run on the same loop (a situation, a choice, its consequences), so the Simulator's lessons come first.
-- **Tuning.** Numbers marked *(to tune)* are set when gameplay is built.
+- **When gameplay starts.** The plan was to wait for the Engineering Manager Simulator's playtests, around 18 January 2027. On 2026-12-24 the owner chose to build gameplay now. Both games run on the same loop (a situation, a choice, its consequences), so what the Simulator's playtests teach is applied before Kingdom Advisor's own playtests.
+- **Tuning.** The numbers below were set with the balance test (see [Balance](#balance)). Playtests may still change them.
 
 **Pitch:** Your council always has advice. Work out whose interests it serves, then seal the decree.
 
@@ -43,7 +43,7 @@ The skill carries over to work: stakeholders have agendas, information is partia
 
 These are general decision-making ideas, not management practice, so the review rule for management content (game-design-guidelines.md §7) doesn't apply. The playtests check that each principle comes across.
 
-## The kingdom *(to tune)*
+## The kingdom
 
 | Setting | Value |
 |---|---|
@@ -52,10 +52,24 @@ These are general decision-making ideas, not management practice, so the review 
 | Measures | Gold in crowns, food in months of stores, and military and happiness from 0 to 100 |
 | Stability | 0 to 100. It follows from the four measures. Hunger, an empty treasury, an army too weak for the threats, or an unhappy people all pull it down. |
 | Neighbours | Three kingdoms. Each has a relation (Allied, Friendly, Wary or Hostile) and may have a trade agreement. |
-| Threats | Raids, a neighbour's army and unrest. Each has a level that the army is measured against. |
+| Threats | Raids from Dunmarch, pirates on the Narrow Sea, and Kerrowan's army on the border. Each has a level from 0 (gone) to 5 (war). The army needs 18 military for each level of the worst one. |
 | Early ends | Stability reaches 0, which is a revolt. Or the treasury can't pay its debts for two seasons, which is bankruptcy. |
 
 The kingdom is **Halvorne**. Its neighbours are **Dunmarch**, **Sael** and **Kerrowan**. All names in this game are invented. Before content is written, check that no well-known game or book uses them.
+
+**The numbers** (`games/strategy/kingdom-advisor/src/logic`):
+
+| What | Value |
+|---|---|
+| The start | 1,200 crowns, 6 months of food, military 48, happiness 57, stability 61. Sael is Friendly (80) and trades; Kerrowan is Friendly (60); Dunmarch is Wary (30). Raids 3, pirates 2, the border 1. |
+| Taxes, a season | Low: 200 crowns and +3 happiness. Fair: 260. High: 340 and −6 happiness, and −3 stability while happiness is under 50. |
+| The army's pay, a season | Cut: 200 crowns, and −4 military two seasons later. Hold: 300. Raise: 400, and +6 military two seasons later. |
+| Other gold | The court costs 140 a season; markets bring 60. Trade brings Sael 120, Kerrowan 60 and Dunmarch 80, in full at Friendly or better and half below. |
+| Trade | A neighbour agrees to open trade at Friendly or better. Open trade warms the relation by 2 a season; closing it costs 8. |
+| Food | 3 months are eaten a season. The harvest brings 2 in spring, 3 in summer, 6 in autumn and 1 in winter, each ±1 by luck. Running out costs 8 happiness. |
+| Threats | Each moves a level a season toward where the relations put it: raids from Dunmarch's relation, the border from Kerrowan's, and the pirates to 1 while Sael trades and is Friendly, otherwise 3. An army short of what the threats need loses gold and happiness to raids. |
+| Stability, each season | Food under 3 months: −2, and none: −8. In debt: −6. An army short of what it needs: up to −8. Happiness 65 or more: +2; 50 or more: +1; under 50: −2; under 35: −6. |
+| Early ends | Stability 0 is a revolt. Gold below 0 at the end of two seasons running is bankruptcy. |
 
 ## The council
 
@@ -70,7 +84,20 @@ Six advisors. Each one's agenda shows on their portrait ("Wants: a bigger army")
 | Mother Ancel, the Chaplain | Happiness, faith, order | The temple's influence | The people's mood | Every remedy involves a gift to the temple |
 | Wren, the Spymaster | Hidden facts | To be needed | Things no one else knows, sometimes | Passes rumours off as facts |
 
-Each reign shifts how reliable the advisors are, within their character *(to tune)*. That way the lesson is reading the evidence, not memorising who is right.
+Each reign shifts how reliable the advisors are, within their character: up to 0.1 either way, the same in every domain, between 0.3 and 0.92. That way the lesson is reading the evidence, not memorising who is right.
+
+How often each advisor believes the truth, by domain, before a reign's shift:
+
+| Advisor | Gold | Food | War | Neighbours | People |
+|---|---|---|---|---|---|
+| Odran | 0.85 | 0.5 | 0.45 | 0.55 | 0.35 |
+| Brenna | 0.4 | 0.45 | 0.85 | 0.35 | 0.4 |
+| Ilse | 0.55 | 0.45 | 0.45 | 0.8 | 0.55 |
+| Tomas | 0.5 | 0.85 | 0.45 | 0.4 | 0.6 |
+| Mother Ancel | 0.4 | 0.55 | 0.4 | 0.5 | 0.8 |
+| Wren | 0.65 | 0.65 | 0.65 | 0.65 | 0.65 |
+
+**How advice works.** Every event has a hidden fact, with a base rate ("Sael's harvest failed": 1 in 2). Each advisor who speaks believes the truth as often as they're reliable in the event's domain. An *informed* advisor backs the option that's best if what they believe is true. An advisor whose *agenda decides* backs the same option whatever they believe: Odran always wants to wait for prices to fall. Most events have one or two of each. When the season ends, the fact is revealed, and each piece of advice is judged by the option it backed: the best option once the fact is known held up, the worst didn't, and the rest were mixed. Options are compared on one scale of everything they changed, now, later and by the fact.
 
 ## A council session (the moment loop)
 
@@ -97,7 +124,7 @@ Each reign shifts how reliable the advisors are, within their character *(to tun
 - **End of a season:** effects arrive, threats move, and the neighbours' relations drift.
 - **End of a year:** a Chronicle page covers the year. It shows what happened, which advice held up, and the principle behind each turn. This is the reflection step.
 - **End of the reign:** a summary on the Chronicle's last page:
-  - the ruler's title ("the Prudent", "the Bold")
+  - the ruler's title ("the Prudent", "the Golden")
   - the measures over all 12 seasons
   - the advice followed and how it turned out
   - each advisor's record, for example "Brenna: right 4 of 7 times about war, 1 of 4 about trade"
@@ -134,15 +161,30 @@ Like the Simulator, a reign is saved as its seed and the decisions so far, and r
 | Advisors | 6, as above |
 | Neighbours | 3 |
 | Events | 24: 8 about the economy, 6 military, 6 diplomatic and 4 about the people and faith. Each has 2–4 options, 2–3 advisor lines, effects now and later, a Chronicle line and a principle. |
-| Titles and epitaphs | About 8 |
+| Titles and epitaphs | 9: two for early ends (the Overthrown, the Debtor) and seven for a full reign, in this order: the Golden (2,500 crowns or more), the Beloved (happiness 70 or more), the Iron (military 80 or more), the Peacemaker (every neighbour Friendly and the raids at 1 or less), the Prudent (at least 60% of the advice followed held up, and stability 55 or more), the Steady (stability 50 or more) and the Lucky. The first that fits is the reign's title. |
 
-Content is checked the way the Simulator's is (`games/management/em-simulator/test/content.test.ts`): a schema, and every event reachable. A balance test plays thousands of reigns with simple strategies:
-- always follow the Treasurer
-- always follow the Marshal
+Content is checked the way the Simulator's is (`games/management/em-simulator/test/content.test.ts`): a schema, and every event reachable. The content test also requires that every event turns on its hidden fact (the best option differs), and that every informed advisor backs the best option for what they believe.
+
+## Balance
+
+A balance test plays thousands of reigns with simple strategies, all with the same sensible policy:
+- *follow* one advisor, for each of the six
 - choose at random
-- follow the advisor who's reliable in the event's domain
+- *weigh*: ignore advice the advisor's agenda decides, then follow whoever is usually reliable in the event's domain, as the Chronicle teaches
+- the *oracle*, who knows every hidden fact, as a ceiling
 
-It requires that **no single advisor is right all the time, and weighing them does better than following any one**. That is the learning goal, written as a test.
+It requires that **no single advisor is right all the time, and weighing them does better than following any one**. That is the learning goal, written as a test. Four policy styles (sensible, generous, thrifty and martial) check that every title can be earned. `pnpm --filter @tanpk-games/kingdom-advisor balance` prints the report. Over 2,000 reigns each:
+
+| Strategy | Reign completed | Revolt | Bankrupt | Stability at the end | Best option chosen |
+|---|---|---|---|---|---|
+| Weigh | 95% | 3% | 2% | 56 | 72% |
+| Follow Wren, the best single advisor | 92% | 4% | 4% | 48 | 61% |
+| Follow Odran | 86% | 13% | 2% | 36 | 52% |
+| Follow Brenna, the worst | 52% | 23% | 25% | 18 | 42% |
+| Random | 70% | 18% | 13% | 27 | 33% |
+| Oracle | 100% | 0% | 0% | 79 | 100% |
+
+Stability counts 0 for a reign that ended early. Advice that held up, over all of the weighing reigns: Wren 66%, Odran 54%, Ilse 54%, Mother Ancel 45%, Tomas 35%, Brenna 33%. A reign has 12 to 18 events, about 15 on average. The policy matters too: low taxes buy stability at the risk of debt, and a big army costs more than it saves.
 
 ## Screens
 
@@ -219,7 +261,7 @@ Painted backgrounds and portraits come from the owner (generated from the prompt
    - Odran says prices will fall by summer, so they should wait.
    - Wren whispers that Sael's harvest failed too.
 3. **The decision.** Lan sees Odran's agenda ("Wants: a full treasury"), weighs Wren's warning, and buys half now. She seals the decree.
-4. **Summer.** Prices have risen, so Wren was right. The Chronicle notes: "Waiting saved gold and cost food. Ask what the advisor gains."
+4. **The end of spring.** Sael's harvest had failed, and prices rose, so Wren was right. The Chronicle notes: "Tomas always wants full granaries, and Odran always wants to wait. Only Wren spoke about Sael."
 5. **The end of year 1.** The year's page lists four decisions and which advice held up, with stability at 58. She stops there. The next evening she starts year 2.
 
 ## Playtest questions
