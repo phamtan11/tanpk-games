@@ -144,20 +144,26 @@ The portal is consistent. Games are not, but every game must:
 2. Use the **shared top bar** placement for back, pause and sound.
 3. Meet the same **contrast, touch-target and reduced-motion** rules.
 4. Use **typefaces that support Vietnamese.**
-5. Have **original art** made of simple geometric forms, so it sits well on the shelf.
+5. Have **original art.** Box art on the shelf is always made of the portal's simple geometric forms, so it sits well there. Inside a game, painted or AI-generated illustration is allowed when the game records where every image came from (§6).
 
-The first four games show how far apart they can be:
+The first five games show how far apart they can be:
 
-| | Engineering Manager Simulator | Vocabulary Challenge | Logic Challenge | Poker |
-|---|---|---|---|---|
-| Mood | Late office, a week planner and a team-health dashboard | A fast, bright card game | A drafting table: calm, exact, no timer | A card room at night: calm and exact, with no flashing lights |
-| Palette | Graphite `#1E2128`, panels `#2A2E37`, orange `#FF6C2F` accent, blue, green and amber meters | Pink `#FF48B0` header with halftone, white tilted card, navy ink, green and orange answer states | Puzzle blue `#0078BF` field with drafting lines around the board only, navy board, white cards with navy shapes, yellow answer outline and main button | Room `#101613`, felt `#0E5A38` with a flat light oval `#116641`, rail `#2A1F17` with a Strategy green `#00A95C` line, gold `#E2B54A` for the dealer button, the turn ring and the main button, cards `#FBFAF6` with navy and red `#B3122E` suits |
-| Type | Familjen Grotesk with Be Vietnam Pro | Rowdies with Be Vietnam Pro | Chakra Petch with Be Vietnam Pro | Playfair Display with Be Vietnam Pro |
-| Signature element | Week strip (Mon–Fri, Friday demo) and four team meters that tween after each decision | Tilted word card with offset shadow, 2×2 answer tiles, streak badge, timer bar | 3 × 3 board with a dashed gap that the right piece drops into, and a square for each grid of the round | The oval table with the portal's four shapes seated around it, and the gold ring that moves to whoever's turn it is |
+| | Engineering Manager Simulator | Vocabulary Challenge | Logic Challenge | Poker | Kingdom Advisor (in design) |
+|---|---|---|---|---|---|
+| Mood | Late office, a week planner and a team-health dashboard | A fast, bright card game | A drafting table: calm, exact, no timer | A card room at night: calm and exact, with no flashing lights | A royal council chamber at night: an old manuscript and an engraved map, lit by candles |
+| Palette | Graphite `#1E2128`, panels `#2A2E37`, orange `#FF6C2F` accent, blue, green and amber meters | Pink `#FF48B0` header with halftone, white tilted card, navy ink, green and orange answer states | Puzzle blue `#0078BF` field with drafting lines around the board only, navy board, white cards with navy shapes, yellow answer outline and main button | Room `#101613`, felt `#0E5A38` with a flat light oval `#116641`, rail `#2A1F17` with a Strategy green `#00A95C` line, gold `#E2B54A` for the dealer button, the turn ring and the main button, cards `#FBFAF6` with navy and red `#B3122E` suits | Night `#0E1411` and emerald `#0B3D2E`, parchment `#EFE4CC` with ink `#2B2118`, antique gold `#C9A45C` used sparingly, red wax `#8E2A22`, oak and leather for frames, a Strategy green `#00A95C` line. Painted backgrounds and portraits. |
+| Type | Familjen Grotesk with Be Vietnam Pro | Rowdies with Be Vietnam Pro | Chakra Petch with Be Vietnam Pro | Playfair Display with Be Vietnam Pro | Cormorant Garamond with Be Vietnam Pro |
+| Signature element | Week strip (Mon–Fri, Friday demo) and four team meters that tween after each decision | Tilted word card with offset shadow, 2×2 answer tiles, streak badge, timer bar | 3 × 3 board with a dashed gap that the right piece drops into, and a square for each grid of the round | The oval table with the portal's four shapes seated around it, and the gold ring that moves to whoever's turn it is | The decree on parchment, closed with a red wax seal: the only control with a hard offset shadow |
 
 ## 6. Art and assets
 
 - **Box art:** SVG made from the four shapes plus one motif per game (people, a word bubble, a grid). At most two inks plus navy. About 2 KB each.
 - **Social images:** at build time, render each game's box art with its title, category, difficulty and playtime to a 1200×630 PNG. Every other page uses a site card: the tagline with its four shapes, and the logo.
 - **Icons:** stroke icons with a 2.2px stroke on a 24px grid. Keep the set small, inline SVG, no icon font.
-- **No stock photos or emoji.** Character avatars in the games are geometric (a coloured circle with an initial) unless a game commissions illustration.
+- **No stock photos or emoji.** Character avatars in the games are geometric (a coloured circle with an initial), unless the game has its own illustration.
+- **Illustration in a game.** A game may use painted or AI-generated images (backgrounds, portraits, scenes), on three conditions:
+  - **Provenance.** Its artwork manifest records each image: the tool and that its terms allow public use, the prompt, the date, and who chose it.
+  - **Credit.** The About page says which games use AI-made images.
+  - **Weight.** Images are AVIF with a WebP fallback, within the budgets in technical-architecture.md §6.
+
+  Kingdom Advisor is the first ([its artwork manifest](design/kingdom-artwork-manifest.md)). Box art stays SVG in the portal's style, under 4 KB.
