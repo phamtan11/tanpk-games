@@ -232,7 +232,7 @@ How it runs:
 
 | Game type | Use | Examples |
 |---|---|---|
-| Text, choices, cards, quizzes, forms | **DOM + Svelte**, CSS and Web Animations | Engineering Manager Simulator, Vocabulary Challenge, Meeting English |
+| Text, choices, cards, quizzes, forms | **DOM + Svelte**, CSS and Web Animations | Engineering Manager Simulator, Vocabulary Challenge, Meeting English, Poker |
 | Grid or board puzzles with discrete moves | **DOM or SVG + Svelte**, with Canvas only for effects | Logic Challenge, Sequence Lab |
 | Many moving objects, physics, particles, tile maps, a real-time loop | **Phaser 4** | An arcade typing game, a factory or server-room simulation with many agents |
 | 3D | Out of scope | |

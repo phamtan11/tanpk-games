@@ -13,6 +13,7 @@ import emSimulator from '@tanpk-games/em-simulator/manifest';
 import fixtureGame from '@tanpk-games/fixture-game/manifest';
 import logicChallenge from '@tanpk-games/logic-challenge/manifest';
 import meetingEnglish from '@tanpk-games/meeting-english/manifest';
+import poker from '@tanpk-games/poker/manifest';
 import releasePlanner from '@tanpk-games/release-planner/manifest';
 import vocabularyChallenge from '@tanpk-games/vocabulary-challenge/manifest';
 
@@ -30,6 +31,7 @@ export const registry: readonly RegistryEntry[] = [
   { manifest: vocabularyChallenge, tryout: true },
   { manifest: emSimulator, tryout: true },
   { manifest: logicChallenge, tryout: true },
+  { manifest: poker },
   { manifest: meetingEnglish },
   { manifest: releasePlanner },
 ];
