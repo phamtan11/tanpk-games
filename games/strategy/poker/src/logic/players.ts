@@ -24,5 +24,7 @@ export const OPPONENTS: readonly Opponent[] = [
   { id: 'quan', name: 'Quân', style: 'strategic', shape: 'triangle' },
 ];
 
+export const STYLES: readonly Style[] = OPPONENTS.map((o) => o.style);
+
 export const SEATS: readonly Player[] = [{ id: 'you', name: 'You' }, ...OPPONENTS];
 export const SEAT_COUNT = SEATS.length;

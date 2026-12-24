@@ -260,7 +260,13 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
   - the session with buy-ins and top-ups, the stats, the save with only the public record of a hand, the reload rule, the history in words and the shelf summary
 
   `test/random.test.ts` plays 10,000 hands of random legal actions on every run (`POKER_HANDS` changes the count). The evaluator does about 590,000 seven-card hands a second on a laptop.
-- **Part 2:** the opponents, in `src/logic/ai`, with a batch script.
+- **Part 2 (PR #25):** the opponents, as pure, unit-tested logic in `src/logic/ai`:
+  - the observation, which holds the seat's own cards and the public table, nothing else
+  - hand strength: Bill Chen's starting-hand score ranked over the 1,326 starting hands, the made hand alone at Easy, and after the flop a simulation of 300 deals (Normal) or 1,000 (Hard), stopped at 30 ms
+  - the four personalities, tuned against the VPIP and PFR targets, and the three difficulties. Hard reads each player's public aggression, narrows their possible cards by how they played before the flop, mixes its bet sizes, and semi-bluffs with real draws.
+  - a reason in words for every decision, and a safety net that would correct an illegal action, which the tests require never to be needed
+
+  `pnpm --filter @tanpk-games/poker batch` plays 10,000 hands per table and prints each style's VPIP and PFR, how the difficulties do against each other, and decision times. A decision over 50 ms is timed again on the same hand, so a pause of the whole program isn't counted as slow play.
 - **Part 3:** the Svelte UI in `src/ui`, and the play page on previews.
 
 | Task | Depends on |
@@ -268,7 +274,7 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 | Engine: cards, the crypto and seeded shuffles, the evaluator, no-limit betting, pots and side pots, showdown and odd chips, as pure functions that return structured errors | Concept approved |
 | Engine tests: every case in the spec's §20, and a random test that plays 10,000 hands of legal actions and checks that chips are never made or lost and no hand gets stuck | |
 | Session: buy-ins, stats, saving the public record, the reload rule, the shelf summary | |
-| Opponents: the observation, hand strength (a table, draws, simulation), pot odds, the four personalities, the three difficulties, the reasons. Every decision checked against the legal actions. | Part 1 |
+| Opponents: the observation, hand strength (a table, draws, simulation), pot odds, the four personalities, the three difficulties, the reasons. Every decision checked against the legal actions. | Part 1 (merged) |
 | Batch script: 10,000 hands per difficulty, printing each style's VPIP and PFR, results between difficulties, and decision times | |
 | UI (Svelte): title card, How to play, the table, the raise panel, hand and session summaries, stats, the menu. Cards and chips as SVG, Web Audio, keys, `aria-live`, the wide layout. A Poker column in visual-design-system.md §5. | Part 2 |
 | e2e: a fixed deal played by keyboard to a known winner, a side pot, a reload mid-hand, a change of difficulty, axe on every screen, 320px with text spacing, forced colours, and no hidden card in any accessible name | |
@@ -276,9 +282,9 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 **Acceptance criteria:**
 - [x] The ten hand rankings, side pots and odd chips pass every unit test the spec lists (§20). *Part 1: deck, evaluator, betting and pot tests, and whole hands to the showdown, at 99% coverage. The AI and e2e tests come with parts 2 and 3.*
 - [x] Over 10,000 random hands, chips are never made or lost, and no hand gets stuck. *Part 1: `test/random.test.ts`, which also checks that every card is dealt once and every pot goes to a player who could win it.*
-- [ ] Opponents never take an illegal action, and changing hidden cards never changes a decision.
-- [ ] At Normal, each style's VPIP and PFR fall in the concept's ranges. At a table of four Easy opponents, a Hard Strategic player wins chips over 10,000 hands.
-- [ ] An opponent decides in under 50 ms on a laptop, and the page never stalls while it thinks.
+- [x] Opponents never take an illegal action, and changing hidden cards never changes a decision. *Part 2: `test/opponents.test.ts` plays tables at every difficulty with no action corrected, and before each decision deals everyone else's cards and the deck again to check the decision stays the same.*
+- [x] At Normal, each style's VPIP and PFR fall in the concept's ranges. At a table of four Easy opponents, a Hard Strategic player wins chips over 10,000 hands. *Part 2, from the batch script: Hà 17.3% and 10.5%, Dũng 37.9% and 27.7%, Mai 47.9% and 9.9%, Quân 25.8% and 17.4%. A Hard Strategic player wins 92.8 big blinds per 100 hands against four Easy opponents. Against four Normal ones, Hard wins 32.8 and Normal 26.2: a difference that luck alone could make. Hard's extras (no size tell, bluffs, reads) are aimed at a person, so the playtests will tell whether it feels harder.*
+- [ ] An opponent decides in under 50 ms on a laptop, and the page never stalls while it thinks. *Part 2, on a laptop: at Hard 1.3 ms on average, 4.9 ms for the slowest 1%, 49.2 ms at most. Whether the page stalls is checked with the screens in part 3, on a phone.*
 - [ ] The game chunk is under 120 KB gzipped.
 - [ ] A session can be played entirely by keyboard, and with a screen reader.
 - [ ] Every screen fits 320px with text spacing and keeps its meaning in forced colours.

@@ -58,15 +58,15 @@ Four seats, each a character with one of the portal's four shapes as an avatar, 
 | 3 | Mai | Casual | Blue square | Plays many hands and calls a lot. Hard to predict. |
 | 4 | Quân | Strategic | Green triangle | Weighs hand strength, position, pot odds and how the others have played |
 
-**Personality** is six numbers from 0 to 1, as the spec asks (§16.4). These are starting values: part 3 tunes them against the targets below.
+**Personality** is six numbers from 0 to 1, as the spec asks (§16.4). Part 2 tuned them with the batch script against the targets below: `tightness` became the share of starting hands folded, and a conservative player raises most hands it plays, so the first guesses for those two rows were too loose and too passive.
 
 | Number | Meaning | Hà | Dũng | Mai | Quân |
 |---|---|---|---|---|---|
-| `tightness` | How many starting hands it folds | 0.8 | 0.35 | 0.2 | 0.6 |
+| `tightness` | The share of starting hands it folds when nobody has raised | 0.8 | 0.62 | 0.45 | 0.72 |
 | `aggression` | When it plays, how often it bets or raises rather than checks or calls | 0.3 | 0.85 | 0.35 | 0.6 |
 | `bluffFrequency` | How often it bets with a weak hand | 0.05 | 0.3 | 0.15 | 0.15 |
 | `callingThreshold` | The least hand strength it calls with, before pot odds adjust it | 0.6 | 0.4 | 0.25 | 0.5 |
-| `raiseFrequency` | How often a strong hand raises rather than calls | 0.25 | 0.7 | 0.2 | 0.5 |
+| `raiseFrequency` | How often a hand it plays raises rather than calls | 0.65 | 0.8 | 0.2 | 0.75 |
 | `riskTolerance` | How much of its stack it risks without the best hand | 0.2 | 0.75 | 0.6 | 0.45 |
 
 **Targets,** measured by the batch script over 10,000 hands at Normal. Players are usually described by two shares of hands: VPIP, how often they put chips in before the flop when they don't have to, and PFR, how often they raise before the flop.
@@ -82,14 +82,16 @@ Four seats, each a character with one of the portal's four shapes as an avatar, 
 
 | | Easy | Normal | Hard |
 |---|---|---|---|
-| Hand strength | A starting-hand table, then the made hand only | Adds draws, and after the flop simulates 300 deals against the players still in | 1,000 deals |
+| Hand strength | A starting-hand table, then the made hand only | After the flop, simulates 300 deals against the players still in, which counts draws too | 1,000 deals, with each player's possible cards narrowed by how they played before the flop |
 | Pot odds | Ignored | Used | Used |
 | Position and stacks | Ignored | Position | Position and the effective stack |
 | Reads | None | None | Each player's aggression this session, from public actions only |
 | Randomness | 30% of decisions random among legal actions, leaning towards calls | The personality's own | Mixes bet sizes and sometimes slow-plays, so one size doesn't give a hand away |
-| Bluffs | None on purpose | The personality's bluff frequency | Adds semi-bluffs with draws |
+| Bluffs | None on purpose | The personality's bluff frequency | Adds semi-bluffs with a flush or open-ended straight draw, against one or two players |
 
 **What an opponent can see** is an observation object, as in the spec (§16.1): its own two cards, the board, the street, its position, the pot, the amount to call, its stack, the effective stack, its legal actions, the public actions so far, and each player's stack. It never gets the game state, the deck or anyone else's cards. A test checks it: swapping the other players' hidden cards and the rest of the deck never changes a decision.
+
+**How strong a hand is:** before the flop, Bill Chen's starting-hand score, turned into the share of the 1,326 possible starting hands it beats. After the flop, the simulation's share of the pot, turned into the chance to beat one other hand so that one threshold works however many players are left. A call weighs that share against the pot odds; the personality decides how far from the bare price it goes.
 
 **Every decision is checked** against the legal actions before it reaches the engine. A decision that isn't legal becomes the nearest legal one (a call for less, or a check), and the tests fail if that ever happens.
 
@@ -99,7 +101,7 @@ Four seats, each a character with one of the portal's four shapes as an avatar, 
 - **Your hand in words** under your cards: "Pair of kings", "Ace high, with a flush draw". Draws named: flush draw, open-ended straight draw, inside straight draw.
 - **After each hand,** the summary shows:
   - who won each pot, with the winning five cards highlighted
-  - how the table played: a short reason for each opponent's main actions ("Raised before the flop to put the table under pressure"). Reasons are shown only after the hand, so they never give anything away during it, and they never name a card that wasn't shown.
+  - how the table played: a short reason for each opponent's main actions ("Raised before the flop to put the table under pressure"). Reasons are shown only after the hand, so they never give anything away during it. A reason can say a hand was strong or weak, but never names a card that wasn't shown.
   - one note on your biggest decision: the largest call or fold you made facing a bet. It gives the price. When you had a flush or open-ended straight draw, it compares the price with the draw's chance of coming in, counted from its outs: "A flush draw comes in about 35% of the time by the river, so the call paid."
 
 ## Session, chips and stats
@@ -216,10 +218,10 @@ interface Evaluation {
 
 - **DOM with Svelte 5** (technical-architecture.md §5: cards and choices). No Phaser.
 - **The engine** (`src/logic`): pure functions over immutable state, as the spec asks (§13): `newHand`, `legalActions`, `apply`, `evaluate`, `pots`, `share`, `stacksAfter`. A hand pays out by itself once betting ends. Every action is validated, and a wrong one returns a structured error. Nothing in it knows about the UI or the opponents.
-- **Opponents** (`src/logic/ai`): `observe` builds the observation, then `strength`, `odds`, the personalities and `decide`.
+- **Opponents** (`src/logic/ai`): `observe` builds the observation; `strength` judges the hand (`startingStrength`, `madeStrength`, `simulate`, `outs`, `drawChance`); `personality` holds the styles, the difficulties and the targets; `reads` counts each seat's public aggression; `decide` picks the action and its reason, and `legalise` checks it; `reasons` puts it in words; `table` lets computer players play on their own for the tests and the batch script.
 - **Randomness:** a Fisher-Yates shuffle over a random source that's passed in. In play it uses `crypto.getRandomValues`, with rejection sampling so no card is more likely. In tests and the batch script it uses the platform's `createRng(seed)`. `Math.random` is never used.
 - **The evaluator** has no dependencies and must do at least 500,000 seven-card evaluations a second on a laptop, so that simulation stays cheap.
-- **Simulation** is capped by a number of deals and by 40 ms. If part 3 measures more than 50 ms on a mid-range phone, it moves to a Web Worker. The worker's script loads from the site itself, which the CSP allows (`worker-src` falls back to `script-src 'self'`); that gets checked on the preview.
+- **Simulation** is capped by a number of deals and by 30 ms, so a decision stays under 50 ms with room for a pause. If part 3 measures more than 50 ms on a mid-range phone, it moves to a Web Worker. The worker's script loads from the site itself, which the CSP allows (`worker-src` falls back to `script-src 'self'`); that gets checked on the preview.
 - **Size:** about 50–70 KB gzipped, against the 120 KB budget (the spec allowed 300 KB). There are no images: cards, chips and avatars are SVG and CSS.
 - **Tests set the deal.** The e2e tests need to know who wins, so they fix the shuffle. Only the e2e build accepts a fixed shuffle, never production.
 
