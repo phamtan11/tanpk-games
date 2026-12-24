@@ -251,6 +251,9 @@ importers:
       '@tanpk-games/em-simulator':
         specifier: workspace:*
         version: link:../../games/management/em-simulator
+      '@tanpk-games/kingdom-advisor':
+        specifier: workspace:*
+        version: link:../../games/strategy/kingdom-advisor
       '@tanpk-games/logic-challenge':
         specifier: workspace:*
         version: link:../../games/puzzle/logic-challenge
@@ -360,10 +363,19 @@ importers:
 
   games/strategy/kingdom-advisor:
     dependencies:
+      '@fontsource/cormorant-garamond':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@tanpk-games/platform':
         specifier: workspace:*
         version: link:../../../packages/platform
+      svelte:
+        specifier: ^5.61.1
+        version: 5.61.1(@typescript-eslint/types@8.76.0)
     devDependencies:
+      svelte-check:
+        specifier: ^4.8.1
+        version: 4.8.1(picomatch@4.0.7)(svelte@5.61.1(@typescript-eslint/types@8.76.0))(typescript@6.0.3)
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -1016,6 +1028,9 @@ packages:
 
   '@fontsource/chakra-petch@5.3.1':
     resolution: {integrity: sha512-iaiiswPq+z+jp4eNJBheTqhEnU3ykOHTqHBVYqk/g1qOJBfWAFdzTR7d1iFGmL38ZEFdNIPw7PbYkADYdwb7UA==}
+
+  '@fontsource/cormorant-garamond@5.3.1':
+    resolution: {integrity: sha512-p4s1hwOL1LRi3yttsa53gytDm1PwcBI7ImJ5K/IRtLOxajZCCaQKLsNPE6VBs4e2YL3WkB6vEMon5ocHqPeO6w==}
 
   '@fontsource/familjen-grotesk@5.3.1':
     resolution: {integrity: sha512-m89bd+kcczZU6IYjamEyjqSOfawIF4E3X0lnhcKsWCVRJRM1O90pBZW82fs9Ck8fq1oV7k7BtGwoD8TeK5tk7w==}
@@ -4148,6 +4163,8 @@ snapshots:
   '@fontsource/be-vietnam-pro@5.3.1': {}
 
   '@fontsource/chakra-petch@5.3.1': {}
+
+  '@fontsource/cormorant-garamond@5.3.1': {}
 
   '@fontsource/familjen-grotesk@5.3.1': {}
 

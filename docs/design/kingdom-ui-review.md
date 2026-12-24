@@ -320,3 +320,24 @@ What still needs work:
 The owner approved Treasury, Military, Diplomacy and the Chronicle, and asked for no changes. The design stages are done.
 
 **Next:** the paintings. When A01 to A07 arrive, the screens that show them get one more round: the Royal council, Military and the Chronicle. Gameplay (stage 7) comes after the Simulator's playtests.
+
+### The game, stage 7 part 2, 2026-12-24
+
+The prototype ported to Svelte, and reviewed in the real game rather than the artifact.
+
+- **Shots:** a whole reign played by a script in the production build, every screen shot in Chromium at 1440 and in WebKit at 390. They match the approved prototype: the title card, How to play, Realm, the council, the decree before and after the seal, the adjourned council, Treasury, Military, Diplomacy, the Chronicle and its record, the end of a year, and the end of the reign.
+- **Checks:** `e2e/kingdom.spec.ts` runs axe on every screen, in Chromium and WebKit, and checks Realm, the council, the decree and Treasury at 320px with wider text spacing, and the seal, the options and the stability meter in forced colours.
+
+Found and fixed in this round:
+1. **After a reload in the policy step,** the next step's card asked to set the policy again. The save now keeps the policy being set, and the card offers "End the season".
+2. **At 320px with wider text spacing, "Stability" ran out of the kingdom bar.** Below 360px, gold and food share a row, and stability takes the next.
+3. **Diplomacy's letters stretched to the height of the frame,** and left a gap under the last one. They now sit at the top.
+4. **Spaces went missing** between a name and the next word, as in "Wren will speak", once the markup was reformatted. Each needed space is now written out.
+5. **A threat's trend began with a lowercase name.** It's reworded: "The ships of Sael patrol while Sael trades with Halvorne."
+
+What still needs work:
+- **The stand-ins:** the council chamber, the portraits and the title painting, until the paintings arrive. Each screen that shows one gets one more round then.
+- **Screen readers:** still to try with VoiceOver and NVDA.
+- **LCP** on a throttled phone, once the council has its painting.
+
+**Next:** a playtest of 5 players.

@@ -161,6 +161,8 @@ describe('the end of a season', () => {
     expect(record.ledger.total).toBe(260 + 120 + 60 - 300 - 140);
     expect(record.before).toEqual(p.kingdom.measures);
     expect(record.after).toEqual(s.kingdom.measures);
+    expect(record.relations).toEqual(s.kingdom.relations);
+    expect(record.threats).toEqual(s.kingdom.threats);
     expect(record.harvest).toBeGreaterThanOrEqual(1);
     expect(record.harvest).toBeLessThanOrEqual(3);
     const decision = s.decisions[0]!;

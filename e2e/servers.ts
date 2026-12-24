@@ -23,6 +23,10 @@ export const SIM_PLAY = '/games/management/engineering-manager-simulator/play/';
 export const LOGIC_DETAIL = '/games/puzzle/logic-challenge/';
 export const LOGIC_PLAY = '/games/puzzle/logic-challenge/play/';
 
+/** Kingdom Advisor is in the workshop, as a tryout too. */
+export const KINGDOM_DETAIL = '/games/strategy/kingdom-advisor/';
+export const KINGDOM_PLAY = '/games/strategy/kingdom-advisor/play/';
+
 /**
  * Poker is a private game: its pages are in the e2e build and the owner's own build, never in the
  * production one (apps/portal/src/registry.ts, privateGames).

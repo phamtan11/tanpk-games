@@ -23,6 +23,7 @@
     "@fontsource-variable/anybody": "^5.3.1",
     "@fontsource/be-vietnam-pro": "^5.3.1",
     "@tanpk-games/em-simulator": "workspace:*",
+    "@tanpk-games/kingdom-advisor": "workspace:*",
     "@tanpk-games/logic-challenge": "workspace:*",
     "@tanpk-games/meeting-english": "workspace:*",
     "@tanpk-games/platform": "workspace:*",

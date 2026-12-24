@@ -66,7 +66,8 @@ Every game has a title card. Here, it's the title painting (P1 in the manifest) 
 - **the buttons:**
   - "Begin your reign" as the primary
   - "How to play"
-  - "Continue: year 2, summer", when a reign is saved
+  - when a reign is saved, "Continue: year 2, summer" is the primary instead, with "Begin a new reign" and a note that beginning one ends the reign in progress
+- **the last reign,** when one has ended: "Your last reign ended after 12 seasons: the Prudent.", with a link to read its last page
 
 Until the painting arrives, an SVG of the emblem on emerald stands in.
 
@@ -77,7 +78,7 @@ Until the painting arrives, an SVG of the emblem on emerald stands in.
 4. Set the season's policy.
 5. Read the Chronicle to see who was right.
 
-It closes with the list of keys.
+It closes with the list of keys, and the switch that turns the letter keys off. It opens by itself before the first reign.
 
 ---
 

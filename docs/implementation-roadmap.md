@@ -213,7 +213,7 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 - **Simulator:** the full 5-week run, more scenes and endings. It waits for the review of the first 18 scenes (open question 8), so new scenes don't repeat their problems.
 - **Meeting English:** dialogue choices, reusing the Simulator's scene engine if it fits.
 - **Poker:** a strategy game, from the owner's spec. **Second, started 2026-12-24.** Built, and private: the owner plays it alone (decision 2026-12-24). Plan below.
-- **Kingdom Advisor:** the first public strategy game, from the owner's brief "The Crown & The Council". **Third, started 2026-12-24:** designed, and its gameplay is being built (the owner chose on 2026-12-24 not to wait for the Simulator's playtests). Plan below.
+- **Kingdom Advisor:** the first public strategy game, from the owner's brief "The Crown & The Council". **Third, started 2026-12-24:** designed and built (the owner chose on 2026-12-24 not to wait for the Simulator's playtests), a tryout until its playtests. Plan below.
 - **Release Planner:** a later strategy game (Poker and Kingdom Advisor come first, decisions of 2026-12-24). It will test whether Phaser is worth it.
 - **Offline play (PWA)** and a Vietnamese portal. Version 1 is in English (open question 2), so the Vietnamese portal comes after it.
 
@@ -323,8 +323,9 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 - **Stage 6 (PR #32, merged 2026-12-24):** Treasury, Military, Diplomacy and the Chronicle, with the end of a year and the end of the reign, in the same artifact, after three review rounds. An interaction test of 105 checks plays them in Chromium and WebKit, with axe in every state.
 - **Gate 2 (approved by the owner 2026-12-24):** the look of the other four screens, with no changes.
 - **Stage 7 starts now (owner's decision, 2026-12-24):** the owner chose to build gameplay without waiting for the Simulator's playtests. What those playtests teach about the shared loop is applied before Kingdom Advisor's own playtests.
-- **Stage 7, part 1 (this PR):** the engine and the content in `games/strategy/kingdom-advisor`: the measures and stability, the season's ledger, the council and its advisors' reliability, delayed effects, early ends, the Chronicle's tallies and titles, and saving by seed and actions. 24 events, 6 advisors, 3 neighbours and 9 titles. Content, rules, save and balance tests, with `src/logic` fully covered. The balance numbers are in the concept's Balance section.
-- **Next:** part 2, the screens from the prototype as a tryout. The paintings replace the stand-ins whenever they arrive.
+- **Stage 7, part 1 (PR #35):** the engine and the content in `games/strategy/kingdom-advisor`: the measures and stability, the season's ledger, the council and its advisors' reliability, delayed effects, early ends, the Chronicle's tallies and titles, and saving by seed and actions. 24 events, 6 advisors, 3 neighbours and 9 titles. Content, rules, save and balance tests, with `src/logic` fully covered. The balance numbers are in the concept's Balance section.
+- **Stage 7, part 2 (this PR):** the Svelte screens in `src/ui`, ported from the approved prototype: the title card, How to play, Realm, the Royal council with the decree and its seal, Treasury, Military, Diplomacy, the Chronicle with the council's record, the end of a year and the end of the reign. Charts and the Chronicle are drawn from the saved reign. The save also keeps where the player was (the screen, the policy being set, How to play seen, letter keys on or off), so a reload comes back to the same step. Web Audio sounds, letter keys that can be turned off, and `aria-live` announcements. It is a **tryout**, like the other three games: playable from its detail page, in the workshop everywhere else. `e2e/kingdom.spec.ts` plays a year by keyboard through a reload, the end of a year after a reload, and a finished reign, with axe on every screen, at 320px with wider text spacing, and in forced colours. The paintings, with `<picture>` and the image budget in `pnpm budgets`, come when the first one arrives; until then the SVG stand-ins stay.
+- **Next:** a playtest of 5 players, and the paintings whenever they arrive.
 
 | Task | Depends on |
 |---|---|
@@ -342,7 +343,7 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 - [x] The owner approves the look of Realm and the council (gate 1), then of the other four screens (gate 2). *Both approved 2026-12-24.*
 - [ ] On a phone with 4G and CPU throttling, the council screen's LCP is under 2.5 s, with its painting and three portraits.
 - [ ] Every painted image has its provenance recorded, and the tool's terms allow public use.
-- [ ] The game chunk is under 120 KB gzipped, and each image is within its budget.
+- [ ] The game chunk is under 120 KB gzipped, and each image is within its budget. *Part 2: 74.7 KB with its imports. No images yet.*
 - [x] Over thousands of reigns, no single advisor is right all the time, and weighing them does better than following any one. *Part 1: the balance test, over 2,000 reigns per strategy. Weighing ends with stability 56 on average; the best single advisor, 48; chance, 27. No advisor's advice holds up more than 66% of the time.*
 - [ ] A year can be played entirely by keyboard, and with a screen reader.
 - [ ] Every screen fits 320px with text spacing and keeps its meaning in forced colours.
