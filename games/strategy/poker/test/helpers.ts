@@ -23,6 +23,12 @@ export function play(hand: Hand, ...steps: [seat: number, action: Action][]): Ha
   return h;
 }
 
+/**
+ * A timeout for tests that simulate many deals or play many hands: they take a few seconds, and
+ * several times longer under coverage beside the other test files.
+ */
+export const SLOW = 30_000;
+
 export const fold = { kind: 'fold' } as const;
 export const check = { kind: 'check' } as const;
 export const call = { kind: 'call' } as const;
