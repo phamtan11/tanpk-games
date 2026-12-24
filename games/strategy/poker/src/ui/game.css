@@ -1,0 +1,221 @@
+/*
+ * Poker's look (docs/poker-concept.md, Visual identity): a card room at night. The table is felt
+ * with a flat light oval, a dark rail and a Strategy green line; gold for the dealer button, the
+ * turn ring and the main button. Flat throughout: no gradients and no soft shadows, and the hard
+ * offset shadow only on buttons. Playfair Display for headings, card ranks and the pot; Be
+ * Vietnam Pro for the rest. These rules are shared by the screens, under .poker; each component
+ * adds its own scoped styles. Motion only runs under .motion (the player's reduced-motion setting).
+ */
+.poker {
+  --pk-display: 'Playfair Display', Georgia, serif;
+  --pk-room: #101613;
+  --pk-felt: #0e5a38;
+  --pk-light: #116641;
+  --pk-rail: #2a1f17;
+  --pk-seat: #0a1d15;
+  --pk-gold: #e2b54a;
+  /* Gold as text on the felt: 5.7:1. */
+  --pk-gold-text: #f4d27a;
+  --pk-text: #f4f1e8;
+  /* Muted text on the room and the seats: 8.9:1 on a seat. */
+  --pk-muted: #c9d3cc;
+  --pk-line: #4b6457;
+  --pk-card: #fbfaf6;
+  --pk-navy: #1c2140;
+  --pk-red: #b3122e;
+  --pk-paper: #f4f1e8;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 56px;
+}
+/* The table is in the card room. */
+.poker[data-poker='table'] {
+  background: var(--pk-room);
+  color: var(--pk-text);
+  padding-bottom: 32px;
+}
+
+.poker h2,
+.poker h3 {
+  font-family: var(--pk-display);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+/* Headings take focus to start a screen or a step; the focus ring is for controls. */
+.poker [tabindex='-1']:focus {
+  outline: none;
+}
+/* The portal's blue focus ring would vanish in the dark: light there. */
+.poker[data-poker='table'] :focus-visible,
+.poker .band :focus-visible {
+  outline-color: var(--pk-text);
+}
+.poker[data-poker='table'] .light :focus-visible {
+  outline-color: var(--blue);
+}
+
+.poker .wrap {
+  width: min(1040px, 100%);
+  margin-inline: auto;
+}
+
+/* The felt band at the top of the other screens: light text on the felt, 7.3:1. */
+.poker .band {
+  padding: 24px var(--margin) 28px;
+  background: var(--pk-felt);
+  border-bottom: 4px solid var(--pk-rail);
+  color: var(--pk-text);
+}
+.poker .band .wrap,
+.poker .content .wrap {
+  width: min(720px, 100%);
+}
+.poker .band h2 {
+  font-size: var(--step-4);
+}
+.poker .band .intro {
+  margin-top: 8px;
+  max-width: 50ch;
+  font-size: var(--step-1);
+  font-weight: 500;
+}
+
+.poker .content {
+  padding: 28px var(--margin) 0;
+}
+.poker .content > .wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.poker .panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  background: var(--white);
+  border: var(--border);
+  color: var(--ink);
+}
+.poker .panel h3 {
+  font-size: var(--step-2);
+}
+.poker .meta {
+  color: var(--ink-3);
+  font-size: var(--step--1);
+}
+
+/* Buttons: pressable, so they have a hard offset shadow and move into it. */
+.poker .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 20px;
+  border: var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  box-shadow: var(--shadow-press);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.poker .btn.primary {
+  background: var(--pk-gold);
+}
+.poker .btn[aria-disabled='true'] {
+  box-shadow: none;
+  background: var(--neutral);
+  cursor: default;
+}
+.poker.motion .btn {
+  transition:
+    transform var(--dur-press) ease,
+    box-shadow var(--dur-press) ease;
+}
+.poker.motion .btn:not([aria-disabled='true']):hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-lift);
+}
+.poker.motion .btn:not([aria-disabled='true']):active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+/* Buttons in the room: light outlines, with the hard shadow in black. */
+.poker .btn.dark {
+  background: transparent;
+  border-color: var(--pk-muted);
+  box-shadow: none;
+  color: var(--pk-text);
+}
+.poker .btn.dark.solid {
+  background: var(--pk-text);
+  border-color: var(--pk-text);
+  box-shadow: 3px 3px 0 #000;
+  color: var(--pk-navy);
+}
+.poker .btn.dark.primary {
+  background: var(--pk-gold);
+  border-color: var(--pk-gold);
+  box-shadow: 3px 3px 0 #000;
+  color: var(--pk-navy);
+}
+.poker .btn.dark[aria-disabled='true'] {
+  background: transparent;
+  border-color: var(--pk-line);
+  border-style: dashed;
+  box-shadow: none;
+  color: var(--pk-muted);
+}
+.poker.motion .btn.dark:not([aria-disabled='true']):hover {
+  box-shadow: 5px 5px 0 #000;
+}
+
+.poker .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* Choices as buttons that stay pressed: difficulty and speed. */
+.poker .choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.poker .choices legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 700;
+}
+
+@media (max-width: 699px) {
+  .poker .band {
+    padding-top: 18px;
+    padding-bottom: 22px;
+  }
+  .poker .band h2 {
+    font-size: var(--step-3);
+  }
+  .poker .content {
+    padding-top: 22px;
+  }
+}
+
+@media (forced-colors: active) {
+  .poker .btn[aria-disabled='true'] {
+    border-style: dashed;
+    color: GrayText;
+  }
+}

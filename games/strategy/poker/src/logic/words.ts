@@ -28,3 +28,23 @@ export function actionText(action: PublicAction): string {
       return `${who} ${verb('raise')} to ${fmt(action.to)}${allIn}`;
   }
 }
+
+/** A seat's last action, under its name at the table: "Raised to 60", "Called 120, all in". */
+export function tagText(action: PublicAction): string {
+  const allIn = action.allIn ? ', all in' : '';
+  switch (action.move) {
+    case 'small-blind':
+    case 'big-blind':
+      return `Posted ${fmt(action.put)}${allIn}`;
+    case 'fold':
+      return 'Folded';
+    case 'check':
+      return 'Checked';
+    case 'call':
+      return `Called ${fmt(action.put)}${allIn}`;
+    case 'bet':
+      return `Bet ${fmt(action.put)}${allIn}`;
+    case 'raise':
+      return `Raised to ${fmt(action.to)}${allIn}`;
+  }
+}

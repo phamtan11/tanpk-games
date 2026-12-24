@@ -22,3 +22,10 @@ export const SIM_PLAY = '/games/management/engineering-manager-simulator/play/';
 /** Logic Challenge is in the workshop, as a tryout too. */
 export const LOGIC_DETAIL = '/games/puzzle/logic-challenge/';
 export const LOGIC_PLAY = '/games/puzzle/logic-challenge/play/';
+
+/**
+ * Poker is in the workshop, with a play page on previews only: in the e2e build, never in the
+ * production one (apps/portal/src/registry.ts, tryout 'previews').
+ */
+export const POKER_DETAIL = '/games/strategy/poker/';
+export const POKER_PLAY = '/games/strategy/poker/play/';

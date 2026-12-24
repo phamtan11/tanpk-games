@@ -41,6 +41,13 @@ describe('registry', () => {
     expect(hasPlayPage({ manifest: workshop[0]!.manifest })).toBe(false);
   });
 
+  it('keeps tryouts for previews off the live site, code and all', () => {
+    const poker = registry.find((entry) => entry.manifest.id === 'poker');
+    expect(poker?.tryout).toBe('previews');
+    expect(hasPlayPage(poker!)).toBe(false);
+    expect(loaderFor('poker')).toBeUndefined();
+  });
+
   it('gives pages to the listed games only, outside the e2e build', () => {
     expect(routedGames).toEqual(registry);
     expect(loaderFor('fixture-game')).toBeUndefined();
