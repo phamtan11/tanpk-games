@@ -4,7 +4,7 @@
 
 This is the first public strategy game (decision of 2026-12-24 in [README.md](README.md)). Poker is private, and Release Planner waits. The source is the owner's design brief, "The Crown & The Council – Kingdom Advisor". The brief is about the look, so this concept adds the game itself, because the brief's screens need to know what they show. It follows the template in game-design-guidelines.md §10.
 
-**Stage:** design.
+**Stage:** design done (gates 1 and 2 approved 2026-12-24). Gameplay is next.
 - **Design documents.** The look is planned in five documents, as the brief asks:
   - [Art direction](design/kingdom-art-direction.md)
   - [Design system](design/kingdom-design-system.md)

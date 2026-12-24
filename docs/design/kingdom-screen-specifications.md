@@ -2,7 +2,7 @@
 
 *Stage 2 of the Kingdom Advisor plan. Components and tokens are in [kingdom-design-system.md](kingdom-design-system.md). The game's rules are in [kingdom-advisor-concept.md](../kingdom-advisor-concept.md).*
 
-Six screens. Realm and Royal council are the primary screens: they were prototyped first (stages 3 and 4), and the owner approved their look on 24 December 2026 (gate 1). The other four were drawn in stage 6, for gate 2.
+Six screens. Realm and Royal council are the primary screens: they were prototyped first (stages 3 and 4), and the owner approved their look on 24 December 2026 (gate 1). The other four were drawn in stage 6, and the owner approved them on the same day (gate 2).
 
 Each screen is described at three widths:
 - **Desktop,** 1440 × 900

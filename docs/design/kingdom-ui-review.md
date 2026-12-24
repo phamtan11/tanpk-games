@@ -314,3 +314,9 @@ What still needs work:
 - **With text spacing at 320,** the primary button is reached by scrolling on Treasury and Military.
 
 **Next:** gate 2. The owner looks at the four screens in the prototype and approves them, or asks for changes.
+
+### Gate 2, 2026-12-24
+
+The owner approved Treasury, Military, Diplomacy and the Chronicle, and asked for no changes. The design stages are done.
+
+**Next:** the paintings. When A01 to A07 arrive, the screens that show them get one more round: the Royal council, Military and the Chronicle. Gameplay (stage 7) comes after the Simulator's playtests.
