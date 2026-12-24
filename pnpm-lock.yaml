@@ -358,6 +358,16 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
 
+  games/strategy/kingdom-advisor:
+    dependencies:
+      '@tanpk-games/platform':
+        specifier: workspace:*
+        version: link:../../../packages/platform
+    devDependencies:
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+
   games/strategy/poker:
     dependencies:
       '@fontsource/playfair-display':

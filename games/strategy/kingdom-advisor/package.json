@@ -1,0 +1,17 @@
+{
+  "name": "@tanpk-games/kingdom-advisor",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Kingdom Advisor (The Crown & The Council): rule a kingdom for twelve seasons, and learn whose advice to trust.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "balance": "node scripts/balance.ts"
+  },
+  "dependencies": {
+    "@tanpk-games/platform": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}
