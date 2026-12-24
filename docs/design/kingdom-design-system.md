@@ -198,17 +198,24 @@ The game's own header, under the portal's top bar, on emerald with a 2px Strateg
 - **Then:** the five measures, each with an icon, a value and the last change ("Gold 1,240 ▼ 80")
 - **Stability:** a meter with a word as well as a number (see "Status indicators")
 
-On phones it shows three measures in one row, and a "More" button expands the rest. Each measure is a `<dl>` row, so a screen reader hears "Gold, 1,240 crowns, down 80".
+On phones, the name and the season share one line, and gold, food and stability sit in one row with a "More" button that shows military and happiness. The stability word ("uneasy") shows at every width, because the number alone has no meaning. Each measure is a `<dl>` row, so a screen reader hears "Gold, 1,240 crowns, down 80".
 
 ### Kingdom navigation
 
-- **Desktop:** leather tabs along the left edge, with an icon and a label each: Realm, Treasury, Military, Diplomacy, Chronicle.
-  - The active tab is emerald-raised, with a 4px Strategy green bar at its edge.
-  - The primary button sits at the bottom of the column.
-- **Phone:** a wood bar at the bottom of the screen with the same five tabs, each with an icon over a 12px label.
-  - The primary button floats above the bar, full width, whenever a step is due.
+- **Desktop:** a column of oak along the left edge, with a tab for each screen: an icon, a label and its key. Realm, Treasury, Military, Diplomacy, Chronicle.
+  - A hovered tab is leather. The active tab is emerald-raised, with a 4px Strategy green bar at its edge.
+  - **The reign** sits under the tabs: 12 squares, in three years of four. Seasons gone are Strategy green, and this season has a gold-text ring. The words say it too: "Season 3 of 12, year 1 of 3".
+- **Phone:** an oak bar at the bottom of the screen with the same five tabs, each with an icon over a 13px label. With a reader's wider text spacing at 320px, a label may break inside a word, but it's never cut off.
+- The primary button isn't in the navigation. It's in the next step card (below).
 - It's a `<nav aria-label="Kingdom">` of links, with `aria-current="page"` on the active one. Each screen is a view inside the game, not a portal page, and the URL doesn't change.
-- **To check in review:** at 320px with WCAG text spacing, a label may wrap onto two lines. It must not be cut off.
+
+### Next step card
+
+The season's next step, on parchment, with the primary button. It's the same on every screen:
+- **Desktop:** at the top of the side panel, beside the screen's heading.
+- **Phone:** under the screen's heading, before the screen itself.
+
+It says what's next ("The council awaits", with each matter and the advisors who will speak), holds the primary button, and says what follows ("Then set the season's policy"). Review round 1 moved the button here, from the foot of the navigation, where it was out of sight at 1440 × 900.
 
 ### Panels
 
@@ -234,6 +241,7 @@ A parchment sheet:
   - The agenda, always visible: "Wants: a full treasury", in Be Vietnam Pro 14px with a small key icon.
 - **Speech:** a parchment slip beside or below the portrait, in Cormorant 500 italic 22px, with the advisor's name as the speaker.
   - It's a `<blockquote>` with a `<cite>`.
+- **Until the portraits arrive:** a leather medallion with the advisor's initial in Be Vietnam Pro 600 13px, ringed in gold.
 - **States:**
   - speaking: full brightness and a 2px gold-text frame
   - silent: 70% brightness, through a filter on the image only, never on the text

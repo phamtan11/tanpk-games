@@ -15,10 +15,12 @@ From the top down:
 
 1. **The portal's top bar:** Back, the title "Kingdom Advisor" (the page's `h1`), Sound and Pause. It's the same on every game.
 2. **The kingdom bar:** emblem, name, season, the five measures and stability (design system, "Kingdom bar").
-3. **The screen.** Its title is an `h2`.
-4. **The kingdom navigation:**
-   - on desktop, leather tabs down the left side, with the primary button at the bottom
-   - on phones, a wood bar along the bottom, with the primary button floating above it
+3. **The screen's heading,** an `h2`, with a line that sums the screen up.
+4. **The next step card,** with the primary button (design system, "Next step card"). On desktop it's at the top of the side panel, and on phones it comes right after the heading.
+5. **The screen.**
+6. **The kingdom navigation:** on desktop, tabs down the left side with the reign's progress under them; on phones, an oak bar along the bottom.
+
+The game sits inside the portal's `<main>`, so it has no `<main>` of its own.
 
 **The primary button** is always the season's next step:
 
@@ -87,7 +89,7 @@ It closes with the list of keys.
 - the last decree's effects, and effects still to come ("2 effects due next season")
 
 **Visual priority:**
-1. the next step (the primary button and "The council awaits: 2 matters")
+1. the next step (the next step card: "The council awaits", the two matters, and the primary button)
 2. the map and its warnings
 3. what changed last season
 4. the neighbours
@@ -98,49 +100,54 @@ It closes with the list of keys.
 ┌ Portal top bar ─────────────────────────────────────────────────────────┐
 ├ Kingdom bar: emblem · Halvorne · Spring, year 1 │ 5 measures · stability ┤
 ├──────┬────────────────────────────────────────────────┬─────────────────┤
-│ Tabs │  The map (SVG, 16:10)                           │ "The council    │
-│ Realm│   regions washed in soft colour, warnings as    │  awaits"        │
-│ Treas│   icons with words on the map                   │  2 matters,     │
-│ Milit│                                                  │  advisors' faces│
-│ Diplo│                                                  │ ─────────────── │
-│ Chron│                                                  │ Last season     │
-│      │                                                  │  effects chips  │
-│[Conv-│                                                  │ ─────────────── │
-│ ene] │                                                  │ Neighbours      │
-│      │                                                  │  3 arms, words  │
+│ Tabs │  Realm · Five regions: one hungry, one raided.  │ The council     │
+│ Realm│  The map (SVG, 16:10)                           │  awaits         │
+│ Treas│   regions washed in soft colour, names and      │  2 matters, the │
+│ Milit│   warnings as text over it                      │  advisors' faces│
+│ Diplo│                                                  │ [Convene the   ]│
+│ Chron│                                                  │ [council       ]│
+│ ──── │                                                  │ ─────────────── │
+│ The  │ ┌Fenlands┐┌Northmarch┐┌Crown Vale┐┌River…┐┌Salt…┐│ Last season     │
+│ reign│ └Hungry──┘└Raided────┘└Calm──────┘└──────┘└─────┘│  effects chips  │
+│ ■■□□ │                                                  │ Neighbours      │
 └──────┴────────────────────────────────────────────────┴─────────────────┘
 ```
 
-- **Columns:** the tabs are 200px. The map takes the remaining width, up to 900px. The side panel is 340px, on emerald.
+- **Columns:** the tabs are 208px, and the side panel is 372px. The map takes the rest, about 800px at this width.
 - **The map:**
-  - sits on parchment, with an engraved border and a compass in a corner
-  - regions are washed in soft colour
-  - borders are in Strategy green, and neighbours are hatched
-  - a warning on a region shows an icon and a word ("Hungry")
+  - sits on parchment, in an oak frame with a gold rule, with a compass rose in the sea
+  - regions are washed in soft colour, and the neighbours are darker and hatched, so the kingdom stands out
+  - the kingdom's border is a solid Strategy green line, and the borders between regions are dashed
+  - region and neighbour names are text over the map, in Cormorant 22px, so they stay readable at any size. Neighbours have their arms beside their names.
+  - a warning on a region is a red wax tag with an icon and a word ("Hungry")
+- **Under the map:** the five regions as a row of buttons, each with its name over its state. Warnings come first.
+- **Below the fold at 900px:** the neighbours, at the bottom of the side panel.
 
 ### Phone, 390 × 844
 
-- **Kingdom bar:** gold, food and stability, plus "More".
+- **Kingdom bar:** the name and season on one line. Gold, food and stability, plus "More".
 - **The screen scrolls:**
-  1. "The council awaits: 2 matters" on parchment
-  2. the map, at full width and 16:10, with labels only for regions with warnings
-  3. a list of regions with warnings
-  4. last season
-  5. neighbours
-- **Bottom:** the navigation bar, with "Convene the council" floating above it at full width.
+  1. the heading and its line
+  2. the next step card, compact: each matter on one line with the advisors' medallions and names ("will speak" is for screen readers only)
+  3. the map, at full width and 16:10, with only the warning tags over it
+  4. the regions, in two columns
+  5. last season
+  6. neighbours
+- **Bottom:** the navigation bar. No button floats above it: the next step card already holds the primary button, and a floating one took a fifth of a small screen.
 
 ### Small phone, 320 × 640
 
-- **Shorter text:** the region list's words stay, but the map's labels move into the list.
-- **The map** is still shown, at 288px wide.
+- **The map** is still shown, at 288px wide. Its warning tags give way to the region list below 360px.
 - **Must work:**
   - no sideways scrolling
-  - the floating button doesn't cover the last item, since the content has bottom padding equal to the bar plus the button
+  - the primary button visible without scrolling
+  - the navigation bar doesn't cover the last item, since the content has bottom padding equal to the bar
 
 ### Interaction
 
-- Each region is a button in the list beside the map. Hovering or focusing a list item highlights its region. Clicking a region on the map does the same as clicking it in the list: it opens a small panel for the region, with its state and the related screen ("Hungry: see the Treasury's food stores").
-- The map itself is a figure. Its `figcaption` summarises it: "Halvorne: 5 regions, 1 hungry, 1 raided."
+- Each region is a button in the list under the map (`aria-expanded`, controlling the region's panel). Hovering or focusing a list item highlights its region. Clicking a region on the map does the same as clicking it in the list: it opens a small panel for the region, with its state and the related screen ("Hungry: see the Treasury's food stores").
+- The map itself is a figure, labelled by the line under the heading: "Five regions: one hungry, one raided." Its drawing is hidden from screen readers, since the list says the same.
+- Escape closes the region's panel and returns focus to its button.
 
 ### Screen reader
 

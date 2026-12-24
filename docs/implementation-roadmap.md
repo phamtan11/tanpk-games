@@ -316,7 +316,8 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 | 7. Gameplay, in three PRs | After the Simulator's playtests (about 18 January 2027), with their lessons. Part 1: the engine and content in `src/logic` and `src/content`, with content and balance tests. Part 2: the Svelte screens, the paintings through `<picture>`, the image budget in `pnpm budgets`, and `e2e/kingdom.spec.ts`. The game becomes a tryout, like the other three. Then a playtest of 5 players. | Each PR approved by the owner |
 
 **Progress:**
-- **Stages 1–2 (PR #29):** the concept and the five design documents.
+- **Stages 1–2 (PR #29, merged 2026-12-24):** the concept and the five design documents.
+- **Stage 3 (PR #30):** the Realm prototype, a private Claude artifact linked from docs/README.md, after four review rounds. The rounds moved the next step's button into a card at the top of the side panel, and the specification changed to match.
 
 | Task | Depends on |
 |---|---|
