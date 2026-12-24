@@ -194,7 +194,7 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 
 | Task |
 |---|
-| Playtests: 5 people for each game (think-aloud), fix the top three issues for each, then retest *(the kit is ready: docs/README.md links it)* |
+| Playtests: 5 people for each game (think-aloud), fix the top three issues for each, then retest *(the kit is ready for all four games: docs/README.md links it. Poker's sessions use a draft pull request's preview.)* |
 | Daily challenge (Vocabulary) with a text result to share *(part 2: done)* |
 | Export and import progress on the shelf page *(part 1: done)* |
 | Privacy page in plain words, including what Cloudflare Web Analytics collects. About page with credits for the fonts and the content. *(part 1: done. The words weren't chosen from NGSL or NAWL, so there's nothing of theirs to credit; see first-games-concept.md.)* |
@@ -257,21 +257,21 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
   4. Playing it on the live site in Chromium and WebKit, as for the other games.
 
 **Progress:** in four PRs.
-- **Concept (PR #23):** the concept, a layout prototype on a phone (a private Claude canvas, linked from the concept), and the manifest with its box art, so the detail page is on the shelf in the workshop.
-- **Part 1 (PR #24):** the engine and the session, as pure, unit-tested logic in `src/logic`:
+- **Concept (PR #23, merged 2026-12-24):** the concept, a layout prototype on a phone (a private Claude canvas, linked from the concept), and the manifest with its box art, so the detail page is on the shelf in the workshop.
+- **Part 1 (PR #24, merged 2026-12-24):** the engine and the session, as pure, unit-tested logic in `src/logic`:
   - cards, the crypto shuffle for play and the seeded one for tests, and the evaluator with the hand in words and the draws
   - the hand: blinds, no-limit betting with the reopening rule, pots and side pots, the showdown and odd chips
   - the session with buy-ins and top-ups, the stats, the save with only the public record of a hand, the reload rule, the history in words and the shelf summary
 
   `test/random.test.ts` plays 10,000 hands of random legal actions on every run (`POKER_HANDS` changes the count). The evaluator does about 590,000 seven-card hands a second on a laptop.
-- **Part 2 (PR #25):** the opponents, as pure, unit-tested logic in `src/logic/ai`:
+- **Part 2 (PR #25, merged 2026-12-24):** the opponents, as pure, unit-tested logic in `src/logic/ai`:
   - the observation, which holds the seat's own cards and the public table, nothing else
   - hand strength: Bill Chen's starting-hand score ranked over the 1,326 starting hands, the made hand alone at Easy, and after the flop a simulation of 300 deals (Normal) or 1,000 (Hard), stopped at 30 ms
   - the four personalities, tuned against the VPIP and PFR targets, and the three difficulties. Hard reads each player's public aggression, narrows their possible cards by how they played before the flop, mixes its bet sizes, and semi-bluffs with real draws.
   - a reason in words for every decision, and a safety net that would correct an illegal action, which the tests require never to be needed
 
   `pnpm --filter @tanpk-games/poker batch` plays 10,000 hands per table and prints each style's VPIP and PFR, how the difficulties do against each other, and decision times. A decision over 50 ms is timed again on the same hand, so a pause of the whole program isn't counted as slow play.
-- **Part 3 (PR #26):** the screens, and the play page on previews only:
+- **Part 3 (PR #26, merged 2026-12-24):** the screens, and the play page on previews only:
   - the portal's `tryout: 'previews'`: a play page built only where `__TANPK_PREVIEW__` is true, the pull request previews and the e2e build. Production has neither the page nor the game's code.
   - `src/logic/explain.ts`: the quick sizes, the pot odds line, the board and each deal in words, and the summary after a hand, with the note on your biggest call or fold
   - `src/ui`: the title card, How to play with the hand rankings, the table, the raise panel, the hand and session summaries, the stats and the menu. Cards, suits, chips and avatars are SVG and CSS; sounds are Web Audio.
