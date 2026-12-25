@@ -50,13 +50,18 @@ Originals aren't in the repo: they're large, and the source and hash are enough 
 
 *From `License_Standard.txt` in the zip, dated 2024-07-30.* An article from September 2026 says Quaternius is moving to a licence of its own. The maker's page still says CC0, and what counts for this copy is the licence inside it.
 
+## In the game
+
+| For | What | Notes |
+|---|---|---|
+| FO-01 | Philosopher Bold, from the npm package `@fontsource/philosopher` 5.3.1, by The Philosopher Project Authors, OFL-1.1 (the package's `LICENSE`) | Since IJ0. A dependency, not a file in the repo, like the other games' fonts. The browser downloads only the subsets it needs: Latin, and Vietnamese. The About page credits it when the game goes live (IJ5). |
+
 ## Planned
 
 | For | Candidate | To check |
 |---|---|---|
 | AU-01, AU-02, AU-03 | "Park ambiences" on OpenGameArt: river, birds and wind as separate WAV files, listed as CC0 | The licence on the page at download time, voices or traffic in the recording, loop points |
 | AU-04 | None yet | A CC0 waterfall, or noise made in code |
-| FO-01 | `@fontsource/philosopher`, OFL-1.1 | Credit on the About page, as for the other games' fonts |
 
 ## Credits
 

@@ -65,7 +65,7 @@ tanpk-games/
 │     │  ├─ lib/               # games.ts, loaders.ts (game id → import()), shelf-view.ts
 │     │  ├─ scripts/           # play-page.ts: the play shell; shelf-page.ts: Your shelf, export, import
 │     │  ├─ styles/            # tokens.css, base.css
-│     │  ├─ categories.ts      # the four categories: id, name, ink, shape, promise
+│     │  ├─ categories.ts      # the five categories: id, name, ink, shape, promise
 │     │  └─ registry.ts        # the list of installed games
 │     ├─ public/               # _headers, _redirects, robots.txt, favicons
 │     └─ astro.config.mjs
@@ -79,10 +79,12 @@ tanpk-games/
 │  │  │  ├─ content/           # word packs
 │  │  │  └─ art.ts             # box art: SVG markup as a string (see §4)
 │  │  └─ test/
-│  └─ management/em-simulator/        # @tanpk-games/em-simulator (same shape: src/logic, the
-│                                     #   Svelte screens in src/ui and game.ts; plus teaser.ts:
-│                                     #   the home page hero scene, content only, and scripts/:
-│                                     #   the balance report and content/scenes.md)
+│  ├─ management/em-simulator/        # @tanpk-games/em-simulator (same shape: src/logic, the
+│  │                                  #   Svelte screens in src/ui and game.ts; plus teaser.ts:
+│  │                                  #   the home page hero scene, content only, and scripts/:
+│  │                                  #   the balance report and content/scenes.md)
+│  └─ mindfulness/inner-journey/      # @tanpk-games/inner-journey (same shape, plus src/world:
+│                                     #   the 3D world, a chunk of its own that loads on demand)
 ├─ packages/
 │  └─ platform/                # @tanpk-games/platform: only what at least two games need
 │     └─ src/ (types.ts, store.ts, storage.ts, settings.ts, shelf.ts, shell.ts, rng.ts, days.ts, share.ts, backup.ts)
@@ -102,7 +104,8 @@ tanpk-games/
 
 ```ts
 // packages/platform/src/types.ts
-export type CategoryId = 'management' | 'puzzle' | 'english' | 'strategy';
+export type CategoryId = 'management' | 'puzzle' | 'english' | 'strategy' | 'mindfulness';
+export type Language = 'en' | 'vi';
 
 export interface GameManifest {
   id: string;                 // permanent and unique, also the storage key: 'vocabulary-challenge'
@@ -111,10 +114,11 @@ export interface GameManifest {
   title: string;
   pitch: string;              // one sentence
   language?: { code: 'vi'; pitch: string };  // a game not in the portal's English (below)
+  translations?: { vi: { pitch: string } };  // a game in both English and Vietnamese (below)
   status: 'playable' | 'workshop';
   difficulty: { level: 1 | 2 | 3; label: string };          // label: "Adapts to you"
   playtime: { minutes: number; per: 'round' | 'session' | 'week' | 'grid' | 'meeting' };
-  tech: 'dom' | 'canvas' | 'phaser';
+  tech: 'dom' | 'canvas' | 'phaser' | '3d';
   howToPlay: string[];        // up to 3 lines for the detail page
   learns?: string[];          // learning goals shown on the detail page
   releasedOn: string;         // ISO date, drives "New"
@@ -125,7 +129,8 @@ export interface GameManifest {
 
 export interface GameContext {
   storage: GameStorage;       // this game's saved data: versioned, migrated, safe if storage fails
-  getSettings(): PlayerSettings;      // sound, reducedMotion (follows the system), hintLanguage ('vi' | 'none')
+  getSettings(): PlayerSettings;      // sound, reducedMotion (follows the system), hintLanguage ('vi' | 'none'),
+                                      // language (follows the browser; for games with translations)
   onSettingsChange(listener: (settings: PlayerSettings) => void): () => void;  // returns "stop listening"
   updateSettings(changes: Partial<PlayerSettings>): void;  // a switch inside the game; the shell's switches follow
   exit(): void;               // back to the game's detail page
@@ -134,7 +139,12 @@ export interface GameContext {
 }
 
 export interface GameStorage<T = unknown> { load(): T | undefined; save(data: T): void; clear(): void; }
-export interface GameResult { score?: number; completed: boolean; summary: string; }  // summary: "8 of 10"
+export interface GameResult {
+  score?: number;
+  completed: boolean;
+  summary: string;            // "8 of 10"
+  language?: Language;        // what the summary is written in, for a game with translations
+}
 
 export interface GameHandle {
   pause(): void;              // stop timers and sound, and save: called on Pause, a hidden tab, and page leave
@@ -189,16 +199,19 @@ How it runs:
 
 - **Build time.** Astro pages import only `manifest.ts` from each game, so portal pages never pull in game code. `getStaticPaths()` creates the category, detail and play pages from `registry.ts`.
 - **Play page.** `PlayLayout` renders the top bar and the game's title card as static HTML, so first paint is instant. The page's script (`scripts/play-page.ts`) calls the game's loader, which Vite splits into its own chunk (`_astro/game.<hash>.js`), then `mount(el, ctx)`.
-- **Language.** A game with `language` in its manifest (Kingdom Advisor, in Vietnamese) gets a play page in that language: `<html lang>`, the shell's words (`lib/play-strings.ts`), and the manifest's pitch on the loading card. Its detail page says what it's played in, and Your shelf marks the game's last-result line with the language. Every other portal page stays English.
   - The top bar has Back (to the detail page), the title (the page's `h1`, so games start their headings at `h2`), Sound and Pause. Sound is a toggle button (`aria-pressed`) saved in the settings.
   - Pause, a hidden tab and `pagehide` all call `pause()`, through one pause controller (`platform/shell.ts`). A player pause or a hidden tab opens the pause menu, a native `<dialog>`: Resume, Escape and closing it resume the game. A hidden tab never resumes by itself. On `pagehide` the game saves without the menu, which opens if the page comes back from the back-forward cache.
   - The pause menu has Resume, Sound and Leave the game. Restart and How to play are the game's own, until a second game needs them in the shell.
   - If the chunk or `mount` fails, the page shows "This game failed to load." with Try again, which reloads the page (a failed dynamic import can't be retried in the same page), and a link back.
   - The page records "last played" on the shelf once the game has mounted. Play pages are `noindex`: the detail page is the one to share.
+- **Language.** A game is in English, in Vietnamese, or in both. Its detail page says so, and every other portal page stays English.
+  - **Vietnamese only** (`language` in the manifest; Kingdom Advisor): the play page is built in Vietnamese, with `<html lang>`, the shell's words (`lib/play-strings.ts`) and the manifest's pitch on the loading card. Your shelf marks the game's last-result line with the language.
+  - **Both** (`translations`; Inner Journey): the play page is built in English, and its script puts the player's language in when the page starts and whenever they switch: `<html lang>`, the page's title, the pitch, and every element marked `data-shell-word`. The switch is in the game. It changes `PlayerSettings.language`, which all games with two languages share, and which starts as the first of the browser's languages that games have. The game says which language each result is in (`GameResult.language`), so Your shelf can mark the line.
 - **The fixture game.** `e2e/fixtures/fixture-game` is a small DOM game that uses every part of the contract: saved data with a migration from version 1, settings, pause and resume, report, exit and the seeded generator. `pnpm build:e2e` (`TANPK_E2E=1`) builds the site with it into `apps/portal/dist-e2e`, with a detail page and a play page but no listing. In the production build the constant `__TANPK_E2E__` is false, the bundler drops the fixture, and `pnpm budgets` checks that `dist` doesn't mention it. `e2e/play.spec.ts` drives it in Chromium and WebKit.
 - **Tryouts.** A game in the workshop can be marked `tryout: true` in `registry.ts` once it can be played, before it's finished (for example, while its content is reviewed). It gets a play page, and its detail page says "This game isn't finished yet, but you can already try it" with a "Try <game>" button. Everywhere else it stays in the workshop: its box has the "In the workshop" tag and no Play button, and it doesn't count as playable. Releasing it is changing its status to `playable`.
-  - **Private games:** `privateGames` in registry.ts holds games for the owner alone. They are built only where `__TANPK_PRIVATE__` is true: the owner's own build and the e2e build. `pnpm play:private` makes the owner's build (`TANPK_PRIVATE=1`, written to `dist-private`, never deployed) and serves it on the local network, so a phone on the same Wi-Fi can play too. There a private game gets a detail page, a play page and a line on Your shelf, but no listing, so the listing pages are the same in every build. The production build, which pull request previews use too, has no page, social image or code for it: `pnpm budgets` fails if a private game's id appears anywhere in `dist`, and `e2e/poker.spec.ts` checks that its pages are 404s and no listing names it. Poker is private (poker-concept.md).
-- **Inside a game.** A Svelte game's `mount` calls Svelte's `mount()`. A Phaser game creates `new Phaser.Game({ parent: el, … })`, and `destroy()` calls `game.destroy(true)`.
+  - **Previews only:** a game marked `tryout: 'previews'` (Inner Journey, until the owner approves the whole chapter) is a tryout only where `__TANPK_PREVIEW__` is true: on pull request previews, which `preview.yml` builds with `TANPK_PREVIEW=1`, in the e2e build and in the owner's own build. The live site has its detail page, in the workshop, and no more: `pnpm budgets` fails if `dist` has a play page for it, or any JavaScript that names it. To work on it: `TANPK_PREVIEW=1 pnpm dev`.
+  - **Private games:** `privateGames` in registry.ts holds games for the owner alone. They are built only where `__TANPK_PRIVATE__` is true: the owner's own build and the e2e build. `pnpm play:private` makes the owner's build (`TANPK_PRIVATE=1`, written to `dist-private`, never deployed) and serves it on the local network, so a phone on the same Wi-Fi can play too. There a private game gets a detail page, a play page and a line on Your shelf, but no listing, so the listing pages are the same in every build. The production build and pull request previews have no page, social image or code for it: `pnpm budgets` fails if a private game's id appears anywhere in `dist`, and `e2e/poker.spec.ts` checks that its pages are 404s and no listing names it. Poker is private (poker-concept.md).
+- **Inside a game.** A Svelte game's `mount` calls Svelte's `mount()`. A Phaser game creates `new Phaser.Game({ parent: el, … })`, and `destroy()` calls `game.destroy(true)`. A 3D game's title is a Svelte screen that shows at once; its world loads on demand behind it, and `destroy()` gives the WebGL context back, because a browser allows a page only about sixteen.
 - **Isolation.**
   - Games run on the same origin, without iframes. This is simpler and faster.
   - Styles stay scoped: Svelte scopes CSS, Phaser renders to a canvas, and `PlayLayout` loads only the reset and tokens.
@@ -221,8 +234,8 @@ How it runs:
 
 - Keys:
   - `tanpk-play:game:<id>` holds `{ v: <storageVersion>, data, updatedAt }`
-  - `tanpk-play:shelf` holds `{ v: 1, games: { <id>: { lastPlayed, completions, best?, lastResult? } } }`. Your shelf reads it; invalid entries are dropped.
-  - `tanpk-play:settings` holds only the settings the player changed, so reduced motion keeps following the system until they change it.
+  - `tanpk-play:shelf` holds `{ v: 1, games: { <id>: { lastPlayed, completions, best?, lastResult?, lastResultLanguage? } } }`. Your shelf reads it; invalid entries are dropped.
+  - `tanpk-play:settings` holds only the settings the player changed, so reduced motion keeps following the system, and the language the browser, until they change it.
 - A game whose `storageVersion` is above 1 exports `migrate(fromVersion, data)`. The data is migrated on load and saved in the new version. Data that is corrupt, of the wrong shape, from a newer version, or that the migration can't upgrade is copied to `<key>:corrupt`, then reset. It never crashes the game.
 - Saved data is still untrusted (the player can edit it): games check its shape before using it.
 - Every read and write goes through `try/catch` (`platform/store.ts`), because private mode or a full quota can throw. On failure the game keeps working in memory and the play page shows one notice: "Progress can't be saved in this browser."
@@ -253,9 +266,10 @@ A 3D game must also fit the CSP as it is. WebAssembly, workers and `blob:` image
 | Home page JavaScript | Under 30 KB gzipped (the hero teaser script and the shelf reader) |
 | Home page LCP, mid-range phone on 4G | Under 2.0 s |
 | Fonts | The Latin faces every page uses are preloaded: Anybody, and Be Vietnam Pro 400, 600 and 700, about 122 KB. Other subsets and weights load on demand. Total under 150 KB. |
-| DOM game chunk | Under 120 KB gzipped, including Svelte |
+| A game's JavaScript | Under 120 KB gzipped: its chunk, including Svelte, and everything it loads on demand |
 | Phaser game first load | Measure Phaser 4 at the first such game. Load only on its play page, show a progress bar, and cache it under a long-lived hashed filename. |
-| 3D game (Inner Journey) | 300 KB of JavaScript gzipped, including Three.js (162 KB of it, measured). Assets: 5 MB before the first live scene, 15 MB in all. Loaded only on its play page, after a title that shows at once. |
+| 3D game (Inner Journey) | 300 KB of JavaScript gzipped, including Three.js. 158 KB with an empty world, 130 KB of it Three.js and the world. Assets: 5 MB before the first live scene, 15 MB in all. Loaded only on its play page, after a title that shows at once. |
+| A game's own files (pictures, models, recordings) | 2 MB, unless its row says otherwise |
 | Box art | SVG under 4 KB each |
 | Painted images in a game | AVIF with a WebP fallback, two widths each, through `<picture>`, loaded only on the play page. A full-screen background up to 180 KB (90 KB for its phone crop), a portrait up to 30 KB, a small scene up to 40 KB. Each game's artwork manifest lists its images (Kingdom Advisor's is the first). |
 | Lighthouse (portal) | 95 or higher for performance, accessibility and best practices; 100 for SEO |
@@ -265,8 +279,10 @@ A 3D game must also fit the CSP as it is. WebAssembly, workers and `blob:` image
 - **`pnpm budgets`** (`scripts/check-budgets.mjs`) measures the JavaScript each page loads, gzipped, in both builds. That is inline scripts, plus external scripts and their static imports. It fails if:
   - the home page goes over 30 KB;
   - any page loads a game chunk (`_astro/game.*.js`) up front, rather than through the play page's dynamic import;
-  - a game chunk, with the modules it imports statically, goes over 120 KB;
-  - the production build mentions the fixture game, or the e2e build has no play page;
+  - a game goes over its JavaScript budget, counting its chunk and every module it loads, statically or on demand, or over its budget for files. `GAME_BUDGETS` in the script holds the games with a budget of their own;
+  - a game chunk has no loader, so nobody knows whose it is;
+  - the production build mentions the fixture game or a private game, or has the play page or code of a game that's for previews only;
+  - the e2e build has no play page;
   - a stylesheet or script inlines a font as a `data:` URL. The CSP's `font-src 'self'` blocks it on the live site, and `astro preview` doesn't send the CSP header, so only this check sees it. `astro.config.mjs` keeps fonts as files.
 - **`pnpm lighthouse`** (`scripts/lighthouse.mjs`) runs mobile Lighthouse on the home page, all games, a detail page and Your shelf. It serves the build the way Cloudflare does. Each page runs three times, and the median must meet the minimums, because a single run can dip when the machine is busy.
 - **Box art:** a unit test checks the size of each piece.
@@ -316,7 +332,7 @@ Preloading the fonts matters. Without it, a font that arrives after the first pa
 |---|---|---|---|
 | Local | `pnpm dev` / `pnpm preview` | localhost | |
 | Owner's own build | `pnpm play:private` | the owner's machine and local network | Adds the private games (§4). Never deployed. |
-| PR preview | PR opened or updated (same-repo branches only) | `pr-<n>` Workers Preview on workers.dev | Public with `noindex`, as the owner chose (open question 6). Cloudflare Access (free for up to 50 users) could make them private if that changes. Deleted when the PR closes. |
+| PR preview | PR opened or updated (same-repo branches only) | `pr-<n>` Workers Preview on workers.dev | As production, plus play pages for the games that are for previews only (§4). Public with `noindex`, as the owner chose (open question 6). Cloudflare Access (free for up to 50 users) could make them private if that changes. Deleted when the PR closes. |
 | Production | Push to `main` after CI passes | play.tanpk.id.vn | GitHub Environment `production`. One deploy at a time (concurrency group). Rollback with `wrangler rollback`. |
 
 The app has no runtime secrets. The only secrets are CI's: `CLOUDFLARE_API_TOKEN` (scoped to Workers Scripts: Edit, plus Workers Routes and DNS edit on the `tanpk.id.vn` zone for the custom domain) and `CLOUDFLARE_ACCOUNT_ID`.
@@ -359,7 +375,7 @@ permissions: { contents: read, pull-requests: write }
 jobs:
   preview:
     if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
-    steps: install → playwright install chromium → build → npx wrangler preview --name "pr-${{ github.event.pull_request.number }}" --json
+    steps: install → playwright install chromium → build (TANPK_PREVIEW=1) → npx wrangler preview --name "pr-${{ github.event.pull_request.number }}" --json
            → jq -er '.preview.urls[0]' → gh pr comment --edit-last --create-if-none --body "Preview: <url>"
   cleanup:
     if: github.event.action == 'closed'

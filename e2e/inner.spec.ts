@@ -423,6 +423,11 @@ test.describe('on a preview', () => {
     const radio = page.getByRole('radio', { name: 'English' });
     expect(await radio.evaluate((el) => getComputedStyle(el).appearance)).toBe('auto');
     expect(await axe(page)).toEqual([]);
+
+    await button(page, 'Begin').click();
+    await phase(page, 'exploring');
+    const back = button(page, 'Back to the title');
+    expect(await back.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(canvas);
   });
 
   test('the detail page offers to try it, and says it’s in two languages', async ({ page }) => {
@@ -449,4 +454,27 @@ test('on the live site, Inner Journey is in the workshop, with nothing to play y
   expect((await page.goto(INNER_PLAY))?.status()).toBe(404);
   await page.goto('/games/mindfulness/');
   await expect(page.getByRole('link', { name: 'Inner Journey', exact: true })).toBeVisible();
+});
+
+test('Your shelf marks the language a result was written in', async ({ page }) => {
+  await page.goto('/shelf/');
+  await page.evaluate(() => {
+    const entry = {
+      lastPlayed: new Date().toISOString(),
+      completions: 0,
+      lastResult: 'Bờ Tỉnh Thức',
+      lastResultLanguage: 'vi',
+    };
+    localStorage.setItem(
+      'tanpk-play:shelf',
+      JSON.stringify({ v: 1, games: { 'inner-journey': entry } }),
+    );
+  });
+  await page.reload();
+  const entry = page.getByRole('listitem').filter({ hasText: 'Inner Journey' });
+  const result = entry.locator('[data-field="lastResult"]');
+  await expect(result).toHaveText('Bờ Tỉnh Thức');
+  await expect(result).toHaveAttribute('lang', 'vi');
+  // The live site has nothing to continue yet: only the way to the detail page.
+  await expect(entry.getByRole('link')).toHaveCount(1);
 });

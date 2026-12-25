@@ -16,7 +16,7 @@ The two concepts I explored take the strengths of these directions and avoid the
 
 ### Concept A: Overprint (recommended)
 
-The portal is a **shelf of riso-printed game boxes**. Cool paper, navy ink, and four bright inks that **overprint**: where two inks overlap they mix, like real risograph printing. Each category owns one ink and one shape:
+The portal is a **shelf of riso-printed game boxes**. Cool paper, navy ink, and four bright inks that **overprint**: where two inks overlap they mix, like real risograph printing. Each category owns one ink and one shape. The first four:
 
 | Category | Ink | Shape |
 |---|---|---|
@@ -25,7 +25,7 @@ The portal is a **shelf of riso-printed game boxes**. Cool paper, navy ink, and 
 | Strategy & Simulation | Green `#00A95C` | Triangle |
 | Management & Leadership | Orange `#FF6C2F` | Hexagon |
 
-A fifth category, **Mindfulness**, joins with Inner Journey (decision of 2026-12-25): lavender `#A98BE0` and a drop.
+The fifth, **Mindfulness**, came with Inner Journey (decision of 2026-12-25): lavender `#A98BE0` and a drop.
 
 Overprinted together, the first four shapes form the TANPK Play logo. The logo stays as it is: it's the mark of the four categories the site started with. In the hero, the four shapes are the full stops of "Play. Learn. Think. Grow." and slide into register once on load. Beside the tagline is a **playable teaser** of the featured game: the first decision from the Engineering Manager Simulator, with its consequence.
 
@@ -67,7 +67,7 @@ Concept A can have a dark "night print" theme later: navy paper, with inks overp
 | `pink` | `#FF48B0` | English. Navy text on it (5.1:1). |
 | `green` | `#00A95C` | Strategy & Simulation. Navy text on it (5.1:1). |
 | `orange` | `#FF6C2F` | Management & Leadership. Navy text on it (5.6:1). |
-| `lavender` | `#A98BE0` | Mindfulness, from Inner Journey's first milestone. Navy text on it (5.6:1). |
+| `lavender` | `#A98BE0` | Mindfulness. Navy text on it (5.6:1). |
 | `yellow` | `#FFE800` | Brand highlight and the main call to action. Navy text on it. |
 | Tints | `#EAF3FA`, `#FFE9F4`, `#E9F6EF`, `#FFF1E8`, and `#F2EEFB` for Mindfulness | Backgrounds for box art, one per category |
 | Feedback | positive `#7FD6A8`, negative `#FFB48F`, neutral `#E3E4EC` | Chips and answer states, always with a sign or word as well |
@@ -106,7 +106,7 @@ Every typeface below supports Vietnamese, which I checked against Google Fonts m
 
 - Mobile first. Breakpoints at 700px and 1080px. Content up to 1320px wide, with 32px side margins (16px on phones).
 - **No text is lost.** Nothing scrolls sideways at 320px, and no text runs out of its box. A box that crops art crops it in a layer of its own, so text a reader has spaced wider (WCAG 1.4.12) spills past the edge instead of being cut off. e2e checks every page for all three.
-- **Home:** header, then the hero (tagline, intro and buttons beside the featured box with the playable teaser), then the four category tiles, then "On the shelf" with game boxes in a 3-column grid. The newest game spans two columns.
+- **Home:** header, then the hero (tagline, intro and buttons beside the featured box with the playable teaser), then the five category tiles (one column; from 701px two, with the last tile across both; from 1081px three over two), then "On the shelf" with game boxes in a 3-column grid. The newest game spans two columns.
 - **Navigation:** three destinations (All games, Categories, Your shelf). They fit on a phone as a wrapping top bar, so there's no hamburger menu. Game pages have no portal navigation, only the game's own top bar.
 
 ## 3. Components

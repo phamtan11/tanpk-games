@@ -215,7 +215,7 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 - **Poker:** a strategy game, from the owner's spec. **Second, started 2026-12-24.** Built, and private: the owner plays it alone (decision 2026-12-24). Plan below.
 - **Kingdom Advisor:** the first public strategy game, from the owner's brief "The Crown & The Council". **Third, started 2026-12-24:** designed and built (the owner chose on 2026-12-24 not to wait for the Simulator's playtests), a tryout until its playtests. Plan below.
 - **Release Planner:** a later strategy game (Poker and Kingdom Advisor come first, decisions of 2026-12-24). It will test whether Phaser is worth it.
-- **Inner Journey:** the first Mindfulness game and the first in 3D, from the owner's brief. **Fourth, planned 2026-12-25.** Plan below.
+- **Inner Journey:** the first Mindfulness game and the first in 3D, from the owner's brief. **Fourth, started 2026-12-25.** Plan below.
 - **Offline play (PWA)** and a Vietnamese portal. Version 1 is in English (open question 2), so the Vietnamese portal comes after it.
 
 ### Logic Challenge (M–L)
@@ -358,8 +358,8 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 
 | Milestone | What | Gate |
 |---|---|---|
-| Plan (this PR, docs only) | Nine documents, and the shared docs they change | The owner approves the PR |
-| IJ0. Foundation | The Mindfulness category, the package, the play shell in two languages, a budget for 3D, an empty world that runs | |
+| Plan (PR #38, docs only, merged 2026-12-25) | Nine documents, and the shared docs they change | The owner approves the PR |
+| IJ0. Foundation (in review) | The Mindfulness category, the package, the play shell in two languages, a budget for 3D, an empty world that runs | |
 | IJ1. Visual prototype | The shore and the first stretch of river at final quality, with the Wanderer, walking, camera, light, water, plants and sound | **Gate 1:** the owner approves the look, on a laptop and a phone |
 | IJ2. Exploring | The whole river, gates, fragments, Silent Stones, Flowing Light, the Guide | |
 | IJ3. Meditation | River Breathing, Let It Go, reflections | |

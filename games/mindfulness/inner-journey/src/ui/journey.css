@@ -89,3 +89,9 @@
 .journey .quiet:hover {
   border-color: var(--j-mist);
 }
+@media (forced-colors: active) {
+  /* The reader's colours keep a background's transparency, so ask for a solid one. */
+  .journey {
+    --j-panel: Canvas;
+  }
+}
