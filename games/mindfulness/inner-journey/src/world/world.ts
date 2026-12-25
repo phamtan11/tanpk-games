@@ -42,6 +42,7 @@ import {
   isPhone,
   isSoftware,
   pixelRatio,
+  rendererOf,
   startQuality,
   type Quality,
 } from './quality.ts';
@@ -123,6 +124,8 @@ export interface World {
   readonly place: Place;
   /** The graphics level that's drawn now: with Auto, the one it has come to. */
   readonly quality: Quality;
+  /** There's no graphics chip to draw it: about a picture a second. */
+  readonly software: boolean;
   show(scene: WorldScene): void;
   /** The walk stands differently now, by something the player did. */
   set(shown: Shown, did?: Did): void;
@@ -235,7 +238,7 @@ export function createWorld(options: WorldOptions): World {
   /** Set by a test, or by whoever takes pictures: the camera stays there. */
   let fixed = false;
 
-  const software = isSoftware(String(context.getParameter(context.RENDERER)));
+  const software = isSoftware(rendererOf(context));
   const auto = createGovernor(startQuality({ phone: isPhone(), software }));
   const quality = (): Quality => (current.quality === 'auto' ? auto.quality : current.quality);
 
@@ -686,6 +689,7 @@ export function createWorld(options: WorldOptions): World {
     get quality() {
       return quality();
     },
+    software,
     show(next) {
       if (next === shown) return;
       const sat = shown === 'rest';

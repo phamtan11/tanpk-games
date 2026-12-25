@@ -106,6 +106,8 @@ export class Session {
   canvas = $state(0);
   /** Someone wants to see how fast it runs (Speed.svelte). Never on the live site. */
   readonly measured = __TANPK_PREVIEW__ && location.hash === '#speed';
+  /** The world is drawn without a graphics chip. The title says what that means. */
+  slow = $state(false);
   /** False until the player first moves: the game doesn't take focus on load. */
   moved = $state(false);
   /** They play with a finger, rather than a mouse and keys. The walk's screen finds out. */
@@ -552,6 +554,7 @@ export class Session {
           shown: shownOf(this.#trail, this.held),
           onReady: () => {
             this.world = 'ready';
+            this.slow = this.#world?.software ?? false;
             this.#settle();
           },
           onFailed: (error) => this.#fail(error),

@@ -109,7 +109,7 @@ One phase at a time, in `logic/flow.ts`. A transition that isn't in the table th
 - **One source of truth.** `logic/terrain.ts` computes height and ground type from `content/river.ts`: island outlines, hills from seeded noise (`createRng`), the path pressed flat, the river carved in. The mesh is built from the same function the Wanderer walks on, so feet and ground always match, and it can be tested without a GPU.
 - **The mesh is coarser than the function,** so a survey measures the ground on the mesh's own points, and plants stand on what's drawn.
 - **Walkable** means inside an island's edge by 0.6 m, not in water deeper than 0.35 m, on a slope under 40°, and outside obstacles (circles). Stepping stones and bridges are extra walkable strips, on when their gate is open.
-- **At an edge,** the Wanderer slides along it. Nobody falls off.
+- **At an edge,** a stone or steep ground, the Wanderer slides along it. Nobody falls off.
 - **One land.** `logic/valley.ts` joins the islands and the ways between them. Where a way lies over an island, the higher ground counts.
 - **Tests** walk a 0.5 m grid from the start: every place in game-design.md can be reached when its gates are open, and not before. Another plays the rules from every state a save can be in, with nothing but what's in reach, and always gets to the falls.
 - **Working it out** takes the processor a while for five islands, so `logic/slowly.ts` does it in pieces of a few milliseconds, and the title keeps moving.
@@ -148,11 +148,12 @@ One phase at a time, in `logic/flow.ts`. A transition that isn't in the table th
 | Pixels in all, at most | 2 million | 2.6 million | 3.8 million |
 | Shadows | A soft one under the Wanderer | 1024 px map | 2048 px map |
 | Grass, of about 28,000 tufts of six blades | 13% | 35% | 65% |
+| Grass close to the camera, ending between 4 and 11 m | 32% | 45% | 65% |
 | Flowers, ferns, pebbles | Half | All | All |
 | Dust and petals | 60 | 200 | 400 |
 | Water | | | With sparkles |
 
-Auto starts at High, at Medium on a phone, and at Low where the processor draws because there's no graphics chip. When the middle frame of 2 seconds takes more than 20 ms, it draws nothing for nine frames, to hear how often the browser asks at all (TD-19). If the frames were slower than that, it steps down. It never steps up in the same visit. Choosing a level in Settings turns Auto off.
+Auto starts at High, at Medium on a phone, and at Low where the processor draws because there's no graphics chip. When the middle frame of 2 seconds takes more than 20 ms, it draws nothing for nine frames, to hear how often the browser asks at all (TD-19). If the frames were slower than that, it steps down. It never steps up in the same visit. Choosing a level in Settings turns Auto off. Without a graphics chip even Low is very slow, so the title says so, and that Breathe works as it should.
 
 ## Loading
 
@@ -238,14 +239,14 @@ Done in IJ0. How each one works is in [technical-architecture.md](../technical-a
 
 | Item | Budget | Now |
 |---|---|---|
-| JavaScript, gzipped, including Three.js, Svelte and the world | 300 KB | 273 KB |
+| JavaScript, gzipped, including Three.js, Svelte and the world | 300 KB | 274 KB |
 | Assets before the first live scene | 5 MB | 0.95 MB, and 0.88 MB of sound that nothing waits for |
 | All assets of the chapter | 15 MB (the brief's limit) | 2.0 MB |
 | Frame time on the owner's laptop (Apple M3), High, 1440 × 900 | 60 fps | 6.5 to 9 ms a frame in every area (IJ2, Chromium on a 2× screen). Sitting costs no more than walking there. |
 | Frame time on a mid-range phone, Low | 30 fps | Not measured yet |
 | Draw calls, worst view, High | 150 | 149, looking back from the falls. 141 in a meditation, 132 in the ending. |
-| Triangles in view, High | 450,000 | 447,000, on the path. 265,000 on Low. 334,000 in the ending. |
-| Memory after leaving and coming back five times | No growth (`renderer.info`) | None: 99 to 101 shapes and 6 textures after each of six worlds, and the same 33 MB of JavaScript memory |
+| Triangles in view, High | 450,000 | 447,000, on the path. 278,000 on Low. 334,000 in the ending. |
+| Memory after leaving and coming back five times | No growth (`renderer.info`) | None: 99 to 101 shapes and 6 textures after each of six worlds, and the same 31 MB of JavaScript memory |
 
 The first budget for triangles was 400,000. On the laptop the time goes into pixels, not triangles, so 50,000 more for a fuller meadow were worth it. Shadows draw about 65,000 more, for the map.
 
@@ -260,6 +261,6 @@ The portal's own budgets don't change: the game's code and files load only on it
 ## Testing
 
 - **Unit** (`logic` and `content`): transitions, both clocks, both puzzles, gates and the "never stuck" walk, the parser with broken and old saves, limits, and both languages' texts.
-- **End to end,** in `e2e/inner.spec.ts`, against the e2e build. Since IJ0: both languages, Begin and Continue, a pause that stops the drawing, a lost picture, no WebGL 2, a world that doesn't arrive, a WebGL context given back whenever a visit ends, 320 px with wider text spacing, forced colours, and axe on every screen. The game says its phase and the world's state in `data-phase` and `data-world` on its root. Since IJ1: walking, looking and Escape by keyboard, the stick, dragging and the two-finger tap by touch, each hint, the sound switch, the graphics choice, and the whole world drawn once in each browser without an error. `window.__TANPK_INNER__` (in the e2e build only, like Poker's test hook) says where the Wanderer and the camera are, and moves them. Since IJ2: the whole walk from the shore to the falls without a meditation, with every gate, both puzzles and a reload at the river; a save edited to stand behind closed gates; and lines and cards that wait while the game is paused. Since IJ3: both meditations, by the river and from the title without WebGL 2, with a pause, an early end, a reload and a lost picture in the middle, a saved answer and a full journal. `window.__TANPK_INNER_SIT__` skips time in their clock. Since IJ4: the chapter from start to end with a reload at every step; the ending by keyboard, skipped, and with a lost picture in the middle; the menu, the journal and what it deletes; each volume, and that only one thing on the page makes a sound; the language and less motion changed in the middle of the walk; starting over with and without the journal; and axe on every new panel, at 320 px with wider text spacing, in forced colours and with reduced motion.
+- **End to end,** in `e2e/inner.spec.ts`, against the e2e build. Since IJ0: both languages, Begin and Continue, a pause that stops the drawing, a lost picture, no WebGL 2, a world that doesn't arrive, a WebGL context given back whenever a visit ends, 320 px with wider text spacing, forced colours, and axe on every screen. The game says its phase and the world's state in `data-phase` and `data-world` on its root. Since IJ1: walking, looking and Escape by keyboard, the stick, dragging and the two-finger tap by touch, each hint, the sound switch, the graphics choice, and the whole world drawn once in each browser without an error. `window.__TANPK_INNER__` (in the e2e build only, like Poker's test hook) says where the Wanderer and the camera are, and moves them. Since IJ2: the whole walk from the shore to the falls without a meditation, with every gate, both puzzles and a reload at the river; a save edited to stand behind closed gates; and lines and cards that wait while the game is paused. Since IJ3: both meditations, by the river and from the title without WebGL 2, with a pause, an early end, a reload and a lost picture in the middle, a saved answer and a full journal. `window.__TANPK_INNER_SIT__` skips time in their clock. Since IJ4: the chapter from start to end with a reload at every step; the ending by keyboard, skipped, and with a lost picture in the middle; the menu, the journal and what it deletes; each volume, and that only one thing on the page makes a sound; the language and less motion changed in the middle of the walk; starting over with and without the journal; and axe on every new panel, at 320 px with wider text spacing, in forced colours and with reduced motion. Since IJ5: the screen that's kept on while someone sits and no longer; a phone held sideways, where every panel's buttons and whatever has the focus are in sight; and the title's line about a missing graphics chip.
 - **CI has no GPU.** Chromium draws with the processor there, so most tests ask for a sketch of the world (TD-20) on a small canvas, and judge behaviour, not looks. WebKit has WebGL 2 on CI too; if that ever changes, its tests of the world skip themselves.
 - **Looks and speed** are checked on a machine with a GPU: Playwright's Chromium with `--use-angle=metal --enable-gpu`, which uses the Mac's real GPU, and WebKit. See [visual-review.md](visual-review.md).

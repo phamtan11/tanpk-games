@@ -15,6 +15,7 @@ export const vi: Texts = {
   retry: 'Thử lại',
   unsupported:
     'Chuyến đi cần WebGL 2, mà trình duyệt này không có. Chrome, Edge, Firefox hoặc Safari bản mới thì có.',
+  slow: 'Trình duyệt này vẽ hình mà không dùng chip đồ hoạ, nên chuyến đi sẽ rất chậm. Phần Ngồi thở vẫn chạy bình thường.',
   lost: {
     title: 'Hình ảnh đã dừng lại',
     text: 'Thiết bị cần bộ nhớ đồ hoạ cho việc khác. Chuyến đi của bạn vẫn an toàn.',
@@ -38,8 +39,8 @@ export const vi: Texts = {
       touch: 'Đi: đẩy cần gạt bên trái',
     },
     light: {
-      keys: 'Có gì đó phát sáng cạnh khúc gỗ dạt, phía bên phải bạn',
-      touch: 'Có gì đó phát sáng cạnh khúc gỗ dạt, phía bên phải bạn',
+      keys: 'Có gì đó phát sáng cạnh khúc gỗ dạt, gần chỗ bạn thức giấc',
+      touch: 'Có gì đó phát sáng cạnh khúc gỗ dạt, gần chỗ bạn thức giấc',
     },
   },
   prompts: {

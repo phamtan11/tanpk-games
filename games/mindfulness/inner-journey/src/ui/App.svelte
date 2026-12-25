@@ -9,6 +9,7 @@
   import { createLoop } from '../logic/loop.ts';
   import { LONGEST, type MeditationKind } from '../logic/meditation.ts';
   import About from './About.svelte';
+  import { keepAwake } from './awake.ts';
   import Breathing from './Breathing.svelte';
   import Card from './Card.svelte';
   import Ending from './Ending.svelte';
@@ -46,6 +47,11 @@
     const loop = createLoop((seconds) => session.pass(seconds), undefined, LONGEST);
     loop.start();
     return () => loop.stop();
+  });
+
+  // Whoever sits there doesn't touch the screen for minutes, and it should stay on.
+  $effect(() => {
+    if (session.running) return keepAwake();
   });
 </script>
 

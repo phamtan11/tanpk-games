@@ -16,6 +16,8 @@ export const en = {
   retry: 'Try again',
   unsupported:
     "The walk needs WebGL 2, and this browser doesn't have it. An up-to-date Chrome, Edge, Firefox or Safari does.",
+  /** Without a graphics chip, or with it switched off in the browser. */
+  slow: 'This browser draws without the graphics chip, so the walk will be very slow. Breathe works as it should.',
   lost: {
     title: 'The picture stopped',
     text: 'This device needed its graphics memory for something else. Your walk is safe.',
@@ -41,8 +43,8 @@ export const en = {
       touch: 'Walk: push the stick on the left',
     },
     light: {
-      keys: 'Something glows by the driftwood, on your right',
-      touch: 'Something glows by the driftwood, on your right',
+      keys: 'Something glows by the driftwood, close to where you woke up',
+      touch: 'Something glows by the driftwood, close to where you woke up',
     },
   },
   /** What can be done with the thing at hand. On a keyboard, its key comes first: "E: ...". */
@@ -199,7 +201,7 @@ export const en = {
     places: 'Places',
     noPlaces: 'The places you walk through are drawn here.',
     sitting: 'Walks and sittings',
-    noSitting: 'When you were here is written here, once you have walked or sat down for a while.',
+    noSitting: 'Your visits are listed here, once you have walked or sat down for a while.',
     kinds: { walk: 'A walk', breathing: 'River Breathing', leaf: 'Let It Go' },
     /** "3 min 20 s" */
     minutes: 'min',

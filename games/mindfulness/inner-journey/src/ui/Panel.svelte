@@ -106,16 +106,38 @@
         rgb(16 41 47 / 20%) calc(100% - 24px),
         rgb(16 41 47 / 0%) 100%
       );
+      /* The thin part goes up with the words, so they're never on it. */
+      background-attachment: local;
     }
     .words {
       gap: 14px;
       width: 100%;
     }
   }
+  /* On a small screen the ways on stay in sight, at its foot, while the rest is scrolled. */
+  @media (max-aspect-ratio: 1/1), (max-height: 480px) {
+    .panel {
+      /* What has the focus is never under them. */
+      scroll-padding-block: 24px 152px;
+    }
+    .words > :global(.ways) {
+      position: sticky;
+      bottom: -16px;
+      width: 100%;
+      padding-block: 24px 16px;
+      margin-block: -12px -16px;
+      background: linear-gradient(0deg, var(--j-night) calc(100% - 20px), rgb(16 41 47 / 0%));
+    }
+    /* Side by side, or two of them would cover half of a low screen. */
+    .words > :global(.ways .go) {
+      min-width: 0;
+    }
+  }
   /* A phone held sideways is low: less air, so that less has to be scrolled. */
   @media (max-height: 480px) and (min-aspect-ratio: 1/1) {
     .panel {
       padding-block: 16px;
+      scroll-padding-bottom: 100px;
     }
     .words {
       gap: 12px;

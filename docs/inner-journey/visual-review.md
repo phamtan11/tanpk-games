@@ -219,3 +219,19 @@ What's left:
 
 - The falls are out of the picture for most of the ending: it looks back over the river.
 - Nobody has listened to the music yet.
+
+### 2026-12-26, IJ5, round 1: the whole chapter with two thumbs
+
+The chapter was played from the title to the ending with real touches, one finger on the stick and one that looks around: upright (390 × 844, Vietnamese) and sideways (844 × 390, English), on the e2e build. Then the title, the choices and the question at 667 × 375, 375 × 667 and 320 × 568, in Chromium and WebKit.
+
+1. **Sideways, Begin was under the edge of the screen.** The page had grown with the words. The game now keeps to the screen, and a panel's buttons stay in sight at its foot (TD-33).
+2. **On a small phone held sideways the title showed only half of itself:** the journal, the settings and the languages were below the edge. It all fits now.
+3. **Two buttons above one another covered most of the text box** sideways. They stand side by side wherever there's room.
+4. **The area's name touched a line of two rows,** upright. It's lower now.
+5. **On Low, the grass close to the camera was few and wide,** like leaves. There's more of it there, and it's narrower. Low now looks much like Medium, but for the shadows.
+6. **The straight way from the seat to the three stones ended in a hollow of the bank,** where the Wanderer stood still. The bank at the ford is gentler, and steep ground leads aside.
+
+What's left:
+
+- At 320 px, and at 667 × 375 in English, the question's two buttons don't fit side by side, and cover a part of the text box until it's scrolled.
+- Nobody has played it on a real phone yet.

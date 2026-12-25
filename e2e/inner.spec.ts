@@ -976,6 +976,63 @@ test.describe('on a preview', () => {
       expect(errors).toEqual([]);
     });
 
+    test('the screen stays on for as long as someone sits there, and no longer', async ({
+      page,
+    }) => {
+      await noWebGL(page);
+      await page.addInitScript(() => {
+        let on = 0;
+        const request = () => {
+          on += 1;
+          return Promise.resolve({ release: () => Promise.resolve(void (on -= 1)) });
+        };
+        Object.defineProperty(navigator, 'wakeLock', { value: { request } });
+        Object.assign(globalThis, { kept: () => on });
+      });
+      const kept = () =>
+        expect.poll(() =>
+          page.evaluate(() => (globalThis as unknown as { kept(): number }).kept()),
+        );
+      await open(page);
+      await button(page, 'Breathe').click();
+      await kept().toBe(0);
+      await button(page, 'Begin').click();
+      await kept().toBe(1);
+      await page.getByRole('banner').getByRole('button', { name: 'Pause' }).click();
+      await kept().toBe(0);
+      await page.getByRole('dialog').getByRole('button', { name: 'Resume' }).click();
+      await kept().toBe(1);
+      await button(page, 'End here').click();
+      await phase(page, 'reflecting');
+      await kept().toBe(0);
+    });
+
+    test('on a phone held sideways, the ways on are always in sight', async ({
+      page,
+      browserName,
+    }) => {
+      await page.setViewportSize({ width: 740, height: 340 });
+      await seed(page, AT_THE_RIVER);
+      await open(page);
+      await needsWebGL(page, browserName);
+      await world(page, 'ready');
+      await button(page, 'Continue').click();
+      await phase(page, 'exploring');
+      await stand(page, JETTY.at, JETTY.to);
+      await act(page, /Sit down and let a leaf go$/);
+      const go = button(page, 'Let it go');
+      await expect(go).toBeInViewport({ ratio: 1 });
+      // What has the focus is never behind them.
+      const clock = page.getByRole('checkbox', { name: 'Show the time left' });
+      await clock.focus();
+      const [low, high] = [await clock.boundingBox(), await go.boundingBox()];
+      expect(low!.y + low!.height).toBeLessThanOrEqual(high!.y);
+      await expect(clock).toBeInViewport({ ratio: 1 });
+      await go.click();
+      await button(page, 'End here').click();
+      await expect(button(page, 'Go on without saving')).toBeInViewport({ ratio: 1 });
+    });
+
     test('with 200 reflections there’s no room for more, and none of them is lost', async ({
       page,
     }) => {
@@ -1645,6 +1702,18 @@ test.describe('on a preview', () => {
     await expect(page.getByText('Chuyến đi cần WebGL 2')).toBeVisible();
     expect(await axe(page)).toEqual([]);
     expect(errors).toEqual([]);
+  });
+
+  test('without a graphics chip, the title says that the walk will be slow', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'Playwright’s Chromium draws with the processor');
+    await open(page);
+    await world(page, 'ready');
+    await expect(page.getByText('This browser draws without the graphics chip')).toBeVisible();
+    await expect(button(page, 'Begin')).toBeVisible();
+    expect(await axe(page)).toEqual([]);
   });
 
   test('when the world doesn’t arrive, the title says so and offers another try', async ({

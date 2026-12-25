@@ -18,6 +18,12 @@
   flex: 1;
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  /*
+   * As high as the screen leaves room for, whatever is on it: long words are scrolled inside
+   * their own panel, or the whole page would grow and the buttons would end up below the screen.
+   */
+  contain: size;
+  min-height: 280px;
   overflow: hidden;
   color: var(--j-mist);
   /* The morning sky, until its picture is there. */
@@ -43,8 +49,11 @@
 }
 .journey .world {
   opacity: 0;
-  /* A finger on it turns the view, and never scrolls the page. */
+  /* A finger on it turns the view, and never scrolls the page or selects anything. */
   touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 /* On the walk, the picture can fade out between two places: into mist, not into the title. */
 .journey[data-scene='walk'][data-world='ready'] {

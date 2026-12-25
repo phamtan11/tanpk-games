@@ -165,9 +165,15 @@
     position: relative;
     /* The scene takes what isn't on a control. */
     pointer-events: none;
+    /* A thumb that stays on the stick would mark the words, on some phones. */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
   button {
     pointer-events: auto;
+    /* Tapped twice, or with a thumb on the stick, it doesn't zoom. */
+    touch-action: none;
   }
   .menu {
     display: flex;
@@ -239,6 +245,10 @@
   .touch .act button {
     min-height: 60px;
     padding: 10px 18px;
+  }
+  /* Below a line that takes three rows. */
+  .touch .name {
+    top: max(20%, 190px);
   }
   /* A phone held sideways is low: the words go to the very top, beside the button. */
   @media (max-height: 480px) and (min-width: 560px) {

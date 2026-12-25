@@ -12,6 +12,8 @@ export interface Level {
   readonly shadows: number;
   /** How much of the meadow is drawn, 0 to 1. */
   readonly grass: number;
+  /** How much more of it is drawn close to the camera, where a few wide blades look like leaves. */
+  readonly lawn: number;
   /** How many of the flowers, ferns and pebbles there are, 0 to 1. */
   readonly small: number;
   /** From how many metres on a tree is drawn with fewer corners. */
@@ -28,6 +30,7 @@ export const LEVELS: Readonly<Record<Quality, Level>> = {
     pixels: 2,
     shadows: 0,
     grass: 0.13,
+    lawn: 0.19,
     small: 0.5,
     trees: 17,
     motes: 60,
@@ -38,6 +41,7 @@ export const LEVELS: Readonly<Record<Quality, Level>> = {
     pixels: 2.6,
     shadows: 1024,
     grass: 0.35,
+    lawn: 0.1,
     small: 1,
     trees: 24,
     motes: 200,
@@ -48,6 +52,7 @@ export const LEVELS: Readonly<Record<Quality, Level>> = {
     pixels: 3.8,
     shadows: 2048,
     grass: 0.65,
+    lawn: 0,
     small: 1,
     trees: 30,
     motes: 400,
@@ -66,6 +71,16 @@ export const pixelRatio = (level: Level, width: number, height: number, device: 
 /** Where Auto starts. It steps down from there if it has to. */
 export const startQuality = ({ phone = false, software = false }): Quality =>
   software ? 'low' : phone ? 'medium' : 'high';
+
+/**
+ * What draws the pictures. Chrome and Safari answer "WebKit WebGL" and keep the real name behind an
+ * extension. Firefox gives the name at once, and warns whoever asks for the extension.
+ */
+export function rendererOf(context: WebGL2RenderingContext): string {
+  const name = String(context.getParameter(context.RENDERER));
+  const more = name === 'WebKit WebGL' && context.getExtension('WEBGL_debug_renderer_info');
+  return more ? String(context.getParameter(more.UNMASKED_RENDERER_WEBGL)) : name;
+}
 
 /** No graphics chip: the processor draws every pixel, as on some virtual machines. */
 export const isSoftware = (renderer: string): boolean =>

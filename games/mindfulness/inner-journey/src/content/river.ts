@@ -154,7 +154,7 @@ const river: Island = {
     { x: 1, z: -119, half: 3, level: 7.5, depth: 1.2, bank: 1.6 },
     { x: -2, z: -109, half: 4.4, level: 7.4, depth: 1.1, bank: 2.4 },
     { x: -5.6, z: -101.5, half: 5, level: 7.33, depth: 0.32, bank: 3 },
-    { x: -6.6, z: -95.5, half: 5, level: 7.28, depth: 0.3, bank: 3 },
+    { x: -6.6, z: -95.5, half: 5, level: 7.28, depth: 0.3, bank: 4.4 },
     { x: -5, z: -87, half: 4.4, level: 7.2, depth: 1.1, bank: 2.4 },
     { x: 1, z: -79, half: 3.2, level: 7.1, depth: 0.9, bank: 1.8 },
     { x: 3.2, z: -66, half: 2.8, level: 7, depth: 0.6, bank: 1.2 },
