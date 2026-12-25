@@ -80,7 +80,7 @@ Updated with every pull request. The tasks and acceptance criteria are in [imple
 
 **Found by playing IJ5 by touch, and fixed:**
 
-- Below a steep bank by the river, the Wanderer stood still for almost half of all directions, though there was room beside it. Steep ground now leads aside, as water and stones always did.
+- Below a steep bank by the river, the Wanderer stood still for almost half of all directions, though there was room beside it. Steep ground now leads aside, as water and stones always did: beside a bank, one direction of sixteen leads nowhere now, not six. The bank at the ford itself is gentler too, because the straight way from the seat to the three stones leads down it.
 
 **Found by IJ5's e2e tests, and fixed:**
 

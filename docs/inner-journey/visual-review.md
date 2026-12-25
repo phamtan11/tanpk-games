@@ -229,6 +229,7 @@ The chapter was played from the title to the ending with real touches, one finge
 3. **Two buttons above one another covered most of the text box** sideways. They stand side by side wherever there's room.
 4. **The area's name touched a line of two rows,** upright. It's lower now.
 5. **On Low, the grass close to the camera was few and wide,** like leaves. There's more of it there, and it's narrower. Low now looks much like Medium, but for the shadows.
+6. **The straight way from the seat to the three stones ended in a hollow of the bank,** where the Wanderer stood still. The bank at the ford is gentler, and steep ground leads aside.
 
 What's left:
 

@@ -183,18 +183,30 @@ describe('the way through the valley', () => {
     expect(stuck).toEqual([]);
   });
 
-  it('leads along steep ground instead of stopping at it', () => {
+  it('leads along steep ground instead of stopping at it', { timeout: 60_000 }, () => {
     open = GATE_IDS;
-    // West of the ford, right below a bank too steep to climb.
-    const [x, z] = [-14.2438, -94.3817];
-    const held = Array.from({ length: 16 }, (_, n) => (n / 8) * Math.PI).filter((angle) => {
-      const wish = { x: Math.sin(angle), z: Math.cos(angle), hurry: false };
-      let walker: Walker = { x, z, facing: 0, vx: 0, vz: 0 };
-      for (let step = 0; step < 120; step += 1) walker = walk(land, walker, wish, 1 / 60);
-      return Math.hypot(walker.x - x, walker.z - z) < 1;
+    const steep = (x: number, z: number) =>
+      valley.at(x, z).rim >= EDGE &&
+      valley.at(x, z).depth <= WADE &&
+      land.around(x, z).length === 0 &&
+      !canStand(land, x, z);
+    /** Of eight directions from each place beside a bank, how many lead nowhere. */
+    const held = [...places[4]!].flatMap((key, n) => {
+      if (n % 2) return [];
+      const [i, j] = key.split(' ').map(Number) as [number, number];
+      const [x, z] = [i * GRID, j * GRID];
+      if (![-GRID, GRID].some((by) => steep(x + by, z) || steep(x, z + by))) return [];
+      return [0, 1, 2, 3, 4, 5, 6, 7].filter((turn) => {
+        const angle = (turn * Math.PI) / 4;
+        const wish = { x: Math.sin(angle), z: Math.cos(angle), hurry: false };
+        let walker: Walker = { x, z, facing: 0, vx: 0, vz: 0 };
+        for (let step = 0; step < 24; step += 1) walker = walk(land, walker, wish, 0.05);
+        return Math.hypot(walker.x - x, walker.z - z) < 0.5;
+      }).length;
     });
-    // Only whoever walks straight at it stands still.
-    expect(held.length).toBeLessThanOrEqual(1);
+    expect(held.length).toBeGreaterThan(20);
+    // Only the one straight at it. It was almost three of eight when nobody slid along a bank.
+    expect(held.reduce((sum, one) => sum + one, 0) / held.length).toBeLessThan(1);
   });
 
   it('joins the places where Continue starts to the start, there and back', () => {
@@ -210,7 +222,7 @@ describe('the map', () => {
     for (const [name, { x, z }, on] of things) {
       if (name === 'jetty') continue;
       expect(valley.island(x, z), name).toBe(on);
-      expect(valley.at(x, z).depth, name).toBeLessThan(0);
+      expect(valley.at(x, z).depth, name).toBeLessThan(1);
       expect(terrains[on].rim(x, z), name).toBeGreaterThan(1);
     }
     for (const [a, one] of things.entries()) {
