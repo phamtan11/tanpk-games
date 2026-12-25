@@ -2,6 +2,7 @@
  * The player's shelf: one summary per game, key `tanpk-play:shelf`, as `{ v: 1, games }`.
  * The /shelf/ page reads it. Games update it only through `GameContext.report`.
  */
+import { isLanguage } from './settings.ts';
 import { KEY_PREFIX, isRecord, readJson, writeJson, type KeyValueStore } from './store.ts';
 import type { GameResult, ShelfEntry } from './types.ts';
 
@@ -21,7 +22,10 @@ function validEntry(value: unknown): ShelfEntry | undefined {
         : 0,
   };
   if (typeof value.best === 'number' && Number.isFinite(value.best)) entry.best = value.best;
-  if (typeof value.lastResult === 'string') entry.lastResult = value.lastResult;
+  if (typeof value.lastResult === 'string') {
+    entry.lastResult = value.lastResult;
+    if (isLanguage(value.lastResultLanguage)) entry.lastResultLanguage = value.lastResultLanguage;
+  }
   return entry;
 }
 
@@ -70,6 +74,9 @@ export function recordResult(
       completions: (entry?.completions ?? 0) + (result.completed ? 1 : 0),
       lastResult: result.summary,
     };
+    // The line before may have been in the other language.
+    delete next.lastResultLanguage;
+    if (result.language) next.lastResultLanguage = result.language;
     if (typeof result.score === 'number' && Number.isFinite(result.score)) {
       next.best = Math.max(result.score, entry?.best ?? -Infinity);
     }
