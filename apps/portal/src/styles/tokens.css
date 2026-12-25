@@ -14,6 +14,7 @@
   --pink: #ff48b0; /* English, circle */
   --green: #00a95c; /* Strategy & Simulation, triangle */
   --orange: #ff6c2f; /* Management & Leadership, hexagon */
+  --lavender: #a98be0; /* Mindfulness, drop */
   --yellow: #ffe800; /* Brand highlight, primary action */
 
   /* Tints for box art backgrounds */
@@ -21,6 +22,7 @@
   --tint-pink: #ffe9f4;
   --tint-green: #e9f6ef;
   --tint-orange: #fff1e8;
+  --tint-lavender: #f2eefb;
   --tint-yellow: #fff7c2; /* Teaser results and notices */
 
   /* Feedback (always paired with a sign or a word) */

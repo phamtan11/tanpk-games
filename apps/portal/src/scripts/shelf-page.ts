@@ -88,6 +88,12 @@ export function startShelfPage(): void {
       field('completions', completionsLabel(entry.completions));
       field('best', entry.best === undefined ? undefined : bestLabel(entry.best));
       field('lastResult', entry.lastResult);
+      // For screen readers: a game with two languages reports in the one that was on.
+      if (entry.lastResultLanguage) {
+        item
+          .querySelector('[data-field="lastResult"]')
+          ?.setAttribute('lang', entry.lastResultLanguage);
+      }
       field('action', actionLabel(entry));
       item.hidden = false;
       list.append(item);

@@ -6,6 +6,7 @@ import {
   difficultyWord,
   gameCount,
   gamesIn,
+  inWords,
   isNew,
   lengthOf,
   playUrl,
@@ -84,6 +85,7 @@ describe('labels', () => {
     expect(gameCount(1)).toBe('1 game');
     expect(gameCount(2)).toBe('2 games');
     expect(gameCount(0)).toBe('0 games');
+    expect([1, 5, 10, 12].map(inWords)).toEqual(['One', 'Five', 'Ten', '12']);
   });
 });
 

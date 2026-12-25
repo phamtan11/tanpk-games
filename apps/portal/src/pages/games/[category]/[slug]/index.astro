@@ -58,6 +58,7 @@ const more = gamesIn(game.category).filter((other) => other.id !== game.id);
         <p class="lead">{game.pitch}</p>
         <MetaRow game={game} />
         {game.language && <p class="language">Played in Vietnamese.</p>}
+        {game.translations && <p class="language">Played in English or Vietnamese.</p>}
         {playable ? (
           <Button href={playUrl(game)} variant="ink" size="large" class="play">
             Play {game.title}

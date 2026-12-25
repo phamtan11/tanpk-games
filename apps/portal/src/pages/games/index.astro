@@ -2,7 +2,7 @@
 import { categories } from '../../categories.ts';
 import GameBox from '../../components/GameBox.astro';
 import PortalLayout from '../../layouts/PortalLayout.astro';
-import { gameCount, lengthOf, shelfOrder } from '../../lib/games.ts';
+import { gameCount, inWords, lengthOf, shelfOrder } from '../../lib/games.ts';
 
 const games = shelfOrder();
 ---
@@ -14,8 +14,8 @@ const games = shelfOrder();
   <section class="container intro">
     <h1 class="page-title">All games</h1>
     <p class="lead">
-      {gameCount(games.length)} across four categories. Filter by what you want to train, how hard,
-      and how long you have.
+      {gameCount(games.length)} across {inWords(categories.length).toLowerCase()} categories. Filter
+      by what you want to train, how hard, and how long you have.
     </p>
   </section>
 

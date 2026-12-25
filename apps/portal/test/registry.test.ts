@@ -8,12 +8,12 @@ import { hasPlayPage, privateGames, registry, routedGames } from '../src/registr
 const manifests = [...registry, ...privateGames].map((entry) => entry.manifest);
 
 describe('categories', () => {
-  it('has the four categories, each with its own ink and shape', () => {
+  it('has the five categories, each with its own ink and shape', () => {
     expect(categories.map((c) => c.id).sort()).toEqual(
-      ['english', 'management', 'puzzle', 'strategy'].sort(),
+      ['english', 'management', 'mindfulness', 'puzzle', 'strategy'].sort(),
     );
-    expect(new Set(categories.map((c) => c.ink)).size).toBe(4);
-    expect(new Set(categories.map((c) => c.shape)).size).toBe(4);
+    expect(new Set(categories.map((c) => c.ink)).size).toBe(5);
+    expect(new Set(categories.map((c) => c.shape)).size).toBe(5);
   });
 });
 
@@ -31,6 +31,15 @@ describe('registry', () => {
   it('only gives a game a play page when the page can load it', () => {
     for (const entry of registry) {
       if (hasPlayPage(entry)) expect(loaderFor(entry.manifest.id)).toBeTypeOf('function');
+    }
+  });
+
+  it('keeps tryouts for previews off the live site, code and all', () => {
+    const previews = registry.filter((entry) => entry.tryout === 'previews');
+    expect(previews.map((entry) => entry.manifest.id)).toEqual(['inner-journey']);
+    for (const entry of previews) {
+      expect(hasPlayPage(entry)).toBe(false);
+      expect(loaderFor(entry.manifest.id)).toBeUndefined();
     }
   });
 
@@ -80,6 +89,14 @@ describe.each(manifests.map((m): [string, GameManifest] => [m.id, m]))('manifest
     // Every word after the first starts lower case, except names. Titles are names, so
     // only labels are checked.
     expect(m.difficulty.label.slice(1)).toBe(m.difficulty.label.slice(1).toLowerCase());
+  });
+
+  it('is in one language, or in English with a translation, never both', () => {
+    expect(m.language && m.translations).toBeUndefined();
+    const vietnamese = m.language?.pitch ?? m.translations?.vi.pitch;
+    if (vietnamese === undefined) return;
+    expect(vietnamese).toMatch(/[.!?]$/);
+    expect(vietnamese).not.toBe(m.pitch);
   });
 
   it('has a real release date and a sensible playtime', () => {

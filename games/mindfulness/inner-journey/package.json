@@ -1,0 +1,25 @@
+{
+  "name": "@tanpk-games/inner-journey",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Inner Journey: walk a quiet river upstream, and leave a few things behind.",
+  "type": "module",
+  "exports": {
+    "./manifest": "./src/manifest.ts",
+    "./game": "./src/game.ts"
+  },
+  "scripts": {
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
+  },
+  "dependencies": {
+    "@fontsource/philosopher": "^5.3.1",
+    "@tanpk-games/platform": "workspace:*",
+    "svelte": "^5.61.1",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.188.0",
+    "svelte-check": "^4.8.1",
+    "typescript": "6.0.3"
+  }
+}

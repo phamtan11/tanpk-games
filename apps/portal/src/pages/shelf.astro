@@ -66,7 +66,8 @@ const games = routedGames.map((entry) => ({
               </div>
               <div data-row="lastResult" hidden>
                 <dt>Last result</dt>
-                {/* The game writes this line itself, in its own language. */}
+                {/* The game writes this line itself, in its own language. A game with two says
+                    which one, and scripts/shelf-page.ts marks it. */}
                 <dd data-field="lastResult" lang={game.language?.code} />
               </div>
             </dl>

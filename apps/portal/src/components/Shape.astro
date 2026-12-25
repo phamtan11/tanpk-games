@@ -1,8 +1,9 @@
 ---
 /**
- * One of the four category shapes. Decorative: hidden from assistive tech.
+ * A category's shape. Decorative: hidden from assistive tech.
  * Puzzle = square (blue), English = circle (pink),
- * Strategy = triangle (green), Management = hexagon (orange).
+ * Strategy = triangle (green), Management = hexagon (orange),
+ * Mindfulness = drop (lavender).
  *
  * keyline: a navy outline printed slightly out of register (category tiles only).
  */
@@ -21,10 +22,13 @@ const fills: Record<ShapeKind, string> = {
   circle: 'var(--pink)',
   triangle: 'var(--green)',
   hexagon: 'var(--orange)',
+  drop: 'var(--lavender)',
 };
 const fill = fills[kind];
 const hexagon = '12,1 22.5,6.8 22.5,17.2 12,23 1.5,17.2 1.5,6.8';
 const triangle = '12,1 23,23 1,23';
+// A circle of 8 at 12,15, with straight sides from the tip that touch it.
+const drop = 'M12 1 18.57 10.43A8 8 0 1 1 5.43 10.43Z';
 ---
 
 <svg class={className} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -32,12 +36,14 @@ const triangle = '12,1 23,23 1,23';
   {kind === 'circle' && <circle class="overprint" cx="12" cy="12" r="11.5" fill={fill} />}
   {kind === 'triangle' && <polygon class="overprint" points={triangle} fill={fill} />}
   {kind === 'hexagon' && <polygon class="overprint" points={hexagon} fill={fill} />}
+  {kind === 'drop' && <path class="overprint" d={drop} fill={fill} />}
   {keyline && (
     <g fill="none" stroke="var(--ink)" stroke-width="0.35" transform="translate(-1.2 1)">
       {kind === 'square' && <rect x="1" y="1" width="22" height="22" />}
       {kind === 'circle' && <circle cx="12" cy="12" r="11.5" />}
       {kind === 'triangle' && <polygon points={triangle} />}
       {kind === 'hexagon' && <polygon points={hexagon} />}
+      {kind === 'drop' && <path d={drop} />}
     </g>
   )}
 </svg>
