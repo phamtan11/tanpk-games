@@ -363,8 +363,8 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 | IJ1. Visual prototype (PR #40, merged 2026-12-25) | The shore and the first stretch of river at final quality, with the Wanderer, walking, camera, light, water, plants and sound | **Gate 1:** the owner approves the look. Approved 2026-12-25. |
 | IJ2. Exploring (PR #41, merged 2026-12-25) | The whole river, gates, fragments, Silent Stones, Flowing Light, the Guide | |
 | IJ3. Meditation (PR #42, merged 2026-12-25) | River Breathing, Let It Go, reflections | |
-| IJ4. Progress (in review) | The journal, saving, the ending, music, settings | |
-| IJ5. Release | Touch, speed, accessibility, both languages proofread | **Gate 2:** the owner approves putting it on the live site |
+| IJ4. Progress (PR #43, merged 2026-12-25) | The journal, saving, the ending, music, settings | |
+| IJ5. Release (in review) | Touch, speed, accessibility, both languages proofread | **Gate 2:** the owner approves putting it on the live site |
 
 Then a playtest with five players, after the playtests already planned for the other games.
 

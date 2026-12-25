@@ -24,6 +24,8 @@
       <p>{t.unsupported}</p>
     {:else if session.world === 'failed'}
       <p role="status">{t.failed}</p>
+    {:else if session.slow}
+      <p class="note">{t.slow}</p>
     {/if}
     <!-- Breathing needs no world, so it's always there. -->
     <div class="ways">
@@ -78,8 +80,10 @@
   .title {
     grid-area: 1 / 1;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     width: min(100%, 780px);
+    max-height: 100%;
+    overflow-y: auto;
     padding: clamp(24px, 6vh, 72px) clamp(20px, 6vw, 88px);
     /* Night behind the words, thinning out into the sky. The words end by 64%, where the panel is
        still dark enough for them over the brightest sky. The steps follow a curve: with only two,
@@ -100,6 +104,8 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 22px;
+    /* In the middle, unless there's more than fits: then it starts at the top. */
+    margin-block: auto;
     /* Inside the dark part of the panel. */
     width: min(100%, 420px);
   }
@@ -160,7 +166,23 @@
     text-decoration-color: currentcolor;
   }
 
-  @media (max-width: 699px) {
+  /* A phone held sideways is low: less air, so that the languages are in sight too. */
+  @media (max-height: 480px) {
+    .title {
+      padding-block: 16px;
+    }
+    .words {
+      gap: 8px;
+    }
+    h2 {
+      font-size: 2.125rem;
+    }
+    .pitch {
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+  }
+  @media (max-width: 480px), (max-width: 699px) and (min-height: 481px) {
     /* At the foot of the screen, so the sky keeps the rest of it. */
     .title {
       align-self: end;
@@ -175,6 +197,8 @@
         rgb(16 41 47 / 8%) calc(100% - 18px),
         rgb(16 41 47 / 0%) 100%
       );
+      /* The thin part goes up with the words, so they're never on it. */
+      background-attachment: local;
     }
     .words {
       gap: 16px;

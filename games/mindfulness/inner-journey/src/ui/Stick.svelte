@@ -73,6 +73,7 @@
     border-radius: 50%;
     background: rgb(16 41 47 / 34%);
     touch-action: none;
+    -webkit-tap-highlight-color: transparent;
     pointer-events: auto;
   }
   .knob {

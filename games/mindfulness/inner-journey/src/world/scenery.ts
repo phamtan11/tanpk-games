@@ -364,9 +364,9 @@ export function createScenery(
       foot,
     },
     setLevel(next) {
-      const { grass, small: some, sparkles } = next;
+      const { grass, lawn, small: some, sparkles } = next;
       plants.setLevel(next);
-      meadow.setShare(grass, some);
+      meadow.setShare(grass, lawn, some);
       if ('SPARKLES' in water.defines === sparkles) return;
       if (sparkles) water.defines['SPARKLES'] = '';
       else delete water.defines['SPARKLES'];

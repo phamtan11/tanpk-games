@@ -161,6 +161,8 @@ function createBunch(): Corners {
 const TILE = 8;
 /** From here on, a blade is a single triangle. */
 const FAR = 7;
+/** From the first to the second, the thicker meadow close to the camera ends. */
+const LAWN = [4, 11] as const;
 /** From here on, there's no grass to be seen, and no flower. */
 const GONE = 50;
 const WILTED = 30;
@@ -176,6 +178,8 @@ const options = {
     },
     /** How many of all the tufts are drawn, 0 to 1: the graphics level. */
     uShare: { value: 1 },
+    /** How many more there are close to the camera. */
+    uLawn: { value: 0 },
   },
   parameters: { side: DoubleSide },
   vertexHead: /* glsl */ `
@@ -186,6 +190,7 @@ attribute vec4 aPlace;
 /** Its height, its turn to be left out (below 0 is a flower: never), and a number of its own. */
 attribute vec3 aTuft;
 uniform float uShare;
+uniform float uLawn;
 varying vec4 vGrow;
 varying vec3 vTuft;
 varying vec2 vRoot;
@@ -194,7 +199,8 @@ varying vec2 vRoot;
   float away = distance(cameraPosition, aPlace.xyz);
   // Further away there are fewer tufts, and each is wider, so the meadow stays as full. Far away
   // they sink into the ground, which has their colour.
-  float share = uShare * mix(1.0, 0.2, smoothstep(6.0, 30.0, away));
+  float lawn = uLawn * (1.0 - smoothstep(${LAWN[0]}.0, ${LAWN[1]}.0, away));
+  float share = (uShare + lawn) * mix(1.0, 0.2, smoothstep(6.0, 30.0, away));
   float height = aTuft.x * smoothstep(share, share * 0.85, aTuft.y) 
     * (aTuft.y < 0.0
       ? smoothstep(${WILTED}.0, ${WILTED - 12}.0, away)
@@ -263,8 +269,8 @@ export interface Meadow {
   readonly group: Group;
   /** Puts an island's grass, reeds and flowers there, some of them at a time. */
   plant(plants: MeadowPlants): Slowly<void>;
-  /** How much of the grass is drawn, and of the flowers: 1 is all. */
-  setShare(share: number, flowers: number): void;
+  /** How much of the grass is drawn, how much more close to the camera, and of the flowers: 1 is all. */
+  setShare(share: number, lawn: number, flowers: number): void;
   /** Leaves out what's too far away to be seen. Every frame. */
   update(camera: Camera): void;
   dispose(): void;
@@ -336,6 +342,7 @@ export function createMeadow(air: Air): Meadow {
   const reeds: Patch[] = [];
   const flowers: { readonly mesh: Patch; readonly count: number }[] = [];
   let share = 1;
+  let lawn = 0;
   let some = 1;
 
   const tuft = shapeOf(createTuft(false));
@@ -410,16 +417,21 @@ export function createMeadow(air: Air): Meadow {
         flowers.push({ mesh, count: those.length });
       }
     },
-    setShare(next, small) {
+    setShare(next, close, small) {
       share = next;
+      lawn = close;
       some = small;
       material.uniforms['uShare']!.value = next;
+      material.uniforms['uLawn']!.value = close;
     },
     update(camera) {
       /** Those that have some height so far away: the same curve as in the shader. */
       const thin = ({ geometry }: Patch, count: number, away: number) => {
-        const t = Math.min(1, Math.max(0, (away - 6) / 24));
-        const kept = share * (1 - 0.8 * t * t * (3 - 2 * t));
+        const smooth = (from: number, to: number) => {
+          const t = Math.min(1, Math.max(0, (away - from) / (to - from)));
+          return t * t * (3 - 2 * t);
+        };
+        const kept = (share + lawn * (1 - smooth(...LAWN))) * (1 - 0.8 * smooth(6, 30));
         geometry.instanceCount = Math.min(count, Math.ceil(count * kept) + 1);
       };
       for (const { all, count, tiles } of blocks) {

@@ -12,6 +12,8 @@ export interface Level {
   readonly shadows: number;
   /** How much of the meadow is drawn, 0 to 1. */
   readonly grass: number;
+  /** How much more of it is drawn close to the camera, where a few wide blades look like leaves. */
+  readonly lawn: number;
   /** How many of the flowers, ferns and pebbles there are, 0 to 1. */
   readonly small: number;
   /** From how many metres on a tree is drawn with fewer corners. */
@@ -28,6 +30,7 @@ export const LEVELS: Readonly<Record<Quality, Level>> = {
     pixels: 2,
     shadows: 0,
     grass: 0.13,
+    lawn: 0.19,
     small: 0.5,
     trees: 17,
     motes: 60,
@@ -38,6 +41,7 @@ export const LEVELS: Readonly<Record<Quality, Level>> = {
     pixels: 2.6,
     shadows: 1024,
     grass: 0.35,
+    lawn: 0.1,
     small: 1,
     trees: 24,
     motes: 200,
@@ -48,6 +52,7 @@ export const LEVELS: Readonly<Record<Quality, Level>> = {
     pixels: 3.8,
     shadows: 2048,
     grass: 0.65,
+    lawn: 0,
     small: 1,
     trees: 30,
     motes: 400,

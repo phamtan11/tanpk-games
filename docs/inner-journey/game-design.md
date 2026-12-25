@@ -220,12 +220,14 @@ Everything counts at once; there's no Save button. Language, sound and less moti
 | Screen | What's on it |
 |---|---|
 | **Title** | The real river behind it. "Inner Journey", the pitch, Continue or Begin, Breathe, Journal, Settings, About, and a language switch (English, Tiếng Việt). |
-| **Exploring** | Almost nothing: the area's name for 4 seconds on arrival, the prompt, the Guide's captions, a mark at the edge of the screen while the Guide is near but out of view, a menu button. The lantern shows progress. |
+| **Exploring** | Almost nothing: the area's name for 4 seconds on arrival, the prompt, the Guide's captions, a mark at the edge of the screen while the Guide is near but out of view, a menu button. The lantern shows progress. On a phone also the stick, at the lower left, with the prompt at the lower right and the lines at the top. |
 | **Fragment card** | The object turning slowly, its name, its line, and "Keep it" |
 | **Breathing, Let It Go** | First the choices, with "Not now". Then the orb or the leaf, one line of text, the time left if switched on, and "End here". Pause and Sound are in the page's own bar. |
 | **Reflection** | The question, a text box, Save, "Go on without saving" |
 | **Menu, Journal, Settings, About** | One panel over the dimmed world, with its name and the way back at the top. About says what the game is and isn't, and thanks the makers of everything that isn't our own. |
 | **Ending** | The way up over the river and the theme line, with Skip. Then the question, a text box, Stay a while, Back to the title |
+
+On a phone the ways on, like Begin and Not now, stay in sight at the foot of a panel while the rest is scrolled.
 
 The panels are dark teal with pale text, square-cornered with a soft edge. Titles in Philosopher, text in Be Vietnam Pro; both have Vietnamese.
 
@@ -281,3 +283,4 @@ Every surface in the world takes its colour from this palette, whatever its sour
 - **Text:** real text over the scene, on panels with at least 4.5:1 contrast. 320 px wide, with wider letter spacing, nothing is cut off.
 - **Forced colours:** every menu, card and meditation screen keeps its meaning.
 - **No time limits** anywhere.
+- **The screen stays on** while the player sits, where the browser allows it. During the walk it goes dark as the phone is set to.

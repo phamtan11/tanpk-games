@@ -9,8 +9,8 @@ Updated with every pull request. The tasks and acceptance criteria are in [imple
 | IJ1 Visual prototype | Done 2026-12-25 | #40 | The shore and the first stretch of river, with the Wanderer, the camera and the sound. **Gate 1:** the owner approved the look on 2026-12-25. |
 | IJ2 Exploring | Done 2026-12-25 | #41 | The whole river, from the shore to the falls: four areas and the islet, four gates, five fragments, both puzzles and the Guide. No meditation, journal or ending yet. |
 | IJ3 Meditation | Done 2026-12-25 | #42 | River Breathing and Let It Go, each at its own place by the river, and the question after them. River Breathing is on the title too. |
-| IJ4 Progress | In review | This one | The chapter has its end. The journal, the menu, Settings, About, starting over, the music, the line on Your shelf, and the site's Privacy page. |
-| IJ5 Release | Not started | | **Gate 2** |
+| IJ4 Progress | Done 2026-12-25 | #43 | The chapter has its end. The journal, the menu, Settings, About, starting over, the music, the line on Your shelf, and the site's Privacy page. |
+| IJ5 Release | In review | This one | Phones, speed and accessibility. What needs the owner is under Blockers. Going live is a pull request of its own, after **gate 2**. |
 
 ## Checked so far
 
@@ -115,10 +115,16 @@ Updated with every pull request. The tasks and acceptance criteria are in [imple
 | IJ4 | The music rests during River Breathing: two sets of slow notes at once were one too many. |
 | IJ4 | Deleting a reflection asks once more, because nothing can bring it back. |
 | IJ4 | Graphics has moved from the title to Settings. |
+| IJ5 | The screen stays on during a meditation and the ending, not during the walk (TD-32). |
+| IJ5 | The hint for the first light says "by the driftwood, close to where you woke up". "On your right" was wrong as soon as the player had turned. |
 
 ## Blockers
 
-None.
+None in the code. Gate 2 waits for what only the owner can do:
+
+- play it on a phone, and read the line that `#speed` shows there ([visual-review.md](visual-review.md))
+- read the game's texts in both languages
+- listen to the music and the sounds
 
 **Found on the way, in the portal:**
 
@@ -129,12 +135,12 @@ None.
 
 - The 3D world can't be explored with a screen reader (game-design.md, Accessibility).
 - The game's texts are drafts until the owner has read both languages.
-- Without a graphics chip, the world draws about one frame a second. Auto starts at Low there, and that isn't enough. The title could say so.
+- Without a graphics chip, the world draws about one frame a second. Auto starts at Low there, and that isn't enough. The title says so, and that Breathe works.
 - Your shelf keeps the language its line was written in until the walk next has something to report.
 - Around one bend, with reduced motion, the leaf is out of the picture for about six seconds.
 - The speed on a real phone isn't known. The preview can show it ([visual-review.md](visual-review.md)), and it has to be known before gate 2.
 - The recordings, the music and the sounds made in code were chosen and balanced by numbers. Nobody has said yet how they sound.
-- On Low, the blades of grass close to the camera are few and wide.
+- Nobody has tried it with VoiceOver or NVDA. What they're given was read on every screen, and is the same in Chromium and WebKit.
 
 ## Ideas for later
 

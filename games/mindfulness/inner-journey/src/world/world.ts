@@ -123,6 +123,8 @@ export interface World {
   readonly place: Place;
   /** The graphics level that's drawn now: with Auto, the one it has come to. */
   readonly quality: Quality;
+  /** There's no graphics chip to draw it: about a picture a second. */
+  readonly software: boolean;
   show(scene: WorldScene): void;
   /** The walk stands differently now, by something the player did. */
   set(shown: Shown, did?: Did): void;
@@ -686,6 +688,7 @@ export function createWorld(options: WorldOptions): World {
     get quality() {
       return quality();
     },
+    software,
     show(next) {
       if (next === shown) return;
       const sat = shown === 'rest';
