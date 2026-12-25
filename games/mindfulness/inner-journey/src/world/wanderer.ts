@@ -105,18 +105,32 @@ const ELBOW = new Vector3(-0.55, -1, -0.45).normalize();
 const HANGS = 0.212;
 /** How bright it is before the first memory is found. */
 const DIM = 0.75;
+/** How much brighter each fragment makes it. */
+const BRIGHTER = 0.14;
 
-/** The balls the cloak can't go into: a bone, a place on the way to the next one, and a radius. */
-const BODY: readonly (readonly [bone: string, up: number, radius: number])[] = [
+/**
+ * The balls the cloak can't go into: a bone, a place on the way to the next one, and a radius.
+ * The tunic hangs behind the legs, and across both of them: there the balls lie a little further
+ * back, and some are halfway to another bone.
+ */
+const BODY: readonly (readonly [
+  bone: string,
+  up: number,
+  radius: number,
+  back?: number,
+  other?: string,
+])[] = [
   ['chest', 0.04, 0.128],
   ['spine', 0.12, 0.13],
   ['hips', 0.06, 0.142],
-  ['legL', 0.1, 0.105],
-  ['legR', 0.1, 0.105],
-  ['legL', 0.24, 0.092],
-  ['legR', 0.24, 0.092],
-  ['shinL', 0.06, 0.085],
-  ['shinR', 0.06, 0.085],
+  ['legL', 0.1, 0.105, 0.02],
+  ['legR', 0.1, 0.105, 0.02],
+  ['legL', 0.24, 0.105, 0.03],
+  ['legR', 0.24, 0.105, 0.03],
+  ['legL', 0.16, 0.14, 0.02, 'legR'],
+  ['shinL', 0.05, 0.12, 0.045],
+  ['shinR', 0.05, 0.12, 0.045],
+  ['shinL', 0.05, 0.14, 0.03, 'shinR'],
   ['shinL', 0.2, 0.082],
   ['shinR', 0.2, 0.082],
   ['footL', 0.0, 0.085],
@@ -139,6 +153,8 @@ export interface WandererStep {
   readonly delta: number;
   /** Seconds since the world began, for the wind. */
   readonly time: number;
+  /** How many fragments the player has found: the lantern is brighter with each. */
+  readonly found: number;
 }
 
 export interface Wanderer {
@@ -209,7 +225,13 @@ export function createWanderer(air: Air, traveller: Traveller): Wanderer {
   const cloak = createCloak(air, chestRest);
   group.add(cloak.mesh);
   const balls = new Float32Array(BODY.length * 4);
-  const body = BODY.map(([name, up, radius]) => ({ bone: bone(name), up, radius }));
+  const body = BODY.map(([name, up, radius, back = 0, other]) => ({
+    bone: bone(name),
+    other: other && bone(other),
+    up,
+    radius,
+    back,
+  }));
   const wind = new Vector3();
 
   const halo = createHalo(air);
@@ -287,10 +309,13 @@ export function createWanderer(air: Air, traveller: Traveller): Wanderer {
   };
 
   const surroundings = ({ walker, ground, wading, time }: WandererStep) => {
-    body.forEach(({ bone: one, up, radius }, i) => {
-      v1.set(0, up, 0)
-        .applyMatrix4(one.matrixWorld)
-        .toArray(balls, i * 4);
+    const [sin, cos] = [Math.sin(walker.facing), Math.cos(walker.facing)];
+    body.forEach(({ bone: one, other, up, radius, back }, i) => {
+      v1.set(0, up, 0).applyMatrix4(one.matrixWorld);
+      if (other) v1.lerp(v2.set(0, up, 0).applyMatrix4(other.matrixWorld), 0.5);
+      v1.x += sin * back;
+      v1.z += cos * back;
+      v1.toArray(balls, i * 4);
       balls[i * 4 + 3] = radius;
     });
     // The gust that passes through the grass here, and never quite still.
@@ -336,10 +361,13 @@ export function createWanderer(air: Air, traveller: Traveller): Wanderer {
     halo.position.copy(swing.now);
   };
 
+  let bright = DIM;
   /** The light in it: alive, and never flickering. */
-  const shine = (time: number) => {
-    const bright = DIM * (1 + 0.035 * Math.sin(time * 5.1) + 0.03 * Math.sin(time * 7.7 + 2));
-    air.uniforms.uLantern.value.set(swing.now.x, swing.now.y, swing.now.z, bright);
+  const shine = ({ time, delta, found }: WandererStep, atOnce: boolean) => {
+    const wanted = DIM + BRIGHTER * found;
+    bright = atOnce ? wanted : bright + (wanted - bright) * closes(0.5, delta);
+    const now = bright * (1 + 0.035 * Math.sin(time * 5.1) + 0.03 * Math.sin(time * 7.7 + 2));
+    air.uniforms.uLantern.value.set(swing.now.x, swing.now.y, swing.now.z, now);
   };
 
   const everything = (step: WandererStep, atOnce: boolean) => {
@@ -348,7 +376,7 @@ export function createWanderer(air: Air, traveller: Traveller): Wanderer {
     if (atOnce) cloak.settle(around);
     else cloak.update(around, step.delta);
     hang(step.delta, atOnce);
-    shine(step.time);
+    shine(step, atOnce);
     air.uniforms.uWalker.value.set(step.walker.x, step.ground, step.walker.z);
   };
 

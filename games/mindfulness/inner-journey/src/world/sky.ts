@@ -5,7 +5,6 @@
  */
 import { BackSide, Mesh, ShaderMaterial, SphereGeometry, type PerspectiveCamera } from 'three';
 import { FRAGMENT_AIR, type Air } from './materials.ts';
-import { ink } from './palette.ts';
 
 const VERTEX = /* glsl */ `
 varying vec3 vDirection;
@@ -95,13 +94,7 @@ export interface Sky {
 export function createSky(air: Air): Sky {
   const material = new ShaderMaterial({
     name: 'sky',
-    uniforms: {
-      ...air.uniforms,
-      uZenith: { value: ink('river', 'teal', 0.3) },
-      uMiddle: { value: ink('river', 'mist', 0.42) },
-      uCloud: { value: ink('mist', 'gold', 0.08) },
-      uCloudShade: { value: ink('river', 'lavender', 0.24).lerp(ink('mist'), 0.42) },
-    },
+    uniforms: air.uniforms,
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
     side: BackSide,

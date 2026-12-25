@@ -6,8 +6,8 @@ Updated with every pull request. The tasks and acceptance criteria are in [imple
 |---|---|---|---|
 | Docs | Done 2026-12-25 | #38 | Written 2026-12-25 from the owner's brief and four decisions: Three.js with Svelte, a Mindfulness category, a CC0 character reworked, both languages |
 | IJ0 Foundation | Done 2026-12-25 | #39 | The category, the package, the title in both languages, and a sky. Playable on the pull request's preview only. |
-| IJ1 Visual prototype | In review | This one | The shore and the first stretch of river, with the Wanderer, the camera and the sound. **Gate 1** is open: the owner judges the look and the sound on a laptop and a phone. |
-| IJ2 Exploring | Not started | | |
+| IJ1 Visual prototype | Done 2026-12-25 | #40 | The shore and the first stretch of river, with the Wanderer, the camera and the sound. **Gate 1:** the owner approved the look on 2026-12-25. |
+| IJ2 Exploring | In review | This one | The whole river, from the shore to the falls: four areas and the islet, four gates, five fragments, both puzzles and the Guide. No meditation, journal or ending yet. |
 | IJ3 Meditation | Not started | | |
 | IJ4 Progress | Not started | | |
 | IJ5 Release | Not started | | **Gate 2** |
@@ -23,7 +23,7 @@ Updated with every pull request. The tasks and acceptance criteria are in [imple
 
 - **Nothing is left behind.** The real play page was loaded fifty times in one tab, on the GPU, left and paused at random. The GPU process stayed at 97 to 100 MB in Chromium and 84 to 88 MB in WebKit from the tenth load to the fiftieth, neither browser gave a warning, and the last page had one live WebGL context. An e2e test covers each moment a visit can end at.
 - **JavaScript:** 158 KB gzipped of the 300 KB. The live build has no play page and none of the game's code. `pnpm budgets` was tried on a build that had them, and refused it.
-- **The world is ready** 0.12 to 0.19 seconds after the page opens, from a local server, and 0.8 to 1.8 seconds from the preview. A phone on a real network is measured at gate 1.
+- **The world is ready** 0.12 to 0.19 seconds after the page opens, from a local server, and 0.8 to 1.8 seconds from the preview. A phone on a real network still has to be measured.
 - **The preview** runs the new e2e tests in Chromium and WebKit, on the GPU and with the site's real CSP, with nothing in the console.
 - **Lighthouse** still gives 100 in all four categories on the four pages it checks (CI).
 - **WebKit counts a lost WebGL context until it collects its memory,** and warns past sixteen. It spares the one that's drawing, so this only shows in a test that makes many.
@@ -36,6 +36,21 @@ Updated with every pull request. The tasks and acceptance criteria are in [imple
 - **Nothing is left behind:** after losing the picture five times and carrying on, the world holds as many shapes and textures as the first time, and the page no more memory.
 - **The walk** was tried by the unit tests from everywhere on the shore, and along all its edges both ways: nobody gets stuck, leaves the island or goes into deep water, and the camera is never in the ground, a trunk or a stone.
 - **The sound** was measured in WebKit: the walk is 9 dB louder at the river's edge than on the knoll, and the footsteps are as loud as each other on every ground. Nobody has listened to it yet.
+
+**IJ2, on the same Mac, 2026-12-25:**
+
+- **The whole walk** is played by a unit test on the rules, and by an e2e test in both browsers from the shore to the falls, with a reload at the river and the sound off. Neither sits down to meditate.
+- **Nobody gets stuck.** From all 512 states of fragments, puzzles and areas a save can hold, edited ones included, everything can still be reached. On the land itself, a grid of 0.4 m finds each thing behind its own gate and not before, and from every third place of it there's a way on.
+- **Both puzzles** have one solution, checked by trying every order and every way to turn the crystals.
+- **The look** went through two logged rounds ([visual-review.md](visual-review.md)).
+- **Speed:** 6.5 to 9 ms a frame on High in fifteen places, within the budgets for draw calls and triangles everywhere.
+- **Size:** 250 KB of JavaScript gzipped. The files are the same 2.0 MB: everything new is made in code.
+- **Nothing is left behind** after losing the picture five times with the whole valley grown.
+
+**Found by the e2e tests, and fixed:**
+
+- Changing from a finger to a mouse moved the prompt away from under the first click.
+- In Chromium, clicking the Sound button in the top bar took the keys away from the walk. The button leaves the focus where it is now, in every game, as it always did in Safari.
 
 ## Decided while building
 
@@ -51,6 +66,13 @@ Updated with every pull request. The tasks and acceptance criteria are in [imple
 | IJ1 | Graphics is on the title until Settings comes with IJ4: at gate 1 the owner may want to change it. |
 | IJ1 | The budget for triangles went from 400,000 to 450,000 ([technical-spec.md](technical-spec.md#performance-budgets)). |
 
+| IJ2 | The way up from the path is a flight of old stairs in the mist, not a flat stone bridge: the river's island lies four metres higher. |
+| IJ2 | A closed way can be looked at, and says what it waits for. So can the swing, the chair and the ribbons. They change nothing, and say something about whoever was here before. |
+| IJ2 | A gate opens after the card is closed, with the camera on it for a few seconds. Skip, or E, ends that. |
+| IJ2 | Enter does what E does, so the walk needs no letter key but the four to walk. |
+| IJ2 | How a half-solved puzzle stands isn't saved. Both are short, and nothing is lost but a few turns. |
+| IJ2 | The river can be crossed on foot at two fords, so both banks belong to the walk. |
+
 ## Blockers
 
 None.
@@ -65,8 +87,8 @@ None.
 - The 3D world can't be explored with a screen reader (game-design.md, Accessibility).
 - The game's texts are drafts until the owner has read both languages.
 - Without a graphics chip, the world draws about one frame a second. Auto starts at Low there, and that isn't enough. The title could say so.
-- The speed on a real phone isn't known until gate 1. The preview can show it ([visual-review.md](visual-review.md)).
-- The recordings and the sounds made in code were chosen and balanced by measuring, not by ear.
+- The speed on a real phone isn't known. The preview can show it ([visual-review.md](visual-review.md)), and it has to be known before gate 2.
+- The recordings and the sounds made in code were chosen and balanced by numbers. Nobody has said yet how they sound.
 - On Low, the blades of grass close to the camera are few and wide.
 
 ## Ideas for later

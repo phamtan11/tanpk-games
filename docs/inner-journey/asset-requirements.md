@@ -37,11 +37,11 @@ What the chapter needs, how big it may be, and where it's planned to come from. 
 
 | Id | Asset | Needs | Budget | Source | Milestone |
 |---|---|---|---|---|---|
-| PR-01 | Five Memory Fragments | Paper boat, letter, key, watch, cup: small, readable shapes | 100 KB | Made in code (simple shapes, bevelled and tinted, never left as raw primitives) | IJ2 |
-| PR-02 | Silent Stones | Three standing stones with carved symbols that glow | Made in code, on a kit rock | Our own | IJ2 |
+| PR-01 | Five Memory Fragments | Paper boat, letter, key, watch, cup: small, readable shapes | Made in code | Our own: simple shapes, bevelled and tinted, never left as raw primitives | IJ2 |
+| PR-02 | Silent Stones | Three standing stones with carved symbols that glow | Made in code | Our own | IJ2 |
 | PR-03 | Crystals and the spring of light | Three crystals on stands, the beam | Made in code | Our own | IJ2 |
-| PR-04 | Bridges, the arch, steps, the jetty | Stone bridge, planks of light, a stone arch with vines | 150 KB | Our own, on kit stones | IJ2 |
-| PR-05 | Swing, chair, ribbons, driftwood | Set dressing for the path and the shore | 150 KB | Our own | IJ1 (driftwood), IJ2 |
+| PR-04 | The ways, the arch, the jetty, the flat stones to sit on | Stepping stones in the air, old stairs, planks of light, a stone arch with vines | Made in code | Our own, in the same stone as the kit's rocks | IJ2 |
+| PR-05 | Swing, chair, ribbons, driftwood | Set dressing for the path and the shore | Made in code | Our own. The driftwood is the kit's dead tree. | IJ1 (driftwood), IJ2 |
 | PR-06 | The leaf | One large leaf the player can recognise all the way down the river | Made in code | Our own | IJ3 |
 
 ## Sound
@@ -51,7 +51,7 @@ What the chapter needs, how big it may be, and where it's planned to come from. 
 | AU-01 | River, close | 30 to 60 s, no voices or traffic | 400 KB | "Park ambiences" by Thimras (river) | IJ1 |
 | AU-02 | Wind in leaves | Louder in the gusts that lay the grass over | Made in code | Our own. The recordings found had engines in them. | IJ1 |
 | AU-03 | Birds | 60 s, sparse | 500 KB | "Countryside" by Joseph Sardin, BigSoundBank | IJ1 |
-| AU-04 | Waterfall | 30 s | 400 KB | A CC0 recording still to be found, or filtered noise made in code | IJ2 |
+| AU-04 | Waterfall | Heard from about 14 m, and from the side it's on | Made in code | Our own: filtered noise, louder for the great falls than for the small ones | IJ2 |
 | AU-05 | Footsteps on grass, sand, earth, and in water; stone and wood with the bridges | Four soft variations each | Made in code | Our own | IJ1, IJ2 |
 | AU-06 | Music, stone notes, crystals, breathing tones, interface | One scale for everything | Made in code | Our own | IJ1 to IJ4 |
 
@@ -70,4 +70,4 @@ What the chapter needs, how big it may be, and where it's planned to come from. 
 | IM-02 | Palette | Every colour of the world. It became a list in the code (`world/palette.ts`), so there's no texture. | None | Our own | IJ1 |
 | IM-03 | Box art | The portal's SVG style: a drop, a river, a small lantern. Under 4 KB. | 4 KB | Our own | IJ0 |
 
-**Total:** 2.0 MB at IJ1, and about 4 MB planned for the chapter, under the budgets of 5 MB for the first scene and 15 MB for the chapter.
+**Total:** 2.0 MB. IJ2 added no files: everything new is made in code. About 4 MB is the most planned for the chapter, under the budgets of 5 MB for the first scene and 15 MB for the chapter.

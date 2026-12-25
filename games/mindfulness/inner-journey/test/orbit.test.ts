@@ -9,14 +9,17 @@ import {
   viewFrom,
   type Orbit,
 } from '../src/logic/orbit.ts';
-import { plantShore } from '../src/logic/planting.ts';
+import { createThicket } from '../src/logic/obstacles.ts';
+import { standing } from '../src/logic/planting.ts';
 import { createSurvey } from '../src/logic/survey.ts';
 import { createTerrain } from '../src/logic/terrain.ts';
 import { walk, type Land, type Walker } from '../src/logic/walk.ts';
 
 const terrain = createTerrain(ISLANDS.shore);
-const { land } = plantShore(createSurvey(terrain, { around: 264, rings: 70 }));
-const open: Land = { terrain, obstacles: [] };
+const survey = createSurvey(terrain, { around: 264, rings: 70 });
+const { obstacles } = standing('shore', survey, []);
+const land = createThicket(terrain, obstacles);
+const open: Land = createThicket(terrain);
 const target = { x: START.x, y: terrain.height(START.x, START.z), z: START.z };
 const at = (yaw: number): Orbit => startOrbit(target, yaw);
 const run = (
@@ -73,7 +76,7 @@ describe('the camera', () => {
   it('comes in at once for a stone behind it, and goes out slowly', () => {
     const wall: Land = {
       terrain,
-      obstacles: [{ x: START.x, z: START.z + 3, radius: 0.5, top: 9 }],
+      around: () => [{ x: START.x, z: START.z + 3, radius: 0.5, top: 9 }],
     };
     expect(clearDistance(wall, at(0), ORBIT.distance)).toBeLessThan(2.5);
     const near = follow(wall, at(0), { turn: 0, tilt: 0, target, smooth: true }, 1 / 60);
@@ -85,7 +88,7 @@ describe('the camera', () => {
     // A low stone can be looked over.
     const low: Land = {
       terrain,
-      obstacles: [{ x: START.x, z: START.z + 5, radius: 0.5, top: 0.6 }],
+      around: () => [{ x: START.x, z: START.z + 5, radius: 0.5, top: 0.6 }],
     };
     expect(clearDistance(low, { ...at(0), pitch: 0.4 }, ORBIT.distance)).toBe(ORBIT.distance);
   });
@@ -124,7 +127,7 @@ describe('the camera', () => {
           );
           const eye = viewFrom(orbit, orbit.distance);
           above = Math.min(above, eye.y - terrain.height(eye.x, eye.z));
-          for (const rock of land.obstacles) {
+          for (const rock of obstacles) {
             if (eye.y < rock.top && Math.hypot(eye.x - rock.x, eye.z - rock.z) < rock.radius) {
               inside += 1;
             }

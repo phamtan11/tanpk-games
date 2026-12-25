@@ -40,13 +40,69 @@ interface Hook {
     walker: { x: number; z: number; facing: number };
     orbit: { yaw: number; pitch: number };
     quality: string;
+    /** What's at hand, and what the camera shows. */
+    near?: string;
+    shot: string;
+    /** How the puzzles stand: the stones that are lit, and which way each crystal points. */
+    lit: string[];
+    turns: Record<string, number>;
   };
-  sound(): { on: boolean; layers: number; steps: number };
+  sound(): { on: boolean; layers: number; steps: number; played: string[] };
+  /** Puts the Wanderer somewhere, looking that way. */
+  stand(x: number, z: number, facing: number): void;
   info(): { calls: number; triangles: number };
 }
 type Hooked = typeof globalThis & { __TANPK_INNER__: Hook };
 const state = (page: Page) => page.evaluate(() => (globalThis as Hooked).__TANPK_INNER__.state());
 const sound = (page: Page) => page.evaluate(() => (globalThis as Hooked).__TANPK_INNER__.sound());
+
+type Spot = readonly [x: number, z: number];
+/**
+ * Puts the Wanderer at a place, looking towards another. Every way between them is walked in the
+ * unit tests (test/valley.test.ts): these tests are about what happens there.
+ */
+const stand = (page: Page, [x, z]: Spot, [toX, toZ]: Spot) =>
+  page.evaluate(([x, z, facing]) => (globalThis as Hooked).__TANPK_INNER__.stand(x, z, facing), [
+    x,
+    z,
+    Math.atan2(x - toX, z - toZ),
+  ] as const);
+/** The one thing that can be done now. */
+const prompt = (page: Page) => page.locator('.act').getByRole('button');
+const chapter = (page: Page) =>
+  page.evaluate((key) => {
+    const { data } = JSON.parse(localStorage.getItem(key) ?? '{}') as {
+      data?: { chapter?: Record<string, unknown> };
+    };
+    return data?.chapter;
+  }, SAVE_KEY);
+/** A walk that's already under way. */
+const FOUND = '2026-12-25T08:00:00.000Z';
+const seed = (page: Page, more: object) =>
+  page.addInitScript(
+    ([key, saved]) => {
+      if (!localStorage.getItem(key)) localStorage.setItem(key, saved);
+    },
+    [
+      SAVE_KEY,
+      JSON.stringify({
+        v: 1,
+        updatedAt: FOUND,
+        data: {
+          chapter: {
+            begun: FOUND,
+            area: 'shore',
+            visited: ['shore'],
+            fragments: [],
+            stones: false,
+            light: false,
+            lines: ['shore', 'path', 'falls'],
+            ...more,
+          },
+        },
+      }),
+    ] as const,
+  );
 
 /** Skips a test about the 3D world where the browser has no WebGL 2, as WebKit may not on CI. */
 async function needsWebGL(page: Page, browserName: string) {
@@ -67,6 +123,15 @@ function consoleErrors(page: Page): string[] {
 }
 
 async function axe(page: Page) {
+  // A panel that is still fading in has pale text for a moment.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime))
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ).then(() => undefined),
+  );
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
@@ -378,6 +443,187 @@ test.describe('on a preview', () => {
     await expect.poll(stops, SOON).toBeLessThan(0.005);
   });
 
+  test('the walk goes from the shore to the falls, with a reload at the river', async ({
+    page,
+    browserName,
+  }) => {
+    test.setTimeout(150_000);
+    const errors = consoleErrors(page);
+    await open(page);
+    await needsWebGL(page, browserName);
+    await world(page, 'ready');
+    await button(page, 'Begin').click();
+    await phase(page, 'exploring');
+    await expect(page.getByText('Awakening Shore')).toBeVisible(SOON);
+    // The prompt is a button too, for a finger. On a keyboard it's E.
+    const use = async (name: string | RegExp) => {
+      await expect(prompt(page)).toHaveCount(1, SOON);
+      await expect(prompt(page)).toHaveText(name, SOON);
+      if (browserName === 'webkit') await prompt(page).click();
+      else await page.keyboard.press('KeyE');
+    };
+    const skip = async () => {
+      await use(/Skip$/);
+      await expect.poll(async () => (await state(page)).shot, SOON).toBe('walk');
+    };
+    const card = (name: string) => page.getByRole('region', { name });
+
+    // The Guide says good morning, once.
+    await expect(page.getByText("Good morning. There's no hurry.")).toBeVisible(SOON);
+    expect(await chapter(page)).toMatchObject({ lines: ['shore'] });
+
+    // The stones to the path are still under the water.
+    await stand(page, [4.6, -13.6], [3, -17]);
+    await use(/Look into the water$/);
+    await expect(page.getByText(/^There are flat stones under the water/)).toBeVisible(SOON);
+
+    await stand(page, [5.4, 11.4], [6.8, 10]);
+    await use(/Pick up the paper boat$/);
+    await phase(page, 'interacting');
+    await expect(card('The paper boat')).toContainText('never let it sail');
+    await expect(button(page, 'Keep it')).toBeFocused();
+    await expect(prompt(page)).toHaveCount(0);
+    expect(await axe(page)).toEqual([]);
+    // It's saved already, and nothing has opened yet.
+    expect(await chapter(page)).toMatchObject({ fragments: [{ id: 'boat' }] });
+    expect((await state(page)).shot).toBe('walk');
+    await page.keyboard.press('Enter');
+    await phase(page, 'exploring');
+    await expect(scene(page)).toBeFocused();
+    await expect(page.getByText(/the stones come up out of the water/)).toBeVisible(SOON);
+    expect((await state(page)).shot).toBe('stones');
+    expect(await axe(page)).toEqual([]);
+    await skip();
+
+    await stand(page, [-8.6, -29], [-16, -38]);
+    await expect(page.getByText('Whispering Path')).toBeVisible(SOON);
+    await stand(page, [-20, -42], [-21.2, -41]);
+    await use(/Pick up the letter$/);
+    await expect(card('The unsent letter')).toBeVisible();
+    await button(page, 'Keep it').click();
+    await expect(page.getByText(/^The mist lifts/)).toBeVisible(SOON);
+    await skip();
+
+    // The Silent Stones, with the sound off: what they say is seen as well as heard.
+    // The switch leaves the keys with the walk.
+    await page.getByRole('banner').getByRole('button', { name: 'Sound' }).click();
+    await expect(scene(page)).toBeFocused();
+    await stand(page, [-7.8, -73], [-12, -84]);
+    await expect(page.getByText('Flowing River')).toBeVisible(SOON);
+    const touch = async (at: Spot, to: Spot, name: string) => {
+      await stand(page, at, to);
+      await use(new RegExp(`Touch the stone with the ${name}$`));
+    };
+    const lit = async () => (await state(page)).lit;
+    await touch([16.4, -87], [16.2, -85.4], 'ripple');
+    await expect.poll(lit, SOON).toEqual(['ripple']);
+    await touch([24.2, -87.4], [24.4, -85.6], 'wave');
+    await expect.poll(lit, SOON).toEqual([]);
+    expect((await sound(page)).played).toContain('wrong');
+    await touch([16.4, -87], [16.2, -85.4], 'ripple');
+    await expect.poll(lit, SOON).toEqual(['ripple']);
+    await touch([20.4, -85.2], [20.4, -83.4], 'leaf');
+    await expect.poll(lit, SOON).toEqual(['ripple', 'leaf']);
+    await touch([24.2, -87.4], [24.4, -85.6], 'wave');
+    await expect(page.getByText(/a bridge of light grows/)).toBeVisible(SOON);
+    expect(await chapter(page)).toMatchObject({ stones: true, light: false });
+
+    // A reload comes back to the river, with the stones at rest.
+    await page.reload();
+    await world(page, 'ready');
+    await button(page, 'Continue').click();
+    await expect(page.getByText('Flowing River')).toBeVisible(SOON);
+    const { walker } = await state(page);
+    expect(Math.hypot(walker.x + 7.8, walker.z + 73)).toBeLessThan(0.5);
+    await stand(page, [20.4, -85.2], [20.4, -83.4]);
+    await page.waitForTimeout(400);
+    await expect(prompt(page)).toHaveCount(0);
+
+    // Flowing Light: each crystal is turned until the light goes on to the next.
+    const crystals = [
+      { id: 'first', at: [43, -92], to: [44, -90.5], times: 3 },
+      { id: 'second', at: [37.2, -97.2], to: [36, -98.5], times: 3 },
+      { id: 'third', at: [19.4, -97.4], to: [18, -98.5], times: 5 },
+    ] as const;
+    for (const { id, at, to, times } of crystals) {
+      await stand(page, at, to);
+      for (let i = 0; i < times; i += 1) {
+        const before = (await state(page)).turns[id]!;
+        await use(/Turn the crystal$/);
+        await expect.poll(async () => (await state(page)).turns[id], SOON).toBe((before + 1) % 8);
+      }
+    }
+    await expect(page.getByText(/the vines draw back/)).toBeVisible(SOON);
+    await skip();
+
+    await stand(page, [8.4, -120.6], [4, -150]);
+    await expect(page.getByText('Quiet Falls')).toBeVisible(SOON);
+    await stand(page, [-8, -139.2], [-9.4, -140.4]);
+    await use(/Pick up the cup$/);
+    await expect(card('The empty cup')).toBeVisible();
+    await button(page, 'Keep it').click();
+    await phase(page, 'exploring');
+    expect(await chapter(page)).toMatchObject({
+      area: 'falls',
+      visited: ['shore', 'path', 'river', 'falls'],
+      fragments: [{ id: 'boat' }, { id: 'letter' }, { id: 'cup' }],
+      stones: true,
+      light: true,
+    });
+    expect(errors).toEqual([]);
+  });
+
+  test('a save that was edited to stand behind closed gates still leads on', async ({
+    page,
+    browserName,
+  }) => {
+    await seed(page, { area: 'falls' });
+    await open(page);
+    await needsWebGL(page, browserName);
+    await world(page, 'ready');
+    await button(page, 'Continue').click();
+    await expect(page.getByText('Quiet Falls')).toBeVisible(SOON);
+    // The way back down is open: no vines, and nothing to wait for.
+    await stand(page, [8, -106.8], [8, -112]);
+    await expect(page.getByText('Flowing River')).toBeVisible(SOON);
+    await expect(prompt(page)).toHaveCount(0);
+    expect(await chapter(page)).toMatchObject({ area: 'river' });
+  });
+
+  test('a pause holds a line where it is, and the card too', async ({ page, browserName }) => {
+    await seed(page, { fragments: [] });
+    await open(page);
+    await needsWebGL(page, browserName);
+    await world(page, 'ready');
+    await button(page, 'Continue').click();
+    await phase(page, 'exploring');
+    await stand(page, [4.6, -13.6], [3, -17]);
+    await expect(prompt(page)).toHaveText(/Look into the water$/, SOON);
+    await prompt(page).click();
+    const line = page.getByText(/^There are flat stones under the water/);
+    await expect(line).toBeVisible(SOON);
+    const bar = page.getByRole('banner');
+    await bar.getByRole('button', { name: 'Pause' }).click();
+    await phase(page, 'paused');
+    await expect(line).toBeVisible();
+    await page.getByRole('dialog').getByRole('button', { name: 'Resume' }).click();
+    await phase(page, 'exploring');
+    await expect(line).toBeVisible();
+
+    // Escape pauses from the card as well, and the card is still there afterwards.
+    await stand(page, [5.4, 11.4], [6.8, 10]);
+    await expect(prompt(page)).toHaveText(/Pick up the paper boat$/, SOON);
+    await prompt(page).click();
+    await expect(button(page, 'Keep it')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await phase(page, 'paused');
+    await expect(page.getByRole('dialog', { name: 'Paused' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await phase(page, 'interacting');
+    await button(page, 'Keep it').click();
+    await phase(page, 'exploring');
+  });
+
   test('there is something to hear on the walk, and the Sound switch and a pause end it', async ({
     page,
     browserName,
@@ -638,6 +884,23 @@ test.describe('on a preview', () => {
       await fits('the area’s name with wider spacing');
       await expect(page.getByText(/^Nhìn quanh/)).toBeVisible(SOON);
       await fits('a hint with wider spacing');
+      // A thumb on each side, and the longest line and prompt there are.
+      await stand(page, [4.6, -13.6], [3, -17]);
+      await expect(prompt(page)).toHaveText(/Nhìn xuống nước$/, SOON);
+      await prompt(page).click();
+      await expect(page.getByText(/^Dưới nước có những phiến đá phẳng/)).toBeVisible(SOON);
+      await fits('a long line with wider spacing');
+      await stand(page, [5.4, 11.4], [6.8, 10]);
+      await expect(prompt(page)).toHaveText(/Nhặt chiếc thuyền giấy$/, SOON);
+      await prompt(page).click();
+      await expect(button(page, 'Giữ lấy')).toBeVisible();
+      await fits('a card with wider spacing');
+      await button(page, 'Giữ lấy').click();
+      await phase(page, 'exploring');
+      await prompt(page).click(); // Skip
+      await stand(page, [16.4, -87], [16.2, -85.4]);
+      await expect(prompt(page)).toHaveText(/khắc gợn nước$/, SOON);
+      await fits('a prompt with wider spacing');
       await loseContext(page);
       await expect(button(page, 'Đi tiếp')).toBeVisible();
       await fits('the stopped picture with wider spacing');
@@ -666,6 +929,16 @@ test.describe('on a preview', () => {
     await phase(page, 'exploring');
     const back = button(page, 'Back to the title');
     expect(await back.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(canvas);
+    await needsWebGL(page, browserName);
+    await stand(page, [5.4, 11.4], [6.8, 10]);
+    await expect(prompt(page)).toHaveText(/Pick up the paper boat$/, SOON);
+    expect(await prompt(page).evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(canvas);
+    await page.keyboard.press('KeyE');
+    const card = page.locator('.journey .card');
+    await expect(card).toBeVisible();
+    expect(await card.evaluate((el) => getComputedStyle(el).backgroundImage)).toBe('none');
+    expect(await card.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(canvas);
+    expect(await axe(page)).toEqual([]);
   });
 
   test('the detail page offers to try it, and says it’s in two languages', async ({ page }) => {

@@ -3,6 +3,7 @@
  * these places, and plants stand on them, so nothing floats and nothing sinks in. Reading a place
  * in between is quick enough for every blade of grass.
  */
+import { atOnce, type Slowly } from './slowly.ts';
 import type { Terrain } from './terrain.ts';
 
 export interface Detail {
@@ -42,7 +43,10 @@ const TURN = Math.PI * 2;
 const get = (values: Float32Array, i: number) => values[i] as number;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-export function createSurvey(terrain: Terrain, detail: Detail): Survey {
+export const createSurvey = (terrain: Terrain, detail: Detail): Survey =>
+  atOnce(surveying(terrain, detail));
+
+export function* surveying(terrain: Terrain, detail: Detail): Slowly<Survey> {
   const { around, rings } = detail;
   const { centre } = terrain.island;
   const count = 1 + rings * around;
@@ -63,6 +67,7 @@ export function createSurvey(terrain: Terrain, detail: Detail): Survey {
   };
   measure(0, centre.x, centre.z);
   for (let ring = 1; ring <= rings; ring += 1) {
+    yield;
     for (let i = 0; i < around; i += 1) {
       const angle = (i / around) * TURN;
       const out = (get(reach, i) * ring) / rings;
@@ -90,21 +95,17 @@ export function createSurvey(terrain: Terrain, detail: Detail): Survey {
       const row = Math.min(rings - 1e-6, out * rings);
       const ring = Math.floor(row);
       const further = row - ring;
-      const corners = [
-        ring === 0 ? 0 : index(ring, i),
-        ring === 0 ? 0 : index(ring, i + 1),
-        index(ring + 1, i),
-        index(ring + 1, i + 1),
-      ] as const;
-      const from = (values: Float32Array, size = 1, offset = 0) => {
-        const [a, b, c, d] = corners.map((n) => get(values, n * size + offset)) as [
-          number,
-          number,
-          number,
-          number,
-        ];
-        return mix(mix(a, b, part), mix(c, d, part), further);
-      };
+      // The four places around it: two on the ring inside, two on the ring outside.
+      const a = ring === 0 ? 0 : index(ring, i);
+      const b = ring === 0 ? 0 : index(ring, i + 1);
+      const c = index(ring + 1, i);
+      const d = index(ring + 1, i + 1);
+      const from = (values: Float32Array, size = 1, offset = 0) =>
+        mix(
+          mix(get(values, a * size + offset), get(values, b * size + offset), part),
+          mix(get(values, c * size + offset), get(values, d * size + offset), part),
+          further,
+        );
       return {
         height: from(position, 3, 1),
         path: from(path),

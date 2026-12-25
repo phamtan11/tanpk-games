@@ -6,7 +6,7 @@
  * Directions are angles as Three.js has them: 0 looks north, along -z, and they grow
  * anticlockwise seen from above.
  */
-import type { Terrain } from './terrain.ts';
+import type { Ground } from './terrain.ts';
 
 /** Something that can't be walked through: a trunk, a boulder. It's round, seen from above. */
 export interface Obstacle {
@@ -17,9 +17,18 @@ export interface Obstacle {
   readonly top: number;
 }
 
+/** What feet need to know of a place: one island (terrain.ts), or all of them (valley.ts). */
+export interface Footing {
+  /** Metres to the nearest edge. */
+  rim(x: number, z: number): number;
+  height(x: number, z: number): number;
+  at(x: number, z: number): Ground;
+}
+
 export interface Land {
-  readonly terrain: Terrain;
-  readonly obstacles: readonly Obstacle[];
+  readonly terrain: Footing;
+  /** What stands within a body's reach of a place, and maybe a little more. */
+  around(x: number, z: number): readonly Obstacle[];
 }
 
 /** The Wanderer's own radius. */
@@ -52,7 +61,7 @@ export interface Wish {
   readonly hurry: boolean;
 }
 
-const slope = (terrain: Terrain, x: number, z: number): number => {
+const slope = (terrain: Footing, x: number, z: number): number => {
   const step = 0.2;
   return Math.hypot(
     (terrain.height(x + step, z) - terrain.height(x - step, z)) / (2 * step),
@@ -60,18 +69,18 @@ const slope = (terrain: Terrain, x: number, z: number): number => {
   );
 };
 
-export function canStand({ terrain, obstacles }: Land, x: number, z: number): boolean {
+export function canStand({ terrain, around }: Land, x: number, z: number): boolean {
   const { rim, depth } = terrain.at(x, z);
   return (
     rim >= EDGE &&
     depth <= WADE &&
     slope(terrain, x, z) <= STEEP &&
-    obstacles.every((rock) => Math.hypot(x - rock.x, z - rock.z) >= rock.radius + BODY)
+    around(x, z).every((rock) => Math.hypot(x - rock.x, z - rock.z) >= rock.radius + BODY)
   );
 }
 
 /** The nearest place that keeps to the limits, for one just outside them. */
-function keepIn({ terrain, obstacles }: Land, x: number, z: number): { x: number; z: number } {
+function keepIn({ terrain, around }: Land, x: number, z: number): { x: number; z: number } {
   // How far inside each limit a place is: the edge of the island, and the deep water.
   const limits = [
     (px: number, pz: number) => terrain.rim(px, pz) - EDGE,
@@ -93,7 +102,7 @@ function keepIn({ terrain, obstacles }: Land, x: number, z: number): { x: number
       z += gz * back;
       moved = true;
     }
-    for (const rock of obstacles) {
+    for (const rock of around(x, z)) {
       const reach = rock.radius + BODY;
       const [dx, dz] = [x - rock.x, z - rock.z];
       const distance = Math.hypot(dx, dz);

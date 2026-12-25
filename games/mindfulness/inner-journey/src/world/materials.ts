@@ -15,15 +15,13 @@ import {
   type ShaderMaterialParameters,
 } from 'three';
 import { smoothstep } from '../logic/noise.ts';
-import { PALETTE } from './palette.ts';
+import { createDay, type Day } from './day.ts';
 import type { Textures } from './textures.ts';
 
 export type Uniforms = Record<string, IUniform>;
 
 /** The sun is low, ahead and to the right of someone looking at the falls. */
 export const SUN = new Vector3(0.56, 0.37, -1).normalize();
-
-const tint = (hex: string) => new Color(hex);
 
 /** The values the whole world shares. Every material holds these same objects. */
 export interface Air {
@@ -34,16 +32,17 @@ export interface Air {
     /** Where the lantern hangs, and how bright it is. */
     readonly uLantern: IUniform<Vector4>;
   } & Uniforms;
+  readonly day: Day;
   /** How hard the wind blows at a place now, 0 to 1: the same gust that the shaders see. */
   gust(x: number, z: number): number;
 }
 
-/** An early morning: a warm, low sun, and cool light from everywhere else. */
 export function createAir(textures: Textures): Air {
-  const mist = tint(PALETTE.mist);
+  const day = createDay();
   const uTime = { value: 0 };
   const uWind = { value: new Vector3(0.85, 0, 0.52) };
   return {
+    day,
     gust(x, z) {
       const gone = uTime.value * 0.034;
       const { x: wx, z: wz } = uWind.value;
@@ -54,17 +53,11 @@ export function createAir(textures: Textures): Air {
       uNoise: { value: textures.noise },
       uRipples: { value: textures.ripples },
       uSun: { value: SUN },
-      uSunLight: { value: tint('#ffcf8a').multiplyScalar(2.35) },
-      uSkyLight: { value: tint('#8fc0c4').multiplyScalar(0.95) },
-      uGroundLight: { value: tint('#7a7f5c').multiplyScalar(0.5) },
-      uMist: { value: tint(PALETTE.river).lerp(mist, 0.68) },
-      uMistSun: { value: tint(PALETTE.gold).lerp(mist, 0.5) },
-      // How dense it is, how fast it thins with height, and the height it's measured from.
-      uMistShape: { value: new Vector3(0.0062, 0.085, 1) },
+      ...day.uniforms,
       uWind,
       uWalker: { value: new Vector3(0, -100, 0) },
       uLantern: { value: new Vector4(0, -100, 0, 0) },
-      uLanternLight: { value: tint('#ffb65c').multiplyScalar(1.6) },
+      uLanternLight: { value: new Color('#ffb65c').multiplyScalar(1.6) },
     },
   };
 }

@@ -14,6 +14,8 @@ export interface Level {
   readonly grass: number;
   /** How many of the flowers, ferns and pebbles there are, 0 to 1. */
   readonly small: number;
+  /** From how many metres on a tree is drawn with fewer corners. */
+  readonly trees: number;
   /** Specks of dust in the sun. */
   readonly motes: number;
   /** The sun breaks into sparks on the water. */
@@ -27,6 +29,7 @@ export const LEVELS: Readonly<Record<Quality, Level>> = {
     shadows: 0,
     grass: 0.13,
     small: 0.5,
+    trees: 17,
     motes: 60,
     sparkles: false,
   },
@@ -36,6 +39,7 @@ export const LEVELS: Readonly<Record<Quality, Level>> = {
     shadows: 1024,
     grass: 0.35,
     small: 1,
+    trees: 24,
     motes: 200,
     sparkles: false,
   },
@@ -45,6 +49,7 @@ export const LEVELS: Readonly<Record<Quality, Level>> = {
     shadows: 2048,
     grass: 0.65,
     small: 1,
+    trees: 30,
     motes: 400,
     sparkles: true,
   },

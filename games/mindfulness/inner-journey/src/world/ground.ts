@@ -2,7 +2,15 @@
  * The islands: the land on top, and the rock under it that tapers off into the clouds. The land
  * is the one the Wanderer walks on (logic/terrain.ts), as triangles between the places surveyed.
  */
-import { BufferAttribute, BufferGeometry, Mesh, type ShaderMaterial } from 'three';
+import {
+  Box3,
+  BufferAttribute,
+  BufferGeometry,
+  Mesh,
+  Sphere,
+  Vector3,
+  type ShaderMaterial,
+} from 'three';
 import { createNoise, layered } from '../logic/noise.ts';
 import type { Survey } from '../logic/survey.ts';
 import { createSurface, type Air } from './materials.ts';
@@ -20,7 +28,11 @@ const ROWS = [
   { down: 26, in: 0.95 },
 ];
 
-function createIslandGeometry(survey: Survey): BufferGeometry {
+/** Into how many slices the land close by is cut, like a cake, so that only those in view are drawn. */
+const SLICES = 8;
+
+/** The land, in one piece or in slices, and the rock. */
+function createIslandGeometry(survey: Survey, slices: number): BufferGeometry[] {
   const { terrain, detail, reach, index: place } = survey;
   const { around, rings } = detail;
   const { centre, id } = terrain.island;
@@ -32,6 +44,7 @@ function createIslandGeometry(survey: Survey): BufferGeometry {
   const ground = new Uint8Array(count * 4);
   /** The height above the water nearby, for wet sand and the light on the river's bed. */
   const above = new Float32Array(count).fill(8);
+  const land = Array.from({ length: slices }, (): number[] => []);
   const index: number[] = [];
   position.set(survey.position);
   for (let n = 0; n < survey.count; n += 1) {
@@ -48,13 +61,14 @@ function createIslandGeometry(survey: Survey): BufferGeometry {
 
   for (let i = 0; i < around; i += 1) {
     const next = (i + 1) % around;
-    index.push(0, place(1, next), place(1, i));
+    const slice = land[Math.floor((i / around) * slices)] as number[];
+    slice.push(0, place(1, next), place(1, i));
     for (let ring = 1; ring < rings; ring += 1) {
       const [a, b] = [place(ring, i), place(ring, next)];
       const [c, d] = [place(ring + 1, i), place(ring + 1, next)];
       // Alternate the diagonal, so the triangles don't all lean one way.
-      if ((ring + i) % 2) index.push(a, b, c, b, d, c);
-      else index.push(a, d, c, a, b, d);
+      if ((ring + i) % 2) slice.push(a, b, c, b, d, c);
+      else slice.push(a, d, c, a, b, d);
     }
   }
 
@@ -99,11 +113,29 @@ function createIslandGeometry(survey: Survey): BufferGeometry {
   geometry.setAttribute('position', new BufferAttribute(position, 3));
   geometry.setAttribute('aGround', new BufferAttribute(ground, 4, true));
   geometry.setAttribute('aAbove', new BufferAttribute(above, 1));
-  geometry.setIndex(index);
+  // The light runs on from one slice to the next.
+  geometry.setIndex([...land.flat(), ...index]);
   geometry.computeVertexNormals();
+  if (slices === 1) return [withBall(geometry)];
+  const corner = new Vector3();
+  return [...land, index].map((part) => {
+    const slice = new BufferGeometry();
+    for (const [name, attribute] of Object.entries(geometry.attributes)) {
+      slice.setAttribute(name, attribute);
+    }
+    slice.setIndex(part);
+    // Around its own corners only: the attributes hold all of them.
+    const box = new Box3();
+    for (const n of part) box.expandByPoint(corner.fromArray(position, n * 3));
+    slice.boundingSphere = box.getBoundingSphere(new Sphere());
+    return slice;
+  });
+}
+
+const withBall = (geometry: BufferGeometry) => {
   geometry.computeBoundingSphere();
   return geometry;
-}
+};
 
 /** The colour of the meadow at a place. The grass takes it too, so blades grow out of the ground. */
 export const MEADOW = /* glsl */ `
@@ -233,9 +265,12 @@ varying float vAbove;
   });
 }
 
-export function createIsland(survey: Survey, material: ShaderMaterial): Mesh {
-  const mesh = new Mesh(createIslandGeometry(survey), material);
-  mesh.name = `island ${survey.terrain.island.id}`;
-  mesh.receiveShadow = true;
-  return mesh;
+/** An island. `near` is for one that's walked on, rather than seen from afar. */
+export function createIsland(survey: Survey, material: ShaderMaterial, near: boolean): Mesh[] {
+  return createIslandGeometry(survey, near ? SLICES : 1).map((geometry) => {
+    const mesh = new Mesh(geometry, material);
+    mesh.name = `island-${survey.terrain.island.id}`;
+    mesh.receiveShadow = true;
+    return mesh;
+  });
 }

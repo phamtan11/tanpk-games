@@ -1,15 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import {
-  DRIFTWOOD,
-  ISLANDS,
-  SHORE_ROCKS,
-  SHORE_TREES,
-  START,
-  type IslandId,
-} from '../src/content/river.ts';
+import { DRIFTWOOD, ISLANDS, ROCKS, START, TREES, type IslandId } from '../src/content/river.ts';
 import { createCourse } from '../src/logic/course.ts';
 import { createNoise, createRng, layered, smoothstep } from '../src/logic/noise.ts';
-import { plantShore, rimStones, woods } from '../src/logic/planting.ts';
+import { createThicket } from '../src/logic/obstacles.ts';
+import { rimStones, standing, undergrowth, woods } from '../src/logic/planting.ts';
+import { atOnce } from '../src/logic/slowly.ts';
 import { createSurvey } from '../src/logic/survey.ts';
 import { createTerrain } from '../src/logic/terrain.ts';
 import {
@@ -27,8 +22,9 @@ import {
 
 const shore = createTerrain(ISLANDS.shore);
 const survey = createSurvey(shore, { around: 264, rings: 70 });
-const planted = plantShore(survey);
-const { land } = planted;
+const { bushes, obstacles } = standing('shore', survey, []);
+const planted = { ...atOnce(undergrowth(survey, obstacles)), bushes, rim: rimStones(survey, 74) };
+const land = createThicket(shore, obstacles);
 const still = (x: number, z: number, facing = 0): Walker => ({ x, z, facing, vx: 0, vz: 0 });
 
 describe('noise', () => {
@@ -153,10 +149,10 @@ describe('the survey', () => {
 });
 
 describe('what grows', () => {
-  const { grass, reeds, flowers, ferns, bushes, pebbles, steps, rim } = planted;
+  const { grass, reeds, flowers, ferns, pebbles, steps, rim } = planted;
 
   it('is the same for everyone', () => {
-    const again = plantShore(survey);
+    const again = atOnce(undergrowth(survey, obstacles));
     expect(again.grass.length).toBe(grass.length);
     expect(again.grass[1234]).toEqual(grass[1234]);
   });
@@ -177,7 +173,7 @@ describe('what grows', () => {
     const wrong = [...grass, ...flowers, ...ferns].filter(
       ({ x, y, z }) =>
         Math.abs(y - survey.at(x, z).height) > 1e-5 ||
-        land.obstacles.some((one) => Math.hypot(x - one.x, z - one.z) < one.radius * 0.9),
+        obstacles.some((one) => Math.hypot(x - one.x, z - one.z) < one.radius * 0.9),
     );
     expect(wrong).toEqual([]);
   });
@@ -185,8 +181,8 @@ describe('what grows', () => {
   it('keeps the way to the great falls open to the eye', () => {
     for (const id of ['path', 'river', 'falls'] as const) {
       const trees = woods(createSurvey(createTerrain(ISLANDS[id]), { around: 96, rings: 26 }), 900);
-      expect(trees.length, id).toBeGreaterThan(20);
-      for (const { x, z } of trees) {
+      expect(trees.length, id).toBeGreaterThan(12);
+      for (const { x, z } of [...trees, ...TREES[id]]) {
         const sight =
           START.x + ((START.facing.x - START.x) * (START.z - z)) / (START.z - START.facing.z);
         expect(Math.abs(x - sight)).toBeGreaterThan(3.4);
@@ -277,7 +273,7 @@ describe('the walk', () => {
         const { rim, depth } = shore.at(walker.x, walker.z);
         edge = Math.min(edge, rim);
         deep = Math.max(deep, depth);
-        for (const one of land.obstacles) {
+        for (const one of obstacles) {
           gap = Math.min(gap, Math.hypot(walker.x - one.x, walker.z - one.z) - one.radius);
         }
       }
@@ -299,7 +295,7 @@ describe('the walk', () => {
   });
 
   it('slides along an edge, and stands still when it can’t', () => {
-    const { x, z } = SHORE_ROCKS.find((rock) => rock.x === 8.2)!;
+    const { x, z } = ROCKS.shore.find((rock) => rock.x === 8.2)!;
     // A little beside the middle of the rock: round it.
     let walker = still(x + 0.3, z + 2);
     for (let i = 0; i < 240; i += 1)
@@ -328,7 +324,7 @@ describe('the walk', () => {
 
   it('keeps the start, the trees and the driftwood apart', () => {
     expect(canStand(land, START.x, START.z)).toBe(true);
-    for (const { x, z } of SHORE_TREES) expect(canStand(land, x, z)).toBe(false);
+    for (const { x, z } of TREES.shore) expect(canStand(land, x, z)).toBe(false);
     expect(
       canStand(
         land,

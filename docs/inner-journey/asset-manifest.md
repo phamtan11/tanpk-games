@@ -20,7 +20,7 @@ Originals aren't in the repo: they're large, and the source and hash are enough 
 | File | `addons/kaykit_character_pack_adventures/Characters/gltf/Rogue_Hooded.glb`, 3.6 MB |
 | SHA-256 | `93e6e25213009952276d9cf34f5d96a243767334c66f280db0433ddfabb91545` |
 | Contents | A hooded figure in six skinned parts (3,921 triangles, 41 joints), a separate cape and five weapons, one 1024 px gradient texture, and 76 animations |
-| What we use | The body, in one mesh of 3,368 triangles, with longer legs, a smaller head and colours of our own (`scripts/wanderer.mjs`). The clips `Idle`, `Walking_A` and `Running_A`. The walk's arms and body are from the clip, its legs are ours. `PickUp`, `Interact` and the three `Sit_Floor` clips follow when IJ2 needs them. |
+| What we use | The body, in one mesh of 3,368 triangles, with longer legs, a smaller head and colours of our own (`scripts/wanderer.mjs`). The clips `Idle`, `Walking_A` and `Running_A`. The walk's arms and body are from the clip, its legs are ours. The three `Sit_Floor` clips follow with IJ3. Picking something up has no clip: the thing itself comes up to the camera. |
 | What we don't | The weapons, the cape, the texture and every other clip |
 | Status | In the game: `assets/wanderer.glb` |
 
@@ -35,13 +35,13 @@ Originals aren't in the repo: they're large, and the source and hash are enough 
 
 | | |
 |---|---|
-| For | EN-04, EN-05, EN-06, PR-02, PR-04 |
+| For | EN-04, EN-05, EN-06, PR-05 (driftwood) |
 | Source | https://opengameart.org/content/stylized-nature-megakit (the maker's page is https://quaternius.com/packs/stylizednaturemegakit.html) |
 | Date | 2026-12-25 |
 | File | `stylized_nature_megakitstandard.zip`, 104 MB |
 | SHA-256 | `298f6732b872e4cf7b30e6e7abf9641c7f6dc6b326df37ac089533ed7e3d58c9` |
 | Contents | 68 of the full kit's 116 models, as glTF, FBX and OBJ: 20 trees of four kinds, bushes, ferns, clover, flowers, grass, mushrooms, 3 rocks, 11 pebbles, 10 path stones |
-| What we use | Five living trees (`TwistedTree` 1 and 5, `CommonTree` 1, 3 and 5), a pine, a dead tree, a bush, a fern, the three rocks, three pebbles and three path stones. Their trunks and stones are thinned, crowns get a lighter shape for far away, and only the outlines of the leaves are kept from the textures. |
+| What we use | Five living trees (`TwistedTree` 1 and 5, `CommonTree` 1, 3 and 5), a pine, a dead tree, a bush, a fern, the three rocks, three pebbles and three path stones. Their trunks and stones are thinned, the pine's torn boughs are joined again, crowns get a lighter shape for far away, and only the outlines of the leaves are kept from the textures. |
 | Status | In the game: `assets/nature.glb` and `assets/leaves.webp` |
 
 > License:
@@ -88,18 +88,16 @@ The licence is on the page, not in the file: "License(s): CC0". The set's other 
 | For | What | Notes |
 |---|---|---|
 | CH-01, CH-02 | `wanderer.glb`, 132.0 KB | From KayKit's `Rogue_Hooded` (3.6 MB). The cloak, the lantern and its stick are made in code. |
-| EN-04, EN-05, EN-06 | `nature.glb`, 812.1 KB | From the Stylized Nature MegaKit (104 MB). Grass, reeds and flowers are made in code. |
+| EN-04, EN-05, EN-06 | `nature.glb`, 794.8 KB | From the Stylized Nature MegaKit (104 MB). Grass, reeds and flowers are made in code. |
 | EN-04, EN-06 | `leaves.webp`, 8.9 KB | The outlines of three kinds of leaf, from the same kit's textures, as distances to the edge |
 | AU-01 | `river.m4a`, 397.7 KB | From "Park ambiences" |
 | AU-03 | `birds.m4a`, 483.6 KB | From "Countryside" |
-| IM-01 | `still-wide.webp`, 126.6 KB, and `still-tall.webp`, 72.3 KB | Our own: pictures of the first view, taken by `scripts/still.mjs` |
+| IM-01 | `still-wide.webp`, 134.7 KB, and `still-tall.webp`, 72.6 KB | Our own: pictures of the first view, taken by `scripts/still.mjs` |
 | FO-01 | Philosopher Bold, from the npm package `@fontsource/philosopher` 5.3.1, by The Philosopher Project Authors, OFL-1.1 (the package's `LICENSE`) | Since IJ0. A dependency, not a file in the repo, like the other games' fonts. The browser downloads only the subsets it needs: Latin, and Vietnamese. The About page credits it when the game goes live (IJ5). |
 
 ## Planned
 
-| For | Candidate | To check |
-|---|---|---|
-| AU-04 | None yet | A CC0 waterfall, or noise made in code |
+Nothing. The waterfall (AU-04) is noise made in code, and everything IJ2 added to the world is our own.
 
 ## Credits
 

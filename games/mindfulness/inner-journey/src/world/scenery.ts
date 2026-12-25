@@ -1,21 +1,29 @@
 /**
- * The river and everything that stands along it: the shore, finished, and the islands further up,
- * as they're seen from there. It puts together what the map (content/river.ts) and the planting
- * (logic/planting.ts) say, and keeps no rules of its own.
+ * The river, its islands and everything that grows on them. It puts together what the map
+ * (content/river.ts) and the planting (logic/planting.ts) say, and keeps no rules of its own.
+ *
+ * Every island is there from the start as it's seen from far away. What only shows close by, the
+ * fine ground, the grass and the small things, is there for the shore from the start too, and
+ * grows on the others between the frames, long before anyone gets there.
  */
-import { Group, Vector3, type Camera, type InstancedMesh, type Mesh, type Vector4 } from 'three';
+import { Group, Vector3, type Camera, type Mesh, type Vector4 } from 'three';
 import {
   DRIFTWOOD,
   GREAT_FALLS,
   ISLANDS,
-  SHORE_ROCKS,
-  SHORE_TREES,
+  ROCKS,
+  TREES,
+  WALKED,
   type IslandId,
+  type Tree,
+  type WalkedId,
 } from '../content/river.ts';
+import { CLOSE_BY, type Landscape } from '../logic/landscape.ts';
 import { createRng } from '../logic/noise.ts';
-import { plantShore, rimStones, woods, type Plant, type Shore } from '../logic/planting.ts';
-import { createSurvey, type Survey } from '../logic/survey.ts';
-import { createTerrain } from '../logic/terrain.ts';
+import { rimStones, undergrowth, type Plant } from '../logic/planting.ts';
+import { atOnce, forAWhile, type Slowly } from '../logic/slowly.ts';
+import { surveying, type Survey } from '../logic/survey.ts';
+import type { Terrain } from '../logic/terrain.ts';
 import type { Nature } from './assets.ts';
 import { createClouds, type Puff } from './clouds.ts';
 import { createFalls } from './falls.ts';
@@ -23,9 +31,9 @@ import { createGroundMaterial, createIsland } from './ground.ts';
 import type { Air } from './materials.ts';
 import { createMeadow } from './meadow.ts';
 import { ink } from './palette.ts';
-import { createPlants, type Standing } from './plants.ts';
+import { createPlants, type Plants, type Standing } from './plants.ts';
 import type { Level } from './quality.ts';
-import { createWater, createWaterMaterial } from './water.ts';
+import { createWater, createWaterMaterial, type Landing } from './water.ts';
 
 /** Where the water of each island ends: in the pool below it, or in the clouds. */
 const POOLS: Readonly<Record<IslandId, number>> = {
@@ -37,17 +45,17 @@ const POOLS: Readonly<Record<IslandId, number>> = {
   below: 0,
   beyond: 0,
 };
-/** The islands that are only seen from the shore, and how many places for a tree each has. */
-const FAR = Object.entries({
-  path: 420,
-  river: 420,
-  islet: 90,
-  falls: 420,
-  below: 110,
-  beyond: 200,
-} satisfies Record<Exclude<IslandId, 'shore'>, number>) as [Exclude<IslandId, 'shore'>, number][];
-/** Where the small falls from the next island land in the shore's lagoon. */
-const LANDING = { x: 1.6, z: -26.4, radius: 3.6 } as const;
+/** Where the water from the island above comes down, in the river of the one below. */
+const LANDINGS: Partial<Record<IslandId, Landing>> = {
+  shore: { x: 1.6, z: -26.4, radius: 3.6 },
+  path: { x: 3.3, z: -67.2, radius: 3 },
+  river: { x: 1.1, z: -115, radius: 3.4 },
+  falls: { x: 0, z: -154, radius: 9.5 },
+};
+/** How far from its edge an island is shown as it is close by, in metres. */
+const CLOSE = 16;
+/** From here on upstream, the woods and the mist hide the islands downstream of the shore. */
+const HIDDEN = -75;
 /** Far below everything: a stone with this water level is never wet. */
 const DRY = -100;
 
@@ -70,10 +78,6 @@ function driftwood(height: (x: number, z: number) => number): Standing & { reado
     turn: Math.atan2(to.x - from.x, to.z - from.z),
   };
 }
-
-/** Boulders under the edges of the islands further up. */
-const farRims = (surveys: Readonly<Record<IslandId, Survey>>): Plant[] =>
-  FAR.flatMap(([id, places]) => rimStones(surveys[id], places > 400 ? 34 : 14, 1.7));
 
 /** A boulder in a cliff's side is wider than it's high. */
 const squat = (one: Plant): Standing => ({ ...one, tall: 0.7 + 0.5 * one.chance });
@@ -100,7 +104,7 @@ function puffs(): Puff[] {
         };
       }),
     ),
-    // Long banks that lie across the valley, further up.
+    // Long banks that lie across the valley, further up. They open when somebody comes.
     ...some(12, (i) => ({
       x: (rng.next() - 0.5) * 130,
       y: 1 + 15 * rng.next(),
@@ -108,6 +112,7 @@ function puffs(): Puff[] {
       size: 20 + 16 * rng.next(),
       flat: 0.16,
       thick: 0.34,
+      clear: 72,
     })),
     // The great falls stand in their own spray.
     ...some(9, (i) => ({
@@ -117,6 +122,16 @@ function puffs(): Puff[] {
       size: 7 + 4 * rng.next(),
       flat: 0.8,
       thick: 0.5,
+      spray: 1,
+      clear: 40,
+    })),
+    ...some(7, (i) => ({
+      x: x + (i - 3) * 2.3,
+      y: foot + 0.5 + 0.6 * rng.next(),
+      z: z + 2.2 + 1.2 * rng.next(),
+      size: 2.6 + 1.4 * rng.next(),
+      flat: 0.62,
+      thick: 0.42,
       spray: 1,
     })),
     // Banks below the shore, where the river goes.
@@ -128,193 +143,264 @@ function puffs(): Puff[] {
       flat: 0.2,
       thick: 0.55,
     })),
-    // A breath of spray where the small falls come down.
-    ...some(4, (i) => ({
-      x: LANDING.x + (i - 1.5) * 0.9,
-      y: 0.35 + 0.3 * rng.next(),
-      z: LANDING.z + 0.3 * rng.next(),
-      size: 1.3 + 0.6 * rng.next(),
-      flat: 0.7,
-      thick: 0.5,
-      spray: 1,
-    })),
+    // A breath of spray where each of the small falls comes down.
+    ...(['shore', 'path', 'river'] as const).flatMap((id) => {
+      const { x: at, z: down } = LANDINGS[id] as Landing;
+      const level = id === 'shore' ? 0 : POOLS[id === 'path' ? 'river' : 'falls'];
+      return some(4, (i) => ({
+        x: at + (i - 1.5) * 0.9,
+        y: level + 0.35 + 0.3 * rng.next(),
+        z: down + 0.3 * rng.next(),
+        size: 1.3 + 0.6 * rng.next(),
+        flat: 0.7,
+        thick: 0.5,
+        spray: 1,
+      }));
+    }),
   ];
 }
 
 export interface Scenery {
   readonly group: Group;
-  readonly shore: Shore;
+  /** The things that aren't grown but built take their stone and wood from here. */
+  readonly plants: Plants;
   /** The big tree at the start: the middle of its crown, how far it reaches, and its foot. */
   readonly elder: { readonly at: Vector3; readonly reach: number; readonly foot: number };
   setLevel(level: Level): void;
   /** Someone stands in the water here: 0 is not at all, 1 is walking fast. */
   wade(x: number, z: number, amount: number): void;
+  /** What comes next: everything on this island before the rest. */
+  prefer(id: WalkedId): void;
+  /** Lets the islands grow for a while. Every frame, until it returns true: they're all grown. */
+  grow(late: () => boolean): boolean;
+  /** All that shows close by on an island, now. */
+  finish(id: WalkedId): void;
   /** Every frame. */
   update(camera: Camera): void;
   dispose(): void;
 }
 
-export function createScenery(air: Air, nature: Nature): Scenery {
+export function createScenery(
+  air: Air,
+  nature: Nature,
+  landscape: Landscape,
+  first: Level,
+): Scenery {
+  const { terrains, surveys, trees, standing } = landscape;
   const group = new Group();
   group.name = 'river';
   const ground = createGroundMaterial(air);
   const water = createWaterMaterial(air);
-  const plants = createPlants(air, nature);
+  const plants = createPlants(air, nature, first);
+  const meadow = createMeadow(air);
   const own: Mesh[] = [];
-  const put = (...meshes: (Mesh | undefined)[]) => {
-    for (const mesh of meshes) if (mesh) group.add(mesh);
+
+  /** The land and the water of an island, as triangles. */
+  const lay = (to: Group, survey: Survey, near: boolean) => {
+    const { terrain } = survey;
+    const { id } = terrain.island;
+    const landing = LANDINGS[id];
+    const meshes = [
+      ...createIsland(survey, ground, near),
+      createWater(water, {
+        terrain,
+        rocks: near && id in ROCKS ? ROCKS[id as WalkedId] : [],
+        pool: POOLS[id],
+        ...(near && landing ? { landing } : {}),
+        step: near ? 0.35 : 0.9,
+        columns: near ? 40 : 16,
+      }),
+    ];
+    for (const mesh of meshes) {
+      if (!mesh) continue;
+      own.push(mesh);
+      to.add(mesh);
+    }
   };
 
-  const surveys = {} as Record<IslandId, Survey>;
-  for (const [id, island] of Object.entries(ISLANDS) as [IslandId, (typeof ISLANDS)[IslandId]][]) {
-    const near = id === 'shore';
-    const survey = createSurvey(
-      createTerrain(island),
-      near ? { around: 264, rings: 70 } : { around: 96, rings: 26 },
-    );
-    surveys[id] = survey;
-    const land = createIsland(survey, ground);
-    const stream = createWater(water, {
-      terrain: survey.terrain,
-      rocks: near ? SHORE_ROCKS : [],
-      pool: POOLS[id],
-      ...(near ? { landing: LANDING } : {}),
-      step: near ? 0.35 : 0.9,
-      columns: near ? 40 : 16,
-    });
-    own.push(land);
-    if (stream) own.push(stream);
-    put(land, stream);
+  /** Each walked island, far and near. The others are only ever far. */
+  const near = {} as Record<WalkedId, Group>;
+  const far = {} as Record<WalkedId, Group>;
+  const downstream: Group[] = [];
+  for (const id of Object.keys(ISLANDS) as IslandId[]) {
+    const distant = new Group();
+    lay(distant, surveys[id], false);
+    group.add(distant);
+    if (!(id in ROCKS)) {
+      downstream.push(distant);
+      continue;
+    }
+    far[id as WalkedId] = distant;
+    near[id as WalkedId] = new Group();
+    group.add(near[id as WalkedId]);
   }
+  const grown = new Set<WalkedId>();
 
-  // The shore, close by.
-  const survey = surveys.shore;
-  const shore = plantShore(survey);
-  const { terrain } = shore.land;
-  /** What the lowest level has less of. They stand in no order, so any part of them is spread evenly. */
-  const small: { readonly mesh: InstancedMesh; readonly all: number }[] = [];
-  const strew = (mesh: InstancedMesh | undefined) => {
-    if (mesh) small.push({ mesh, all: mesh.count });
-    return mesh;
-  };
-  const at = (x: number, z: number) => terrain.height(x, z);
-  put(
-    ...plants.trees(
-      [...SHORE_TREES.map((tree) => ({ ...tree, y: at(tree.x, tree.z) - 0.14 })), driftwood(at)],
-      true,
-    ),
-  );
-  const stones = SHORE_ROCKS.map((rock): Standing & { kind: number; level: number } => {
-    const { height, depth } = terrain.at(rock.x, rock.z);
-    return {
-      ...rock,
-      y: height - 2 * rock.scale * rock.sunk,
-      level: depth > -0.6 ? height + depth : DRY,
-    };
-  });
-  for (const kind of [0, 1, 2]) {
-    put(
-      plants.add({
-        shape: `boulder-${kind}`,
+  /** Pebbles, the stones of the path, and ferns: only as far as they can be told from the ground. */
+  function* strew(
+    terrain: Terrain,
+    some: Record<'pebbles' | 'steps' | 'ferns', readonly Plant[]>,
+  ): Slowly<void> {
+    for (const kind of [0, 1, 2]) {
+      yield;
+      plants.scatter({
+        near: `pebble-${kind}`,
+        reach: ({ small }) => 28 * small,
         material: 'stone',
-        all: stones.filter((stone) => stone.kind === kind),
-        own: (stone) => [1, (stone as (typeof stones)[number]).level, 0.3, 0],
-        shadow: true,
-      }),
-      plants.add({
-        shape: `boulder-${kind}-far`,
-        material: 'stone',
-        all: [...shore.rim, ...farRims(surveys)].filter((_, i) => i % 3 === kind).map(squat),
-        own: () => [1, DRY, 0.8, 0],
+        all: some.pebbles
+          .filter((_, i) => i % 3 === kind)
+          .map((one) => ({ ...one, y: one.y - 0.03 * one.scale })),
+        // They lie at the water's edge, and most of them are wet.
+        own: ({ x, z }) => {
+          const place = terrain.at(x, z);
+          return [0.2, place.depth > -0.5 ? place.height + place.depth : DRY, 0, 0];
+        },
         shadow: false,
-      }),
-      strew(
-        plants.add({
-          shape: `pebble-${kind}`,
-          material: 'stone',
-          all: shore.pebbles
-            .filter((_, i) => i % 3 === kind)
-            .map((one) => ({ ...one, y: one.y - 0.03 * one.scale })),
-          // They lie at the water's edge, and most of them are wet.
-          own: ({ x, z }) => {
-            const place = terrain.at(x, z);
-            return [0.2, place.depth > -0.5 ? place.height + place.depth : DRY, 0, 0];
-          },
-          shadow: false,
-        }),
-      ),
-      plants.add({
-        shape: `step-${kind}`,
+      });
+      plants.scatter({
+        near: `step-${kind}`,
+        reach: () => 28,
         material: 'stone',
-        all: shore.steps
+        all: some.steps
           .filter((_, i) => i % 3 === kind)
           .map((one) => ({ ...one, y: one.y - 0.05 * one.scale })),
         own: () => [0.35, DRY, 0, 0],
         shadow: false,
-      }),
-    );
-  }
-  put(
-    strew(
-      plants.add({
-        shape: 'fern',
-        material: 'leaves',
-        all: shore.ferns,
-        own: () => [FERN, 0.16],
-        shadow: false,
-      }),
-    ),
-    plants.add({
-      shape: 'bush',
+      });
+    }
+    plants.scatter({
+      near: 'fern',
+      reach: ({ small: share }) => 26 * share,
       material: 'leaves',
-      all: shore.bushes.map((one) => ({ ...one, y: one.y - 0.1 })),
-      own: ({ turn }) => [BUSHES[Math.floor(turn * 41) % BUSHES.length]!, 0.035],
-      shadow: true,
+      all: some.ferns,
+      own: () => [FERN, 0.16],
+      shadow: false,
+    });
+  }
+
+  function* growing(id: WalkedId): Slowly<void> {
+    const survey = id === 'shore' ? landscape.shore : yield* surveying(terrains[id], CLOSE_BY);
+    yield;
+    lay(near[id], survey, true);
+    const some = yield* undergrowth(survey, standing[id].obstacles);
+    yield* strew(terrains[id], some);
+    yield* meadow.plant(some);
+    grown.add(id);
+  }
+  const work = new Map(WALKED.map((id) => [id, growing(id)]));
+  const finish = (id: WalkedId) => {
+    const left = work.get(id);
+    if (!left) return;
+    atOnce(left);
+    work.delete(id);
+  };
+
+  // What stands: the trees and the boulders of all the islands together, each drawn by its own
+  // distance from the camera.
+  const height = (id: IslandId, { x, z }: Tree) => terrains[id].height(x, z);
+  const falls = createFalls(ground, water);
+  plants.trees([
+    ...(Object.keys(ISLANDS) as IslandId[]).flatMap((id) =>
+      trees[id].map((tree) => ({ ...tree, y: height(id, tree) - 0.16 })),
+    ),
+    driftwood((x, z) => terrains.shore.height(x, z)),
+    ...falls.trees,
+  ]);
+  type Rocky = Standing & { readonly kind: number; readonly level: number };
+  const boulders = WALKED.flatMap((id) =>
+    ROCKS[id].map((rock): Rocky => {
+      const { height: foot, depth } = terrains[id].at(rock.x, rock.z);
+      return {
+        ...rock,
+        y: foot - 2 * rock.scale * rock.sunk,
+        level: depth > -0.6 ? foot + depth : DRY,
+      };
     }),
   );
-  const meadow = createMeadow(air, shore);
-  group.add(meadow.group);
+  /** Boulders under the edges. They're larger where nobody stands above them. */
+  const rims = (Object.keys(ISLANDS) as IslandId[]).flatMap((id) => {
+    if (id === 'shore') return rimStones(landscape.shore, 74);
+    if (id === 'islet') return rimStones(surveys[id], 26, 1.1);
+    return id in ROCKS ? rimStones(surveys[id], 52, 1.3) : rimStones(surveys[id], 14, 1.7);
+  });
+  const isRocky = (one: Standing): one is Rocky => 'level' in one;
+  for (const kind of [0, 1, 2]) {
+    plants.scatter({
+      near: `boulder-${kind}`,
+      far: `boulder-${kind}-far`,
+      reach: ({ trees: reach }) => reach,
+      close: isRocky,
+      material: 'stone',
+      all: [
+        ...boulders.filter((stone) => stone.kind === kind),
+        ...rims.filter((_, i) => i % 3 === kind).map(squat),
+      ],
+      own: (stone) => (isRocky(stone) ? [1, stone.level, 0.3, 0] : [1, DRY, 0.8, 0]),
+      shadow: true,
+    });
+  }
+  plants.scatter({
+    near: 'bush',
+    reach: () => 46,
+    material: 'leaves',
+    all: WALKED.flatMap((id) => standing[id].bushes).map((one) => ({ ...one, y: one.y - 0.1 })),
+    own: ({ turn }) => [BUSHES[Math.floor(turn * 41) % BUSHES.length]!, 0.035],
+    shadow: true,
+  });
+  group.add(plants.group, meadow.group, falls.group);
+  finish('shore');
 
-  // The islands further up, seen through the mist, and the great falls behind them all.
-  const falls = createFalls(ground, water);
-  group.add(falls.group);
-  const far = FAR.flatMap(([id, places]) =>
-    woods(surveys[id], places).map((tree) => ({
-      ...tree,
-      y: surveys[id].at(tree.x, tree.z).height - 0.2,
-    })),
-  );
-  // Up the river and down it apart: nobody sees both at once.
-  put(...plants.trees([...falls.trees, ...far.filter(({ z }) => z < 0)], false));
-  put(
-    ...plants.trees(
-      far.filter(({ z }) => z > 0),
-      false,
-    ),
-  );
-
-  const elder = SHORE_TREES.find(({ kind }) => kind === 'elder') as (typeof SHORE_TREES)[number];
+  const elder = TREES.shore.find(({ kind }) => kind === 'elder') as Tree;
+  const foot = height('shore', elder);
   const clouds = createClouds(air, puffs());
   group.add(clouds.mesh);
 
   return {
     group,
-    shore,
+    plants,
     elder: {
-      at: new Vector3(elder.x, at(elder.x, elder.z) + 12.5 * elder.scale, elder.z),
+      at: new Vector3(elder.x, foot + 12.5 * elder.scale, elder.z),
       reach: 7 * elder.scale,
-      foot: at(elder.x, elder.z),
+      foot,
     },
-    setLevel({ grass, small: some, sparkles }) {
+    setLevel(next) {
+      const { grass, small: some, sparkles } = next;
+      plants.setLevel(next);
       meadow.setShare(grass, some);
-      for (const { mesh, all } of small) mesh.count = Math.ceil(all * some);
       if ('SPARKLES' in water.defines === sparkles) return;
       if (sparkles) water.defines['SPARKLES'] = '';
       else delete water.defines['SPARKLES'];
       water.needsUpdate = true;
     },
     wade: (x, z, amount) => (water.uniforms['uWade']!.value as Vector4).set(x, 0, z, amount),
-    update: (camera) => meadow.update(camera),
+    prefer(id) {
+      const next = work.get(id);
+      if (!next) return;
+      const rest = [...work].filter(([other]) => other !== id);
+      work.clear();
+      for (const [key, value] of [[id, next] as const, ...rest]) work.set(key, value);
+    },
+    grow(late) {
+      for (const [id, left] of work) {
+        if (forAWhile(left, late)) work.delete(id);
+        if (late()) break;
+      }
+      return work.size === 0;
+    },
+    finish,
+    update(camera) {
+      const { x, z } = camera.position;
+      for (const id of WALKED) {
+        const away = -terrains[id].rim(x, z);
+        const close = grown.has(id) && away < CLOSE + (near[id].visible ? 2 : 0);
+        near[id].visible = close;
+        far[id].visible = !close;
+      }
+      for (const one of downstream) one.visible = z > HIDDEN;
+      plants.update(camera);
+      meadow.update(camera);
+      clouds.update(camera);
+    },
     dispose() {
       for (const mesh of own) mesh.geometry.dispose();
       ground.dispose();

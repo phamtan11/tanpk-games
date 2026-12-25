@@ -16,13 +16,20 @@ import {
   WebGLRenderer,
   type InstancedBufferGeometry,
 } from 'three';
-import { START } from '../content/river.ts';
-import { follow, startOrbit, viewFrom, type Orbit } from '../logic/orbit.ts';
+import type { AreaId, GateId } from '../content/ids.ts';
+import { GREAT_FALLS, WALKED, type WalkedId } from '../content/river.ts';
+import type { Did, Shown, ThingId } from '../logic/explore.ts';
+import type { Call } from '../logic/guide.ts';
+import { createLandscape, type Landscape } from '../logic/landscape.ts';
+import { flowing } from '../logic/light.ts';
+import { nearest } from '../logic/nearby.ts';
+import { follow, startOrbit, type Orbit } from '../logic/orbit.ts';
 import type { QualitySetting } from '../logic/save.ts';
 import { underfoot } from '../logic/sound.ts';
+import { solved } from '../logic/stones.ts';
 import { WADE, WALK, closes, walk, type Walker } from '../logic/walk.ts';
 import { loadNature, loadTraveller, type Nature } from './assets.ts';
-import { createAudio, type SoundSettings } from './audio.ts';
+import { createAudio, type Sound, type SoundSettings } from './audio.ts';
 import { createInput } from './input.ts';
 import { createLoop } from './loop.ts';
 import { createAir } from './materials.ts';
@@ -38,9 +45,12 @@ import {
 } from './quality.ts';
 import { createScenery, type Scenery } from './scenery.ts';
 import { createShade } from './shade.ts';
+import { createShots } from './shots.ts';
 import { createSky } from './sky.ts';
+import { createStage, type Stage } from './stage.ts';
 import { createTextures } from './textures.ts';
 import { createWanderer, type Wanderer } from './wanderer.ts';
+import { LOOKOUTS } from './ways.ts';
 
 export interface WorldSettings extends SoundSettings {
   readonly reducedMotion: boolean;
@@ -57,8 +67,14 @@ export interface Place {
   readonly facing: number;
 }
 
-/** What the world shows: the title's view of the river, or the walk. */
-export type WorldScene = 'title' | 'walk';
+/** What the world shows: the title's view of the river, the walk, or the walk under a card. */
+export type WorldScene = 'title' | 'walk' | 'card';
+
+/** Where the Guide is when it's out of sight: at the edge of the screen, from -1 to 1. */
+export interface Mark {
+  readonly x: number;
+  readonly y: number;
+}
 
 /** What the first minute teaches: the world notices when the player has done it. */
 export type Lesson = 'look' | 'walk';
@@ -66,8 +82,10 @@ export type Lesson = 'look' | 'walk';
 export interface WorldOptions {
   readonly canvas: HTMLCanvasElement;
   readonly settings: WorldSettings;
-  /** Where the walk goes on, when the world before this one was lost. */
-  readonly place?: Place | undefined;
+  /** Where the walk goes on. */
+  readonly place: Place;
+  /** How the walk stands. */
+  readonly shown: Shown;
   /** The first frame has been drawn. */
   onReady(): void;
   /** Its files didn't arrive. */
@@ -78,6 +96,18 @@ export interface WorldOptions {
   onPause(): void;
   /** The player has looked around, or walked, for the first time in this world. */
   onLearned(lesson: Lesson): void;
+  /** The walk has come to an area. */
+  onArea(area: AreaId): void;
+  /** Something can be used now, or nothing can. */
+  onNear(thing: ThingId | undefined): void;
+  /** The player uses it, with the key. */
+  onUse(thing: ThingId): void;
+  /** The Guide comes. If it speaks, it stays until `hush`. */
+  onCall(call: Call): void;
+  /** A gate opens and the camera goes to see it, or it's back. */
+  onWatch(gate: GateId | undefined): void;
+  /** The Guide has gone out of sight, or come into it. */
+  onMark(mark: Mark | undefined): void;
 }
 
 export interface World {
@@ -86,6 +116,12 @@ export interface World {
   /** The graphics level that's drawn now: with Auto, the one it has come to. */
   readonly quality: Quality;
   show(scene: WorldScene): void;
+  /** The walk stands differently now, by something the player did. */
+  set(shown: Shown, did?: Did): void;
+  /** The Guide's line has been read. */
+  hush(): void;
+  /** The player has seen enough of a gate that opens. */
+  skip(): void;
   /** The touch stick: how far to the right and ahead it's pushed, each from -1 to 1. */
   steer(right: number, ahead: number): void;
   applySettings(settings: WorldSettings): void;
@@ -107,22 +143,48 @@ export class NoWebGLError extends Error {
   override readonly name = 'NoWebGLError';
 }
 
+/** How long the islands may grow between two frames, in milliseconds. */
+const GROW = 2.5;
 /** With reduced motion, the sky and the water still move, but slowly. */
 const SLOW = 0.5;
-/** From the title's view to the one behind the Wanderer, in seconds. */
-const GLIDE = 2.6;
-/**
- * The view behind the title, for a wide screen and for a tall one. The words take one side of it,
- * so its middle is moved over to the other: `aside` and `up` are parts of the screen.
- */
-const TITLE = {
-  wide: { from: new Vector3(3.4, 1.8, 17.9), to: new Vector3(-0.4, 5.4, -40), aside: 0.13, up: 0 },
-  tall: { from: new Vector3(3.3, 2, 20), to: new Vector3(-0.6, 5.4, -40), aside: 0, up: 0.21 },
-} as const;
 /** How much of it counts as having done it: radians turned, and metres walked. */
 const ENOUGH: Readonly<Record<Lesson, number>> = { look: 0.6, walk: 2 };
 
-const startFacing = Math.atan2(START.x - START.facing.x, START.z - START.facing.z);
+/** How long it takes to get used to a gate that opens, before it can be skipped, in seconds. */
+const LOOK = 0.4;
+/** Where falling water is heard, and how mighty it is. */
+const FALLING = [
+  { x: 1.6, z: -26.8, mighty: 0.36 },
+  { x: 3.3, z: -67.4, mighty: 0.4 },
+  { x: 1.1, z: -115.2, mighty: 0.42 },
+  { x: GREAT_FALLS.x, z: GREAT_FALLS.z + 4, mighty: 1 },
+] as const;
+/** How many birds there are on each island. They're quiet at dusk. */
+const BIRDS: Readonly<Record<WalkedId, number>> = {
+  shore: 1,
+  path: 1,
+  river: 0.6,
+  islet: 0.5,
+  falls: 0.12,
+};
+
+/** What's heard when the player has done something. */
+function soundOf(did: Did): Sound | undefined {
+  switch (did.kind) {
+    case 'found':
+      return 'found';
+    case 'touched':
+      if (did.touch === 'solved') return 'stones';
+      if (did.touch === 'nothing') return undefined;
+      return did.touch === 'right' ? did.id : 'wrong';
+    case 'turned':
+      if (did.solved) return 'light';
+      return did.lit > 2 ? 'turn3' : did.lit > 1 ? 'turn2' : 'turn1';
+    case 'looked':
+    case 'waits':
+      return undefined;
+  }
+}
 
 export function createWorld(options: WorldOptions): World {
   const { canvas, settings, onReady, onFailed, onLost, onPause, onLearned } = options;
@@ -153,8 +215,6 @@ export function createWorld(options: WorldOptions): World {
   let over = false;
   let clock = 0;
   let shown: WorldScene = 'title';
-  /** How far the camera has come from the title's view: 1 is behind the Wanderer. */
-  let glide = 0;
   /** Set by a test, or by whoever takes pictures: the camera stays there. */
   let fixed = false;
 
@@ -163,18 +223,32 @@ export function createWorld(options: WorldOptions): World {
   const quality = (): Quality => (current.quality === 'auto' ? auto.quality : current.quality);
 
   let nature: Nature | undefined;
+  let landscape: Landscape | undefined;
   let scenery: Scenery | undefined;
+  let stage: Stage | undefined;
+  let state = options.shown;
   let motes: Motes | undefined;
   let wanderer: Wanderer | undefined;
-  const from = options.place ?? { x: START.x, z: START.z, facing: startFacing };
+  const from = options.place;
   let walker: Walker = { ...from, vx: 0, vz: 0 };
   let orbit: Orbit = startOrbit({ x: from.x, y: 0, z: from.z }, from.facing);
   const input = createInput(canvas, settings, onPause);
   const audio = createAudio(settings);
 
-  const ground = (x: number, z: number) => scenery?.shore.land.terrain.height(x, z) ?? 0;
-  const eye = new Vector3();
-  const aim = new Vector3();
+  const ground = (x: number, z: number) => landscape?.valley.height(x, z) ?? 0;
+  const feet = new Vector3();
+  const shots = createShots({
+    camera,
+    canvas,
+    // The land alone: a view doesn't rise because someone built stairs there.
+    ground: (x, z) => landscape?.valley.ground(x, z) ?? 0,
+    still: () => current.reducedMotion,
+    // Out of sight, the island there can grow all at once.
+    onDark: (shot) => {
+      const island = shot === 'walk' && landscape?.valley.island(walker.x, walker.z);
+      if (island && !isSketch()) scenery?.finish(island);
+    },
+  });
 
   /** How much they stir the water, eased. */
   let stirring = 0;
@@ -193,88 +267,145 @@ export function createWorld(options: WorldOptions): World {
   };
 
   /** What there is to hear from where they stand, for ears that turn with the camera. */
-  const listen = () => {
-    const near = scenery?.shore.land.terrain.river?.nearest(walker.x, walker.z);
-    if (!near) return;
-    const { place, distance } = near;
+  const listen = (on: WalkedId) => {
+    if (!landscape) return;
+    const { x, z } = walker;
+    // The islet has no water of its own, but the river is across from it.
+    const course = landscape.terrains[on === 'islet' ? 'river' : on].river;
+    if (!course) return;
+    const { place, distance } = course.nearest(x, z);
+    const falls = FALLING.map((one) => ({
+      dx: one.x - x,
+      dz: one.z - z,
+      distance: Math.hypot(one.x - x, one.z - z),
+      mighty: one.mighty,
+    })).reduce((a, b) => (b.mighty / (1 + b.distance) > a.mighty / (1 + a.distance) ? b : a));
     audio.update({
-      river: {
-        distance: Math.max(0, distance - place.half),
-        dx: place.x - walker.x,
-        dz: place.z - walker.z,
-      },
+      river: { distance: Math.max(0, distance - place.half), dx: place.x - x, dz: place.z - z },
+      falls,
+      birds: BIRDS[on],
       yaw: orbit.yaw,
-      gust: air.gust(walker.x, walker.z),
+      gust: air.gust(x, z),
     });
   };
 
+  /** The island that was last underfoot, and the thing at hand. */
+  let island: WalkedId = 'shore';
+  let area: AreaId | undefined;
+  let near: ThingId | undefined;
+  /** The gate that's being watched, and since when. */
+  let watching: { readonly gate: GateId; seconds: number } | undefined;
+
+  /** The player has the Wanderer in their hands: nothing else is on. */
+  const free = () => shown === 'walk' && !watching;
+  const reachFor = (thing: ThingId | undefined) => {
+    if (thing === near) return;
+    near = thing;
+    options.onNear(thing);
+  };
+  const stopWatching = () => {
+    if (!watching) return;
+    watching = undefined;
+    if (shown === 'walk') shots.go('walk');
+    options.onWatch(undefined);
+  };
+  /** Goes to see a gate open. */
+  const watch = (gate: GateId) => {
+    watching = { gate, seconds: 0 };
+    reachFor(undefined);
+    shots.go(gate);
+    options.onWatch(gate);
+  };
+
   const step = (delta: number) => {
-    const land = scenery?.shore.land;
-    if (!scenery || !land) return;
+    if (!scenery || !landscape) return;
+    const { land, valley } = landscape;
     const asked = shown === 'walk' ? input.read(delta) : undefined;
+    if (watching) {
+      watching.seconds += delta;
+      const enough = watching.seconds > LOOKOUTS[watching.gate].seconds;
+      if (enough || (asked?.use && watching.seconds > LOOK)) {
+        if (!enough) stage?.hurry();
+        stopWatching();
+      }
+    }
+    const walking = free() ? asked : undefined;
     // Ahead is where the camera looks: away from it, over the ground.
     const [sin, cos] = [Math.sin(orbit.yaw), Math.cos(orbit.yaw)];
-    const { right = 0, ahead = 0, hurry = false } = asked ?? {};
+    const { right = 0, ahead = 0, hurry = false } = walking ?? {};
     walker = walk(
       land,
       walker,
       { x: cos * right - sin * ahead, z: -sin * right - cos * ahead, hurry },
       delta,
     );
-    const y = ground(walker.x, walker.z);
+    const here = valley.at(walker.x, walker.z);
+    const y = here.height;
     orbit = follow(
       land,
       orbit,
       {
-        turn: asked?.turn ?? 0,
-        tilt: asked?.tilt ?? 0,
+        turn: walking?.turn ?? 0,
+        tilt: walking?.tilt ?? 0,
         target: { x: walker.x, y, z: walker.z },
-        ...(asked?.behind ? { behind: walker.facing } : {}),
+        ...(walking?.behind ? { behind: walker.facing } : {}),
         smooth: current.smoothCamera && !current.reducedMotion,
       },
       delta,
     );
-    const here = land.terrain.at(walker.x, walker.z);
+    island = valley.island(walker.x, walker.z) ?? island;
     const wading = Math.max(0, here.depth);
     const speed = Math.hypot(walker.vx, walker.vz);
-    if (wanderer?.update({ walker, ground: y, wading, delta, time: clock }))
+    if (
+      wanderer?.update({ walker, ground: y, wading, delta, time: clock, found: state.found.length })
+    )
       audio.step(underfoot(here), Math.min(1, 0.3 + (0.2 * speed) / WALK));
-    listen();
-    if (asked) {
-      practise('look', Math.abs(asked.turn) + Math.abs(asked.tilt));
+    listen(island);
+    if (walking) {
+      practise('look', Math.abs(walking.turn) + Math.abs(walking.tilt));
       practise('walk', speed * delta);
+      const now = island === 'islet' ? 'river' : island;
+      if (now !== area) {
+        area = now;
+        options.onArea(now);
+      }
+      reachFor(nearest(state.things, walker, near)?.id);
+      if (walking.use && near) options.onUse(near);
     }
     const stirs = Math.min(1, (3 * wading) / WADE) * Math.min(1, 0.3 + (0.7 * speed) / WALK);
     stirring += (stirs - stirring) * closes(0.25, delta);
     scenery.wade(walker.x, walker.z, stirring);
-    shade.follow(walker.x, y, walker.z);
+    const { x, y: high, z } = shots.centre(feet.set(walker.x, y, walker.z));
+    shade.follow(x, high, z);
   };
 
   const view = (delta: number) => {
-    if (fixed) return;
-    const goal = shown === 'walk' ? 1 : 0;
-    glide =
-      current.reducedMotion || !ready
-        ? goal
-        : Math.min(1, Math.max(0, glide + ((goal * 2 - 1) * delta) / GLIDE));
-    const t = glide * glide * (3 - 2 * glide);
-    const { x, y, z } = viewFrom(orbit, orbit.distance);
-    const title = camera.aspect < 1 ? TITLE.tall : TITLE.wide;
-    camera.position.copy(eye.copy(title.from).lerp(aim.set(x, y, z), t));
-    camera.lookAt(aim.copy(title.to).lerp(eye.set(orbit.x, orbit.y, orbit.z), t));
-    const { clientWidth: width, clientHeight: height } = canvas;
-    if (t === 1 || width === 0 || height === 0) camera.clearViewOffset();
-    else {
-      const left = 1 - t;
-      camera.setViewOffset(
-        width,
-        height,
-        -title.aside * width * left,
-        title.up * height * left,
-        width,
-        height,
-      );
+    if (!fixed) shots.update(ready ? delta : 0, orbit);
+    camera.updateMatrixWorld();
+    air.day.turn(camera.position.z);
+  };
+
+  /** The mark at the screen's edge that says where the Guide is, while it's out of sight. */
+  let marked: Mark | undefined;
+  const seen = new Vector3();
+  const mark = () => {
+    const at = free() ? stage?.guide : undefined;
+    let next: Mark | undefined;
+    if (at) {
+      seen.copy(at).project(camera);
+      const behind = seen.z > 1;
+      if (behind || Math.abs(seen.x) > 1 || Math.abs(seen.y) > 1) {
+        // Behind the camera, everything is mirrored.
+        const [x, y] = behind ? [-seen.x, -seen.y] : [seen.x, seen.y];
+        const most = Math.max(Math.abs(x), Math.abs(y), 0.001);
+        // It moves by whole hundredths, so that it isn't told about every frame.
+        const round = (value: number) => Math.round((100 * value) / most) / 100;
+        next = { x: round(x), y: round(y) };
+      }
     }
+    if (next?.x === marked?.x && next?.y === marked?.y) return;
+    marked = next;
+    options.onMark(next);
   };
 
   const loop = createLoop((delta) => {
@@ -286,7 +417,32 @@ export function createWorld(options: WorldOptions): World {
     air.uniforms.uTime.value = clock;
     step(delta);
     view(delta);
-    scenery?.update(camera);
+    stage?.update({
+      delta,
+      time: clock,
+      camera,
+      walker,
+      still: current.reducedMotion,
+      walking:
+        free() && area
+          ? {
+              x: walker.x,
+              z: walker.z,
+              area,
+              heard: state.heard,
+              trying: {
+                stones: !solved(state.stones),
+                light: state.gates.includes('bridge') && !flowing(state.turns).solved,
+              },
+            }
+          : undefined,
+    });
+    mark();
+    if (!isSketch()) {
+      const until = performance.now() + GROW;
+      scenery?.grow(() => performance.now() > until);
+      scenery?.update(camera);
+    }
     renderer.render(scene, camera);
     if (!ready) {
       ready = true;
@@ -338,14 +494,32 @@ export function createWorld(options: WorldOptions): World {
     const [plants, traveller] = await Promise.all([loadNature(), loadTraveller()]);
     nature = plants;
     if (over) return;
-    scenery = createScenery(air, plants);
+    landscape = createLandscape((gate) => state.gates.includes(gate));
+    island = landscape.valley.island(walker.x, walker.z) ?? 'shore';
+    scenery = createScenery(air, plants, landscape, LEVELS[quality()]);
+    scenery.prefer(island);
+    stage = createStage({
+      air,
+      plants: scenery.plants,
+      landscape,
+      onCall: options.onCall,
+      onStone: (id) => audio.play(id),
+    });
+    stage.set(state, true);
     motes = createMotes(air, scenery.elder);
-    if (!isSketch()) scene.add(scenery.group, motes.points);
+    if (!isSketch()) scene.add(scenery.group, motes.points, stage.group);
     wanderer = createWanderer(air, traveller);
     scene.add(wanderer.group);
     const y = ground(walker.x, walker.z);
     orbit = startOrbit({ x: walker.x, y, z: walker.z }, walker.facing);
-    wanderer.place({ walker, ground: y, wading: 0, delta: 0, time: clock });
+    wanderer.place({
+      walker,
+      ground: y,
+      wading: 0,
+      delta: 0,
+      time: clock,
+      found: state.found.length,
+    });
     shade.follow(walker.x, y, walker.z);
     applyLevel();
     // The shaders compile beside the page where the browser can, so the title never freezes.
@@ -372,14 +546,39 @@ export function createWorld(options: WorldOptions): World {
           camera.fov = fov;
           camera.updateProjectionMatrix();
         },
+        /** Shows the walk in another state, without anything having happened. */
+        show(next: Partial<Shown>) {
+          state = { ...state, ...next };
+          stage?.set(state, true);
+        },
+        /** Lets everything grow at once. */
+        grow: () => WALKED.forEach((id) => scenery?.finish(id)),
         /** Puts the Wanderer somewhere, with the camera behind them. */
         stand(x: number, z: number, facing: number, yaw = facing) {
+          shown = 'walk';
+          shots.go('walk', true);
           walker = { x, z, facing, vx: 0, vz: 0 };
           orbit = startOrbit({ x, y: ground(x, z), z }, yaw);
-          wanderer?.place({ walker, ground: ground(x, z), wading: 0, delta: 0, time: clock });
+          wanderer?.place({
+            walker,
+            ground: ground(x, z),
+            wading: 0,
+            delta: 0,
+            time: clock,
+            found: state.found.length,
+          });
           shade.follow(x, ground(x, z), z);
         },
-        state: () => ({ walker, orbit, camera: camera.position.toArray(), quality: quality() }),
+        state: () => ({
+          walker,
+          orbit,
+          camera: camera.position.toArray(),
+          quality: quality(),
+          shot: shots.shot,
+          near,
+          lit: state.stones.lit,
+          turns: state.turns,
+        }),
         info: () => ({ ...renderer.info.render, memory: { ...renderer.info.memory } }),
         sound: () => audio.state(),
         /** The triangles the camera sees, by what they belong to. */
@@ -420,6 +619,31 @@ export function createWorld(options: WorldOptions): World {
       if (next === shown) return;
       shown = next;
       input.setActive(next === 'walk' && !paused);
+      if (next !== 'walk') reachFor(undefined);
+      if (next === 'title') {
+        stopWatching();
+        // Coming back to the walk is arriving again.
+        area = undefined;
+        shots.go('title');
+      } else if (shots.shot === 'title') shots.go('walk');
+    },
+    set(next, did) {
+      const opened = next.gates.filter((gate) => !state.gates.includes(gate));
+      state = next;
+      stage?.set(next, false);
+      const sound = did && soundOf(did);
+      if (sound) audio.play(sound);
+      // The one that lies ahead, if a save opens more than one.
+      const last = opened.at(-1);
+      if (!last) return;
+      audio.play('gate');
+      if (shown !== 'title') watch(last);
+    },
+    hush: () => stage?.hush(),
+    skip() {
+      if (!watching) return;
+      stage?.hurry();
+      stopWatching();
     },
     steer: (right, ahead) => input.steer(right, ahead),
     applySettings(next) {
@@ -453,6 +677,7 @@ export function createWorld(options: WorldOptions): World {
       void built.finally(() => {
         scene.clear();
         wanderer?.dispose();
+        stage?.dispose();
         scenery?.dispose();
         motes?.dispose();
         nature?.dispose();
