@@ -57,6 +57,9 @@ export interface Place {
 /** What the world shows: the title's view of the river, or the walk. */
 export type WorldScene = 'title' | 'walk';
 
+/** What the first minute teaches: the world notices when the player has done it. */
+export type Lesson = 'look' | 'walk';
+
 export interface WorldOptions {
   readonly canvas: HTMLCanvasElement;
   readonly settings: WorldSettings;
@@ -70,6 +73,8 @@ export interface WorldOptions {
   onLost(): void;
   /** The player pressed Escape, or the browser gave the mouse back. */
   onPause(): void;
+  /** The player has looked around, or walked, for the first time in this world. */
+  onLearned(lesson: Lesson): void;
 }
 
 export interface World {
@@ -95,12 +100,21 @@ export class NoWebGLError extends Error {
 const SLOW = 0.5;
 /** From the title's view to the one behind the Wanderer, in seconds. */
 const GLIDE = 2.6;
-const TITLE = { from: new Vector3(4.6, 1.75, 17.6), to: new Vector3(-1.5, 5.4, -40) } as const;
+/**
+ * The view behind the title, for a wide screen and for a tall one. The words take one side of it,
+ * so its middle is moved over to the other: `aside` and `up` are parts of the screen.
+ */
+const TITLE = {
+  wide: { from: new Vector3(3.4, 1.8, 17.9), to: new Vector3(-0.4, 5.4, -40), aside: 0.13, up: 0 },
+  tall: { from: new Vector3(3.3, 2, 20), to: new Vector3(-0.6, 5.4, -40), aside: 0, up: 0.21 },
+} as const;
+/** How much of it counts as having done it: radians turned, and metres walked. */
+const ENOUGH: Readonly<Record<Lesson, number>> = { look: 0.6, walk: 2 };
 
 const startFacing = Math.atan2(START.x - START.facing.x, START.z - START.facing.z);
 
 export function createWorld(options: WorldOptions): World {
-  const { canvas, settings, onReady, onFailed, onLost, onPause } = options;
+  const { canvas, settings, onReady, onFailed, onLost, onPause, onLearned } = options;
   const context = canvas.getContext('webgl2', {
     alpha: false,
     antialias: true,
@@ -151,6 +165,19 @@ export function createWorld(options: WorldOptions): World {
 
   /** How much they stir the water, eased. */
   let stirring = 0;
+  /** What the player has done of each lesson, until it's enough. */
+  const done = new Map<Lesson, number>([
+    ['look', 0],
+    ['walk', 0],
+  ]);
+  const practise = (lesson: Lesson, more: number) => {
+    const sofar = done.get(lesson);
+    if (sofar === undefined || more === 0) return;
+    done.set(lesson, sofar + more);
+    if (sofar + more < ENOUGH[lesson]) return;
+    done.delete(lesson);
+    onLearned(lesson);
+  };
 
   const step = (delta: number) => {
     const land = scenery?.shore.land;
@@ -180,8 +207,12 @@ export function createWorld(options: WorldOptions): World {
     );
     const wading = Math.max(0, land.terrain.at(walker.x, walker.z).depth);
     wanderer?.update({ walker, ground: y, wading, delta, time: clock });
-    const speed = Math.hypot(walker.vx, walker.vz) / WALK;
-    const stirs = Math.min(1, (3 * wading) / WADE) * Math.min(1, 0.3 + 0.7 * speed);
+    const speed = Math.hypot(walker.vx, walker.vz);
+    if (asked) {
+      practise('look', Math.abs(asked.turn) + Math.abs(asked.tilt));
+      practise('walk', speed * delta);
+    }
+    const stirs = Math.min(1, (3 * wading) / WADE) * Math.min(1, 0.3 + (0.7 * speed) / WALK);
     stirring += (stirs - stirring) * closes(0.25, delta);
     scenery.wade(walker.x, walker.z, stirring);
     shade.follow(walker.x, y, walker.z);
@@ -196,8 +227,22 @@ export function createWorld(options: WorldOptions): World {
         : Math.min(1, Math.max(0, glide + ((goal * 2 - 1) * delta) / GLIDE));
     const t = glide * glide * (3 - 2 * glide);
     const { x, y, z } = viewFrom(orbit, orbit.distance);
-    camera.position.copy(eye.copy(TITLE.from).lerp(aim.set(x, y, z), t));
-    camera.lookAt(aim.copy(TITLE.to).lerp(eye.set(orbit.x, orbit.y, orbit.z), t));
+    const title = camera.aspect < 1 ? TITLE.tall : TITLE.wide;
+    camera.position.copy(eye.copy(title.from).lerp(aim.set(x, y, z), t));
+    camera.lookAt(aim.copy(title.to).lerp(eye.set(orbit.x, orbit.y, orbit.z), t));
+    const { clientWidth: width, clientHeight: height } = canvas;
+    if (t === 1 || width === 0 || height === 0) camera.clearViewOffset();
+    else {
+      const left = 1 - t;
+      camera.setViewOffset(
+        width,
+        height,
+        -title.aside * width * left,
+        title.up * height * left,
+        width,
+        height,
+      );
+    }
   };
 
   const loop = createLoop((delta) => {
@@ -282,6 +327,7 @@ export function createWorld(options: WorldOptions): World {
         /** Holds the camera somewhere, or lets go of it. */
         look(from_?: [number, number, number], to: [number, number, number] = [0, 0, 0], fov = 50) {
           fixed = from_ !== undefined;
+          camera.clearViewOffset();
           if (!from_) return resize();
           camera.position.set(...from_);
           camera.lookAt(...to);

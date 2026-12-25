@@ -19,8 +19,27 @@ export const en = {
     text: 'This device needed its graphics memory for something else. Your walk is safe.',
     carryOn: 'Carry on',
   },
-  /** Until the shore exists (IJ1). */
-  early: "An early build. So far there's only the sky.",
+  /** Read out when the scene takes the focus. */
+  scene: 'The river. W, A, S, D to walk, the arrow keys to look around, Escape to pause.',
+  areas: {
+    shore: 'Awakening Shore',
+    path: 'Whispering Path',
+    river: 'Flowing River',
+    falls: 'Quiet Falls',
+  },
+  /** One at a time, each gone once the player has done it. */
+  hints: {
+    look: {
+      keys: 'Look around: click the scene and move the mouse, or use the arrow keys',
+      touch: 'Look around: drag a finger over the scene',
+    },
+    walk: {
+      keys: 'Walk: W, A, S, D. Hold Shift to hurry',
+      touch: 'Walk: push the stick on the left',
+    },
+  },
+  graphics: 'Graphics',
+  qualities: { auto: 'Auto', low: 'Low', medium: 'Medium', high: 'High' },
 };
 
 export type Texts = typeof en;

@@ -62,7 +62,7 @@ const shore: Island = {
     // A knoll to look out from, over the lagoon.
     { x: 13.5, z: -13, radius: 10, height: 1.9 },
     // The rise the big tree stands on.
-    { x: 13, z: 5, radius: 8, height: 0.7 },
+    { x: 11, z: 4, radius: 8, height: 0.7 },
     { x: -16.5, z: -4, radius: 9, height: 1.3 },
     { x: -15, z: 9, radius: 6, height: 0.5 },
   ],
@@ -212,7 +212,7 @@ export interface Tree extends Point {
 /** The shore's trees, each placed by hand: they frame the river and never stand in its way. */
 export const SHORE_TREES: readonly Tree[] = [
   // The big one, on its rise, that the first view leans on.
-  { kind: 'elder', x: 13.4, z: 4.6, scale: 0.62, turn: 2.4 },
+  { kind: 'elder', x: 10.9, z: 3.6, scale: 0.62, turn: 2.4 },
   { kind: 'young', x: 17.6, z: 0.6, scale: 0.95, turn: 0.7 },
   { kind: 'round', x: 18.6, z: 7.4, scale: 1, turn: 4 },
   // Around the knoll.

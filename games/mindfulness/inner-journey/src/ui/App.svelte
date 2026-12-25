@@ -13,7 +13,15 @@
 
   const t = $derived(session.t);
 
+  /** The canvas that's on now. A lost one is replaced. */
+  let scene: HTMLCanvasElement | undefined = $state();
+
   const world: Action<HTMLCanvasElement> = (canvas) => ({ destroy: session.attach(canvas) });
+
+  // The keys go to the scene as soon as the walk starts, and again after every pause.
+  $effect(() => {
+    if (session.walking) scene?.focus({ preventScroll: true });
+  });
 </script>
 
 <div
@@ -23,7 +31,16 @@
   data-world={session.world}
 >
   {#key session.canvas}
-    <canvas class="world" tabindex="-1" use:world></canvas>
+    <!-- A picture behind the screens, except on the walk: then it's what the player is in. -->
+    <canvas
+      class="world"
+      bind:this={scene}
+      use:world
+      role={session.walking ? 'application' : undefined}
+      tabindex={session.walking ? 0 : undefined}
+      aria-label={session.walking ? t.scene : undefined}
+      aria-hidden={session.walking ? undefined : 'true'}
+    ></canvas>
   {/key}
 
   {#if session.stopped}

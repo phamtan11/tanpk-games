@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
   import { LANGUAGE_NAMES } from '../content/index.ts';
+  import { QUALITIES, type QualitySetting } from '../logic/save.ts';
   import { focusIf } from './focus.ts';
   import type { Session } from './session.svelte.ts';
 
@@ -45,7 +46,17 @@
       {/each}
     </fieldset>
 
-    <p class="early">{t.early}</p>
+    <label class="graphics">
+      {t.graphics}
+      <select
+        value={session.save.settings.quality}
+        onchange={(event) => session.setQuality(event.currentTarget.value as QualitySetting)}
+      >
+        {#each QUALITIES as quality (quality)}
+          <option value={quality}>{t.qualities[quality]}</option>
+        {/each}
+      </select>
+    </label>
   </div>
 </section>
 
@@ -54,19 +65,19 @@
     grid-area: 1 / 1;
     display: flex;
     align-items: center;
-    width: min(100%, 900px);
+    width: min(100%, 780px);
     padding: clamp(24px, 6vh, 72px) clamp(20px, 6vw, 88px);
-    /* Night behind the words, thinning out into the sky. The words end by 56%, where the panel is
+    /* Night behind the words, thinning out into the sky. The words end by 64%, where the panel is
        still dark enough for them over the brightest sky. The steps follow a curve: with only two,
        the eye sees a line where the fading starts. */
     background: linear-gradient(
       90deg,
       rgb(16 41 47 / 94%) 0%,
-      rgb(16 41 47 / 90%) 40%,
-      rgb(16 41 47 / 80%) 56%,
-      rgb(16 41 47 / 55%) 70%,
-      rgb(16 41 47 / 26%) 82%,
-      rgb(16 41 47 / 7%) 93%,
+      rgb(16 41 47 / 90%) 46%,
+      rgb(16 41 47 / 80%) 64%,
+      rgb(16 41 47 / 55%) 76%,
+      rgb(16 41 47 / 26%) 87%,
+      rgb(16 41 47 / 7%) 95%,
       rgb(16 41 47 / 0%) 100%
     );
   }
@@ -111,9 +122,21 @@
     accent-color: var(--j-gold);
     cursor: pointer;
   }
-  .early {
-    font-size: 0.9375rem;
-    color: var(--j-lavender);
+  .graphics {
+    cursor: default;
+  }
+  select {
+    min-height: 44px;
+    padding: 6px 12px;
+    border: 2px solid var(--j-river);
+    border-radius: 0;
+    background: var(--j-night);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  select:hover {
+    border-color: var(--j-mist);
   }
 
   @media (max-width: 699px) {

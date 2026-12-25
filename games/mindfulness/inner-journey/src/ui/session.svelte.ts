@@ -6,8 +6,8 @@
 import type { GameContext, Language, PlayerSettings } from '@tanpk-games/platform';
 import { texts } from '../content/index.ts';
 import { START, go, inWorld, pause, resume, type ActivePhase, type Flow } from '../logic/flow.ts';
-import { begin, parseSave, type SaveData } from '../logic/save.ts';
-import type { Place, World, WorldSettings } from '../world/world.ts';
+import { begin, parseSave, type QualitySetting, type SaveData } from '../logic/save.ts';
+import type { Lesson, Place, World, WorldSettings } from '../world/world.ts';
 
 /**
  * - `loading`: its code is on its way, or its first frame is
@@ -16,6 +16,9 @@ import type { Place, World, WorldSettings } from '../world/world.ts';
  * - `unsupported`: this browser has no WebGL 2
  */
 export type WorldState = 'loading' | 'ready' | 'lost' | 'failed' | 'unsupported';
+
+/** What the first minute teaches, in this order. */
+const LESSONS: readonly Lesson[] = ['look', 'walk'];
 
 export class Session {
   save: SaveData;
@@ -26,11 +29,18 @@ export class Session {
   canvas = $state(0);
   /** False until the player first moves: the game doesn't take focus on load. */
   moved = $state(false);
+  /** What the player has done since the page loaded, of what the first minute teaches. */
+  learned: readonly Lesson[] = $state.raw([]);
   readonly t = $derived.by(() => texts(this.settings.language));
   /** What's on the screen. A pause doesn't change it: the play page's menu opens over it. */
   readonly shown = $derived.by(() => this.flow.before ?? this.flow.phase);
   /** The walk is waiting for a picture: it was lost, or it's being made again. */
   readonly stopped = $derived.by(() => inWorld(this.flow) && this.world !== 'ready');
+
+  /** The walk is on, and the scene takes the keys. */
+  readonly walking = $derived.by(() => this.flow.phase === 'exploring');
+  /** The one thing to tell someone who's new here. */
+  readonly hint = $derived.by(() => LESSONS.find((one) => !this.learned.includes(one)));
 
   readonly #ctx: GameContext;
   readonly #stopListening: () => void;
@@ -55,6 +65,11 @@ export class Session {
 
   setLanguage(language: Language): void {
     this.#ctx.updateSettings({ language });
+  }
+
+  setQuality(quality: QualitySetting): void {
+    this.#commit({ ...this.save, settings: { ...this.save.settings, quality } });
+    this.#world?.applySettings(this.#worldSettings());
   }
 
   /** Begin, or Continue. */
@@ -132,6 +147,9 @@ export class Session {
             this.#settle();
           },
           onPause: () => this.#ctx.pause(),
+          onLearned: (lesson) => {
+            this.learned = [...this.learned, lesson];
+          },
         });
       } catch (error) {
         if (!(error instanceof NoWebGLError)) throw error;

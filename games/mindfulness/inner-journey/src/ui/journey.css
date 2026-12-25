@@ -37,6 +37,13 @@
   width: 100%;
   height: 100%;
   opacity: 0;
+  /* A finger on it turns the view, and never scrolls the page. */
+  touch-action: none;
+}
+/* The whole scene has the focus on the walk: a thin line inside its edge says so. */
+.journey .world:focus-visible {
+  outline: 2px solid rgb(242 196 109 / 60%);
+  outline-offset: -2px;
 }
 .journey[data-world='ready'] .world {
   opacity: 1;
