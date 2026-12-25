@@ -1,18 +1,151 @@
-/**
- * The graphics levels (docs/inner-journey/technical-spec.md, "Graphics quality"). So far a level
- * only caps the pixel ratio: shadows, grass and particles join it with the shore.
- */
+/** The graphics levels (docs/inner-journey/technical-spec.md, "Graphics quality"). */
 import type { QualitySetting } from '../logic/save.ts';
 
 export type Quality = Exclude<QualitySetting, 'auto'>;
 
-/** Drawing more pixels than this per CSS pixel costs a lot and shows little. */
-export const PIXEL_RATIO: Readonly<Record<Quality, number>> = { low: 1, medium: 1.5, high: 2 };
+export interface Level {
+  /** Drawing more pixels than this per CSS pixel costs a lot and shows little. */
+  readonly pixelRatio: number;
+  /** The most pixels in all, in millions, for a window as large as a wall. */
+  readonly pixels: number;
+  /** The side of the shadow map in pixels. 0 is no map: only the Wanderer has a shadow, a simple one. */
+  readonly shadows: number;
+  /** How much of the meadow is drawn, 0 to 1. */
+  readonly grass: number;
+  /** How many of the flowers, ferns and pebbles there are, 0 to 1. */
+  readonly small: number;
+  /** Specks of dust in the sun. */
+  readonly motes: number;
+  /** The sun breaks into sparks on the water. */
+  readonly sparkles: boolean;
+}
 
-/** Auto starts at Medium, or at Low on a phone. */
-export const resolveQuality = (setting: QualitySetting, phone: boolean): Quality =>
-  setting === 'auto' ? (phone ? 'low' : 'medium') : setting;
+export const LEVELS: Readonly<Record<Quality, Level>> = {
+  low: {
+    pixelRatio: 1,
+    pixels: 2,
+    shadows: 0,
+    grass: 0.13,
+    small: 0.5,
+    motes: 60,
+    sparkles: false,
+  },
+  medium: {
+    pixelRatio: 1.25,
+    pixels: 2.6,
+    shadows: 1024,
+    grass: 0.35,
+    small: 1,
+    motes: 200,
+    sparkles: false,
+  },
+  high: {
+    pixelRatio: 1.5,
+    pixels: 3.8,
+    shadows: 2048,
+    grass: 0.65,
+    small: 1,
+    motes: 400,
+    sparkles: true,
+  },
+};
+
+/** How many pixels are drawn for each CSS pixel of a canvas this large. */
+export const pixelRatio = (level: Level, width: number, height: number, device: number): number =>
+  Math.min(
+    device,
+    level.pixelRatio,
+    Math.max(0.6, Math.sqrt((level.pixels * 1e6) / (width * height))),
+  );
+
+/** Where Auto starts. It steps down from there if it has to. */
+export const startQuality = ({ phone = false, software = false }): Quality =>
+  software ? 'low' : phone ? 'medium' : 'high';
+
+/** No graphics chip: the processor draws every pixel, as on some virtual machines. */
+export const isSoftware = (renderer: string): boolean =>
+  /swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer);
 
 /** A small screen that's touched: where heat and battery matter most. */
 export const isPhone = (): boolean =>
   matchMedia('(pointer: coarse) and (max-width: 900px)').matches;
+
+const DOWN: Readonly<Record<Quality, Quality | undefined>> = {
+  high: 'medium',
+  medium: 'low',
+  low: undefined,
+};
+/** The slowest a frame may be, as the middle one of a while, before Auto steps down. */
+const SLOW_FRAME = 0.02;
+/** How long it looks before it judges, in seconds. */
+const WHILE = 2;
+/** How many frames it listens for with nothing drawn. The first ones may still wait for the GPU. */
+const LISTEN = 9;
+const SETTLE = 3;
+
+const middle = (frames: number[]) =>
+  frames.sort((a, b) => a - b)[Math.floor(frames.length / 2)] as number;
+
+export interface Governor {
+  readonly quality: Quality;
+  /** Nothing should be drawn now: it's finding out how often the browser asks at all. */
+  readonly listening: boolean;
+  /** Takes the time of one frame. Returns true when the level has just gone down. */
+  frame(seconds: number): boolean;
+  /** Forgets what it has seen: after a pause, or when the picture has changed. */
+  rest(): void;
+}
+
+/**
+ * Auto: it watches how long the frames take and steps down when this computer can't keep up. It
+ * never steps up again, or the picture would keep changing.
+ *
+ * Slow frames don't always mean a slow computer: a phone that saves its battery asks for thirty
+ * a second whatever is drawn, and a plainer picture wouldn't change that. So before it steps
+ * down, it lets a few frames go by with nothing drawn, and hears the browser's own beat.
+ */
+export function createGovernor(start: Quality): Governor {
+  let quality = start;
+  let seen: number[] = [];
+  let watched = 0;
+  /** The slowest a frame may be here. */
+  let limit = SLOW_FRAME;
+  /** How slow they were when it started to listen. */
+  let slow: number | undefined;
+  const rest = () => {
+    seen = [];
+    watched = 0;
+    slow = undefined;
+  };
+  return {
+    get quality() {
+      return quality;
+    },
+    get listening() {
+      return slow !== undefined;
+    },
+    frame(seconds) {
+      // The first frame after a start: nothing to learn from.
+      if (seconds <= 0) return false;
+      const next = DOWN[quality];
+      if (!next) return false;
+      seen.push(seconds);
+      watched += seconds;
+      if (slow !== undefined) {
+        if (seen.length < LISTEN) return false;
+        const was = slow;
+        limit = Math.max(SLOW_FRAME, 1.25 * middle(seen.slice(SETTLE)));
+        rest();
+        if (was <= limit) return false;
+        quality = next;
+        return true;
+      }
+      if (watched < WHILE) return false;
+      const usual = middle(seen);
+      rest();
+      if (usual > limit) slow = usual;
+      return false;
+    },
+    rest,
+  };
+}

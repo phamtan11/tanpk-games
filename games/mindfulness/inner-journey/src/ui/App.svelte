@@ -4,8 +4,11 @@
 -->
 <script lang="ts">
   import type { Action } from 'svelte/action';
+  import stillTall from '../../assets/still-tall.webp?url';
+  import stillWide from '../../assets/still-wide.webp?url';
   import Hud from './Hud.svelte';
   import Notice from './Notice.svelte';
+  import Speed from './Speed.svelte';
   import Title from './Title.svelte';
   import type { Session } from './session.svelte.ts';
 
@@ -13,7 +16,15 @@
 
   const t = $derived(session.t);
 
+  /** The canvas that's on now. A lost one is replaced. */
+  let scene: HTMLCanvasElement | undefined = $state();
+
   const world: Action<HTMLCanvasElement> = (canvas) => ({ destroy: session.attach(canvas) });
+
+  // The keys go to the scene as soon as the walk starts, and again after every pause.
+  $effect(() => {
+    if (session.walking) scene?.focus({ preventScroll: true });
+  });
 </script>
 
 <div
@@ -22,8 +33,22 @@
   data-phase={session.flow.phase}
   data-world={session.world}
 >
+  <!-- The same view, still: until the world is there, and when it can't be. -->
+  <picture class="still">
+    <source media="(max-aspect-ratio: 1/1)" srcset={stillTall} />
+    <img src={stillWide} alt="" />
+  </picture>
   {#key session.canvas}
-    <canvas class="world" aria-hidden="true" use:world></canvas>
+    <!-- A picture behind the screens, except on the walk: then it's what the player is in. -->
+    <canvas
+      class="world"
+      bind:this={scene}
+      use:world
+      role={session.walking ? 'application' : undefined}
+      tabindex={session.walking ? 0 : undefined}
+      aria-label={session.walking ? t.scene : undefined}
+      aria-hidden={session.walking ? undefined : 'true'}
+    ></canvas>
   {/key}
 
   {#if session.stopped}
@@ -45,5 +70,8 @@
     <Notice text={t.loading} action={t.toTitle} onaction={() => session.toTitle()} />
   {:else if session.shown === 'exploring'}
     <Hud {session} />
+  {/if}
+  {#if session.measured}
+    <Speed {session} />
   {/if}
 </div>

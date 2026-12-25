@@ -16,7 +16,7 @@ What the chapter needs, how big it may be, and where it's planned to come from. 
 |---|---|---|---|---|---|
 | CH-01 | The Wanderer | One rigged humanoid with a hood, about 4,000 triangles, no weapons, a palette texture of our own. The face stays in shadow, and the proportions are a little taller than the original. | 400 KB with animations | KayKit Adventurers, `Rogue_Hooded` | IJ1 |
 | CH-02 | Animations | Idle, walk, hurry, pick up, sit down on the ground, sitting, stand up | In CH-01 | The same file has all seven | IJ1 |
-| CH-03 | The cloak | A long cloak down to the ankles, about 600 triangles, that bends with the walk and the wind | Made in code | Our own, replacing the pack's short cape | IJ1 |
+| CH-03 | The cloak | A long cloak down to the ankles, about 600 triangles: cloth that hangs, swings and gets wet | Made in code | Our own, replacing the pack's short cape | IJ1 |
 | CH-04 | The lantern | A round paper lantern on a short stick, six levels of glow | Made in code | Our own | IJ1 |
 | CH-05 | The Guide | A point of light with a halo and a trail of sparks | Made in code | Our own | IJ2 |
 
@@ -48,11 +48,11 @@ What the chapter needs, how big it may be, and where it's planned to come from. 
 
 | Id | Asset | Needs | Budget | Source | Milestone |
 |---|---|---|---|---|---|
-| AU-01 | River, close | 30 to 60 s, no voices or traffic | 400 KB | A CC0 field recording, such as OpenGameArt's "Park ambiences" (river) | IJ1 |
-| AU-02 | Wind in leaves | 30 to 60 s | 400 KB | The same set (wind) | IJ1 |
-| AU-03 | Birds | 60 s, sparse | 500 KB | The same set (birds) | IJ1 |
+| AU-01 | River, close | 30 to 60 s, no voices or traffic | 400 KB | "Park ambiences" by Thimras (river) | IJ1 |
+| AU-02 | Wind in leaves | Louder in the gusts that lay the grass over | Made in code | Our own. The recordings found had engines in them. | IJ1 |
+| AU-03 | Birds | 60 s, sparse | 500 KB | "Countryside" by Joseph Sardin, BigSoundBank | IJ1 |
 | AU-04 | Waterfall | 30 s | 400 KB | A CC0 recording still to be found, or filtered noise made in code | IJ2 |
-| AU-05 | Footsteps on grass, sand, stone, wood | Four soft variations each | 200 KB | CC0, or made in code | IJ1 |
+| AU-05 | Footsteps on grass, sand, earth, and in water; stone and wood with the bridges | Four soft variations each | Made in code | Our own | IJ1, IJ2 |
 | AU-06 | Music, stone notes, crystals, breathing tones, interface | One scale for everything | Made in code | Our own | IJ1 to IJ4 |
 
 ## Fonts
@@ -67,7 +67,7 @@ What the chapter needs, how big it may be, and where it's planned to come from. 
 | Id | Image | Needs | Budget | Source | Milestone |
 |---|---|---|---|---|---|
 | IM-01 | The title's still | The river at 1600 × 900 and a portrait crop, WebP | 150 KB and 80 KB | Rendered from the game by a script | IJ1 |
-| IM-02 | Palette texture | Every colour of the world, 64 × 64 | 2 KB | Our own | IJ1 |
+| IM-02 | Palette | Every colour of the world. It became a list in the code (`world/palette.ts`), so there's no texture. | None | Our own | IJ1 |
 | IM-03 | Box art | The portal's SVG style: a drop, a river, a small lantern. Under 4 KB. | 4 KB | Our own | IJ0 |
 
-**Total:** about 4 MB planned, under the budgets of 5 MB for the first scene and 15 MB for the chapter.
+**Total:** 2.0 MB at IJ1, and about 4 MB planned for the chapter, under the budgets of 5 MB for the first scene and 15 MB for the chapter.

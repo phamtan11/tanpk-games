@@ -3,6 +3,10 @@
  * 'previews'`), so these tests use the e2e build, and check that the production build has its
  * detail page and no more. They judge what the game does, not how it looks: CI has no GPU, and
  * looks are reviewed on one (docs/inner-journey/visual-review.md).
+ *
+ * Without a GPU the processor draws every pixel, a second or so for a frame. So most tests ask
+ * for a sketch of the world: the land is all there to walk on, but only the sky and the Wanderer
+ * are drawn. One test for each browser draws all of it.
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page, type Route } from '@playwright/test';
@@ -15,16 +19,34 @@ const GAME_CHUNK = /\/_astro\/game\.[\w-]+\.js$/;
 const WORLD_CHUNK = /\/_astro\/world\.[\w-]+\.js$/;
 
 const journey = (page: Page) => page.locator('.journey');
+/** Long enough for a busy machine without a GPU. */
+const SOON = { timeout: 20_000 };
 const phase = (page: Page, name: string) =>
-  expect(journey(page)).toHaveAttribute('data-phase', name);
+  expect(journey(page)).toHaveAttribute('data-phase', name, SOON);
 const world = (page: Page, state: string) =>
-  expect(journey(page)).toHaveAttribute('data-world', state);
+  expect(journey(page)).toHaveAttribute('data-world', state, SOON);
+const scene = (page: Page) => page.getByRole('application');
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
 async function open(page: Page) {
   await page.goto(INNER_PLAY);
   await expect(page.getByRole('heading', { name: 'Inner Journey', level: 2 })).toBeVisible();
 }
+
+/** The hook that src/world/world.ts leaves in the e2e build. */
+interface Hook {
+  stand(x: number, z: number, facing: number, yaw?: number): void;
+  state(): {
+    walker: { x: number; z: number; facing: number };
+    orbit: { yaw: number; pitch: number };
+    quality: string;
+  };
+  sound(): { on: boolean; layers: number; steps: number };
+  info(): { calls: number; triangles: number };
+}
+type Hooked = typeof globalThis & { __TANPK_INNER__: Hook };
+const state = (page: Page) => page.evaluate(() => (globalThis as Hooked).__TANPK_INNER__.state());
+const sound = (page: Page) => page.evaluate(() => (globalThis as Hooked).__TANPK_INNER__.sound());
 
 /** Skips a test about the 3D world where the browser has no WebGL 2, as WebKit may not on CI. */
 async function needsWebGL(page: Page, browserName: string) {
@@ -51,6 +73,40 @@ async function axe(page: Page) {
   return results.violations.map((v) => `${v.id}: ${v.help} (${v.nodes[0]?.target.join(' ')})`);
 }
 
+/** Nobody should hear the tests: everything plays, but not out of the speakers. */
+const mute = (page: Page) =>
+  page.addInitScript(() => {
+    if (typeof AudioNode === 'undefined') return;
+    const connect = AudioNode.prototype.connect as (...args: unknown[]) => unknown;
+    AudioNode.prototype.connect = function (this: AudioNode, ...args: unknown[]) {
+      return args[0] instanceof AudioDestinationNode ? args[0] : connect.apply(this, args);
+    } as typeof AudioNode.prototype.connect;
+  });
+
+/** A finger on something, at a part of its width and height. */
+const finger = (
+  page: Page,
+  selector: string,
+  type: 'pointerdown' | 'pointermove' | 'pointerup',
+  [x, y]: [number, number],
+  id = 7,
+) =>
+  page.locator(selector).evaluate(
+    (el, { type, x, y, id }) => {
+      const { left, top, width, height } = el.getBoundingClientRect();
+      el.dispatchEvent(
+        new PointerEvent(type, {
+          pointerId: id,
+          pointerType: 'touch',
+          bubbles: true,
+          clientX: left + x * width,
+          clientY: top + y * height,
+        }),
+      );
+    },
+    { type, x, y, id },
+  );
+
 /** Takes the graphics memory away, as a browser does when it runs short. */
 const loseContext = (page: Page) =>
   journey(page)
@@ -62,9 +118,13 @@ const loseContext = (page: Page) =>
 test.describe('on a preview', () => {
   test.use({ baseURL: FIXTURE_URL });
 
-  // Without a GPU, Chromium draws every pixel in software: fewer of them, and the tests don't wait.
   test.beforeEach(async ({ page, browserName }) => {
+    test.slow();
     if (browserName === 'chromium') await page.setViewportSize({ width: 800, height: 500 });
+    await mute(page);
+    await page.addInitScript(() => {
+      Object.assign(globalThis, { __TANPK_INNER_SKETCH__: true });
+    });
   });
 
   test('the title and the page around it switch between English and Vietnamese', async ({
@@ -147,8 +207,15 @@ test.describe('on a preview', () => {
     await button(page, 'Begin').focus();
     await page.keyboard.press('Enter');
     await phase(page, 'exploring');
-    await expect(button(page, 'Back to the title')).toBeFocused();
+    // The keys go to the scene at once, and its name says what they do.
+    await expect(scene(page)).toBeFocused();
+    await expect(scene(page)).toHaveAccessibleName(/^The river\. W, A, S, D to walk/);
     expect(await axe(page)).toEqual([]);
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(scene(page)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(button(page, 'Back to the title')).toBeFocused();
     await page.keyboard.press('Enter');
     await phase(page, 'main-menu');
     await expect(page.getByRole('heading', { name: 'Inner Journey', level: 2 })).toBeFocused();
@@ -176,6 +243,15 @@ test.describe('on a preview', () => {
     await button(page, 'Begin').click();
     await phase(page, 'loading-world');
     await expect(page.getByRole('status').filter({ hasText: 'Loading the river…' })).toBeVisible();
+    // Until then, a picture of the same view stands in for it.
+    const still = page.locator('.still img');
+    await expect(still).toBeVisible();
+    expect(
+      await still.evaluate(async (img: HTMLImageElement) => {
+        await img.decode();
+        return img.naturalWidth;
+      }),
+    ).toBeGreaterThan(600);
     expect(await axe(page)).toEqual([]);
     await button(page, 'Back to the title').click();
     await phase(page, 'main-menu');
@@ -187,6 +263,161 @@ test.describe('on a preview', () => {
     await phase(page, 'exploring');
   });
 
+  test('the keys look around and walk, Escape pauses, and each hint goes once it’s done', async ({
+    page,
+    browserName,
+  }) => {
+    const errors = consoleErrors(page);
+    await open(page);
+    await needsWebGL(page, browserName);
+    await world(page, 'ready');
+    await button(page, 'Begin').click();
+    await phase(page, 'exploring');
+    await expect(page.getByText('Awakening Shore')).toBeVisible();
+    const look = page.getByText(/^Look around: click the scene/);
+    const walk = page.getByText('Walk: W, A, S, D. Hold Shift to hurry');
+    // A phone's first hints are for fingers: the first key changes them.
+    await page.keyboard.press('KeyQ');
+    await expect(look).toBeVisible(SOON);
+
+    const start = await state(page);
+    await page.keyboard.down('ArrowRight');
+    await expect(walk).toBeVisible(SOON);
+    await page.keyboard.up('ArrowRight');
+    await expect(look).toBeHidden();
+    const turned = await state(page);
+    expect(turned.orbit.yaw).not.toBeCloseTo(start.orbit.yaw, 1);
+    expect(turned.walker).toMatchObject({ x: start.walker.x, z: start.walker.z });
+
+    await page.keyboard.down('KeyW');
+    await expect(walk).toBeHidden(SOON);
+    await page.keyboard.up('KeyW');
+    const walked = await state(page);
+    expect(
+      Math.hypot(walked.walker.x - start.walker.x, walked.walker.z - start.walker.z),
+    ).toBeGreaterThan(1.5);
+
+    // C brings the camera round behind them, all the way.
+    await page.keyboard.down('ArrowLeft');
+    await expect
+      .poll(async () => {
+        const { orbit, walker } = await state(page);
+        return Math.cos(orbit.yaw - walker.facing);
+      }, SOON)
+      .toBeLessThan(0.5);
+    await page.keyboard.up('ArrowLeft');
+    await page.keyboard.press('KeyC');
+    await expect
+      .poll(async () => {
+        const { orbit, walker } = await state(page);
+        return Math.cos(orbit.yaw - walker.facing);
+      }, SOON)
+      .toBeGreaterThan(0.999);
+
+    // Escape opens the menu, and closes it: the same press doesn't do both.
+    await page.keyboard.press('Escape');
+    await phase(page, 'paused');
+    const menu = page.getByRole('dialog', { name: 'Paused' });
+    await expect(menu).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+    await phase(page, 'exploring');
+    await expect(scene(page)).toBeFocused();
+    expect(errors).toEqual([]);
+  });
+
+  test('fingers walk with the stick, look by dragging, and tap for the view behind', async ({
+    page,
+    browserName,
+  }) => {
+    await open(page);
+    await needsWebGL(page, browserName);
+    await world(page, 'ready');
+    await button(page, 'Begin').click();
+    await phase(page, 'exploring');
+    const canvas = '.journey canvas';
+    const start = await state(page);
+
+    await finger(page, canvas, 'pointerdown', [0.7, 0.4]);
+    await finger(page, canvas, 'pointermove', [0.4, 0.4]);
+    await finger(page, canvas, 'pointerup', [0.4, 0.4]);
+    const yaw = async () => (await state(page)).orbit.yaw;
+    await expect.poll(yaw, SOON).toBeGreaterThan(start.orbit.yaw + 0.4);
+    await expect(page.getByText('Walk: push the stick on the left')).toBeVisible(SOON);
+
+    // Two fingers that only touch the scene for a moment.
+    const { facing } = (await state(page)).walker;
+    await page.locator(canvas).evaluate((el) => {
+      const touch = (type: string, pointerId: number, clientX: number) =>
+        el.dispatchEvent(
+          new PointerEvent(type, { pointerId, pointerType: 'touch', clientX, clientY: 200 }),
+        );
+      touch('pointerdown', 8, 200);
+      touch('pointerdown', 9, 260);
+      touch('pointerup', 8, 200);
+      touch('pointerup', 9, 260);
+    });
+    await expect.poll(yaw, SOON).toBeCloseTo(facing, 1);
+
+    await finger(page, '.stick', 'pointerdown', [0.5, 0.5]);
+    await finger(page, '.stick', 'pointermove', [0.5, 0.1]);
+    await expect
+      .poll(async () => {
+        const { x, z } = (await state(page)).walker;
+        return Math.hypot(x - start.walker.x, z - start.walker.z);
+      }, SOON)
+      .toBeGreaterThan(1);
+    await finger(page, '.stick', 'pointerup', [0.5, 0.1]);
+    // They stop, and stay where they are.
+    const stops = async () => {
+      const before = await state(page);
+      await page.waitForTimeout(300);
+      const { x, z } = (await state(page)).walker;
+      return Math.hypot(x - before.walker.x, z - before.walker.z);
+    };
+    await expect.poll(stops, SOON).toBeLessThan(0.005);
+  });
+
+  test('there is something to hear on the walk, and the Sound switch and a pause end it', async ({
+    page,
+    browserName,
+  }) => {
+    await open(page);
+    await needsWebGL(page, browserName);
+    await world(page, 'ready');
+    await button(page, 'Begin').click();
+    await phase(page, 'exploring');
+    await expect.poll(async () => (await sound(page)).on, SOON).toBe(true);
+
+    await page.keyboard.down('KeyW');
+    await expect.poll(async () => (await sound(page)).steps, SOON).toBeGreaterThan(1);
+    await page.keyboard.up('KeyW');
+
+    const bar = page.getByRole('banner');
+    await bar.getByRole('button', { name: 'Sound' }).click();
+    await expect.poll(async () => (await sound(page)).on, SOON).toBe(false);
+    await bar.getByRole('button', { name: 'Sound' }).click();
+    await expect.poll(async () => (await sound(page)).on, SOON).toBe(true);
+    await bar.getByRole('button', { name: 'Pause' }).click();
+    await expect.poll(async () => (await sound(page)).on, SOON).toBe(false);
+  });
+
+  test('the graphics choice counts at once, and is remembered', async ({ page, browserName }) => {
+    await open(page);
+    await needsWebGL(page, browserName);
+    await world(page, 'ready');
+    const graphics = page.getByRole('combobox', { name: 'Graphics' });
+    await expect(graphics).toHaveValue('auto');
+    for (const choice of ['medium', 'low']) {
+      await graphics.selectOption(choice);
+      expect((await state(page)).quality).toBe(choice);
+    }
+    await page.reload();
+    await expect(graphics).toHaveValue('low');
+    await world(page, 'ready');
+    expect((await state(page)).quality).toBe('low');
+  });
+
   test('a pause stops the drawing completely, until the player resumes', async ({
     page,
     browserName,
@@ -195,10 +426,14 @@ test.describe('on a preview', () => {
       const count = window as unknown as { draws: number };
       count.draws = 0;
       if (typeof WebGL2RenderingContext === 'undefined') return;
-      const { drawElements } = WebGL2RenderingContext.prototype;
+      const { drawElements, drawElementsInstanced } = WebGL2RenderingContext.prototype;
       WebGL2RenderingContext.prototype.drawElements = function (...args) {
         count.draws += 1;
         drawElements.apply(this, args);
+      };
+      WebGL2RenderingContext.prototype.drawElementsInstanced = function (...args) {
+        count.draws += 1;
+        drawElementsInstanced.apply(this, args);
       };
     });
     const draws = () => page.evaluate(() => (window as unknown as { draws: number }).draws);
@@ -331,6 +566,7 @@ test.describe('on a preview', () => {
           onSettingsChange: () => () => undefined,
           updateSettings: () => undefined,
           exit: () => undefined,
+          pause: () => undefined,
           shareUrl: '',
           report: () => undefined,
         };
@@ -399,7 +635,9 @@ test.describe('on a preview', () => {
       await fits('the title in Vietnamese with wider spacing');
       await button(page, 'Bắt đầu').click();
       await phase(page, 'exploring');
-      await fits('the walk with wider spacing');
+      await fits('the area’s name with wider spacing');
+      await expect(page.getByText(/^Nhìn quanh/)).toBeVisible(SOON);
+      await fits('a hint with wider spacing');
       await loseContext(page);
       await expect(button(page, 'Đi tiếp')).toBeVisible();
       await fits('the stopped picture with wider spacing');
@@ -437,6 +675,33 @@ test.describe('on a preview', () => {
       'href',
       INNER_PLAY,
     );
+  });
+});
+
+test.describe('the whole world', () => {
+  test.use({ baseURL: FIXTURE_URL });
+
+  test('is drawn, and walked in, without an error', async ({ page, browserName }) => {
+    test.setTimeout(150_000);
+    const long = { timeout: 90_000 };
+    const errors = consoleErrors(page);
+    if (browserName === 'chromium') await page.setViewportSize({ width: 480, height: 320 });
+    await mute(page);
+    await open(page);
+    await needsWebGL(page, browserName);
+    await page.getByRole('combobox', { name: 'Graphics' }).selectOption('low');
+    await expect(journey(page)).toHaveAttribute('data-world', 'ready', long);
+    await button(page, 'Begin').click();
+    await phase(page, 'exploring');
+    const drawn = await page.evaluate(() => (globalThis as Hooked).__TANPK_INNER__.info());
+    expect(drawn.triangles).toBeGreaterThan(50_000);
+    expect(drawn.calls).toBeLessThan(150);
+
+    const { walker } = await state(page);
+    await page.keyboard.down('KeyW');
+    await expect.poll(async () => (await state(page)).walker.z, long).not.toBe(walker.z);
+    await page.keyboard.up('KeyW');
+    expect(errors).toEqual([]);
   });
 });
 

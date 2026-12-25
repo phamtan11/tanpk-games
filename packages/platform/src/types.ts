@@ -99,6 +99,12 @@ export interface GameContext<T = unknown> {
    * Vietnamese meanings). They're saved for every game, and the shell's own switches follow.
    */
   updateSettings(changes: Partial<PlayerSettings>): void;
+  /**
+   * Opens the pause menu, as the Pause button does: for a game that takes the keyboard or the
+   * mouse for itself, where the player reaches for Escape. The shell then calls the game's own
+   * `pause()`. Does nothing if the game is already paused.
+   */
+  pause(): void;
   /** Leave the game and return to its detail page. */
   exit(): void;
   /** The full address of the game's detail page: the one to share, as play pages aren't indexed. */

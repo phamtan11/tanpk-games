@@ -19,5 +19,23 @@ export const vi: Texts = {
     text: 'Thiết bị cần bộ nhớ đồ hoạ cho việc khác. Chuyến đi của bạn vẫn an toàn.',
     carryOn: 'Đi tiếp',
   },
-  early: 'Bản dựng sớm. Hiện mới chỉ có bầu trời.',
+  scene: 'Dòng sông. W, A, S, D để đi, phím mũi tên để nhìn quanh, Esc để tạm dừng.',
+  areas: {
+    shore: 'Bến Thức Giấc',
+    path: 'Lối Thì Thầm',
+    river: 'Dòng Sông Trôi',
+    falls: 'Thác Lặng',
+  },
+  hints: {
+    look: {
+      keys: 'Nhìn quanh: bấm vào cảnh rồi di chuột, hoặc dùng phím mũi tên',
+      touch: 'Nhìn quanh: kéo ngón tay trên cảnh',
+    },
+    walk: {
+      keys: 'Đi: W, A, S, D. Giữ Shift để đi nhanh',
+      touch: 'Đi: đẩy cần gạt bên trái',
+    },
+  },
+  graphics: 'Đồ hoạ',
+  qualities: { auto: 'Tự động', low: 'Thấp', medium: 'Vừa', high: 'Cao' },
 };
