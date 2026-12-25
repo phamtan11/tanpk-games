@@ -274,12 +274,8 @@ export function plantShore(survey: Survey): Shore {
   const shrubs = bushes(survey, fixed, 900);
   const obstacles = [
     ...fixed,
-    ...shrubs.map(({ x, y, z, scale }): Obstacle => ({
-      x,
-      z,
-      radius: 0.75 * scale,
-      top: y + 1.25 * scale,
-    })),
+    // The camera goes through leaves: they fade in front of it.
+    ...shrubs.map(({ x, y, z, scale }): Obstacle => ({ x, z, radius: 0.75 * scale, top: y })),
   ];
   return {
     land: { terrain, obstacles },

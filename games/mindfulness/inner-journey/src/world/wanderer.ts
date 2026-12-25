@@ -75,6 +75,7 @@ varying float vOpen;
 flat varying float vPart;
 `,
   fragment: /* glsl */ `
+  if (notTooNear(vWorld) < grain(gl_FragCoord.xy)) discard;
   int part = int(vPart + 0.5);
   if (!gl_FrontFacing) normalAt = -normalAt;
   vec4 weave = texture2D(uNoise, ${SPACE}.xy * 1.9 + ${SPACE}.zz * vec2(1.1, 0.7));

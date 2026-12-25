@@ -68,6 +68,7 @@ uniform vec3 uTrim;
 varying vec2 vPiece;
 `,
   fragment: /* glsl */ `
+  if (notTooNear(vWorld) < grain(gl_FragCoord.xy)) discard;
   // The normals point outwards, whichever way the triangles run.
   bool inner = gl_FrontFacing;
   if (inner) normalAt = -normalAt;

@@ -179,6 +179,11 @@ float grain(vec2 at) {
   return fract(52.9829189 * fract(dot(at, vec2(0.06711056, 0.00583715))));
 }
 
+/** 0 for what the camera is all but inside of. */
+float notTooNear(vec3 world) {
+  return smoothstep(0.35, 1.1, distance(world, cameraPosition));
+}
+
 /** 0 for what hangs right in front of the camera, or between it and the Wanderer. */
 float inTheWay(vec3 world) {
   vec3 way = world - cameraPosition;
@@ -186,7 +191,7 @@ float inTheWay(vec3 world) {
   float along = dot(way, line) / max(dot(line, line), 0.01);
   float off = length(way - line * clamp(along, 0.0, 1.0));
   float clear = dot(line, line) < 100.0 && along < 0.9 ? smoothstep(0.3, 1.1, off) : 1.0;
-  return min(clear, smoothstep(0.35, 1.1, length(way)));
+  return min(clear, notTooNear(world));
 }
 
 /** The brightest light rolls off instead of clipping, and a grain too fine to see hides bands. */
