@@ -24,7 +24,7 @@
       const scene = document.querySelector<HTMLCanvasElement>('.journey .world');
       const { quality } = session;
       told = [
-        quality ? session.t.qualities[quality] : '',
+        quality ? session.t.settings.qualities[quality] : '',
         `${rate.toFixed(0)} fps`,
         `${slowest.toFixed(0)} ms`,
         `${scene?.width} × ${scene?.height}`,

@@ -33,6 +33,7 @@ async function open(page: Page) {
   await expect(page.getByRole('heading', { name: 'Inner Journey', level: 2 })).toBeVisible();
 }
 
+type Volume = 'master' | 'music' | 'ambience' | 'effects';
 /** The hook that src/world/world.ts leaves in the e2e build. */
 interface Hook {
   stand(x: number, z: number, facing: number, yaw?: number): void;
@@ -49,7 +50,14 @@ interface Hook {
     /** How far they've sat down: 0 to 1. */
     seated: number;
   };
-  sound(): { on: boolean; layers: number; steps: number; played: string[] };
+  sound(): {
+    on: boolean;
+    layers: string[];
+    steps: number;
+    phrases: number;
+    volumes: Record<Volume, number>;
+    played: string[];
+  };
   /** Puts the Wanderer somewhere, looking that way. */
   stand(x: number, z: number, facing: number): void;
   info(): { calls: number; triangles: number };
@@ -88,13 +96,32 @@ const chapter = (page: Page) =>
     };
     return data?.chapter;
   }, SAVE_KEY);
-/** What's saved of sitting down. */
+/** Three crystals have the same prompt: this waits until it's about the right one. */
+const atHand = (page: Page, thing: string) =>
+  expect.poll(async () => (await state(page)).near, SOON).toBe(thing);
+/** Does what's at hand, once that's what the prompt says. */
+const act = async (page: Page, name: RegExp) => {
+  await expect(prompt(page)).toHaveText(name, SOON);
+  // A phone's walk is laid out for a finger until a mouse moves, and then the prompt moves too.
+  await prompt(page).hover();
+  await prompt(page).click();
+};
+/** From the walk, by its menu. */
+const toTitle = async (page: Page) => {
+  await button(page, 'Menu').click();
+  await button(page, 'Back to the title').click();
+  await phase(page, 'main-menu');
+};
+/** What's saved of sitting down. A walk of more than a minute has a line there too: not these. */
 const written = (page: Page) =>
   page.evaluate((key) => {
     const { data } = JSON.parse(localStorage.getItem(key) ?? '{}') as {
       data?: { sessions?: Written[]; reflections?: Record<string, string>[] };
     };
-    return { sessions: data?.sessions ?? [], reflections: data?.reflections ?? [] };
+    return {
+      sessions: (data?.sessions ?? []).filter(({ kind }) => kind !== 'walk'),
+      reflections: data?.reflections ?? [],
+    };
   }, SAVE_KEY);
 interface Written {
   kind: string;
@@ -112,6 +139,15 @@ const JETTY = { at: [-2.4, -80.1], to: [-0.96, -79.74] } as const;
 const AT_THE_RIVER = {
   area: 'river',
   visited: ['shore', 'path', 'river'],
+  lines: ['shore', 'path', 'stones', 'light', 'falls'],
+};
+const POOL = { at: [9.6, -140.6], to: [9, -142.4] } as const;
+const AT_THE_FALLS = {
+  area: 'falls',
+  visited: ['shore', 'path', 'river', 'falls'],
+  fragments: ['boat', 'letter'].map((id) => ({ id, on: '2026-12-25T08:00:00.000Z' })),
+  stones: true,
+  light: true,
   lines: ['shore', 'path', 'stones', 'light', 'falls'],
 };
 /** A walk that's already under way. */
@@ -328,8 +364,10 @@ test.describe('on a preview', () => {
     await page.keyboard.press('Tab');
     await expect(scene(page)).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(button(page, 'Back to the title')).toBeFocused();
+    await expect(button(page, 'Menu')).toBeFocused();
     await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { name: 'Menu' })).toBeFocused();
+    await button(page, 'Back to the title').press('Enter');
     await phase(page, 'main-menu');
     await expect(page.getByRole('heading', { name: 'Inner Journey', level: 2 })).toBeFocused();
     await expect(button(page, 'Continue')).toBeVisible();
@@ -595,6 +633,7 @@ test.describe('on a preview', () => {
     ] as const;
     for (const { id, at, to, times } of crystals) {
       await stand(page, at, to);
+      await atHand(page, `crystal-${id}`);
       for (let i = 0; i < times; i += 1) {
         const before = (await state(page)).turns[id]!;
         await use(/Turn the crystal$/);
@@ -962,17 +1001,565 @@ test.describe('on a preview', () => {
     });
   });
 
+  test('the chapter goes on where it was after a reload at every step, to its end', async ({
+    page,
+    browserName,
+  }) => {
+    test.setTimeout(240_000);
+    const errors = consoleErrors(page);
+    await open(page);
+    await needsWebGL(page, browserName);
+    await world(page, 'ready');
+    await button(page, 'Begin').click();
+    await phase(page, 'exploring');
+    /** Closes the page in the middle of whatever is on, and comes back. Everything saved stays. */
+    const again = async (area: string, at?: Spot) => {
+      const before = await chapter(page);
+      expect(before).toMatchObject({ area });
+      await page.reload();
+      await world(page, 'ready');
+      expect(await chapter(page)).toEqual(before);
+      await button(page, 'Continue').click();
+      await phase(page, 'exploring');
+      expect(await chapter(page)).toEqual(before);
+      const { walker, shot } = await state(page);
+      expect(shot).toBe('walk');
+      if (at) expect(Math.hypot(walker.x - at[0], walker.z - at[1])).toBeLessThan(0.6);
+    };
+    await again('shore');
+
+    // With the card open: the boat is theirs already, and its gate is open.
+    await stand(page, [5.4, 11.4], [6.8, 10]);
+    await act(page, /Pick up the paper boat$/);
+    await expect(button(page, 'Keep it')).toBeVisible();
+    await again('shore');
+    await stand(page, [5.4, 11.4], [6.8, 10]);
+    await page.waitForTimeout(400);
+    await expect(prompt(page)).toHaveCount(0);
+
+    await stand(page, [-8.6, -29], [-16, -38]);
+    await expect(page.getByText('Whispering Path')).toBeVisible(SOON);
+    await again('path');
+    await stand(page, [-20, -42], [-21.2, -41]);
+    await act(page, /Pick up the letter$/);
+    await button(page, 'Keep it').click();
+    // While the mist lifts.
+    await expect.poll(async () => (await state(page)).shot, SOON).not.toBe('walk');
+    await again('path');
+
+    await stand(page, [-7.8, -73], [-12, -84]);
+    await expect(page.getByText('Flowing River')).toBeVisible(SOON);
+    // One stone lit isn't saved: all of them wait for the first again.
+    await stand(page, [16.4, -87], [16.2, -85.4]);
+    await act(page, /ripple$/);
+    await expect.poll(async () => (await state(page)).lit, SOON).toEqual(['ripple']);
+    await again('river');
+    expect((await state(page)).lit).toEqual([]);
+    for (const [at, to, name] of [
+      [[16.4, -87], [16.2, -85.4], /ripple$/],
+      [[20.4, -85.2], [20.4, -83.4], /leaf$/],
+      [[24.2, -87.4], [24.4, -85.6], /wave$/],
+    ] as const) {
+      await stand(page, at, to);
+      const { lit } = await state(page);
+      await act(page, name);
+      if (lit.length < 2) {
+        await expect.poll(async () => (await state(page)).lit.length, SOON).toBe(lit.length + 1);
+      }
+    }
+    await expect.poll(async () => (await chapter(page))?.stones, SOON).toBe(true);
+    await again('river');
+
+    for (const [id, at, to, times] of [
+      ['first', [43, -92], [44, -90.5], 3],
+      ['second', [37.2, -97.2], [36, -98.5], 3],
+      ['third', [19.4, -97.4], [18, -98.5], 5],
+    ] as const) {
+      await stand(page, at, to);
+      await atHand(page, `crystal-${id}`);
+      for (let i = 0; i < times; i += 1) {
+        const before = (await state(page)).turns[id]!;
+        await act(page, /Turn the crystal$/);
+        await expect.poll(async () => (await state(page)).turns[id], SOON).toBe((before + 1) % 8);
+      }
+    }
+    await expect.poll(async () => (await chapter(page))?.light, SOON).toBe(true);
+    await again('river');
+
+    await stand(page, [8.4, -120.6], [4, -150]);
+    await expect(page.getByText('Quiet Falls')).toBeVisible(SOON);
+    await again('falls');
+    // In the middle of the ending: it's behind them, and can be sat down for again.
+    await stand(page, POOL.at, POOL.to);
+    await act(page, /Sit by the water$/);
+    await phase(page, 'chapter-complete');
+    await skipTime(page, 10);
+    await again('falls');
+    expect(await chapter(page)).toMatchObject({
+      finished: expect.any(String),
+      fragments: [{ id: 'boat' }, { id: 'letter' }],
+      stones: true,
+      light: true,
+    });
+    await stand(page, POOL.at, POOL.to);
+    await act(page, /Sit by the water$/);
+    await skipTime(page, 40);
+    await expect(
+      page.getByRole('heading', { name: 'What will you leave with the river?' }),
+    ).toBeVisible();
+    // Nobody ever sat down to breathe, and nothing asked them to.
+    expect(await written(page)).toEqual({ sessions: [], reflections: [] });
+    expect(errors).toEqual([]);
+  });
+
+  test.describe('the ending', () => {
+    const ending = (page: Page) => page.getByRole('region', { name: 'The end of the walk' });
+    const question = (page: Page) =>
+      page.getByRole('heading', { name: 'What will you leave with the river?', level: 2 });
+
+    test('by the keyboard: the way up, the line, the question, and staying a while', async ({
+      page,
+      browserName,
+    }) => {
+      const errors = consoleErrors(page);
+      await seed(page, AT_THE_FALLS);
+      await open(page);
+      await needsWebGL(page, browserName);
+      await world(page, 'ready');
+      await button(page, 'Continue').press('Enter');
+      await phase(page, 'exploring');
+      await stand(page, POOL.at, POOL.to);
+      await expect(prompt(page)).toHaveText(/Sit by the water$/, SOON);
+      await page.keyboard.press('KeyE');
+      await phase(page, 'chapter-complete');
+      await expect(ending(page)).toBeFocused();
+      await expect.poll(async () => (await state(page)).shot, SOON).toBe('ending');
+      expect(await axe(page)).toEqual([]);
+      // It's finished as soon as they sit there, whatever happens next.
+      expect(await chapter(page)).toMatchObject({ finished: expect.any(String) });
+
+      const line = ending(page).getByRole('status');
+      await skipTime(page, 8);
+      await expect.poll(async () => (await state(page)).shot, SOON).toBe('rise');
+      await expect(line).toHaveText('');
+      // A pause holds the way up where it is.
+      await page.keyboard.press('Escape');
+      await phase(page, 'paused');
+      await skipTime(page, 40);
+      await page.keyboard.press('Escape');
+      await phase(page, 'chapter-complete');
+      await expect(question(page)).toHaveCount(0);
+      await expect(line).toHaveText('');
+      await skipTime(page, 12);
+      await expect(line).toHaveText('Some things become lighter when we stop holding them.');
+      expect(await axe(page)).toEqual([]);
+
+      await skipTime(page, 20);
+      await expect(question(page)).toBeFocused();
+      expect(await axe(page)).toEqual([]);
+      await expect(button(page, 'Save')).toBeDisabled();
+      const answer = page.getByRole('textbox', { name: 'What will you leave with the river?' });
+      await answer.fill('  A little of the hurry. ');
+      await expect(button(page, 'Stay a while, without saving')).toBeVisible();
+      await expect(button(page, 'Back to the title, without saving')).toBeVisible();
+      await button(page, 'Save').press('Enter');
+      await expect(
+        page.getByRole('status').filter({ hasText: 'Saved, in this browser only.' }),
+      ).toBeVisible();
+      await expect(answer).toHaveCount(0);
+      await expect(button(page, 'Stay a while')).toBeFocused();
+      expect(await axe(page)).toEqual([]);
+      // The answer is kept. The ending itself is no exercise, and isn't written down as one.
+      expect(await written(page)).toMatchObject({
+        sessions: [],
+        reflections: [{ from: 'ending', text: 'A little of the hurry.' }],
+      });
+
+      await page.keyboard.press('Enter');
+      await phase(page, 'exploring');
+      await expect(scene(page)).toBeFocused();
+      await expect.poll(async () => (await state(page)).shot, SOON).toBe('walk');
+      await expect.poll(async () => (await state(page)).seated, SOON).toBe(0);
+      expect(errors).toEqual([]);
+    });
+
+    test('skipped, twice: it’s on Your shelf once, and the walk can still go on', async ({
+      page,
+      browserName,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await seed(page, AT_THE_FALLS);
+      await open(page);
+      await needsWebGL(page, browserName);
+      await world(page, 'ready');
+      await button(page, 'Continue').click();
+      await phase(page, 'exploring');
+      for (const time of ['first', 'second']) {
+        await stand(page, POOL.at, POOL.to);
+        await act(page, /Sit by the water$/);
+        await button(page, 'Skip').click();
+        await expect(question(page), time).toBeFocused();
+        await expect.poll(async () => (await state(page)).shot, SOON).toBe('whole');
+        await button(page, 'Back to the title').click();
+        await phase(page, 'main-menu');
+        await button(page, 'Continue').click();
+        await phase(page, 'exploring');
+      }
+      expect((await written(page)).reflections).toEqual([]);
+      await page.goto('/shelf/');
+      const entry = page.getByRole('listitem').filter({ hasText: 'Inner Journey' });
+      const result = entry.locator('[data-field="lastResult"]');
+      await expect(result).toHaveText('The River, walked to its beginning');
+      expect(await page.evaluate(() => localStorage.getItem('tanpk-play:shelf'))).toMatch(
+        /"completions":1\b/,
+      );
+    });
+
+    test('a lost picture comes back to the same moment of it', async ({ page, browserName }) => {
+      await seed(page, AT_THE_FALLS);
+      await open(page);
+      await needsWebGL(page, browserName);
+      await world(page, 'ready');
+      await button(page, 'Continue').click();
+      await phase(page, 'exploring');
+      await stand(page, POOL.at, POOL.to);
+      await act(page, /Sit by the water$/);
+      await skipTime(page, 21);
+      await loseContext(page);
+      await phase(page, 'paused');
+      await skipTime(page, 40);
+      await button(page, 'Carry on').click();
+      await phase(page, 'chapter-complete');
+      await expect(page.getByText(/^Some things become lighter/)).toBeVisible();
+      await expect(question(page)).toHaveCount(0);
+      await expect.poll(async () => (await state(page)).shot, SOON).toBe('rise');
+      expect((await state(page)).seated).toBe(1);
+      await skipTime(page, 10);
+      await expect(question(page)).toBeFocused();
+    });
+  });
+
+  test.describe('the menu and its panels', () => {
+    const heading = (page: Page, name: string) =>
+      page.getByRole('heading', { name, level: 2, exact: true });
+    const answers = [
+      { id: 'a', on: '2026-12-23T08:00:00.000Z', from: 'breathing', text: 'Rain outside.' },
+      { id: 'b', on: '2026-12-24T08:00:00.000Z', from: 'leaf', word: 'worry', text: 'The talk.' },
+    ];
+    const sessions = [
+      { kind: 'walk', on: '2026-12-23T07:00:00.000Z', seconds: 734 },
+      { kind: 'leaf', on: '2026-12-24T08:00:00.000Z', seconds: 95, completed: false },
+    ];
+
+    test('M opens the menu and closes it, and Escape goes back one step at a time', async ({
+      page,
+      browserName,
+    }) => {
+      const errors = consoleErrors(page);
+      await seed(page, AT_THE_RIVER);
+      await open(page);
+      await needsWebGL(page, browserName);
+      await world(page, 'ready');
+      await button(page, 'Continue').press('Enter');
+      await phase(page, 'exploring');
+      await page.keyboard.press('KeyM');
+      await phase(page, 'interacting');
+      await expect(heading(page, 'Menu')).toBeFocused();
+      expect(await axe(page)).toEqual([]);
+      await page.keyboard.press('KeyM');
+      await phase(page, 'exploring');
+      await expect(scene(page)).toBeFocused();
+
+      // The walk stands still behind it.
+      await page.keyboard.press('KeyM');
+      const { walker } = await state(page);
+      await page.keyboard.down('KeyW');
+      await page.waitForTimeout(500);
+      await page.keyboard.up('KeyW');
+      expect((await state(page)).walker).toEqual(walker);
+      for (const name of ['Journal', 'Settings']) {
+        await button(page, name).press('Enter');
+        await expect(heading(page, name)).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(button(page, name)).toBeFocused();
+      }
+      await page.keyboard.press('Escape');
+      await phase(page, 'exploring');
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+
+      // A picture that's lost behind it comes back with it.
+      await page.keyboard.press('KeyM');
+      await button(page, 'Journal').press('Enter');
+      await loseContext(page);
+      await phase(page, 'paused');
+      await button(page, 'Carry on').click();
+      await phase(page, 'interacting');
+      await expect(heading(page, 'Journal')).toBeVisible();
+      await button(page, 'Back').click();
+      await button(page, 'Back to the walk').click();
+      await phase(page, 'exploring');
+      expect(errors).toEqual([]);
+    });
+
+    test('the journal keeps what was found and written, and deletes only what it’s told to', async ({
+      page,
+    }) => {
+      const errors = consoleErrors(page);
+      await seed(page, AT_THE_FALLS, { reflections: answers, sessions });
+      await noWebGL(page);
+      await open(page);
+      await button(page, 'Journal').click();
+      await expect(heading(page, 'Journal')).toBeFocused();
+      const part = (name: string) => page.getByRole('region', { name, exact: true });
+      await expect(part('Memories').getByRole('heading', { level: 4 })).toHaveText([
+        'The paper boat',
+        'The unsent letter',
+      ]);
+      await expect(part('Places').getByRole('listitem')).toHaveText([
+        'Awakening Shore',
+        'Whispering Path',
+        'Flowing River',
+        'Quiet Falls',
+      ]);
+      await expect(part('Walks and sittings').getByRole('listitem')).toContainText([
+        'Let It Go',
+        'A walk',
+      ]);
+      await expect(part('Walks and sittings')).toContainText('12 min 14 s');
+      expect(await axe(page)).toEqual([]);
+
+      // The newest comes first. Nothing goes without a question.
+      const written_ = part('Reflections').getByRole('listitem');
+      await expect(written_).toHaveCount(2);
+      await expect(written_.first()).toContainText('The talk.');
+      await written_.first().getByRole('button', { name: 'Delete' }).press('Enter');
+      await expect(page.getByRole('group', { name: 'Delete it for good?' })).toBeVisible();
+      await expect(button(page, 'Keep it')).toBeFocused();
+      expect(await axe(page)).toEqual([]);
+      await page.keyboard.press('Enter');
+      await expect(written_).toHaveCount(2);
+      await expect(written_.first().getByRole('button', { name: 'Delete' })).toBeFocused();
+      await page.keyboard.press('Enter');
+      await page.getByRole('group').getByRole('button', { name: 'Delete' }).press('Enter');
+      await expect(written_).toHaveCount(1);
+      await expect(part('Reflections').getByRole('status')).toHaveText('Deleted.');
+      await expect(page.getByRole('heading', { name: 'Reflections' })).toBeFocused();
+      expect((await written(page)).reflections).toEqual([answers[0]]);
+      await page.keyboard.press('Escape');
+      await expect(button(page, 'Journal')).toBeFocused();
+      await page.reload();
+      await button(page, 'Journal').click();
+      await expect(written_).toHaveCount(1);
+      expect(errors).toEqual([]);
+    });
+
+    test('an empty journal, and About, can be read without the walk', async ({ page }) => {
+      await noWebGL(page);
+      await open(page);
+      await button(page, 'Journal').click();
+      await expect(page.getByText('What you pick up on the way comes to lie here.')).toBeVisible();
+      await expect(page.getByRole('listitem')).toHaveCount(0);
+      expect(await axe(page)).toEqual([]);
+      await button(page, 'Back').click();
+      await button(page, 'About').click();
+      await expect(heading(page, 'About')).toBeFocused();
+      await expect(page.getByText("It isn't therapy or medical advice")).toBeVisible();
+      for (const maker of ['Kay Lousberg (KayKit)', 'Quaternius', 'Thimras', 'Three.js']) {
+        await expect(page.getByRole('link', { name: maker })).toHaveAttribute('href', /^https:/);
+      }
+      expect(await axe(page)).toEqual([]);
+      await button(page, 'Back').click();
+      await expect(button(page, 'About')).toBeFocused();
+    });
+
+    test('each volume counts at once and is remembered, and nothing plays twice', async ({
+      page,
+      browserName,
+    }) => {
+      // Everything that can make a sound on this page.
+      await page.addInitScript(() => {
+        const all: AudioContext[] = [];
+        Object.assign(globalThis, {
+          audible: () => all.filter((a) => a.state === 'running').length,
+        });
+        if (typeof AudioContext === 'undefined') return;
+        globalThis.AudioContext = class extends AudioContext {
+          constructor(options?: AudioContextOptions) {
+            super(options);
+            all.push(this);
+          }
+        };
+      });
+      const audible = () =>
+        page.evaluate(() => (globalThis as unknown as { audible: () => number }).audible());
+      await seed(page, AT_THE_RIVER);
+      await open(page);
+      await needsWebGL(page, browserName);
+      await world(page, 'ready');
+      await button(page, 'Continue').click();
+      await phase(page, 'exploring');
+      await expect.poll(async () => (await sound(page)).on, SOON).toBe(true);
+      // Each recording once. They come in when they're read.
+      const layers = async () => [...(await sound(page)).layers].sort();
+      await expect.poll(layers, SOON).toEqual(['birds', 'river']);
+      await expect.poll(audible, SOON).toBe(1);
+
+      await button(page, 'Menu').click();
+      await button(page, 'Settings').click();
+      expect(await axe(page)).toEqual([]);
+      const wanted = { master: 0.65, music: 0, ambience: 0.35, effects: 1 };
+      const names: Record<Volume, string> = {
+        master: 'All sounds',
+        music: 'Music',
+        ambience: 'River, wind and birds',
+        effects: 'Steps, notes and breathing tones',
+      };
+      for (const volume of Object.keys(names) as Volume[]) {
+        const slider = page.getByRole('slider', { name: names[volume], exact: true });
+        await slider.fill(String(wanted[volume]));
+        await expect(slider).toHaveAttribute('aria-valuetext', `${100 * wanted[volume]}%`);
+        expect((await sound(page)).volumes[volume]).toBeCloseTo(wanted[volume]);
+      }
+      expect((await sound(page)).volumes).toEqual(wanted);
+
+      // The switch is the page's own, in both directions.
+      const all = page.getByRole('checkbox', { name: 'Sound on' });
+      await all.uncheck();
+      await expect.poll(async () => (await sound(page)).on, SOON).toBe(false);
+      await expect.poll(audible, SOON).toBe(0);
+      await page.getByRole('banner').getByRole('button', { name: 'Sound' }).click();
+      await expect(all).toBeChecked();
+      await expect.poll(async () => (await sound(page)).on, SOON).toBe(true);
+
+      // A new picture brings its own sound, and the old one's is gone.
+      await loseContext(page);
+      await button(page, 'Carry on').click();
+      await phase(page, 'interacting');
+      await expect.poll(async () => (await sound(page)).on, SOON).toBe(true);
+      await expect.poll(audible, SOON).toBe(1);
+      await expect.poll(layers, SOON).toEqual(['birds', 'river']);
+      expect((await sound(page)).volumes).toEqual(wanted);
+
+      await page.reload();
+      await button(page, 'Settings').click();
+      await expect(page.getByRole('slider', { name: 'Music' })).toHaveValue('0');
+      await expect(page.getByRole('slider', { name: 'All sounds' })).toHaveValue('0.65');
+    });
+
+    test('less motion and the language change in the middle of the walk', async ({
+      page,
+      browserName,
+    }) => {
+      await seed(page, { ...AT_THE_RIVER, lines: ['shore', 'path'] });
+      await open(page);
+      await needsWebGL(page, browserName);
+      await world(page, 'ready');
+      await button(page, 'Continue').click();
+      await phase(page, 'exploring');
+      await stand(page, STONE.at, STONE.to);
+      await expect(prompt(page)).toHaveText(/Sit down and breathe$/, SOON);
+      const before = await chapter(page);
+      const { walker } = await state(page);
+      await button(page, 'Menu').click();
+      await button(page, 'Settings').click();
+      await expect(journey(page)).toHaveClass(/motion/);
+      await page.getByRole('checkbox', { name: 'Less motion' }).check();
+      await expect(journey(page)).not.toHaveClass(/motion/);
+      await page.getByRole('radio', { name: 'Tiếng Việt' }).check();
+      await expect(heading(page, 'Cài đặt')).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+      expect(await axe(page)).toEqual([]);
+      await button(page, 'Quay lại').click();
+      await button(page, 'Trở lại dòng sông').click();
+      await phase(page, 'exploring');
+      await expect(prompt(page)).toHaveText(/Ngồi xuống/, SOON);
+      expect((await state(page)).walker).toEqual(walker);
+      expect(await chapter(page)).toEqual(before);
+
+      // From here on, Your shelf has it in Vietnamese.
+      await stand(page, [-20, -42], [-21.2, -41]);
+      await expect(page.getByText('Lối Thì Thầm')).toBeVisible(SOON);
+      await page.goto('/shelf/');
+      const result = page
+        .getByRole('listitem')
+        .filter({ hasText: 'Inner Journey' })
+        .locator('[data-field="lastResult"]');
+      await expect(result).toHaveText('Dòng sông: trên Lối Thì Thầm');
+      await expect(result).toHaveAttribute('lang', 'vi');
+    });
+
+    test('starting over asks first, and takes the journal only when told to', async ({
+      page,
+      browserName,
+    }) => {
+      const errors = consoleErrors(page);
+      const settings = { music: 0.2, quality: 'low' };
+      await seed(page, AT_THE_FALLS, { reflections: answers, sessions, settings });
+      await open(page);
+      await needsWebGL(page, browserName);
+      await world(page, 'ready');
+      await button(page, 'Continue').click();
+      await phase(page, 'exploring');
+      await button(page, 'Menu').click();
+      await button(page, 'Settings').click();
+      await button(page, 'Start over').click();
+      await expect(button(page, 'Keep my walk')).toBeFocused();
+      const too = page.getByRole('checkbox', { name: /^Empty the journal too/ });
+      await expect(too).not.toBeChecked();
+      expect(await axe(page)).toEqual([]);
+      await button(page, 'Keep my walk').click();
+      await expect(button(page, 'Start over')).toBeFocused();
+      expect(await chapter(page)).toMatchObject({ area: 'falls' });
+
+      await button(page, 'Start over').click();
+      await button(page, 'Yes, start over').click();
+      await phase(page, 'main-menu');
+      await expect(
+        page.getByRole('status').filter({ hasText: 'The walk begins again at the shore.' }),
+      ).toBeVisible();
+      expect(await chapter(page)).toBeNull();
+      expect((await written(page)).reflections).toEqual(answers);
+      await world(page, 'ready');
+      await button(page, 'Begin').click();
+      await phase(page, 'exploring');
+      await expect(page.getByText('Awakening Shore')).toBeVisible(SOON);
+      // The boat lies there again, and its gate is closed.
+      await stand(page, [5.4, 11.4], [6.8, 10]);
+      await act(page, /Pick up the paper boat$/);
+      await button(page, 'Keep it').click();
+      await phase(page, 'exploring');
+      await expect.poll(async () => (await state(page)).shot, SOON).toBe('stones');
+      await act(page, /Skip$/);
+
+      await toTitle(page);
+      await button(page, 'Settings').click();
+      await button(page, 'Start over').click();
+      await too.check();
+      await button(page, 'Yes, start over').click();
+      await expect(
+        page.getByRole('status').filter({ hasText: 'and the journal is empty.' }),
+      ).toBeVisible();
+      expect(await written(page)).toEqual({ sessions: [], reflections: [] });
+      await button(page, 'Settings').click();
+      await expect(page.getByRole('slider', { name: 'Music' })).toHaveValue('0.2');
+      await expect(button(page, 'Start over')).toHaveCount(0);
+      expect(errors).toEqual([]);
+    });
+  });
+
   test('the graphics choice counts at once, and is remembered', async ({ page, browserName }) => {
     await open(page);
     await needsWebGL(page, browserName);
     await world(page, 'ready');
     const graphics = page.getByRole('combobox', { name: 'Graphics' });
+    await button(page, 'Settings').click();
     await expect(graphics).toHaveValue('auto');
     for (const choice of ['medium', 'low']) {
       await graphics.selectOption(choice);
       expect((await state(page)).quality).toBe(choice);
     }
     await page.reload();
+    await button(page, 'Settings').click();
     await expect(graphics).toHaveValue('low');
     await world(page, 'ready');
     expect((await state(page)).quality).toBe('low');
@@ -1039,7 +1626,7 @@ test.describe('on a preview', () => {
     await phase(page, 'exploring');
 
     // On the title there is nothing to stop: Begin makes a new picture by itself.
-    await button(page, 'Back to the title').click();
+    await toTitle(page);
     await loseContext(page);
     await world(page, 'lost');
     await phase(page, 'main-menu');
@@ -1227,6 +1814,7 @@ test.describe('on a preview', () => {
       await expect(button(page, 'Đi tiếp, không lưu')).toBeVisible();
       await fits('the question with wider spacing');
       await button(page, 'Đi tiếp, không lưu').click();
+      await button(page, 'Menu').click();
       await button(page, 'Về màn hình đầu').click();
       await button(page, 'Ngồi thở').click();
       await fits('River Breathing with wider spacing');
@@ -1242,6 +1830,67 @@ test.describe('on a preview', () => {
       await fits('the stopped picture with wider spacing');
       await page.getByRole('banner').getByRole('button', { name: 'Tạm dừng' }).click();
       await fits('the pause menu in Vietnamese with wider spacing');
+    });
+
+    test('the menu, every panel and the ending fit 320px', async ({ page, browserName }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const word = 'nghiêng '.repeat(62).trim();
+      await seed(page, AT_THE_FALLS, {
+        reflections: [
+          { id: 'a', on: FOUND, from: 'leaf', word: 'expectation', text: word },
+          { id: 'b', on: FOUND, from: 'breathing', text: 'n'.repeat(300) },
+        ],
+        sessions: [{ kind: 'breathing', on: FOUND, seconds: 299, completed: false }],
+      });
+      await open(page);
+      await needsWebGL(page, browserName);
+      await world(page, 'ready');
+      await page.evaluate(() => document.fonts.ready);
+      await page.getByRole('radio', { name: 'Tiếng Việt' }).check();
+      await page.addStyleTag({ content: TEXT_SPACING });
+      const fits = async (where: string) => {
+        const { width, sheet } = await page.evaluate(() => {
+          const el = document.querySelector('.sheet');
+          return {
+            width: document.documentElement.scrollWidth,
+            sheet: el ? el.scrollWidth - el.clientWidth : 0,
+          };
+        });
+        expect(width, `${where} scrolls sideways`).toBeLessThanOrEqual(320);
+        expect(sheet, `${where} scrolls sideways inside`).toBeLessThanOrEqual(0);
+        expect(await textSpills(page), `${where} runs out of its box`).toEqual([]);
+        expect(await textCutOff(page), `${where} cut off`).toEqual([]);
+      };
+      await button(page, 'Nhật ký').click();
+      await fits('the journal');
+      await button(page, 'Xoá').first().click();
+      await fits('the question before deleting');
+      await button(page, 'Quay lại').click();
+      await button(page, 'Giới thiệu').click();
+      await fits('About');
+      await button(page, 'Quay lại').click();
+      await button(page, 'Đi tiếp').click();
+      await phase(page, 'exploring');
+      await button(page, 'Menu').click();
+      await fits('the menu');
+      await button(page, 'Cài đặt').click();
+      await fits('the settings');
+      await button(page, 'Đi lại từ đầu').click();
+      await fits('the question before starting over');
+      await button(page, 'Quay lại').click();
+      await button(page, 'Trở lại dòng sông').click();
+      await phase(page, 'exploring');
+      await stand(page, POOL.at, POOL.to);
+      await act(page, /Ngồi bên dòng nước$/);
+      await skipTime(page, 21);
+      await expect(page.getByText(/^Có những điều nhẹ đi/)).toBeVisible();
+      await fits('the ending’s line');
+      await skipTime(page, 20);
+      await page.getByRole('textbox').fill(word);
+      await fits('the ending’s question');
+      await button(page, 'Lưu').click();
+      await fits('the ending’s last words');
     });
   });
 
@@ -1264,8 +1913,8 @@ test.describe('on a preview', () => {
 
     await button(page, 'Begin').click();
     await phase(page, 'exploring');
-    const back = button(page, 'Back to the title');
-    expect(await back.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(canvas);
+    const menu = button(page, 'Menu');
+    expect(await menu.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(canvas);
     await needsWebGL(page, browserName);
     await stand(page, [5.4, 11.4], [6.8, 10]);
     await expect(prompt(page)).toHaveText(/Pick up the paper boat$/, SOON);
@@ -1293,6 +1942,45 @@ test.describe('on a preview', () => {
     expect(await axe(page)).toEqual([]);
   });
 
+  test('in forced colours, the menu, the panels and the ending keep plain backgrounds', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'Playwright emulates forced colours in Chromium only');
+    await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+    const reflections = [{ id: 'a', on: FOUND, from: 'ending', text: 'A little of the hurry.' }];
+    await seed(page, AT_THE_FALLS, { reflections });
+    await open(page);
+    await needsWebGL(page, browserName);
+    await world(page, 'ready');
+    const canvas = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const plain = async (selector: string) => {
+      const [colour, image] = await page.locator(selector).evaluate((el) => {
+        const { backgroundColor, backgroundImage } = getComputedStyle(el);
+        return [backgroundColor, backgroundImage];
+      });
+      expect(colour, selector).toBe(canvas);
+      expect(image, selector).toBe('none');
+      expect(await axe(page)).toEqual([]);
+    };
+    for (const name of ['Journal', 'Settings', 'About']) {
+      await button(page, name).click();
+      await plain('.sheet');
+      await button(page, 'Back').click();
+    }
+    await button(page, 'Continue').click();
+    await phase(page, 'exploring');
+    await button(page, 'Menu').click();
+    await plain('.sheet');
+    await button(page, 'Back to the walk').click();
+    await stand(page, POOL.at, POOL.to);
+    await act(page, /Sit by the water$/);
+    await skipTime(page, 21);
+    await plain('.ending .shown');
+    await skipTime(page, 20);
+    await plain('.panel');
+  });
+
   test('the detail page offers to try it, and says it’s in two languages', async ({ page }) => {
     await page.goto(INNER_DETAIL);
     await expect(page.getByText('Played in English or Vietnamese.')).toBeVisible();
@@ -1314,7 +2002,9 @@ test.describe('the whole world', () => {
     await mute(page);
     await open(page);
     await needsWebGL(page, browserName);
+    await button(page, 'Settings').click();
     await page.getByRole('combobox', { name: 'Graphics' }).selectOption('low');
+    await button(page, 'Back').click();
     await expect(journey(page)).toHaveAttribute('data-world', 'ready', long);
     await button(page, 'Begin').click();
     await phase(page, 'exploring');

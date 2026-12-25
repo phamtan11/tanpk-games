@@ -32,6 +32,32 @@ export function glimpse(text: string, most = 160): string {
   return `${words.replace(/[\s.,;:…–-]+$/u, '')}…`;
 }
 
+/** The save without this answer. */
+export const withoutReflection = (save: SaveData, gone: string): SaveData => ({
+  ...save,
+  reflections: save.reflections.filter(({ id }) => id !== gone),
+});
+
+/** The newest first. Two of the same moment stay in the order they were written. */
+export const newest = <T extends { readonly on: string }>(all: readonly T[]): T[] =>
+  [...all].sort((a, b) => Date.parse(b.on) - Date.parse(a.on));
+
+/** A walk that's shorter than this isn't written down, in seconds: somebody only looked in. */
+export const STROLL = 60;
+
+/** One time on the river: from Begin or Continue until the player goes. */
+export interface Stroll {
+  readonly on: string;
+  /** Spent walking. A pause, a menu and a meditation don't count. */
+  readonly seconds: number;
+}
+
+/** A walk that begins now. */
+export const setOut = (now = new Date()): Stroll => ({ on: now.toISOString(), seconds: 0 });
+
+export const strollOf = ({ on, seconds }: Stroll): Sitting | undefined =>
+  seconds < STROLL ? undefined : { kind: 'walk', on, seconds: Math.floor(seconds) };
+
 export interface Answer {
   readonly from: ReflectionSource;
   readonly word?: LeafWord | undefined;

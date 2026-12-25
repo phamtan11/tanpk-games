@@ -64,7 +64,7 @@ export interface ShotsOptions {
 }
 
 const isRest = (shot: Shot): shot is RestShot =>
-  shot === 'breathing' || shot === 'leaf' || shot.startsWith('drift');
+  /^(breathing|leaf|ending|rise|whole|drift)/.test(shot);
 
 export function createShots(options: ShotsOptions): Shots {
   const { camera, canvas, ground, still, onDark } = options;
@@ -195,7 +195,8 @@ export function createShots(options: ShotsOptions): Shots {
     },
     centre(walker) {
       const seen = fades && part < OUT ? last : shot;
-      if (seen === 'walk' || seen === 'breathing' || seen === 'leaf') return walker;
+      // From high above, too: whoever sits there has the longest shadow that can be made out.
+      if (seen === 'walk' || (isRest(seen) && !seen.startsWith('drift'))) return walker;
       if (seen === 'title') return walker.distanceTo(FRONT) < 30 ? walker : FRONT;
       return now.to;
     },

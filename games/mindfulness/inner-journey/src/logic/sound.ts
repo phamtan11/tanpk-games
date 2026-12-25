@@ -132,8 +132,13 @@ export function rushing(seconds: number, rate: number): readonly [Float32Array, 
  * so whatever the player touches is in tune with what's already sounding.
  */
 export const SCALE = {
+  a2: 110,
+  b2: 123.47,
   d3: 146.83,
+  e3: 164.81,
+  fis3: 185,
   a3: 220,
+  b3: 246.94,
   d4: 293.66,
   e4: 329.63,
   fis4: 369.99,

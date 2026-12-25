@@ -4,11 +4,20 @@
  * sides: the screens don't know the world, and the world doesn't know the screens.
  */
 import type { GameContext, Language, PlayerSettings } from '@tanpk-games/platform';
-import type { AreaId, FragmentId, GateId, LeafWord, LineId } from '../content/ids.ts';
+import type {
+  AreaId,
+  FragmentId,
+  GateId,
+  LeafWord,
+  LineId,
+  ReflectionSource,
+} from '../content/ids.ts';
 import { texts, type Texts } from '../content/index.ts';
 import { breathAt, secondsOf } from '../logic/breathing.ts';
+import { ENDING } from '../logic/ending.ts';
 import {
   arrive,
+  finish,
   hear,
   shownOf,
   startOf,
@@ -20,7 +29,15 @@ import {
 } from '../logic/explore.ts';
 import { START, go, inWorld, pause, resume, type ActivePhase, type Flow } from '../logic/flow.ts';
 import { readingTime } from '../logic/guide.ts';
-import { isFull, withReflection, withSitting } from '../logic/journal.ts';
+import {
+  isFull,
+  setOut,
+  strollOf,
+  withReflection,
+  withSitting,
+  withoutReflection,
+  type Stroll,
+} from '../logic/journal.ts';
 import { DRIFT } from '../logic/leaf.ts';
 import {
   LONGEST,
@@ -37,12 +54,14 @@ import {
   type MeditationKind,
 } from '../logic/meditation.ts';
 import {
+  afresh,
   begin,
   parseSave,
   type BreathMinutes,
   type GameSettings,
   type QualitySetting,
   type SaveData,
+  type Sitting,
 } from '../logic/save.ts';
 import type { Lesson, Mark, Place, World, WorldScene, WorldSettings } from '../world/world.ts';
 import { createTones, type Tones } from './tones.ts';
@@ -70,6 +89,9 @@ export interface Arrival extends Passing {
   readonly area: AreaId;
 }
 
+/** What opens over the title or the walk. On the walk, the menu leads to the others. */
+export type PanelId = 'menu' | 'journal' | 'settings' | 'about';
+
 /** What the first minute teaches, in this order. The prompt teaches the key by itself. */
 const LESSONS: readonly Lesson[] = ['look', 'walk'];
 /** How long an area's name stays, in seconds. */
@@ -86,6 +108,8 @@ export class Session {
   readonly measured = __TANPK_PREVIEW__ && location.hash === '#speed';
   /** False until the player first moves: the game doesn't take focus on load. */
   moved = $state(false);
+  /** They play with a finger, rather than a mouse and keys. The walk's screen finds out. */
+  touch = $state(matchMedia('(pointer: coarse)').matches);
   /** What the player has done since the page loaded, of what the first minute teaches. */
   learned: readonly Lesson[] = $state.raw([]);
   readonly t = $derived.by(() => texts(this.settings.language));
@@ -120,11 +144,17 @@ export class Session {
   /** One line at a time. What the player asked about comes first: the Guide waits. */
   readonly caption = $derived.by(() => this.telling ?? this.guiding);
 
-  /** The meditation that's on, from sitting down until its question is behind them. */
+  /** The panel that's open, and the one that was closed last: its button gets the focus back. */
+  panel: PanelId | undefined = $state();
+  closed: PanelId | undefined = $state();
+
+  /** What's on for whoever sits by the water: a meditation until its question, or the ending. */
   sitting: Meditation | undefined = $state.raw();
   /** Its clock is running. */
   readonly running = $derived.by(
-    () => this.flow.phase === 'meditating' && this.sitting?.state === 'active',
+    () =>
+      (this.flow.phase === 'meditating' || this.flow.phase === 'chapter-complete') &&
+      this.sitting?.state === 'active',
   );
   /** It started from the title, so there's no river around it. */
   readonly indoors = $derived.by(() => this.flow.origin === 'main-menu');
@@ -133,8 +163,8 @@ export class Session {
   words = $state('');
   /** What's written under the question so far. It's only saved when the player says so. */
   answer = $state('');
-  /** An answer has just been saved, and there's no walk to say it on. */
-  kept = $state(false);
+  /** Something has just been done, and there's no walk to say it on. */
+  note: ((t: Texts) => string) | undefined = $state.raw();
   /** There's no room for another answer. */
   readonly full = $derived.by(() => isFull(this.save));
 
@@ -148,6 +178,8 @@ export class Session {
   #trail: Trail;
   /** The play page has paused the game. */
   #held = false;
+  /** The walk since Begin or Continue, for the journal. */
+  #stroll: Stroll | undefined;
 
   constructor(ctx: GameContext) {
     this.#ctx = ctx;
@@ -180,23 +212,85 @@ export class Session {
     this.#ctx.updateSettings({ language });
   }
 
-  setQuality(quality: QualitySetting): void {
-    this.#set({ quality });
-    this.#world?.applySettings(this.#worldSettings());
-  }
-
   /** Begin, or Continue. */
   begin(): void {
     this.moved = true;
-    this.kept = false;
+    this.note = undefined;
     this.#commit(begin(this.save));
     this.#trail = { ...this.#trail, chapter: chapterOf(this.save) };
+    this.#stroll = setOut();
+    this.#report();
     if (this.world === 'lost') this.#renew();
     this.#go(this.world === 'ready' ? 'exploring' : 'loading-world');
   }
 
   toTitle(): void {
+    this.panel = this.closed = undefined;
     this.#go('main-menu');
+    this.#forget();
+    const line = this.#stroll && strollOf(this.#stroll);
+    this.#stroll = undefined;
+    if (line) this.#commit(withSitting(this.save, line));
+  }
+
+  // The panels
+
+  /** Opens a panel over the title or the walk, or leads from the menu to another one. */
+  open(panel: PanelId): void {
+    if (this.walking) {
+      // A gate that's opening is left to itself.
+      this.skip();
+      this.#go('interacting');
+    } else if (this.flow.phase !== 'main-menu' && !this.panel) return;
+    this.moved = true;
+    this.note = undefined;
+    this.closed = undefined;
+    this.panel = panel;
+  }
+
+  /** One step back: to the menu, to the walk, or to the title. */
+  close(): void {
+    const { panel } = this;
+    if (!panel) return;
+    this.closed = panel;
+    const walks = this.flow.phase === 'interacting';
+    this.panel = walks && panel !== 'menu' ? 'menu' : undefined;
+    if (walks && !this.panel) this.#go('exploring');
+  }
+
+  /** The game's own settings, which count at once. */
+  set(some: Partial<GameSettings>): void {
+    this.#commit({ ...this.save, settings: { ...this.save.settings, ...some } });
+    this.#world?.applySettings(this.#worldSettings());
+    this.#tones.applySettings(this.#worldSettings());
+  }
+
+  /** The ones that belong to every game on the site. */
+  setForAll(some: Partial<Pick<PlayerSettings, 'sound' | 'reducedMotion'>>): void {
+    this.#ctx.updateSettings(some);
+  }
+
+  /** One note, as loud as it's now set. */
+  sample(): void {
+    this.#world?.sample();
+  }
+
+  /** Takes one answer out of the journal, for good. */
+  forgetReflection(id: string): void {
+    this.#commit(withoutReflection(this.save, id));
+  }
+
+  /** The walk goes back to its first step, and the journal is emptied if they said so. */
+  startOver(journalToo: boolean): void {
+    if (this.flow.phase === 'main-menu') this.panel = this.closed = undefined;
+    else this.toTitle();
+    this.#commit(afresh(this.save, journalToo));
+    this.#trail = trailOf(chapterOf(this.save));
+    this.#place = undefined;
+    this.#report();
+    // The gates are closed again and everything lies where it lay: that's a new world.
+    if (this.world === 'ready' || this.world === 'loading' || this.world === 'lost') this.#renew();
+    this.note = (t) => (journalToo ? t.settings.overAll : t.settings.over);
   }
 
   // The walk
@@ -214,7 +308,9 @@ export class Session {
     }
     this.telling = told(did, this.t) ?? this.telling;
     this.#world?.set(shownOf(trail, this.held), did);
-    if (did.kind === 'sat') this.#sit(did.id);
+    if (did.kind !== 'sat') return;
+    if (did.id === 'ending') this.#end();
+    else this.#sit(did.id);
   }
 
   /** "Keep it": the card closes, and what the fragment opens can open. */
@@ -246,19 +342,19 @@ export class Session {
   breathe(): void {
     if (this.flow.phase !== 'main-menu') return;
     this.moved = true;
-    this.kept = false;
+    this.note = undefined;
     this.#sit('breathing');
   }
 
   setMinutes(breathMinutes: BreathMinutes): void {
-    this.#set({ breathMinutes });
+    this.set({ breathMinutes });
     if (this.sitting?.state === 'ready') {
       this.#follow(ready(this.sitting.kind, secondsOf(breathMinutes)));
     }
   }
 
   setShowTime(showTime: boolean): void {
-    this.#set({ showTime });
+    this.set({ showTime });
   }
 
   /** The light starts to breathe, or the leaf is let go. */
@@ -268,9 +364,13 @@ export class Session {
     this.#follow(start(this.sitting));
   }
 
-  /** Time goes by for whoever sits there. */
+  /** Time goes by for whoever sits there, or walks. */
   pass(seconds: number): void {
     if (this.running && this.sitting) this.#follow(pass(this.sitting, seconds));
+    if (this.walking && this.#stroll) {
+      const { on, seconds: before } = this.#stroll;
+      this.#stroll = { on, seconds: before + Math.min(seconds, LONGEST) };
+    }
   }
 
   /** Enough for now. The question comes, as it does at the end. */
@@ -286,12 +386,8 @@ export class Session {
   /** Saves the answer, if there's one, and goes on. */
   keepAnswer(): void {
     if (this.flow.phase !== 'reflecting' || !this.sitting) return;
-    const { kind: from } = this.sitting;
-    const word = from === 'leaf' ? this.word : undefined;
-    const save = withReflection(this.save, { from, word, text: this.answer });
-    if (save !== this.save) {
-      this.#commit(save);
-      if (this.indoors) this.kept = true;
+    if (this.#write(this.sitting.kind)) {
+      if (this.indoors) this.note = (t) => t.reflection.saved;
       else this.telling = saying((t) => t.reflection.saved, this.t);
     }
     this.#getUp();
@@ -300,6 +396,48 @@ export class Session {
   /** On without saving anything. */
   goOn(): void {
     if (this.flow.phase === 'reflecting') this.#getUp();
+  }
+
+  // The ending
+
+  /** Enough seen of the way up: the question comes now. */
+  hurry(): void {
+    if (this.flow.phase === 'chapter-complete' && this.sitting) this.#follow(end(this.sitting));
+  }
+
+  /** Saves the answer to the last question. They stay where they are. */
+  keepLast(): boolean {
+    const kept = this.flow.phase === 'chapter-complete' && this.#write('ending');
+    if (kept) this.answer = '';
+    return kept;
+  }
+
+  /** "Stay a while": they get up, and everything is still there. */
+  stay(): void {
+    if (this.flow.phase !== 'chapter-complete') return;
+    this.#go('exploring');
+    this.#forget();
+  }
+
+  /** They've sat down at the end of the walk. */
+  #end(): void {
+    this.telling = this.guiding = undefined;
+    this.#world?.hush();
+    this.#forget();
+    const first = !this.#trail.chapter.finished;
+    this.#keep(finish(this.#trail));
+    if (first) this.#report(true);
+    this.sitting = start(ready('ending', ENDING));
+    this.#go('chapter-complete');
+  }
+
+  /** Puts the answer in the journal. False if there's nothing written, or no room. */
+  #write(from: ReflectionSource): boolean {
+    const word = from === 'leaf' ? this.word : undefined;
+    const save = withReflection(this.save, { from, word, text: this.answer });
+    if (save === this.save) return false;
+    this.#commit(save);
+    return true;
   }
 
   #sit(kind: MeditationKind): void {
@@ -320,7 +458,8 @@ export class Session {
     if (next.kind === 'breathing' && next.state === 'active') {
       this.#tones.follow(breathAt(next.active).full);
     }
-    if (!isOver(next)) return;
+    // The ending's question comes on its own screen.
+    if (!isOver(next) || next.kind === 'ending') return;
     this.#tones.hush();
     const line = recordOf(next);
     if (line) this.#commit(withSitting(this.save, line));
@@ -423,12 +562,15 @@ export class Session {
             this.#settle();
           },
           onPause: () => this.#ctx.pause(),
+          onMenu: () => this.open('menu'),
           onLearned: (lesson) => {
             this.learned = [...this.learned, lesson];
           },
           onArea: (area) => {
             this.arrival = { area, left: NAMED };
+            const { chapter } = this.#trail;
             this.#keep(arrive(this.#trail, area));
+            if (this.#trail.chapter !== chapter) this.#report();
           },
           onNear: (thing) => {
             this.near = thing;
@@ -509,8 +651,9 @@ export class Session {
   /** The world follows what's on: the walk, a card over it, a meditation, or the title. */
   #show(): void {
     const { flow, sitting } = this;
-    const sits = inWorld(flow) && flow.origin !== undefined;
-    const card = (flow.before ?? flow.phase) === 'interacting';
+    const on = flow.before ?? flow.phase;
+    const sits = inWorld(flow) && (flow.origin !== undefined || on === 'chapter-complete');
+    const card = on === 'interacting';
     const scene: WorldScene = !inWorld(flow) ? 'title' : card ? 'card' : sits ? 'rest' : 'walk';
     if (sits) this.#world?.sit(sitting);
     this.#world?.show(scene);
@@ -518,12 +661,13 @@ export class Session {
   }
 
   #worldSettings(): WorldSettings {
-    const { quality, sensitivity, invertY, smoothCamera, master, ambience, effects } =
+    const { quality, sensitivity, invertY, smoothCamera, master, music, ambience, effects } =
       this.save.settings;
     return {
       reducedMotion: this.settings.reducedMotion,
       sound: this.settings.sound,
       master,
+      music,
       ambience,
       effects,
       quality,
@@ -533,8 +677,15 @@ export class Session {
     };
   }
 
-  #set(some: Partial<GameSettings>): void {
-    this.#commit({ ...this.save, settings: { ...this.save.settings, ...some } });
+  /** The line on Your shelf: how far the walk has come, in the language that's on. */
+  #report(completed = false): void {
+    const { area, finished } = this.#trail.chapter;
+    const { shelf } = this.t;
+    this.#ctx.report({
+      completed,
+      summary: finished ? shelf.finished : shelf.at[area],
+      language: this.settings.language,
+    });
   }
 
   #commit(save: SaveData): void {
@@ -543,12 +694,20 @@ export class Session {
   }
 
   /**
-   * A meditation that's still going on is written down with it, as one that was ended here. If the
-   * page closes now, that's what it was. If it goes on, the next save has the right line instead.
+   * A meditation that's still going on is written down with it, as one that was ended here, and so
+   * is the walk. If the page closes now, that's what they were. If they go on, the next save has
+   * the right lines instead.
    */
   #persist(): void {
-    const line = this.sitting && !isOver(this.sitting) ? recordOf(this.sitting) : undefined;
-    this.#ctx.storage.save(line ? withSitting(this.save, line) : this.save);
+    const lines: (Sitting | undefined)[] = [
+      this.#stroll && strollOf(this.#stroll),
+      this.sitting && !isOver(this.sitting) ? recordOf(this.sitting) : undefined,
+    ];
+    const save = lines.reduce<SaveData>(
+      (all, line) => (line ? withSitting(all, line) : all),
+      this.save,
+    );
+    this.#ctx.storage.save(save);
   }
 }
 

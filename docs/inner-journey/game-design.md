@@ -15,7 +15,7 @@
   - mastery: none, on purpose
 - **Lifecycle:** title, a first walk that teaches the controls, exploring, pause, chapter ending. No result screen with a score: the ending is a place and a question.
 - **Difficulty:** none. Two gentle puzzles with no way to fail.
-- **Scoring and outcomes:** none. The shelf says "The River: at the Whispering Path" or "The River, finished".
+- **Scoring and outcomes:** none. The shelf says "The River: on the Whispering Path" or "The River, walked to its beginning".
 - **Replayability:** the place itself, the two meditations, and the fragments a player missed.
 - **Content:** one chapter, 5 fragments, 2 puzzles, 2 meditations, 5 lines for the Guide. All in two languages.
 - **Tech:** 3D, with Three.js ([technical-spec.md](technical-spec.md)).
@@ -183,18 +183,37 @@ The three lines on the way:
 
 ## The ending
 
-At the falls, by the pool, the prompt says "Sit by the water". The Wanderer sits. The camera draws back until the whole river is in view, down to the shore where the walk began. Then the theme line, and one last question, optional like the others: **"What will you leave with the river?"** ("Bạn sẽ để lại điều gì cho dòng sông?")
+At the falls, by the pool, the prompt says "Sit by the water". The Wanderer sits, and looks at the falls for a few seconds. Then the camera rises over the edge of the falls and turns back, until the whole river is in view, down to the shore where the walk began. The theme line comes up on the way, after 20 seconds. The whole river is there after 25, and after 28 comes one last question, optional like the others: **"What will you leave with the river?"** ("Bạn sẽ để lại điều gì cho dòng sông?")
 
-After it: "Stay a while" (keep walking; everything is open) or "Back to the title".
+After it: "Stay a while" (keep walking; everything is open) or "Back to the title". While there's an answer that isn't saved, both say that they go on without saving it.
+
+"Skip" goes to the question at once. With reduced motion the picture fades from the pool to the whole river instead of travelling. The walk counts as finished once the Wanderer sits down, so nobody has to see it through. It can be sat down for again, any time; Your shelf counts it once.
 
 It doesn't matter how many fragments were found or whether the player ever sat down to breathe. The ending is the same for everyone.
 
 ## The journal
 
 - **Memories:** the fragments found, with their lines and where they were. Missing ones aren't listed. One line says "There may be more along the river."
-- **Places:** the areas visited, with a small drawing of the river.
-- **Sitting:** each session's date, activity and length. No totals and no streaks.
-- **Reflections:** saved texts with their dates, and a delete button on each. A note says they're only in this browser, and in the file if the player exports their progress.
+- **Places:** the areas visited, with a small drawing of the river. It shows only what has been walked, and that the river comes from further on.
+- **Reflections:** saved texts with their dates and what they followed, the newest first, and a delete button on each. It asks once more before it deletes.
+- **Walks and sittings:** each one's date, activity and length, the newest first. No totals and no streaks. A walk is from Begin or Continue until the player goes, and is written down from one minute on. An early end is only a shorter line: nothing marks it.
+- A note says all of it is only in this browser, and in the file if the player exports their progress.
+
+It's on the title and in the walk's menu, and needs no WebGL 2.
+
+## The menu and the settings
+
+M, or the Menu button, opens a menu over the walk: back to the walk, Journal, Settings, back to the title. Escape goes back one step at a time. The walk stands still behind it, and the river goes on.
+
+| Settings | |
+|---|---|
+| Language | English, Tiếng Việt |
+| Sound | On or off (the same switch as in the top bar). Volumes: all sounds; music; river, wind and birds; steps, notes and breathing tones. One note sounds when a volume it belongs to is let go. |
+| Looking around | Speed, up and down the other way round, whether the view follows softly |
+| Picture | Graphics (Auto, Low, Medium, High), less motion |
+| Start over | Asks first. It takes the walk back to its first step. The journal is emptied only if the player ticks that too, and the settings stay. |
+
+Everything counts at once; there's no Save button. Language, sound and less motion belong to every game on the site.
 
 ## Screens
 
@@ -205,8 +224,8 @@ It doesn't matter how many fragments were found or whether the player ever sat d
 | **Fragment card** | The object turning slowly, its name, its line, and "Keep it" |
 | **Breathing, Let It Go** | First the choices, with "Not now". Then the orb or the leaf, one line of text, the time left if switched on, and "End here". Pause and Sound are in the page's own bar. |
 | **Reflection** | The question, a text box, Save, "Go on without saving" |
-| **Journal, Settings, About** | One panel over the dimmed world |
-| **Ending** | The theme line, the question, Stay a while, Back to the title |
+| **Menu, Journal, Settings, About** | One panel over the dimmed world, with its name and the way back at the top. About says what the game is and isn't, and thanks the makers of everything that isn't our own. |
+| **Ending** | The way up over the river and the theme line, with Skip. Then the question, a text box, Stay a while, Back to the title |
 
 The panels are dark teal with pale text, square-cornered with a soft edge. Titles in Philosopher, text in Be Vietnam Pro; both have Vietnamese.
 
@@ -248,7 +267,7 @@ Every surface in the world takes its colour from this palette, whatever its sour
 ## Sound
 
 - Four layers, each fading in and out over 2 seconds as the player moves: the river, louder near the water; wind; birds, on the shore and the path; the waterfall, near the falls.
-- **Music:** a slow, sparse pad, generated as it plays, in one scale. The Silent Stones, the crystals and the breathing tones use the same scale, so everything the player touches is in tune with it.
+- **Music:** slow chords, a few notes over them, and as much silence as sound, generated as it plays, in one scale. The Silent Stones, the crystals and the breathing tones use the same scale, so everything the player touches is in tune with it. Each day has its own music, and each area its own manner: the least on the shore, the most by the river. The ending has a tune of its own. During River Breathing the music rests, because the breath has its own notes.
 - Short sounds for footsteps (grass, sand, earth, water; later stone and wood), a fragment, a gate, a crystal, sitting down.
 - Nothing plays before the first tap or key. Pausing stops everything.
 

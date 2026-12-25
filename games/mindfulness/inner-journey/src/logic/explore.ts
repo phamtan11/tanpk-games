@@ -108,7 +108,7 @@ export type Did =
       readonly solved: boolean;
     }
   | { readonly kind: 'looked'; readonly id: KeepsakeId }
-  /** Sat down there, for the meditation of that place. */
+  /** Sat down there: for the meditation of that place, or for the ending. */
   | { readonly kind: 'sat'; readonly id: SeatId }
   /** At a way that's still closed. */
   | { readonly kind: 'waits'; readonly id: GateId };
@@ -163,6 +163,13 @@ export function arrive(trail: Trail, area: AreaId): Trail {
   const visited = chapter.visited.includes(area) ? chapter.visited : [...chapter.visited, area];
   if (area === chapter.area && visited === chapter.visited) return trail;
   return { ...trail, chapter: { ...chapter, area, visited } };
+}
+
+/** They sat down at the end of the walk. It only ends once, however often they come back to sit. */
+export function finish(trail: Trail, now = new Date()): Trail {
+  const { chapter } = trail;
+  if (chapter.finished) return trail;
+  return { ...trail, chapter: { ...chapter, finished: now.toISOString() } };
 }
 
 /** The Guide has said a line. It never says it again. */

@@ -3,15 +3,19 @@
  * player was sitting there, so a pause, a hidden tab or a sleeping laptop never counts. Only the
  * clock itself can complete a session. Ending it early is as good a way out, and is kept as what
  * it is (docs/inner-journey/game-design.md, "Meditation").
+ *
+ * The ending has the same clock: someone sits by the water, and time goes by. It isn't a
+ * meditation, so nothing of it is written down.
  */
 import type { SessionKind } from '../content/ids.ts';
 import type { Sitting } from './save.ts';
 
 export type MeditationKind = Exclude<SessionKind, 'walk'>;
+export type SittingKind = MeditationKind | 'ending';
 export type MeditationState = 'ready' | 'active' | 'paused' | 'completed' | 'ended';
 
 export interface Meditation {
-  readonly kind: MeditationKind;
+  readonly kind: SittingKind;
   /** How long it's meant to take, in seconds. */
   readonly target: number;
   /** How long it has been going on. */
@@ -22,7 +26,7 @@ export interface Meditation {
 /** No single step counts for more, in seconds: after one that long, nobody was there. */
 export const LONGEST = 0.25;
 
-export const ready = (kind: MeditationKind, target: number): Meditation => ({
+export const ready = (kind: SittingKind, target: number): Meditation => ({
   kind,
   target,
   active: 0,
@@ -62,7 +66,7 @@ export const isOver = ({ state }: Meditation): boolean =>
  * nobody ever comes back to it. One that never started leaves nothing behind.
  */
 export function recordOf(one: Meditation, now = new Date()): Sitting | undefined {
-  if (one.state === 'ready') return undefined;
+  if (one.state === 'ready' || one.kind === 'ending') return undefined;
   return {
     kind: one.kind,
     on: now.toISOString(),

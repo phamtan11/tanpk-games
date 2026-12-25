@@ -192,3 +192,30 @@ What's left:
 - Seen from above, the stepping stones are a row of cones in the air. That's what they are, but it's an odd sight for a few seconds.
 - Nobody has listened to the breathing notes yet.
 - The speed has to be measured again on a quiet computer. Turn by turn on a busy one, a picture from either seat took as long as one from the walk at the same place.
+
+### 2026-12-25, IJ4, round 1: the ending
+
+Played through the real screens on High at 1440 × 900 and on a phone upright (390 × 844, Vietnamese), with a picture every few seconds: sitting down, the way up, the line, the question, the saved answer, and getting up.
+
+1. **The way up went through the falls.** It goes in front of them now and over their edge, and a unit test follows it.
+2. **On a phone the bank hid the Wanderer** in the first view, which is further back there. The view goes over the bank now.
+
+### 2026-12-25, IJ4, round 2: the panels
+
+The menu, the journal (full and empty), Settings, About and starting over, in both languages.
+
+1. **A long panel stretched the page** instead of scrolling. The panel itself scrolls now, and its name and the way back stay at the top.
+2. The journal's drawing of the river shows only the places that were walked, with the river coming out of the mist above them.
+
+### 2026-12-25, IJ4, round 3: every other way to see it
+
+A phone sideways (844 × 390), WebKit at 1280 × 720, and forced colours (in the e2e tests).
+
+1. **Sideways, "Skip" lay over the Wanderer.** It's at the right edge there now.
+2. **On a wide screen the Wanderer sat half out of the picture's lower edge.** The first view looks a little further down.
+3. WebKit shows the same as Chromium.
+
+What's left:
+
+- The falls are out of the picture for most of the ending: it looks back over the river.
+- Nobody has listened to the music yet.

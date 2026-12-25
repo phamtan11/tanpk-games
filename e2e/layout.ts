@@ -27,6 +27,7 @@ export function textSpills(page: Page) {
 /** Text cut off by a box that hides its overflow, skipping text hidden on purpose. */
 export function textCutOff(page: Page) {
   return page.evaluate(() => {
+    type Box = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom' | 'width'>;
     const cut: string[] = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -34,7 +35,7 @@ export function textCutOff(page: Page) {
       if (!el || !node.textContent?.trim() || el.closest('[aria-hidden="true"]')) continue;
       const range = document.createRange();
       range.selectNodeContents(node);
-      const lines = [...range.getClientRects()].filter((r) => r.width > 0);
+      let lines: Box[] = [...range.getClientRects()].filter((r) => r.width > 0);
       if (lines.length === 0) continue;
       for (let box: Element | null = el; box && box !== document.body; box = box.parentElement) {
         const b = box.getBoundingClientRect();
@@ -43,9 +44,14 @@ export function textCutOff(page: Page) {
         const cs = getComputedStyle(box);
         const clipsX = ['hidden', 'clip'].includes(cs.overflowX);
         const clipsY = ['hidden', 'clip'].includes(cs.overflowY);
-        if (!clipsX && !clipsY) continue;
         const left = b.left + box.clientLeft;
         const top = b.top + box.clientTop;
+        // Whatever can be scrolled to isn't cut off. From here on, it's this box that has to fit.
+        if (['auto', 'scroll'].includes(cs.overflowY) && box.scrollHeight > box.clientHeight) {
+          const bottom = top + box.clientHeight;
+          lines = lines.map(({ left, right, width }) => ({ left, right, width, top, bottom }));
+        }
+        if (!clipsX && !clipsY) continue;
         const outside = lines.some(
           (r) =>
             (clipsX && (r.left < left - 1 || r.right > left + box.clientWidth + 1)) ||

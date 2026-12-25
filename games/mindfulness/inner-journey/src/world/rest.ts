@@ -1,8 +1,8 @@
 /**
- * Someone sits by the river: what the two meditations look like in the world. It takes the
- * meditation as it stands from the session, which keeps its clock (logic/meditation.ts), and shows
- * the light over the water or the leaf on its way, and where the camera is for each
- * (docs/inner-journey/game-design.md, "Meditation").
+ * Someone sits by the river: what the two meditations and the ending look like in the world. It
+ * takes the one that's on, as it stands, from the session, which keeps its clock
+ * (logic/meditation.ts), and shows the light over the water or the leaf on its way, and where the
+ * camera is for each (docs/inner-journey/game-design.md, "Meditation" and "The ending").
  */
 import {
   BufferAttribute,
@@ -16,6 +16,7 @@ import {
 } from 'three';
 import { SEATS, type Point, type SeatId } from '../content/river.ts';
 import { breathAt } from '../logic/breathing.ts';
+import { ENDING, RISES, riseAt } from '../logic/ending.ts';
 import type { Landscape } from '../logic/landscape.ts';
 import { createDrift, waitAt, type Drift, type Look } from '../logic/leaf.ts';
 import { isOver, type Meditation } from '../logic/meditation.ts';
@@ -25,8 +26,11 @@ import { createShadow, createSurface, type Air, type SurfaceOptions } from './ma
 import { createOrb } from './orb.ts';
 import { ink } from './palette.ts';
 
-/** By the water for each of them, along with the leaf, and the places to wait for it. */
-export type RestShot = SeatId | 'drift' | `drift-${number}`;
+/**
+ * By the water for each of them; along with the leaf, and the places to wait for it; and up over
+ * the falls for the ending, or at the top of that way at once.
+ */
+export type RestShot = SeatId | 'drift' | `drift-${number}` | 'rise' | 'whole';
 
 export interface View {
   readonly from: Vector3;
@@ -186,6 +190,8 @@ export function createRest(air: Air, { terrains, valley }: Landscape): Rest {
   let eye = 0;
   let pace = 1;
   let clock = 0;
+  /** How long the ending has been going on. */
+  let ending = 0;
   const shining_ = new Vector3();
 
   const leafAt = () => (one?.kind === 'leaf' ? one.active + after : 0);
@@ -215,10 +221,16 @@ export function createRest(air: Air, { terrains, valley }: Landscape): Rest {
         eye = next.active;
       }
       if (next?.kind === 'breathing' && one?.kind !== 'breathing') full = 0;
+      if (next?.kind === 'ending') ending = isOver(next) ? ENDING : next.active;
       one = next;
     },
     shot(still) {
       if (!one) return undefined;
+      if (one.kind === 'ending') {
+        if (ending < RISES) return 'ending';
+        // Whoever skips the way up sees where it goes.
+        return still || one.state === 'ended' ? 'whole' : 'rise';
+      }
       if (one.kind === 'breathing' || one.state === 'ready') return one.kind;
       return still ? `drift-${waitAt(eye)}` : 'drift';
     },
@@ -227,6 +239,17 @@ export function createRest(air: Air, { terrains, valley }: Landscape): Rest {
         const to = new Vector3(over.x, over.y + 1.45, over.z);
         return behind(breathing, { back: 3.3, aside: 1.75, up: 1.95 }, to, tall);
       }
+      if (shot === 'ending') {
+        const { x, z } = SEATS.ending;
+        // A wide picture has less room under them.
+        const to = new Vector3(x - 4.4, valley.height(x, z) + (tall ? 1.9 : 0.7), z - 8);
+        const view = behind(SEATS.ending, { back: 5, aside: 1.9, up: 1.9 }, to, tall);
+        // The bank rises behind them: from further back, the view goes over it.
+        view.from.y = Math.max(view.from.y, valley.height(view.from.x, view.from.z) + 1.9);
+        return view;
+      }
+      if (shot === 'rise') return seen(riseAt(ending));
+      if (shot === 'whole') return seen(riseAt(ENDING));
       if (shot === 'leaf' || !drift) {
         const { x, z } = drift?.at(0) ?? jetty;
         const { towards } = jetty;

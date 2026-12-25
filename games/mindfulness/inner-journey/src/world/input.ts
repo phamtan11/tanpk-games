@@ -58,6 +58,7 @@ const KEYS = {
   ShiftRight: 'hurry',
   KeyC: 'behind',
   KeyE: 'use',
+  KeyM: 'menu',
   Enter: 'use',
 } as const;
 type Held = (typeof KEYS)[keyof typeof KEYS];
@@ -66,6 +67,7 @@ export function createInput(
   scene: HTMLElement,
   settings: InputSettings,
   onPause: () => void,
+  onMenu: () => void,
 ): Input {
   const held = new Set<Held>();
   let now = settings;
@@ -111,6 +113,9 @@ export function createInput(
     if (!key) return;
     event.preventDefault();
     if (key === 'behind') behind = true;
+    else if (key === 'menu') {
+      if (!event.repeat) onMenu();
+    }
     // Held down, it's still one press.
     else if (key === 'use') use ||= !event.repeat;
     else held.add(key);

@@ -17,18 +17,18 @@
 
   const t = $derived(session.t);
   /**
-   * A finger, rather than a mouse and keys. It follows what the player uses, but never during a
-   * press: the prompt would move away from under it. A mouse moves before it presses, and after a
-   * finger has let go, its tap still has to arrive.
+   * It follows what the player uses, but never during a press: the prompt would move away from
+   * under it. A mouse moves before it presses, and after a finger has let go, its tap still has to
+   * arrive.
    */
-  let touch = $state(matchMedia('(pointer: coarse)').matches);
+  const touch = $derived(session.touch);
   const TAP = 100;
   let tapped: ReturnType<typeof setTimeout> | undefined;
   const onpointermove = ({ pointerType }: PointerEvent) => {
-    if (pointerType === 'mouse') touch = false;
+    if (pointerType === 'mouse') session.touch = false;
   };
   const onpointerup = ({ pointerType }: PointerEvent) => {
-    if (pointerType === 'touch') tapped = setTimeout(() => (touch = true), TAP);
+    if (pointerType === 'touch') tapped = setTimeout(() => (session.touch = true), TAP);
   };
   $effect(() => () => clearTimeout(tapped));
 
@@ -89,11 +89,19 @@
   {onpointermove}
   {onpointerup}
   onpointercancel={onpointerup}
-  onkeydown={() => (touch = false)}
+  onkeydown={() => (session.touch = false)}
 />
 
 <div class="hud" class:touch>
-  <button type="button" class="quiet leave" onclick={() => session.toTitle()}>{t.toTitle}</button>
+  <button
+    type="button"
+    class="quiet menu"
+    aria-keyshortcuts="M"
+    onclick={() => session.open('menu')}
+  >
+    {#if !touch}<kbd aria-hidden="true">M</kbd>{/if}
+    {t.menu}
+  </button>
   <p class="line name" role="status">
     {#if session.arrival}<span class="shown">{t.areas[session.arrival.area]}</span>{/if}
   </p>
@@ -161,7 +169,10 @@
   button {
     pointer-events: auto;
   }
-  .leave {
+  .menu {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     position: absolute;
     top: 16px;
     right: 16px;
@@ -233,7 +244,7 @@
   @media (max-height: 480px) and (min-width: 560px) {
     .touch .name,
     .touch .foot .line:first-child {
-      inset-inline: 0 212px;
+      inset-inline: 0 132px;
       top: 14px;
     }
     .name {

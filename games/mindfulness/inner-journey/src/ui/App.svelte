@@ -7,13 +7,18 @@
   import stillTall from '../../assets/still-tall.webp?url';
   import stillWide from '../../assets/still-wide.webp?url';
   import { createLoop } from '../logic/loop.ts';
-  import { LONGEST } from '../logic/meditation.ts';
+  import { LONGEST, type MeditationKind } from '../logic/meditation.ts';
+  import About from './About.svelte';
   import Breathing from './Breathing.svelte';
   import Card from './Card.svelte';
+  import Ending from './Ending.svelte';
   import Hud from './Hud.svelte';
+  import Journal from './Journal.svelte';
   import LetItGo from './LetItGo.svelte';
+  import Menu from './Menu.svelte';
   import Notice from './Notice.svelte';
   import Reflection from './Reflection.svelte';
+  import Settings from './Settings.svelte';
   import Speed from './Speed.svelte';
   import Title from './Title.svelte';
   import type { Session } from './session.svelte.ts';
@@ -32,10 +37,12 @@
     if (session.walking) scene?.focus({ preventScroll: true });
   });
 
-  // The clock of a meditation. It has frames of its own, because it may have no world, and it only
-  // has them while someone sits there: none of a pause, a hidden tab or a sleeping laptop counts.
+  // The clock of a meditation, of the ending and of the walk's line in the journal. It has frames
+  // of its own, because a meditation may have no world, and only while there's something to count:
+  // none of a pause, a hidden tab or a sleeping laptop is.
+  const counts = $derived(session.running || session.walking);
   $effect(() => {
-    if (!session.running) return;
+    if (!counts) return;
     const loop = createLoop((seconds) => session.pass(seconds), undefined, LONGEST);
     loop.start();
     return () => loop.stop();
@@ -80,6 +87,14 @@
     {:else}
       <Notice text={t.failed} action={t.retry} onaction={() => location.reload()} />
     {/if}
+  {:else if session.panel === 'menu'}
+    <Menu {session} />
+  {:else if session.panel === 'journal'}
+    <Journal {session} />
+  {:else if session.panel === 'settings'}
+    <Settings {session} />
+  {:else if session.panel === 'about'}
+    <About {session} />
   {:else if session.shown === 'main-menu'}
     <Title {session} />
   {:else if session.shown === 'loading-world'}
@@ -93,7 +108,9 @@
   {:else if session.shown === 'meditating' && session.sitting}
     <LetItGo {session} one={session.sitting} />
   {:else if session.shown === 'reflecting' && session.sitting}
-    <Reflection {session} kind={session.sitting.kind} />
+    <Reflection {session} kind={session.sitting.kind as MeditationKind} />
+  {:else if session.shown === 'chapter-complete' && session.sitting}
+    <Ending {session} one={session.sitting} />
   {/if}
   {#if session.measured}
     <Speed {session} />

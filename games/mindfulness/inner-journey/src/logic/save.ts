@@ -230,6 +230,16 @@ export function parseSave(value: unknown, now = new Date()): SaveData {
   };
 }
 
+/**
+ * The save with the walk put back to its beginning, before the first step. The journal goes only
+ * if the player says so, and how they like the game stays.
+ */
+export const afresh = (save: SaveData, journalToo: boolean): SaveData => ({
+  ...save,
+  chapter: null,
+  ...(journalToo ? { sessions: [], reflections: [] } : {}),
+});
+
 /** The save with the walk begun. A walk that's already begun carries on as it is. */
 export function begin(save: SaveData, now = new Date()): SaveData {
   if (save.chapter) return save;
