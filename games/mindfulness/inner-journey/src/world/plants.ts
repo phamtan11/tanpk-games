@@ -132,6 +132,8 @@ float covered() {
   colour = mix(colour, uLeafLight, (0.03 + 0.14 * vCard.y + 0.12 * smoothstep(0.45, 0.8, patches)) * outer);
   colour *= 0.88 + 0.24 * fract(vCard.y * 7.0);
   open = 0.45 + 0.55 * outer;
+  // Leaves pass light on to the leaves behind them: a crown's own shade is never as deep as a wall's.
+  sun = mix(sun, 1.0, outer * mix(0.62, 0.34, leafy));
   // The sun comes through on its own side, and around the outline. The rest of the crown is too thick.
   thin = outer * (0.1 + 0.62 * smoothstep(-0.35, 0.6, dot(normalAt, uSun)));
 `,

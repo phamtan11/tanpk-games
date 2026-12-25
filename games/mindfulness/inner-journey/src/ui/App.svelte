@@ -4,6 +4,8 @@
 -->
 <script lang="ts">
   import type { Action } from 'svelte/action';
+  import stillTall from '../../assets/still-tall.webp?url';
+  import stillWide from '../../assets/still-wide.webp?url';
   import Hud from './Hud.svelte';
   import Notice from './Notice.svelte';
   import Title from './Title.svelte';
@@ -30,6 +32,11 @@
   data-phase={session.flow.phase}
   data-world={session.world}
 >
+  <!-- The same view, still: until the world is there, and when it can't be. -->
+  <picture class="still">
+    <source media="(max-aspect-ratio: 1/1)" srcset={stillTall} />
+    <img src={stillWide} alt="" />
+  </picture>
   {#key session.canvas}
     <!-- A picture behind the screens, except on the walk: then it's what the player is in. -->
     <canvas

@@ -20,7 +20,7 @@
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   overflow: hidden;
   color: var(--j-mist);
-  /* The morning sky, until the real one is drawn over it. */
+  /* The morning sky, until its picture is there. */
   background: linear-gradient(
     180deg,
     #4b8f94 0%,
@@ -30,12 +30,18 @@
     #8fbdbb 100%
   );
 }
+.journey .still img,
 .journey .world {
   position: absolute;
   inset: 0;
   z-index: -1;
   width: 100%;
   height: 100%;
+}
+.journey .still img {
+  object-fit: cover;
+}
+.journey .world {
   opacity: 0;
   /* A finger on it turns the view, and never scrolls the page. */
   touch-action: none;

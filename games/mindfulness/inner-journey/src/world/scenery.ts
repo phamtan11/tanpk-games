@@ -63,10 +63,7 @@ function driftwood(height: (x: number, z: number) => number): Standing & { reado
 /** Boulders under the edges of the islands further up. */
 const farRims = (surveys: Readonly<Record<IslandId, Survey>>): Plant[] =>
   (['path', 'river', 'islet', 'falls'] as const).flatMap((id) =>
-    rimStones(surveys[id], id === 'islet' ? 14 : 34).map((one) => ({
-      ...one,
-      scale: one.scale * 1.7,
-    })),
+    rimStones(surveys[id], id === 'islet' ? 14 : 34, 1.7),
   );
 
 /** A boulder in a cliff's side is wider than it's high. */

@@ -54,7 +54,7 @@ const options = {
   uniforms: {
     uCloak: { value: ink('teal', 'river', 0.12) },
     uFolds: { value: ink('teal', 'night', 0.5) },
-    uLining: { value: ink('teal', 'lavender', 0.3).lerp(ink('night'), 0.35) },
+    uLining: { value: ink('teal', 'lavender', 0.12).lerp(ink('night'), 0.4) },
     uTrim: { value: ink('gold', 'mist', 0.2) },
   },
   parameters: { side: DoubleSide },

@@ -203,7 +203,7 @@ varying vec3 vBody;
     float out_ = distance(vWorld.xz, uWade.xz);
     float rings = 0.0;
     if (uWade.w > 0.001 && out_ < 3.0) {
-      rings = sin(out_ * 13.0 - uTime * 7.0) * exp(-out_ * 1.7) * uWade.w;
+      rings = sin(out_ * 11.0 - uTime * 6.0) * exp(-out_ * 0.95) * uWade.w;
       lean += normalize(vWorld.xz - uWade.xz + 0.001) * rings * 0.4;
     }
     normalAt = normalize(vec3(lean.x, 1.0, lean.y));
@@ -236,7 +236,7 @@ varying vec3 vBody;
       * smoothstep(0.24, 0.05, depth) * 0.5;
     float broken = stir * (0.35 + 0.65 * streaks.r);
     float foam = max(max(shoreline * (0.55 + 0.45 * lace), incoming * lace), smoothstep(0.24, 0.62, broken * (0.5 + 0.9 * lace)));
-    foam = max(foam, smoothstep(0.35, 0.8, rings) * 0.6);
+    foam = max(foam, smoothstep(0.28, 0.62, rings) * 0.55);
     foam = max(foam, 0.42 * lace * smoothstep(0.62, 0.85, streaks.r) * smoothstep(0.25, 0.8, vFlow.z));
     foam = clamp(foam, 0.0, 1.0);
     colour = mix(colour, uFoam * 0.92, foam);

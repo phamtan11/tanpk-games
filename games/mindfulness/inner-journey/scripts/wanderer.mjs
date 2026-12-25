@@ -45,8 +45,9 @@ const BONES = [
 ];
 const CLIPS = {
   idle: { from: 'Idle' },
-  // Longer strides than the original's, for longer legs: they swing this much further.
-  walk: { from: 'Walking_A', stride: 1.4 },
+  // The original marches. These legs are longer: they swing a little further back, not as far
+  // forward, and their knees bend less.
+  walk: { from: 'Walking_A', stride: { back: 1.3, front: 0.88, knee: 0.72 } },
   hurry: { from: 'Running_A' },
 };
 /** Frames a second. The originals are sampled again at an even pace. */
@@ -571,7 +572,7 @@ export function wanderer(gltf, writer) {
   // The movements.
   const told = [];
   const extras = {};
-  writer.json.animations = Object.entries(CLIPS).map(([name, { from, stride = 1 }]) => {
+  writer.json.animations = Object.entries(CLIPS).map(([name, { from, stride }]) => {
     const clip = animations.find((one) => one.name === from);
     const tracks = new Map();
     let end = 0;
@@ -602,9 +603,18 @@ export function wanderer(gltf, writer) {
     };
     /** The middle of a thigh's swing, to widen the swing around it. */
     const middles = new Map();
+    const hipsAt = new Quaternion().setFromRotationMatrix(world(node('hips')));
+    /** How far ahead a thigh points. */
+    const ahead = (turn) => new Vector3(0, 1, 0).applyQuaternion(turn).applyQuaternion(hipsAt).z;
     const swung = (own, old, time) => {
       const turn = sample(old, 'rotation', time);
-      if (!turn || stride === 1 || !/^leg/.test(own)) return turn;
+      if (turn && stride && /^shin/.test(own)) {
+        return new Quaternion(...(nodes[node(old)].rotation ?? [0, 0, 0, 1])).slerp(
+          turn,
+          stride.knee,
+        );
+      }
+      if (!turn || !stride || !/^leg/.test(own)) return turn;
       if (!middles.has(own)) {
         const sum = [0, 0, 0, 0];
         for (let i = 0; i < 24; i += 1) {
@@ -618,8 +628,9 @@ export function wanderer(gltf, writer) {
       const away = middle.clone().invert().multiply(turn);
       if (away.w < 0) away.set(-away.x, -away.y, -away.z, -away.w);
       const half = Math.acos(Math.min(1, away.w));
-      const grown = Math.sin(half) > 1e-5 ? Math.sin(half * stride) / Math.sin(half) : stride;
-      away.set(away.x * grown, away.y * grown, away.z * grown, Math.cos(half * stride));
+      const wider = ahead(turn) > ahead(middle) ? stride.front : stride.back;
+      const grown = Math.sin(half) > 1e-5 ? Math.sin(half * wider) / Math.sin(half) : wider;
+      away.set(away.x * grown, away.y * grown, away.z * grown, Math.cos(half * wider));
       return middle.clone().multiply(away);
     };
     const count = Math.round(end * RATE) + 1;
@@ -677,14 +688,18 @@ export function wanderer(gltf, writer) {
     const lands = ['L', 'R'].flatMap((side) =>
       down(side).flatMap((is, i, all) => (is && i > 0 && !all[i - 1] ? [times[i]] : [])),
     );
-    const paces = ['L', 'R'].flatMap((side) =>
-      steps[side].flatMap(({ z }, i) => {
-        if (i === 0 || !down(side)[i] || !down(side)[i - 1]) return [];
-        return [(steps[side][i - 1].z - z) / (times[i] - times[i - 1])];
-      }),
-    );
-    const sorted = [...paces].sort((a, b) => a - b);
-    const speed = sorted[Math.floor(sorted.length / 2)] ?? 0;
+    // The lower foot is the one that carries. On a run there are moments when neither does.
+    let [carried, carrying, back] = [0, 0, 0];
+    for (let i = 1; i < times.length; i += 1) {
+      const side = steps.L[i].y < steps.R[i].y ? steps.L : steps.R;
+      if (side[i].y > 0.03 || side[i - 1].y > 0.03) continue;
+      const moved = side[i - 1].z - side[i].z;
+      // From the heel to the toes, the place it stands on jumps ahead, and the foot goes on.
+      if (moved > -0.08) back = moved;
+      carried += back;
+      carrying += times[i] - times[i - 1];
+    }
+    const speed = carrying > 0 ? carried / carrying : 0;
     extras[name] = {
       seconds: end,
       speed: Math.round(speed * 100) / 100,

@@ -21,7 +21,7 @@ export interface Level {
 export const LEVELS: Readonly<Record<Quality, Level>> = {
   low: { pixelRatio: 1, pixels: 2, shadows: 0, grass: 0.16, motes: 60, sparkles: false },
   medium: { pixelRatio: 1.25, pixels: 2.6, shadows: 1024, grass: 0.4, motes: 200, sparkles: false },
-  high: { pixelRatio: 1.5, pixels: 3.8, shadows: 2048, grass: 1, motes: 400, sparkles: true },
+  high: { pixelRatio: 1.5, pixels: 3.8, shadows: 2048, grass: 0.8, motes: 400, sparkles: true },
 };
 
 /** How many pixels are drawn for each CSS pixel of a canvas this large. */

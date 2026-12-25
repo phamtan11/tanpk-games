@@ -229,8 +229,11 @@ export function bushes(survey: Survey, obstacles: readonly Obstacle[], tries: nu
   return kept;
 }
 
-/** Boulders in the island's side, just under its edge, so the cliff isn't one smooth wall. */
-export function rimStones(survey: Survey, count: number): Plant[] {
+/**
+ * Boulders in the island's side, just under its edge, so the cliff isn't one smooth wall. They're
+ * `grow` times as large on the islands that are only seen from far away.
+ */
+export function rimStones(survey: Survey, count: number, grow = 1): Plant[] {
   const { terrain, reach } = survey;
   const { centre, id } = terrain.island;
   const rng = createRng(`inner-journey/${id}/rim`);
@@ -242,10 +245,12 @@ export function rimStones(survey: Survey, count: number): Plant[] {
     const x = centre.x + Math.cos(angle) * edge;
     const z = centre.z + Math.sin(angle) * edge;
     const { height, depth } = survey.at(x, z);
-    // The river needs its way over the edge.
-    if (depth > -0.25) continue;
-    const scale = 0.45 + 0.75 * chance;
-    stones.push({ x, y: height - 1.5 * scale - 1.6 * down * down, z, scale, turn, chance });
+    const own = 0.45 + 0.75 * chance;
+    const scale = own * grow;
+    // The river needs its way over the edge, and nothing stands in front of its fall.
+    const near = terrain.river?.nearest(x, z);
+    if (depth > -0.25 || (near && near.distance < near.place.half + 1.3 * scale)) continue;
+    stones.push({ x, y: height - 1.5 * own - 1.6 * down * down, z, scale, turn, chance });
   }
   return stones;
 }
