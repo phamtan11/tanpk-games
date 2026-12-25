@@ -45,11 +45,34 @@ const BONES = [
 ];
 const CLIPS = {
   idle: { from: 'Idle' },
-  // The original marches. These legs are longer: they swing a little further back, not as far
-  // forward, and their knees bend less.
-  walk: { from: 'Walking_A', stride: { back: 1.3, front: 0.88, knee: 0.72 } },
+  // The original marches, with its knees up. The arms and the body are from it, the legs aren't.
+  walk: { from: 'Walking_A', lands: { L: 0.95, R: 0.45 } },
   hurry: { from: 'Running_A' },
 };
+/**
+ * How a person's leg goes round in a walk, in degrees, for every tenth of the round from the
+ * moment the heel comes down: how far ahead the thigh is, how far the knee is bent, and how far
+ * the foot and the toes are turned up. The usual curves, with a slightly longer stride.
+ */
+const LEG = {
+  leg: [34, 25, 15, 4, -8, -20, -9, 13, 31, 38],
+  shin: [4, 14, 14, 8, 4, 12, 40, 66, 56, 18],
+  foot: [-6, -11, -1, 4, 9, 8, -15, 2, 7, 4],
+  toes: [4, 0, 0, 0, 3, 25, 28, 6, 0, 3],
+};
+/** Which way each turns, seen from the side: the knee bends the other way. */
+const BENDS = { leg: -1, shin: 1, foot: -1, toes: -1 };
+
+/** A smooth line through values that go round, at a part of the round. */
+function round(values, part) {
+  const n = values.length;
+  const at = (((part % 1) + 1) % 1) * n;
+  const i = Math.floor(at);
+  const t = at - i;
+  const [a, b, c, d] = [-1, 0, 1, 2].map((k) => values[(i + k + n) % n]);
+  return b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+}
+
 /** Frames a second. The originals are sampled again at an even pace. */
 const RATE = 30;
 
@@ -572,7 +595,7 @@ export function wanderer(gltf, writer) {
   // The movements.
   const told = [];
   const extras = {};
-  writer.json.animations = Object.entries(CLIPS).map(([name, { from, stride }]) => {
+  writer.json.animations = Object.entries(CLIPS).map(([name, { from, lands: walks }]) => {
     const clip = animations.find((one) => one.name === from);
     const tracks = new Map();
     let end = 0;
@@ -601,40 +624,22 @@ export function wanderer(gltf, writer) {
       if (path === 'rotation') return new Quaternion(...a).slerp(new Quaternion(...b), t);
       return new Vector3(...a).lerp(new Vector3(...b), t);
     };
-    /** The middle of a thigh's swing, to widen the swing around it. */
-    const middles = new Map();
-    const hipsAt = new Quaternion().setFromRotationMatrix(world(node('hips')));
-    /** How far ahead a thigh points. */
-    const ahead = (turn) => new Vector3(0, 1, 0).applyQuaternion(turn).applyQuaternion(hipsAt).z;
-    const swung = (own, old, time) => {
-      const turn = sample(old, 'rotation', time);
-      if (turn && stride && /^shin/.test(own)) {
-        return new Quaternion(...(nodes[node(old)].rotation ?? [0, 0, 0, 1])).slerp(
-          turn,
-          stride.knee,
-        );
-      }
-      if (!turn || !stride || !/^leg/.test(own)) return turn;
-      if (!middles.has(own)) {
-        const sum = [0, 0, 0, 0];
-        for (let i = 0; i < 24; i += 1) {
-          const one = sample(old, 'rotation', (i / 24) * end);
-          const sign = one.dot(sample(old, 'rotation', 0)) < 0 ? -1 : 1;
-          one.toArray().forEach((value, n) => (sum[n] += sign * value));
-        }
-        middles.set(own, new Quaternion(...sum).normalize());
-      }
-      const middle = middles.get(own);
-      const away = middle.clone().invert().multiply(turn);
-      if (away.w < 0) away.set(-away.x, -away.y, -away.z, -away.w);
-      const half = Math.acos(Math.min(1, away.w));
-      const wider = ahead(turn) > ahead(middle) ? stride.front : stride.back;
-      const grown = Math.sin(half) > 1e-5 ? Math.sin(half * wider) / Math.sin(half) : wider;
-      away.set(away.x * grown, away.y * grown, away.z * grown, Math.cos(half * wider));
-      return middle.clone().multiply(away);
+    /** How a bone is turned: as in the original, or for a leg that walks, as a person's is. */
+    const turned = (own, old, time) => {
+      const [, part, side] = /^(leg|shin|foot|toes)([LR])$/.exec(own) ?? [];
+      if (!walks || !part) return sample(old, 'rotation', time);
+      const degrees = BENDS[part] * round(LEG[part], time / end - walks[side]);
+      // Around the line from one hip to the other, as the bone above it sees that line.
+      const { rest, parent } = bone(own);
+      const up = bone(parent).turn;
+      const turn = new Quaternion().setFromAxisAngle(
+        new Vector3(1, 0, 0).applyQuaternion(up.clone().invert()),
+        (degrees * Math.PI) / 180,
+      );
+      return turn.multiply(rest);
     };
     const count = Math.round(end * RATE) + 1;
-    const times = Float32Array.from({ length: count }, (_, i) => (i / (count - 1)) * end);
+    const evenly = (many) => Float32Array.from({ length: many }, (_, i) => (i / (many - 1)) * end);
 
     /** Every bone's place in one frame, for a skeleton with these lengths. */
     const pose = (time, list, hips, turning = (_, old) => sample(old, 'rotation', time)) => {
@@ -654,52 +659,90 @@ export function wanderer(gltf, writer) {
     const oldInverse = new Map(
       bones.map(({ name: own, from: old }) => [own, world(node(old)).invert()]),
     );
+    /** Where every point of a sole is. */
     const foot = (placed, which, inverse, side) =>
       soles
         .filter((sole) => sole.side === side)
         .map((sole) => {
           const own = bones.find((one) => one.from === sole.from).name;
           return sole[which].clone().applyMatrix4(inverse(own)).applyMatrix4(placed.get(own));
-        })
-        .reduce((low, one) => (one.y < low.y ? one : low));
+        });
+    const lowest = (feet) => feet.reduce((low, one, i) => (one.y < feet[low].y ? i : low), 0);
 
-    const hips = [];
-    const steps = { L: [], R: [] };
-    for (const time of times) {
-      const was = sample('hips', 'translation', time);
-      const old = pose(time, before, was);
-      const rest = bone('hips').place;
-      const shifted = new Vector3((was.x - 0) * 0.62, rest.y, (was.z - 0) * 0.7);
-      const now = pose(time, bones, shifted, (own, old_) => swung(own, old_, time));
-      const lows = ['L', 'R'].map((side) => [
-        foot(old, 'old', (own) => oldInverse.get(own), side),
-        foot(now, 'now', (own) => bone(own).inverse, side),
-      ]);
-      const [wasLow, isLow] = [0, 1].map((n) => Math.min(...lows.map((pair) => pair[n].y)));
-      shifted.y += Math.max(0, wasLow) * 0.7 - isLow;
-      hips.push(...shifted.toArray());
-      ['L', 'R'].forEach((side, n) =>
-        steps[side].push({ y: lows[n][1].y + shifted.y - rest.y, z: lows[n][1].z }),
-      );
+    /** Where the hips are at some moments, so the feet stay on the ground, and where the soles are. */
+    const stand = (moments) => {
+      const hips = [];
+      const steps = { L: [], R: [] };
+      for (const time of moments) {
+        const was = sample('hips', 'translation', time);
+        const old = pose(time, before, was);
+        const rest = bone('hips').place;
+        const shifted = new Vector3((was.x - 0) * 0.62, rest.y, (was.z - 0) * 0.7);
+        const now = pose(time, bones, shifted, (own, old_) => turned(own, old_, time));
+        const lows = ['L', 'R'].map((side) => [
+          foot(old, 'old', (own) => oldInverse.get(own), side),
+          foot(now, 'now', (own) => bone(own).inverse, side),
+        ]);
+        const [wasLow, isLow] = [0, 1].map((n) =>
+          Math.min(...lows.map((pair) => pair[n][lowest(pair[n])].y)),
+        );
+        shifted.y += Math.max(0, wasLow) * 0.7 - isLow;
+        hips.push(...shifted.toArray());
+        ['L', 'R'].forEach((side, n) =>
+          steps[side].push(lows[n][1].map(({ y, z }) => ({ y: y + shifted.y - rest.y, z }))),
+        );
+      }
+      return { hips, steps };
+    };
+    /**
+     * How far the Wanderer has come at each moment, from the foot that carries: the lower one. It's
+     * the same point of the sole in both frames, for from the heel to the toes the next one takes
+     * over. On a run there are moments when neither foot is down.
+     */
+    const travel = (moments, steps) => {
+      const way = [0];
+      let carrying = 0;
+      for (let i = 1; i < moments.length; i += 1) {
+        const low = (side) => steps[side][i][lowest(steps[side][i])].y;
+        const side = steps[low('L') < low('R') ? 'L' : 'R'];
+        const point = lowest(side[i]);
+        const back = side[i - 1][point].z - side[i][point].z;
+        // Going ahead, it isn't carrying: it's on its way past the other one.
+        const carries = side[i][point].y < 0.03 && side[i - 1][point].y < 0.03 && back > 0;
+        way.push(way[i - 1] + (carries ? back : 0));
+        if (carries) carrying += moments[i] - moments[i - 1];
+      }
+      return { way, speed: carrying > 0 ? way.at(-1) / carrying : 0 };
+    };
+    let times = evenly(count);
+    const pace = evenly(count);
+    if (walks) {
+      // The game turns the round by the distance walked. So every frame of a walk is the same
+      // distance from the next, and the foot on the ground doesn't slide.
+      const fine = evenly(481);
+      const { way } = travel(fine, stand(fine).steps);
+      times = pace.map((_, i) => {
+        const wanted = (i / (count - 1)) * way.at(-1);
+        const n = Math.max(
+          1,
+          way.findIndex((one) => one >= wanted),
+        );
+        return mix(
+          fine[n - 1],
+          fine[n],
+          (wanted - way[n - 1]) / Math.max(1e-6, way[n] - way[n - 1]),
+        );
+      });
+      times[count - 1] = end;
     }
+    const { hips, steps } = stand(times);
 
     // When each foot comes down, and how fast it goes back while it carries: the speed of the walk.
-    const down = (side) => steps[side].map(({ y }) => y < 0.022);
+    const down = (side) => steps[side].map((feet) => feet[lowest(feet)].y < 0.022);
     const lands = ['L', 'R'].flatMap((side) =>
-      down(side).flatMap((is, i, all) => (is && i > 0 && !all[i - 1] ? [times[i]] : [])),
+      down(side).flatMap((is, i, all) => (is && i > 0 && !all[i - 1] ? [pace[i]] : [])),
     );
-    // The lower foot is the one that carries. On a run there are moments when neither does.
-    let [carried, carrying, back] = [0, 0, 0];
-    for (let i = 1; i < times.length; i += 1) {
-      const side = steps.L[i].y < steps.R[i].y ? steps.L : steps.R;
-      if (side[i].y > 0.03 || side[i - 1].y > 0.03) continue;
-      const moved = side[i - 1].z - side[i].z;
-      // From the heel to the toes, the place it stands on jumps ahead, and the foot goes on.
-      if (moved > -0.08) back = moved;
-      carried += back;
-      carrying += times[i] - times[i - 1];
-    }
-    const speed = carrying > 0 ? carried / carrying : 0;
+    const { speed } = travel(pace, steps);
     extras[name] = {
       seconds: end,
       speed: Math.round(speed * 100) / 100,
@@ -709,7 +752,7 @@ export function wanderer(gltf, writer) {
       `${name}: ${end.toFixed(2)} s, ${speed.toFixed(2)} m/s, feet land at ${lands.map((t) => t.toFixed(2)).join(', ')}`,
     );
 
-    const input = writer.accessor(times, 'SCALAR', { bounds: true });
+    const input = writer.accessor(pace, 'SCALAR', { bounds: true });
     const samplers = [
       { input, output: writer.accessor(Float32Array.from(hips), 'VEC3'), interpolation: 'LINEAR' },
     ];
@@ -718,7 +761,7 @@ export function wanderer(gltf, writer) {
       const turns = [];
       let last;
       for (const time of times) {
-        const turn = (swung(one.name, one.from, time) ?? one.rest).clone();
+        const turn = (turned(one.name, one.from, time) ?? one.rest).clone();
         // The short way round, from one frame to the next.
         if (last && last.dot(turn) < 0) turn.set(-turn.x, -turn.y, -turn.z, -turn.w);
         last = turn.clone();

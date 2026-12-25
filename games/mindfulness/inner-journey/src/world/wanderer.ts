@@ -394,7 +394,7 @@ export function createWanderer(air: Air, traveller: Traveller): Wanderer {
 }
 
 /** Where in the round each foot comes down. */
-const LANDS = [0.45, 0.95];
+const LANDS = [0.47, 0.97];
 /** The run's clip starts this much later in its round than the walk's. */
 const HURRY_AHEAD = 0.82;
 
