@@ -19,8 +19,10 @@ import {
 import { START } from '../content/river.ts';
 import { follow, startOrbit, viewFrom, type Orbit } from '../logic/orbit.ts';
 import type { QualitySetting } from '../logic/save.ts';
+import { underfoot } from '../logic/sound.ts';
 import { WADE, WALK, closes, walk, type Walker } from '../logic/walk.ts';
 import { loadNature, loadTraveller, type Nature } from './assets.ts';
+import { createAudio, type SoundSettings } from './audio.ts';
 import { createInput } from './input.ts';
 import { createLoop } from './loop.ts';
 import { createAir } from './materials.ts';
@@ -39,7 +41,7 @@ import { createSky } from './sky.ts';
 import { createTextures } from './textures.ts';
 import { createWanderer, type Wanderer } from './wanderer.ts';
 
-export interface WorldSettings {
+export interface WorldSettings extends SoundSettings {
   readonly reducedMotion: boolean;
   readonly quality: QualitySetting;
   readonly sensitivity: number;
@@ -158,6 +160,7 @@ export function createWorld(options: WorldOptions): World {
   let walker: Walker = { ...from, vx: 0, vz: 0 };
   let orbit: Orbit = startOrbit({ x: from.x, y: 0, z: from.z }, from.facing);
   const input = createInput(canvas, settings, onPause);
+  const audio = createAudio(settings);
 
   const ground = (x: number, z: number) => scenery?.shore.land.terrain.height(x, z) ?? 0;
   const eye = new Vector3();
@@ -177,6 +180,22 @@ export function createWorld(options: WorldOptions): World {
     if (sofar + more < ENOUGH[lesson]) return;
     done.delete(lesson);
     onLearned(lesson);
+  };
+
+  /** What there is to hear from where they stand, for ears that turn with the camera. */
+  const listen = () => {
+    const near = scenery?.shore.land.terrain.river?.nearest(walker.x, walker.z);
+    if (!near) return;
+    const { place, distance } = near;
+    audio.update({
+      river: {
+        distance: Math.max(0, distance - place.half),
+        dx: place.x - walker.x,
+        dz: place.z - walker.z,
+      },
+      yaw: orbit.yaw,
+      gust: air.gust(walker.x, walker.z),
+    });
   };
 
   const step = (delta: number) => {
@@ -205,9 +224,12 @@ export function createWorld(options: WorldOptions): World {
       },
       delta,
     );
-    const wading = Math.max(0, land.terrain.at(walker.x, walker.z).depth);
-    wanderer?.update({ walker, ground: y, wading, delta, time: clock });
+    const here = land.terrain.at(walker.x, walker.z);
+    const wading = Math.max(0, here.depth);
     const speed = Math.hypot(walker.vx, walker.vz);
+    if (wanderer?.update({ walker, ground: y, wading, delta, time: clock }))
+      audio.step(underfoot(here), Math.min(1, 0.3 + (0.2 * speed) / WALK));
+    listen();
     if (asked) {
       practise('look', Math.abs(asked.turn) + Math.abs(asked.tilt));
       practise('walk', speed * delta);
@@ -288,6 +310,7 @@ export function createWorld(options: WorldOptions): World {
     over = true;
     loop.stop();
     input.setActive(false);
+    audio.pause();
     onLost();
   };
   canvas.addEventListener('webglcontextlost', lost);
@@ -343,6 +366,7 @@ export function createWorld(options: WorldOptions): World {
         },
         state: () => ({ walker, orbit, camera: camera.position.toArray(), quality: quality() }),
         info: () => ({ ...renderer.info.render, memory: { ...renderer.info.memory } }),
+        sound: () => audio.state(),
         /** The triangles the camera sees, by what they belong to. */
         parts() {
           const seen = new Frustum().setFromProjectionMatrix(
@@ -384,23 +408,27 @@ export function createWorld(options: WorldOptions): World {
       const before = quality();
       current = next;
       input.applySettings(next);
+      audio.applySettings(next);
       if (quality() !== before) applyLevel();
     },
     pause() {
       paused = true;
       input.setActive(false);
       loop.stop();
+      audio.pause();
     },
     resume() {
       paused = false;
       auto.rest();
       input.setActive(shown === 'walk');
+      audio.resume();
       start();
     },
     destroy() {
       over = true;
       loop.stop();
       input.dispose();
+      audio.dispose();
       observer.disconnect();
       canvas.removeEventListener('webglcontextlost', lost);
       // Three.js can't be taken down while it waits for a shader.

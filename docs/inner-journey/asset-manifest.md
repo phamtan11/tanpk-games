@@ -50,6 +50,38 @@ Originals aren't in the repo: they're large, and the source and hash are enough 
 
 *From `License_Standard.txt` in the zip, dated 2024-07-30.* An article from September 2026 says Quaternius is moving to a licence of its own. The maker's page still says CC0, and what counts for this copy is the licence inside it.
 
+### Park ambiences, by Thimras
+
+| | |
+|---|---|
+| For | AU-01 |
+| Source | https://opengameart.org/content/park-ambiences, posted 2022-07-25 |
+| Date | 2026-12-25 |
+| File | `park_ambience_river.wav`, 99.1 MB, 516 s, 48 kHz, 16 bit, stereo |
+| SHA-256 | `da0c0c9b1249a83a1611cc116d5737b0864a8db9f45f1ae8dcc079d0f7c0bbbf` |
+| Contents | A small river going over a low step, in a public park in Adelaide |
+| What we use | 39 seconds from 3:07: the steadiest stretch, never more than 1.2 dB off the recording's usual loudness in any band. Everything under 110 Hz is taken out. |
+| Status | In the game: `assets/river.m4a` |
+
+The licence is on the page, not in the file: "License(s): CC0". The set's other two recordings aren't used. The wind has engines and wind against the microphone in it, and the birds are mostly parrots over traffic.
+
+### Countryside, by Joseph Sardin (BigSoundBank)
+
+| | |
+|---|---|
+| For | AU-03 |
+| Source | https://bigsoundbank.com/countryside-s0097.html, the page's own MP3 at 192 kbit/s |
+| Date | 2026-12-25 |
+| File | `0097.mp3`, 2.7 MB, 112 s, 48 kHz, stereo |
+| SHA-256 | `6b28d6a896620e37ea62c6bfc9248dd31f7363692f63970ad8cd0dbf64a278d0` |
+| Contents | "Wind in the trees, insects, birds. Some wind noise in mic." One bird sings a short phrase every six seconds or so, sometimes answered by another. |
+| What we use | 54 seconds from 0:04. Everything under 1,300 Hz is taken out: that's where the wind noise is. |
+| Status | In the game: `assets/birds.m4a` |
+
+> License CC0 (public domain): Free and royalty-free
+
+*From the sound's page. The site's licence page, https://bigsoundbank.com/licenses.html, says: "This is: Creative Commons CC0 1.0 Universal".*
+
 ## In the game
 
 | For | What | Notes |

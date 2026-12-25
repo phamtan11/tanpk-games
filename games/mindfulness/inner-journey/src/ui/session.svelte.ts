@@ -198,9 +198,14 @@ export class Session {
   }
 
   #worldSettings(): WorldSettings {
-    const { quality, sensitivity, invertY, smoothCamera } = this.save.settings;
+    const { quality, sensitivity, invertY, smoothCamera, master, ambience, effects } =
+      this.save.settings;
     return {
       reducedMotion: this.settings.reducedMotion,
+      sound: this.settings.sound,
+      master,
+      ambience,
+      effects,
       quality,
       sensitivity,
       invertY,

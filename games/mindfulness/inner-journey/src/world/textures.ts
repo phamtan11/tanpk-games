@@ -106,6 +106,8 @@ export interface Textures {
   readonly noise: DataTexture;
   /** Ripples: red and green lean, blue rises. Alpha: the borders between cells, as foam has. */
   readonly ripples: DataTexture;
+  /** What a shader reads from the noise's red, without its smaller sizes. */
+  broad(u: number, v: number): number;
   dispose(): void;
 }
 
@@ -126,9 +128,22 @@ export function createTextures(): Textures {
   }
   const ripples = pack(leanX, leanY, waves, border);
 
+  const { data } = noise.image as { data: Uint8Array };
+  const red = (x: number, y: number) => data[(y * SIZE + x) * 4] as number;
+
   return {
     noise,
     ripples,
+    broad(u, v) {
+      const x = (u - Math.floor(u)) * SIZE + SIZE - 0.5;
+      const y = (v - Math.floor(v)) * SIZE + SIZE - 0.5;
+      const [left, top] = [Math.floor(x) % SIZE, Math.floor(y) % SIZE];
+      const [right, below] = [(left + 1) % SIZE, (top + 1) % SIZE];
+      const [fx, fy] = [x % 1, y % 1];
+      const upper = red(left, top) * (1 - fx) + red(right, top) * fx;
+      const lower = red(left, below) * (1 - fx) + red(right, below) * fx;
+      return (upper * (1 - fy) + lower * fy) / 255;
+    },
     dispose() {
       noise.dispose();
       ripples.dispose();

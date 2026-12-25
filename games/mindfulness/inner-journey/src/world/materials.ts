@@ -14,6 +14,7 @@ import {
   type IUniform,
   type ShaderMaterialParameters,
 } from 'three';
+import { smoothstep } from '../logic/noise.ts';
 import { PALETTE } from './palette.ts';
 import type { Textures } from './textures.ts';
 
@@ -33,14 +34,23 @@ export interface Air {
     /** Where the lantern hangs, and how bright it is. */
     readonly uLantern: IUniform<Vector4>;
   } & Uniforms;
+  /** How hard the wind blows at a place now, 0 to 1: the same gust that the shaders see. */
+  gust(x: number, z: number): number;
 }
 
 /** An early morning: a warm, low sun, and cool light from everywhere else. */
 export function createAir(textures: Textures): Air {
   const mist = tint(PALETTE.mist);
+  const uTime = { value: 0 };
+  const uWind = { value: new Vector3(0.85, 0, 0.52) };
   return {
+    gust(x, z) {
+      const gone = uTime.value * 0.034;
+      const { x: wx, z: wz } = uWind.value;
+      return smoothstep(0.38, 0.78, textures.broad(x * 0.021 - wx * gone, z * 0.021 - wz * gone));
+    },
     uniforms: {
-      uTime: { value: 0 },
+      uTime,
       uNoise: { value: textures.noise },
       uRipples: { value: textures.ripples },
       uSun: { value: SUN },
@@ -51,7 +61,7 @@ export function createAir(textures: Textures): Air {
       uMistSun: { value: tint(PALETTE.gold).lerp(mist, 0.5) },
       // How dense it is, how fast it thins with height, and the height it's measured from.
       uMistShape: { value: new Vector3(0.0062, 0.085, 1) },
-      uWind: { value: new Vector3(0.85, 0, 0.52) },
+      uWind,
       uWalker: { value: new Vector3(0, -100, 0) },
       uLantern: { value: new Vector4(0, -100, 0, 0) },
       uLanternLight: { value: tint('#ffb65c').multiplyScalar(1.6) },
@@ -95,7 +105,10 @@ vec3 inMist(vec3 colour, vec3 world) {
 }
 `;
 
-/** How the wind moves things: slow gusts that travel over the land, and a sway in between. */
+/**
+ * How the wind moves things: slow gusts that travel over the land, and a sway in between.
+ * `gust` has its twin in createAir.
+ */
 export const WIND = /* glsl */ `
 float gust(vec2 at) {
   return smoothstep(0.38, 0.78, textureLod(uNoise, at * 0.021 - uWind.xz * uTime * 0.034, 0.0).r);

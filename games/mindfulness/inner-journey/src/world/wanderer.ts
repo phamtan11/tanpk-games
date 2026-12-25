@@ -285,15 +285,15 @@ export function createWanderer(air: Air, traveller: Traveller): Wanderer {
     holdOut();
   };
 
-  const surroundings = ({ ground, wading, time }: WandererStep) => {
+  const surroundings = ({ walker, ground, wading, time }: WandererStep) => {
     body.forEach(({ bone: one, up, radius }, i) => {
       v1.set(0, up, 0)
         .applyMatrix4(one.matrixWorld)
         .toArray(balls, i * 4);
       balls[i * 4 + 3] = radius;
     });
-    // Slow gusts, never still and never strong.
-    const gust = 0.5 + 0.35 * Math.sin(time * 0.53) + 0.25 * Math.sin(time * 1.31 + 1);
+    // The gust that passes through the grass here, and never quite still.
+    const gust = 0.2 + 0.7 * air.gust(walker.x, walker.z) + 0.15 * Math.sin(time * 1.31 + 1);
     const { x, y, z } = air.uniforms.uWind!.value as Vector3;
     wind.set(x, y, z).multiplyScalar(0.25 + 0.75 * gust);
     wind.x += 0.2 * Math.sin(time * 2.3);

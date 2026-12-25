@@ -24,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { Writer, primitives, readGltf } from './glb.mjs';
 import { simplify, smoothNormals, weld } from './shapes.mjs';
+import { recording } from './sound.mjs';
 import { wanderer } from './wanderer.mjs';
 
 const game = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -368,8 +369,26 @@ function traveller() {
   save('wanderer.glb', writer.bytes());
 }
 
+/** The stretches were chosen by their spectrograms: no voices, traffic or handling. */
+function sound() {
+  for (const [name, source, how] of [
+    // A small river going over a low step.
+    [
+      'river.m4a',
+      'park_ambience_river.wav',
+      { from: 187, seconds: 39, cut: 110, rms: -24, bitrate: 80000 },
+    ],
+    // One bird at a time, with gaps between its songs. It begins and ends in a gap.
+    ['birds.m4a', '0097.mp3', { from: 4, seconds: 54, cut: 1300, peak: -12, bitrate: 64000 }],
+  ]) {
+    const { bytes, told } = recording(original(source), how);
+    save(name, bytes);
+    console.log(`  ${told}`);
+  }
+}
+
 await MeshoptSimplifier.ready;
-const jobs = { nature, wanderer: traveller };
+const jobs = { nature, wanderer: traveller, sound };
 for (const [name, job] of Object.entries(jobs)) {
   if (only.length === 0 || only.includes(name)) await job();
 }

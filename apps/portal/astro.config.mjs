@@ -31,8 +31,9 @@ export default defineConfig({
     },
     // Vite inlines small files as data: URLs, which the CSP's font-src 'self' blocks: Chakra
     // Petch's Vietnamese subset is under the 4 KB limit. Fonts stay files. `pnpm budgets` checks.
+    // So do the 3D game's models and sounds, which are fetched: connect-src is 'self' too.
     build: {
-      assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
+      assetsInlineLimit: (file) => (/\.(woff2?|glb|webp|m4a)$/.test(file) ? false : undefined),
     },
   },
   // socialImages renders /social/<id>.png after the build, with Playwright's Chromium.
