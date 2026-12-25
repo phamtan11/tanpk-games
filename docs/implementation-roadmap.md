@@ -215,6 +215,7 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 - **Poker:** a strategy game, from the owner's spec. **Second, started 2026-12-24.** Built, and private: the owner plays it alone (decision 2026-12-24). Plan below.
 - **Kingdom Advisor:** the first public strategy game, from the owner's brief "The Crown & The Council". **Third, started 2026-12-24:** designed and built (the owner chose on 2026-12-24 not to wait for the Simulator's playtests), a tryout until its playtests. Plan below.
 - **Release Planner:** a later strategy game (Poker and Kingdom Advisor come first, decisions of 2026-12-24). It will test whether Phaser is worth it.
+- **Inner Journey:** the first Mindfulness game and the first in 3D, from the owner's brief. **Fourth, planned 2026-12-25.** Plan below.
 - **Offline play (PWA)** and a Vietnamese portal. Version 1 is in English (open question 2), so the Vietnamese portal comes after it.
 
 ### Logic Challenge (M–L)
@@ -348,6 +349,24 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 - [ ] A year can be played entirely by keyboard, and with a screen reader.
 - [ ] Every screen fits 320px with text spacing and keeps its meaning in forced colours.
 - [ ] In playtests, 4 of 5 players finish a year without help, and can name one advisor's agenda and when it bent their advice.
+
+### Inner Journey (XL)
+
+- **Scope:** as in [inner-journey/prd.md](inner-journey/prd.md): one chapter, The River. A traveller with a lantern walks up a river through four areas, finds five fragments, solves two gentle puzzles, and may sit down to breathe or let a leaf go. English and Vietnamese.
+- **Order:** the brief puts the look first, so the first finished corner of the world is judged before the rest is built. Tasks and acceptance criteria are in [inner-journey/implementation-plan.md](inner-journey/implementation-plan.md), and where each stands in [inner-journey/progress.md](inner-journey/progress.md).
+- **Not live until it's whole:** the play page exists on pull request previews only, until gate 2.
+
+| Milestone | What | Gate |
+|---|---|---|
+| Plan (this PR, docs only) | Nine documents, and the shared docs they change | The owner approves the PR |
+| IJ0. Foundation | The Mindfulness category, the package, the play shell in two languages, a budget for 3D, an empty world that runs | |
+| IJ1. Visual prototype | The shore and the first stretch of river at final quality, with the Wanderer, walking, camera, light, water, plants and sound | **Gate 1:** the owner approves the look, on a laptop and a phone |
+| IJ2. Exploring | The whole river, gates, fragments, Silent Stones, Flowing Light, the Guide | |
+| IJ3. Meditation | River Breathing, Let It Go, reflections | |
+| IJ4. Progress | The journal, saving, the ending, music, settings | |
+| IJ5. Release | Touch, speed, accessibility, both languages proofread | **Gate 2:** the owner approves putting it on the live site |
+
+Then a playtest with five players, after the playtests already planned for the other games.
 
 ---
 

@@ -57,10 +57,13 @@ Three sketches to design against:
 | Puzzle & Logic | Simple rules, hard to put down | Logic Challenge (after the first two) | Sequence Lab, Memory Grid |
 | English | Words and phrases for work, learned by using them | Vocabulary Challenge | Meeting English, Sentence Builder, Listening Stand-up |
 | Strategy & Simulation | Plan with too little time and too many options | Kingdom Advisor (in design, see kingdom-advisor-concept.md). Poker is built but private: the owner plays it alone. | Release Planner, Server Room, Startup Runway |
+| Mindfulness (joins with Inner Journey) | Slow down, breathe, and notice | Inner Journey (planned, see inner-journey/prd.md) | Its later chapters |
+
+Mindfulness is a deliberate exception to "games that train a work skill" (the owner's decision, 2026-12-25). It keeps the same principles: the game comes first, sessions are short, and nothing leaves the device.
 
 ### In scope for version 1
 
-- Portal: home, all games, four category pages, a detail page and a play page per game, a "Your shelf" page showing local progress, and About and Privacy pages.
+- Portal: home, all games, a page per category, a detail page and a play page per game, a "Your shelf" page showing local progress, and About and Privacy pages.
 - Two playable games: Vocabulary Challenge and Engineering Manager Simulator.
 - Progress, settings and best scores saved on the device.
 - Deploys to play.tanpk.id.vn with CI, PR previews and automated production deploys.

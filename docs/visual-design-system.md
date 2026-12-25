@@ -25,7 +25,9 @@ The portal is a **shelf of riso-printed game boxes**. Cool paper, navy ink, and 
 | Strategy & Simulation | Green `#00A95C` | Triangle |
 | Management & Leadership | Orange `#FF6C2F` | Hexagon |
 
-Overprinted together, the four shapes form the TANPK Play logo, so the brand mark is the category system. In the hero, the four shapes are the full stops of "Play. Learn. Think. Grow." and slide into register once on load. Beside the tagline is a **playable teaser** of the featured game: the first decision from the Engineering Manager Simulator, with its consequence.
+A fifth category, **Mindfulness**, joins with Inner Journey (decision of 2026-12-25): lavender `#A98BE0` and a drop.
+
+Overprinted together, the first four shapes form the TANPK Play logo. The logo stays as it is: it's the mark of the four categories the site started with. In the hero, the four shapes are the full stops of "Play. Learn. Think. Grow." and slide into register once on load. Beside the tagline is a **playable teaser** of the featured game: the first decision from the Engineering Manager Simulator, with its consequence.
 
 **Why recommend it:**
 
@@ -65,8 +67,9 @@ Concept A can have a dark "night print" theme later: navy paper, with inks overp
 | `pink` | `#FF48B0` | English. Navy text on it (5.1:1). |
 | `green` | `#00A95C` | Strategy & Simulation. Navy text on it (5.1:1). |
 | `orange` | `#FF6C2F` | Management & Leadership. Navy text on it (5.6:1). |
+| `lavender` | `#A98BE0` | Mindfulness, from Inner Journey's first milestone. Navy text on it (5.6:1). |
 | `yellow` | `#FFE800` | Brand highlight and the main call to action. Navy text on it. |
-| Tints | `#EAF3FA`, `#FFE9F4`, `#E9F6EF`, `#FFF1E8` | Backgrounds for box art, one per category |
+| Tints | `#EAF3FA`, `#FFE9F4`, `#E9F6EF`, `#FFF1E8`, and `#F2EEFB` for Mindfulness | Backgrounds for box art, one per category |
 | Feedback | positive `#7FD6A8`, negative `#FFB48F`, neutral `#E3E4EC` | Chips and answer states, always with a sign or word as well |
 
 Rules:
@@ -167,3 +170,4 @@ The first five games show how far apart they can be:
   - **Weight.** Images are AVIF with a WebP fallback, within the budgets in technical-architecture.md §6.
 
   Kingdom Advisor is the first ([its artwork manifest](design/kingdom-artwork-manifest.md)). Box art stays SVG in the portal's style, under 4 KB.
+- **3D models, sounds and other files made by someone else** follow the same three conditions. They must be CC0, because the public repo shares every file in it. Inner Journey is the first ([its asset manifest](inner-journey/asset-manifest.md), [its look](inner-journey/game-design.md#look)).
