@@ -48,10 +48,10 @@ A finished corner of the game, not a rough whole. It's the milestone where the g
 | At least three review rounds, logged in [visual-review.md](visual-review.md) | |
 
 - [ ] The player walks from the start across the shore, and along the first stretch of river, and wants to stop and look.
-- [ ] Nothing on screen reads as a primitive shape. The Wanderer reads as a character from 10 m away.
-- [ ] The camera never shows the inside of the ground, a rock or the Wanderer, on a walk along every edge of the shore.
-- [ ] 60 fps on the owner's laptop at High; the frame time on the owner's phone is measured and written down.
-- [ ] Every asset is in the manifest with its licence text.
+- [x] Nothing on screen reads as a primitive shape. The Wanderer reads as a character from 10 m away.
+- [x] The camera never shows the inside of the ground, a rock or the Wanderer, on a walk along every edge of the shore.
+- [ ] 60 fps on the owner's laptop at High (yes: 8 to 10 ms a frame); the frame time on the owner's phone is measured and written down (at gate 1).
+- [x] Every asset is in the manifest with its licence text.
 - [ ] **Gate 1:** the owner opens the preview on a laptop and a phone, and approves the look.
 
 ## IJ2: Exploring

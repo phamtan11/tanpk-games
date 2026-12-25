@@ -14,7 +14,14 @@ games/mindfulness/inner-journey/
 │  │  ├─ breathing.ts, leaf.ts # the two meditations, driven by a clock they're given
 │  │  ├─ stones.ts, light.ts   # the two puzzles
 │  │  ├─ gates.ts              # which gate opens when, and what can be reached
-│  │  ├─ terrain.ts            # height and walkable ground, from the layout
+│  │  ├─ terrain.ts            # the height, kind and wetness of the ground, from the map
+│  │  ├─ course.ts, noise.ts   # a line through points (the river, a path); seeded noise
+│  │  ├─ survey.ts             # the terrain measured once over an island, for all who ask often
+│  │  ├─ walk.ts, obstacles.ts # one step of the walk; what can't be walked through
+│  │  ├─ orbit.ts              # the camera: following, turning, staying out of things
+│  │  ├─ planting.ts           # what grows where, by seed
+│  │  ├─ cloth.ts              # the cloak
+│  │  ├─ sound.ts              # footsteps and wind, made; how loud the river is from here
 │  │  ├─ journal.ts            # entries, limits, summaries for the shelf
 │  │  └─ save.ts               # the saved data, its parser and limits
 │  ├─ content/
@@ -23,15 +30,17 @@ games/mindfulness/inner-journey/
 │  │  └─ en.ts, vi.ts, index.ts   # every text, with the same keys (a type checks it)
 │  ├─ world/                   # Three.js. No Svelte.
 │  │  ├─ world.ts              # createWorld({ canvas, settings, … }): the only entry
-│  │  ├─ loop.ts, quality.ts, palette.ts, assets.ts, materials.ts
-│  │  ├─ ground.ts, water.ts, plants.ts, sky.ts, air.ts
-│  │  ├─ wanderer.ts, guide.ts, camera.ts, input.ts, interactions.ts
-│  │  └─ audio.ts
+│  │  ├─ loop.ts, quality.ts, palette.ts, assets.ts, materials.ts, textures.ts, shade.ts
+│  │  ├─ scenery.ts            # puts the river together from the next seven
+│  │  ├─ ground.ts, water.ts, falls.ts, plants.ts, meadow.ts, clouds.ts, sky.ts, motes.ts
+│  │  ├─ wanderer.ts, cloak.ts, input.ts, audio.ts
+│  │  └─ guide.ts, interactions.ts        # IJ2
 │  └─ ui/                      # Svelte 5. No Three.js.
 │     ├─ App.svelte, session.svelte.ts, journey.css
-│     └─ Title, Hud, Notice, Card, Breathing, LetItGo, Reflection, Journal, Settings, About, Ending
+│     └─ Title, Hud, Stick, Notice, Speed, Card, Breathing, LetItGo, Reflection, Journal, Settings, About, Ending
 ├─ assets/                     # optimised GLB, WebP and M4A files, in git
-├─ scripts/assets.mjs          # originals → optimised files, with sizes and licences checked
+├─ scripts/assets.mjs          # originals → optimised files, each original checked by its hash
+├─ scripts/still.mjs           # the title's still pictures, taken from the running game
 └─ test/
 ```
 
@@ -41,7 +50,7 @@ games/mindfulness/inner-journey/
 - `ui` never imports Three.js. It talks to the world through the interface in `world/world.ts`.
 - `world` never imports Svelte or reads storage.
 
-The world reports what happens (`onNearby`, `onInteract`, `onAreaEntered`, `onReady`, `onLost`). The session decides what it means, using `logic`, saves, and tells the world what to show (`setPhase`, `openGate`, `setLantern`, `turnCrystal`, `releaseLeaf`, `applySettings`).
+The world reports what happens (so far `onReady`, `onFailed`, `onLost`, `onPause`, `onLearned`; `onNearby`, `onInteract` and `onAreaEntered` with IJ2). The session decides what it means, using `logic`, saves, and tells the world what to show (`show`, `steer`, `applySettings`; later `openGate`, `setLantern`, `turnCrystal`, `releaseLeaf`).
 
 ## Phases
 
@@ -70,6 +79,7 @@ One phase at a time, in `logic/flow.ts`. A transition that isn't in the table th
 ## Terrain and walking
 
 - **One source of truth.** `logic/terrain.ts` computes height and ground type from `content/river.ts`: island outlines, hills from seeded noise (`createRng`), the path pressed flat, the river carved in. The mesh is built from the same function the Wanderer walks on, so feet and ground always match, and it can be tested without a GPU.
+- **The mesh is coarser than the function,** so a survey measures the ground on the mesh's own points, and plants stand on what's drawn.
 - **Walkable** means inside an island's edge by 0.6 m, not in water deeper than 0.35 m, on a slope under 40°, and outside obstacles (circles). Stepping stones and bridges are extra walkable strips, on when their gate is open.
 - **At an edge,** the Wanderer slides along it. Nobody falls off.
 - **Tests** walk a 0.5 m grid from the start: every place in game-design.md can be reached when its gates are open, and not before.
@@ -82,8 +92,9 @@ One phase at a time, in `logic/flow.ts`. A transition that isn't in the table th
 | Distance | 5.5 m, from 2.2 m (against an obstacle) to 7 m |
 | Field of view | 50°, 58° on a portrait phone |
 | Look up and down | −12° to 50° |
-| Following | A critically damped spring, half-life 0.12 s. In direct mode, no spring. |
-| Obstacles | The boom is checked against the terrain and the same circles as walking. It comes in fast and goes out slowly. |
+| Following | Eased, half-life 0.12 s. In direct mode, and with reduced motion, not eased. |
+| Behind the Wanderer | C, or a tap with two fingers. It comes round, and stops when the player looks elsewhere. |
+| Obstacles | The boom is checked against the terrain and the same circles as walking. It comes in at once and goes out slowly. Leaves don't stop it. What stands between it and the Wanderer fades, and so does the Wanderer when it's right behind them. |
 
 ## Rendering
 
@@ -91,26 +102,28 @@ One phase at a time, in `logic/flow.ts`. A transition that isn't in the table th
 - **One family of materials** (`materials.ts`): palette colour with a soft three-step light ramp, a rim towards the sun, wind for anything that bends, and the same mist for every surface. The packs' photographic bark and rock textures aren't used.
 - **Mist** gets denser with distance and low ground, and warms towards the sun.
 - **Water** is a strip along the river's curve: two noise layers scrolling downstream, foam by the distance to the bank and to rocks, depth from teal to clear, the sky's colour at grazing angles, and sparkles near the sun. The falls are the same shader on curtains, with spray.
-- **Plants** are instanced per type. Grass is instanced blades placed by seed in the planting zones, so every player sees the same meadow.
-- **The Wanderer** is one skinned mesh with idle, walk, hurry, pick up, sit down, sitting and stand up. Clips cross-fade in 0.2 s. The cloak is our own mesh, moved in its vertex shader.
+- **Plants** are instanced per type. Leaves are flat cards with their outlines in one small picture, drawn once for depth first, so hidden ones cost little. Grass grows by seed, so every player sees the same meadow: squares of 8 m that are left out when they're out of view, with fewer, wider and simpler tufts further away.
+- **The Wanderer** is one skinned mesh with idle, walk and hurry, mixed by speed. The walk's legs follow a person's (`scripts/wanderer.mjs`), and the round is paced by the distance walked, so the foot on the ground never slides. Pick up and the sitting clips come with IJ2 and IJ3. The cloak is cloth (`logic/cloth.ts`), and the lantern swings from its stick. The arm that holds it stays out to the side, on top of the walk.
 - **Glow and light shafts** are additive planes and points, not bloom.
 
 ### Graphics quality
 
 | | Low | Medium | High |
 |---|---|---|---|
-| Pixel ratio, at most | 1 | 1.5 | 2 |
-| Shadows | A soft disc under the Wanderer | 1024 px map | 2048 px map |
-| Grass blades near the player | 8,000 | 30,000 | 70,000 |
-| Particles | 60 | 200 | 400 |
-| Water | One noise layer | Two | Two, with sparkles |
+| Pixel ratio, at most | 1 | 1.25 | 1.5 |
+| Pixels in all, at most | 2 million | 2.6 million | 3.8 million |
+| Shadows | A soft one under the Wanderer | 1024 px map | 2048 px map |
+| Grass, of about 28,000 tufts of six blades | 13% | 35% | 65% |
+| Flowers, ferns, pebbles | Half | All | All |
+| Dust and petals | 60 | 200 | 400 |
+| Water | | | With sparkles |
 
-Auto starts at Medium, or Low on a phone. After 2 seconds of exploring it steps down when the median frame takes more than 20 ms, and never up in the same session. Choosing a level turns Auto off.
+Auto starts at High, at Medium on a phone, and at Low where the processor draws because there's no graphics chip. When the middle frame of 2 seconds takes more than 20 ms, it draws nothing for nine frames, to hear how often the browser asks at all (TD-19). If the frames were slower than that, it steps down. It never steps up in the same visit. Choosing a level turns Auto off. The choice is on the title until Settings comes with IJ4.
 
 ## Loading
 
 1. The title shows at once, over a still image of the river (a WebP rendered from the real scene).
-2. The world's code loads (`import('../world/world.ts')`), then the first group of assets: the Wanderer, the shore, the sky, the water. The live scene fades in over the still.
+2. The world's code loads (`import('../world/world.ts')`), then the first group of assets: the Wanderer, and the plants and stones. The live scene fades in over the still.
 3. The rest of the chapter loads while the player looks around the title or the shore.
 
 A failed file is tried twice more. If it still fails, the game shows a card with Try again, which reloads the page, because a failed `import()` can't be retried in the same one. A browser without WebGL2 gets the title, the journal and River Breathing, with one line saying the walk needs WebGL2.
@@ -121,6 +134,9 @@ A failed file is tried twice more. If it still fails, the game shows a card with
 
 - **Ambience:** one source per layer, never two of the same. Loops cross-fade into their own start, so a recording needs no perfect loop point.
 - **Music:** generated from a small set of notes and timings, seeded by the day.
+- **The river** gets louder from 10 m away, and is heard from the side it's on.
+- **Wind and footsteps** are made in code (TD-18): the wind is noise through two filters that open with the same gust that lays the grass over, and each kind of ground has four footsteps of its own, as loud as each other.
+- **It starts** at the first key, click or tap: browsers allow nothing earlier. A recording that can't be read only makes the walk quieter.
 - **Files:** AAC in M4A, encoded with macOS's `afconvert`. Safari reads Ogg Vorbis fully only from iOS 18.4.
 - `pause()` suspends the audio context; `resume()` starts it again.
 
@@ -181,14 +197,16 @@ Done in IJ0. How each one works is in [technical-architecture.md](../technical-a
 
 | Item | Budget | Now |
 |---|---|---|
-| JavaScript, gzipped, including Three.js, Svelte and the world | 300 KB | 158 KB at IJ0, with only a sky: 130 KB Three.js and the world, 18 KB Svelte, 5 KB the game's own screens, 5 KB the play page's script |
-| Assets before the first live scene | 5 MB | — |
-| All assets of the chapter | 15 MB (the brief's limit) | — |
-| Frame time on the owner's laptop (Apple M3), High, 1440 × 900 | 60 fps | — |
-| Frame time on a mid-range phone, Low | 30 fps | — |
-| Draw calls, worst view, High | 150 | — |
-| Triangles in view, High | 400,000 | — |
-| Memory after leaving and coming back five times | No growth (`renderer.info`) | — |
+| JavaScript, gzipped, including Three.js, Svelte and the world | 300 KB | 222 KB |
+| Assets before the first live scene | 5 MB | 0.95 MB, and 0.88 MB of sound that nothing waits for |
+| All assets of the chapter | 15 MB (the brief's limit) | 2.0 MB |
+| Frame time on the owner's laptop (Apple M3), High, 1440 × 900 | 60 fps | 8 to 10 ms a frame, and 95% within 13 ms (Chromium on a 2× screen) |
+| Frame time on a mid-range phone, Low | 30 fps | The owner's phone is measured at gate 1 |
+| Draw calls, worst view, High | 150 | 116 |
+| Triangles in view, High | 450,000 | 435,000. 315,000 on Low. |
+| Memory after leaving and coming back five times | No growth (`renderer.info`) | None: 89 shapes and 6 textures after each of six worlds, and the same 19 MB of JavaScript memory |
+
+The first budget for triangles was 400,000. On the laptop the time goes into pixels, not triangles, so 50,000 more for a fuller meadow were worth it. Shadows draw about 65,000 more, for the map.
 
 The portal's own budgets don't change: the game's code and files load only on its play page.
 
@@ -201,11 +219,10 @@ The portal's own budgets don't change: the game's code and files load only on it
 ## Testing
 
 - **Unit** (`logic` and `content`): transitions, both clocks, both puzzles, gates and the "never stuck" walk, the parser with broken and old saves, limits, and both languages' texts.
-- **End to end,** in `e2e/inner.spec.ts`, against the e2e build. Since IJ0: both languages, Begin and Continue, a pause that stops the drawing, a lost picture, no WebGL 2, a world that doesn't arrive, a WebGL context given back whenever a visit ends, 320 px with wider text spacing, forced colours, and axe on every screen. The game says its phase and the world's state in `data-phase` and `data-world` on its root. From IJ1, `window.__TANPK_INNER__` (in the e2e build only, like Poker's test hook) moves the Wanderer to a place and skips time in the meditation clock. The tests then also:
+- **End to end,** in `e2e/inner.spec.ts`, against the e2e build. Since IJ0: both languages, Begin and Continue, a pause that stops the drawing, a lost picture, no WebGL 2, a world that doesn't arrive, a WebGL context given back whenever a visit ends, 320 px with wider text spacing, forced colours, and axe on every screen. The game says its phase and the world's state in `data-phase` and `data-world` on its root. Since IJ1: walking, looking and Escape by keyboard, the stick, dragging and the two-finger tap by touch, each hint, the sound switch, the graphics choice, and the whole world drawn once in each browser without an error. `window.__TANPK_INNER__` (in the e2e build only, like Poker's test hook) says where the Wanderer and the camera are, and moves them. Later milestones add to it, to skip time in the meditation clock. The tests then also:
   - play the chapter from start to end, without meditating, with a reload in the middle
   - do both meditations, with a pause, an early end and a saved reflection
   - switch language in the middle
-  - play with touch in mobile WebKit
   - run axe on every new menu, card and panel, at 320 px with wider text spacing, in forced colours, with reduced motion
-- **CI has no GPU.** Chromium draws with software there (a full window of sky takes 60 ms a frame even on the owner's laptop), so the tests use a small canvas, and judge behaviour, not looks. WebKit has WebGL 2 on CI too; if that ever changes, its tests of the world skip themselves.
+- **CI has no GPU.** Chromium draws with the processor there, so most tests ask for a sketch of the world (TD-20) on a small canvas, and judge behaviour, not looks. WebKit has WebGL 2 on CI too; if that ever changes, its tests of the world skip themselves.
 - **Looks and speed** are checked on a machine with a GPU: Playwright's Chromium with `--use-angle=metal --enable-gpu`, which uses the Mac's real GPU, and WebKit. See [visual-review.md](visual-review.md).

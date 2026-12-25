@@ -37,17 +37,17 @@ The river falls from island to island, each a few metres lower than the last. Th
 
 The light follows the walk: early morning at the shore, a clear morning on the path, gold in the afternoon by the river, lavender dusk at the falls.
 
-Units are metres. x is east, z is south, y is up. These are the layout's starting numbers; `src/content/river.ts` has the final ones.
+Units are metres. x is east, z is south, y is up. The shore is as it was built in IJ1. The others are the layout's starting numbers; `src/content/river.ts` has the final ones.
 
 | Area | Centre (x, z) | Size | Ground | What's there |
 |---|---|---|---|---|
-| **Awakening Shore** | 0, 0 | 44 × 36 | 0 to 1.5 | The start, at 2, 12, facing the falls. A small beach where the river spreads out and pours over the edge. Fragment 1, by the driftwood at 9, 3. A lagoon to the north, 8 m across, holds the stepping stones. |
+| **Awakening Shore** | 0, −5 | 48 × 49 | 0 to 3 | The start, at 2, 12, facing the falls. A small beach where the river spreads out and pours over the edge. A big tree in blossom on a rise at 11, 4. Fragment 1, by the driftwood at 9, 10. A path to a knoll at 13, −13, over the lagoon to the north, 14 m across, which will hold the stepping stones. |
 | **Whispering Path** | −12, −46 | 34 × 40 | 3 to 5 | A path winding between trees, with an empty swing, a chair, and ribbons in the branches. Fragments 2 (−20, −40) and 3 (−4, −54). |
 | **Flowing River** | 2, −92 | 48 × 44 | 7 to 9 | Reached over a 4 m stone bridge. The widest water. The Memory Point, a flat stone above the bend (−12, −86). The jetty for Let It Go (−4, −80). The Silent Stones, on the east bank (18, −84; 22, −87; 24, −91). |
 | The islet, part of the river | 40, −96 | 16 × 18 | 8 | Across a 6 m gap to the east. The first two crystals of Flowing Light and fragment 4 (46, −98). |
 | **Quiet Falls** | 0, −138 | 40 × 34 | 12 to 14 | Up stone steps from the arch. The waterfall, from 30 m up, and its pool. Fragment 5 (−10, −142). The place to sit, for the ending (0, −144). |
 
-Walking from the start to the falls without stopping takes about a minute and a half. Everything else is looking around.
+Walking from the start to the falls without stopping takes about two minutes. Everything else is looking around.
 
 ### Gates
 
@@ -73,7 +73,7 @@ A unit test proves that no player can get stuck: from the start, each gate's con
 | Menu (journal, settings, back to the title) | M | The menu button |
 | Pause | Esc, which also gives the mouse back, or the Pause button in the top bar | The Pause button |
 
-Walking is 2.6 m/s, hurrying 4.2 m/s. The camera sits 5.5 m behind and a little above, follows smoothly, and slides closer instead of passing through the ground, trees or rocks.
+Walking is 1.9 m/s, hurrying 3.8 m/s: the first numbers, 2.6 and 4.2, looked like a march. The camera sits 5.5 m behind and a little above, follows smoothly, and slides closer instead of passing through the ground, trees or rocks.
 
 **The first minute teaches the controls**, one line at a time, each gone as soon as the player has done it: look around, walk to the light, press E. No tutorial screen.
 
@@ -222,16 +222,19 @@ The panels are dark teal with pale text, square-cornered with a soft edge. Title
 | Gold | `#F2C46D` | The lantern, the sun, the main button (Night text on it: 9.3:1) |
 | Lavender | `#A98BE0` | The category's ink: the arch, the dusk, a thread through the menus. Text on Night uses `#B9A2E8` (6.8:1). |
 | Earth | `#8A6B4E` | Paths, bark, rock in the light |
+| Blossom | `#E09AC8` | Only the big tree on the shore, and its petals |
 
 Every surface in the world takes its colour from this palette, whatever its source, so assets from different makers belong together.
 
-**The Wanderer:** small, hooded, in a teal cloak down to the ankles that moves with the wind. The face stays in the hood's shadow. A paper lantern hangs from the hand, dim at first, and glows a little brighter with each fragment. That's the only progress display in the world.
+**Two small islands downstream** lie lower than the shore and can't be reached. They're there so the river has somewhere to go when the player looks back.
+
+**The Wanderer:** small, hooded, in a teal cloak down to the ankles that swings with the walk and moves with the wind. The face stays in the hood's shadow. A paper lantern hangs from the hand, dim at first, and glows a little brighter with each fragment. That's the only progress display in the world.
 
 ## Sound
 
 - Four layers, each fading in and out over 2 seconds as the player moves: the river, louder near the water; wind; birds, on the shore and the path; the waterfall, near the falls.
 - **Music:** a slow, sparse pad, generated as it plays, in one scale. The Silent Stones, the crystals and the breathing tones use the same scale, so everything the player touches is in tune with it.
-- Short sounds for footsteps (grass, sand, stone, wood), a fragment, a gate, a crystal, sitting down.
+- Short sounds for footsteps (grass, sand, earth, water; later stone and wood), a fragment, a gate, a crystal, sitting down.
 - Nothing plays before the first tap or key. Pausing stops everything.
 
 ## Accessibility

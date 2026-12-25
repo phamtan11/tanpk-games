@@ -133,6 +133,7 @@ export interface GameContext {
                                       // language (follows the browser; for games with translations)
   onSettingsChange(listener: (settings: PlayerSettings) => void): () => void;  // returns "stop listening"
   updateSettings(changes: Partial<PlayerSettings>): void;  // a switch inside the game; the shell's switches follow
+  pause(): void;              // opens the pause menu, for a game that takes Escape or the mouse for itself
   exit(): void;               // back to the game's detail page
   shareUrl: string;           // the detail page's full address, for share texts (play pages aren't indexed)
   report(result: GameResult): void;   // updates Your shelf: last played, completions, best, last result
@@ -268,7 +269,7 @@ A 3D game must also fit the CSP as it is. WebAssembly, workers and `blob:` image
 | Fonts | The Latin faces every page uses are preloaded: Anybody, and Be Vietnam Pro 400, 600 and 700, about 122 KB. Other subsets and weights load on demand. Total under 150 KB. |
 | A game's JavaScript | Under 120 KB gzipped: its chunk, including Svelte, and everything it loads on demand |
 | Phaser game first load | Measure Phaser 4 at the first such game. Load only on its play page, show a progress bar, and cache it under a long-lived hashed filename. |
-| 3D game (Inner Journey) | 300 KB of JavaScript gzipped, including Three.js. 158 KB with an empty world, 130 KB of it Three.js and the world. Assets: 5 MB before the first live scene, 15 MB in all. Loaded only on its play page, after a title that shows at once. |
+| 3D game (Inner Journey) | 300 KB of JavaScript gzipped, including Three.js. 222 KB with its first area. Assets: 5 MB before the first live scene, 15 MB in all; 2 MB so far. Loaded only on its play page, after a title that shows at once. |
 | A game's own files (pictures, models, recordings) | 2 MB, unless its row says otherwise |
 | Box art | SVG under 4 KB each |
 | Painted images in a game | AVIF with a WebP fallback, two widths each, through `<picture>`, loaded only on the play page. A full-screen background up to 180 KB (90 KB for its phone crop), a portrait up to 30 KB, a small scene up to 40 KB. Each game's artwork manifest lists its images (Kingdom Advisor's is the first). |
