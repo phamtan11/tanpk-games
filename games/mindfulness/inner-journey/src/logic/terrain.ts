@@ -26,7 +26,8 @@ export interface Ground {
 export interface Terrain {
   readonly island: Island;
   readonly river: Course<RiverKey> | undefined;
-  readonly path: Course<never> | undefined;
+  /** The path, and its branch if it has one. */
+  readonly paths: readonly Course<never>[];
   /** Metres from the island's middle to its edge, in a direction (radians, from x towards z). */
   reach(angle: number): number;
   /** Metres to the edge, roughly: exact enough within a few metres of it. */
@@ -46,7 +47,9 @@ export function createTerrain(island: Island): Terrain {
   const { centre, half, low, high, hills, beaches } = island;
   const noise = createNoise(`inner-journey/${island.id}`);
   const river = island.river.length > 1 ? createCourse(island.river, RIVER_KEYS) : undefined;
-  const path = island.path.length > 1 ? createCourse<never>(island.path, []) : undefined;
+  const paths = [island.path, island.branch ?? []]
+    .filter((points) => points.length > 1)
+    .map((points) => createCourse<never>(points, []));
 
   /** The coastline: an ellipse, pulled in and out by noise that joins up all the way around. */
   const coast = (cos: number, sin: number) =>
@@ -79,8 +82,8 @@ export function createTerrain(island: Island): Terrain {
     const edge = rim(x, z);
     let height = land(x, z, edge);
     let trodden = 0;
-    if (path) {
-      const { distance } = path.nearest(x, z);
+    if (paths.length > 0) {
+      const distance = Math.min(...paths.map((path) => path.nearest(x, z).distance));
       const ragged = PATH_HALF + 0.5 * (noise(x * 1.1, z * 1.1) - 0.5);
       trodden = smoothstep(ragged + 0.45, ragged - 0.2, distance);
       height -= 0.05 * trodden;
@@ -121,7 +124,7 @@ export function createTerrain(island: Island): Terrain {
   return {
     island,
     river,
-    path,
+    paths,
     rim,
     reach(angle) {
       // The ellipse's own angle for this direction.

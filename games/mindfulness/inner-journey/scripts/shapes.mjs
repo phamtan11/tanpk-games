@@ -35,6 +35,26 @@ export function simplify({ position, index }, triangles, error = 0.05) {
   return compact({ position, index: kept });
 }
 
+/**
+ * A sheet with a picture on it, with about this many triangles: every piece of it stays, and each
+ * corner that's left keeps its place in the picture.
+ */
+export function simplifySheet({ position, uv, index }, triangles, error) {
+  const [kept] = MeshoptSimplifier.simplifyWithAttributes(
+    Uint32Array.from(index),
+    Float32Array.from(position),
+    3,
+    Float32Array.from(uv),
+    2,
+    [1, 1],
+    null,
+    triangles * 3,
+    error,
+    ['ErrorAbsolute'],
+  );
+  return kept;
+}
+
 /** Leaves out the corners nothing uses. */
 export function compact({ position, index }) {
   const to = new Map();

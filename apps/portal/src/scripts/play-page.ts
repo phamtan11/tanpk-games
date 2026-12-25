@@ -81,6 +81,8 @@ export function startPlayPage(): void {
   };
   for (const toggle of soundToggles) {
     toggle.addEventListener('click', () => settings.set({ sound: !settings.get().sound }));
+    // With a mouse, a game that takes keys keeps the focus, as it does in Safari anyway.
+    toggle.addEventListener('mousedown', (event) => event.preventDefault());
   }
   settings.subscribe(showSound);
   showSound();

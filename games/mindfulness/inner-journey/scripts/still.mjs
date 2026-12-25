@@ -22,7 +22,8 @@ const STILLS = [
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu'] });
 try {
   for (const { name, width, height, most } of STILLS) {
-    const page = await browser.newPage({ viewport: { width, height } });
+    // The page's own security policy would refuse the style added below.
+    const page = await browser.newPage({ viewport: { width, height }, bypassCSP: true });
     await page.addInitScript(() => {
       const data = { settings: { quality: 'high' } };
       const saved = { v: 1, updatedAt: new Date().toISOString(), data };

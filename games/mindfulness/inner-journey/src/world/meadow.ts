@@ -17,6 +17,7 @@ import {
 } from 'three';
 import { createRng } from '../logic/noise.ts';
 import type { Plant } from '../logic/planting.ts';
+import type { Slowly } from '../logic/slowly.ts';
 import { MEADOW, meadowUniforms } from './ground.ts';
 import { createSurface, type Air, type SurfaceOptions } from './materials.ts';
 import { ink } from './palette.ts';
@@ -156,6 +157,14 @@ function createBunch(): Corners {
   return to;
 }
 
+/** The side of a square of meadow that's drawn, or left out, as one. Far away, four are one. */
+const TILE = 8;
+/** From here on, a blade is a single triangle. */
+const FAR = 7;
+/** From here on, there's no grass to be seen, and no flower. */
+const GONE = 50;
+const WILTED = 30;
+
 const options = {
   name: 'meadow',
   uniforms: {
@@ -174,7 +183,7 @@ attribute vec4 aGrow;
 attribute vec2 aLean;
 /** Where the tuft stands, and which way it's turned. */
 attribute vec4 aPlace;
-/** Its height, its turn to be left out, and a number of its own. */
+/** Its height, its turn to be left out (below 0 is a flower: never), and a number of its own. */
 attribute vec3 aTuft;
 uniform float uShare;
 varying vec4 vGrow;
@@ -183,9 +192,13 @@ varying vec2 vRoot;
 `,
   vertex: /* glsl */ `
   float away = distance(cameraPosition, aPlace.xyz);
-  // Further away there are fewer tufts, and each is wider, so the meadow stays as full.
+  // Further away there are fewer tufts, and each is wider, so the meadow stays as full. Far away
+  // they sink into the ground, which has their colour.
   float share = uShare * mix(1.0, 0.2, smoothstep(6.0, 30.0, away));
-  float height = aTuft.x * smoothstep(share, share * 0.85, aTuft.y);
+  float height = aTuft.x * smoothstep(share, share * 0.85, aTuft.y) 
+    * (aTuft.y < 0.0
+      ? smoothstep(${WILTED}.0, ${WILTED - 12}.0, away)
+      : smoothstep(${GONE}.0, ${GONE - 16}.0, away));
   float wide = min(inversesqrt(share), 3.6) * (1.0 + 0.05 * clamp(away - 5.0, 0.0, 24.0));
   vec2 turn = vec2(cos(aPlace.w), sin(aPlace.w));
   mat2 turned = mat2(turn.x, -turn.y, turn.y, turn.x);
@@ -246,13 +259,10 @@ varying vec2 vRoot;
 `,
 } satisfies SurfaceOptions;
 
-/** The side of a square of meadow that's drawn, or left out, as one. */
-const TILE = 8;
-/** From here on, a blade is a single triangle. */
-const FAR = 7;
-
 export interface Meadow {
   readonly group: Group;
+  /** Puts an island's grass, reeds and flowers there, some of them at a time. */
+  plant(plants: MeadowPlants): Slowly<void>;
   /** How much of the grass is drawn, and of the flowers: 1 is all. */
   setShare(share: number, flowers: number): void;
   /** Leaves out what's too far away to be seen. Every frame. */
@@ -276,21 +286,31 @@ function use(geometry: InstancedBufferGeometry, { index, ...corners }: Shape): v
   geometry.setIndex(index);
 }
 
-function crowd(shape: Shape, plants: readonly Plant[], keepAll: boolean): InstancedBufferGeometry {
+function crowd(
+  shape: Shape,
+  plants: readonly Plant[],
+  /** Its turn to be left out. */
+  turnOf: (plant: Plant) => number,
+): InstancedBufferGeometry {
   const geometry = new InstancedBufferGeometry();
   use(geometry, shape);
   const places = new Float32Array(plants.length * 4);
   const tufts = new Float32Array(plants.length * 3);
   const middle = new Vector3();
-  plants.forEach(({ x, y, z, turn, scale, chance }, i) => {
+  plants.forEach((plant, i) => {
+    const { x, y, z, turn, scale, chance } = plant;
     places.set([x, y, z, turn], i * 4);
-    tufts.set([scale, keepAll ? 0 : i / plants.length, chance], i * 3);
-    middle.add(new Vector3(x, y, z).divideScalar(plants.length));
+    tufts.set([scale, turnOf(plant), chance], i * 3);
+    middle.x += x / plants.length;
+    middle.y += y / plants.length;
+    middle.z += z / plants.length;
   });
   geometry.setAttribute('aPlace', new InstancedBufferAttribute(places, 4));
   geometry.setAttribute('aTuft', new InstancedBufferAttribute(tufts, 3));
   geometry.instanceCount = plants.length;
-  const radius = Math.max(...plants.map(({ x, y, z }) => middle.distanceTo(new Vector3(x, y, z))));
+  const radius = Math.max(
+    ...plants.map(({ x, y, z }) => Math.hypot(x - middle.x, y - middle.y, z - middle.z)),
+  );
   geometry.boundingSphere = new Sphere(middle, radius + 1.5);
   return geometry;
 }
@@ -301,70 +321,124 @@ export interface MeadowPlants {
   readonly flowers: readonly Plant[];
 }
 
-export function createMeadow(air: Air, { grass, reeds, flowers }: MeadowPlants): Meadow {
+export function createMeadow(air: Air): Meadow {
   const material: ShaderMaterial = createSurface(air, options);
   const group = new Group();
   group.name = 'meadow';
-  const tiles: {
-    near: Mesh<InstancedBufferGeometry>;
-    far: Mesh<InstancedBufferGeometry>;
-    count: number;
-  }[] = [];
+  type Patch = Mesh<InstancedBufferGeometry>;
+  interface Tile {
+    readonly near: Patch;
+    readonly far: Patch;
+    readonly count: number;
+  }
+  /** Four tiles in a square, and all of them as one, for when they're far away. */
+  const blocks: { readonly all: Patch; readonly count: number; readonly tiles: Tile[] }[] = [];
+  const reeds: Patch[] = [];
+  const flowers: { readonly mesh: Patch; readonly count: number }[] = [];
   let share = 1;
+  let some = 1;
 
-  const add = (name: string, geometry: InstancedBufferGeometry) => {
+  const tuft = shapeOf(createTuft(false));
+  const simple = shapeOf(createTuft(true));
+  const bunch = shapeOf(createBunch());
+
+  const add = (name: string, geometry: InstancedBufferGeometry): Patch => {
     const mesh = new Mesh(geometry, material);
     mesh.name = name;
     mesh.receiveShadow = true;
     mesh.matrixAutoUpdate = false;
+    mesh.visible = false;
     group.add(mesh);
     return mesh;
   };
-  const put = (name: string, shape: Shape, plants: readonly Plant[]) => {
-    return plants.length > 0 ? add(name, crowd(shape, plants, true)) : undefined;
+  /** By the square they stand in, `size` metres wide. */
+  const squares = (plants: readonly Plant[], size: number): Map<string, Plant[]> => {
+    const all = new Map<string, Plant[]>();
+    for (const plant of plants) {
+      const key = `${Math.floor(plant.x / size)} ${Math.floor(plant.z / size)}`;
+      const square = all.get(key);
+      if (square) square.push(plant);
+      else all.set(key, [plant]);
+    }
+    return all;
   };
-
-  const tuft = shapeOf(createTuft(false));
-  const simple = shapeOf(createTuft(true));
-  const squares = new Map<string, Plant[]>();
-  for (const plant of grass) {
-    const key = `${Math.floor(plant.x / TILE)} ${Math.floor(plant.z / TILE)}`;
-    const square = squares.get(key);
-    if (square) square.push(plant);
-    else squares.set(key, [plant]);
-  }
-  for (const [key, plants] of squares) {
-    const geometry = crowd(tuft, plants, false);
-    // The same tufts, with simpler blades: only the corners are other ones.
-    const other = geometry.clone();
-    for (const name of ['aPlace', 'aTuft']) other.setAttribute(name, geometry.getAttribute(name));
-    use(other, simple);
-    const [near, far] = [add(`grass ${key}`, geometry), add(`grass ${key} far`, other)];
-    tiles.push({ near, far, count: plants.length });
-  }
-  put('reeds', tuft, reeds);
-  const bunches = put('flowers', shapeOf(createBunch()), flowers);
+  const awayFrom = (camera: Camera, { geometry }: Patch) => {
+    const { center, radius } = geometry.boundingSphere as Sphere;
+    return Math.max(0, camera.position.distanceTo(center) - radius);
+  };
 
   return {
     group,
-    setShare(next, some) {
+    *plant(plants) {
+      for (const [key, block] of squares(plants.grass, 2 * TILE)) {
+        const turns = new Map<Plant, number>();
+        const turnOf = (plant: Plant) => turns.get(plant) ?? 0;
+        const tiles: Tile[] = [];
+        for (const [name, those] of squares(block, TILE)) {
+          yield;
+          those.forEach((plant, i) => turns.set(plant, i / those.length));
+          const geometry = crowd(tuft, those, turnOf);
+          // The same tufts, with simpler blades: only the corners are other ones.
+          const other = geometry.clone();
+          for (const same of ['aPlace', 'aTuft']) {
+            other.setAttribute(same, geometry.getAttribute(same));
+          }
+          use(other, simple);
+          const [near, far] = [add(`grass ${name}`, geometry), add(`grass ${name} far`, other)];
+          tiles.push({ near, far, count: those.length });
+        }
+        yield;
+        // In the order they're left out, so that it's the same tufts that stay.
+        const sorted = [...block].sort((a, b) => turnOf(a) - turnOf(b));
+        const all = add(`grass ${key} all`, crowd(simple, sorted, turnOf));
+        blocks.push({ all, count: block.length, tiles });
+      }
+      yield;
+      if (plants.reeds.length > 0)
+        reeds.push(
+          add(
+            'reeds',
+            crowd(tuft, plants.reeds, () => 0),
+          ),
+        );
+      for (const [key, those] of squares(plants.flowers, 2 * TILE)) {
+        yield;
+        const mesh = add(
+          `flowers ${key}`,
+          crowd(bunch, those, () => -1),
+        );
+        flowers.push({ mesh, count: those.length });
+      }
+    },
+    setShare(next, small) {
       share = next;
-      if (bunches) bunches.geometry.instanceCount = Math.ceil(flowers.length * some);
+      some = small;
       material.uniforms['uShare']!.value = next;
     },
     update(camera) {
-      for (const { near, far, count } of tiles) {
-        const { center, radius } = near.geometry.boundingSphere as Sphere;
-        const away = Math.max(0, camera.position.distanceTo(center) - radius);
-        near.visible = away < FAR;
-        far.visible = !near.visible;
-        // The same curve as in the shader: past it, a tuft has no height.
+      /** Those that have some height so far away: the same curve as in the shader. */
+      const thin = ({ geometry }: Patch, count: number, away: number) => {
         const t = Math.min(1, Math.max(0, (away - 6) / 24));
         const kept = share * (1 - 0.8 * t * t * (3 - 2 * t));
-        (near.visible ? near : far).geometry.instanceCount = Math.min(
-          count,
-          Math.ceil(count * kept),
-        );
+        geometry.instanceCount = Math.min(count, Math.ceil(count * kept) + 1);
+      };
+      for (const { all, count, tiles } of blocks) {
+        const away = awayFrom(camera, all);
+        all.visible = away >= FAR && away < GONE;
+        if (all.visible) thin(all, count, away);
+        for (const { near, far, count: some_ } of tiles) {
+          near.visible = far.visible = false;
+          if (away >= FAR) continue;
+          const own = awayFrom(camera, near);
+          const mesh = own < FAR ? near : far;
+          mesh.visible = own < GONE;
+          thin(mesh, some_, own);
+        }
+      }
+      for (const mesh of reeds) mesh.visible = awayFrom(camera, mesh) < GONE;
+      for (const { mesh, count } of flowers) {
+        mesh.visible = awayFrom(camera, mesh) < WILTED;
+        mesh.geometry.instanceCount = Math.ceil(count * some);
       }
     },
     dispose() {

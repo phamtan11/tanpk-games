@@ -3,6 +3,7 @@
  * round without a seam, what a footstep sounds like, and how loud a thing is from where one
  * stands. world/audio.ts plays them.
  */
+import type { Deck } from '../content/river.ts';
 import { createRng } from './noise.ts';
 import type { Ground } from './terrain.ts';
 
@@ -21,7 +22,7 @@ export function seamless(samples: Float32Array, fade: number): Float32Array {
   return out;
 }
 
-export const SURFACES = ['grass', 'sand', 'earth', 'water'] as const;
+export const SURFACES = ['grass', 'sand', 'earth', 'water', 'stone', 'wood'] as const;
 export type Surface = (typeof SURFACES)[number];
 /** So that two steps in a row never sound the same. */
 export const VARIATIONS = 4;
@@ -44,6 +45,8 @@ const TREADS: Readonly<Record<Surface, Tread>> = {
   sand: { seconds: 0.24, low: 350, high: 2600, crackle: 0.25, level: 0.44, drops: 0 },
   earth: { seconds: 0.2, low: 120, high: 1300, crackle: 0.15, level: 0.5, drops: 0 },
   water: { seconds: 0.5, low: 260, high: 3400, crackle: 0.1, level: 0.42, drops: 5 },
+  stone: { seconds: 0.16, low: 420, high: 3000, crackle: 0.3, level: 0.4, drops: 0 },
+  wood: { seconds: 0.24, low: 90, high: 720, crackle: 0.08, level: 0.52, drops: 0 },
 };
 
 /** One press of the foot: quick to come, slower to go. */
@@ -91,7 +94,13 @@ export function footstep(surface: Surface, variation: number, rate: number): Flo
 }
 
 /** What's under the Wanderer's feet. */
-export function underfoot({ depth, sand, path }: Pick<Ground, 'depth' | 'sand' | 'path'>): Surface {
+export function underfoot({
+  depth,
+  sand,
+  path,
+  deck,
+}: Pick<Ground, 'depth' | 'sand' | 'path'> & { readonly deck?: Deck }): Surface {
+  if (deck) return deck === 'wood' ? 'wood' : 'stone';
   if (depth > 0.02) return 'water';
   if (sand > 0.5) return 'sand';
   return path > 0.5 ? 'earth' : 'grass';
@@ -116,6 +125,51 @@ export function rushing(seconds: number, rate: number): readonly [Float32Array, 
     return seamless(out, rate);
   };
   return [ear('left'), ear('right')];
+}
+
+/**
+ * The one scale of everything that's played, in hertz: five notes that go together in any order,
+ * so whatever the player touches is in tune with what's already sounding.
+ */
+export const SCALE = {
+  d3: 146.83,
+  a3: 220,
+  d4: 293.66,
+  e4: 329.63,
+  fis4: 369.99,
+  a4: 440,
+  b4: 493.88,
+  d5: 587.33,
+  e5: 659.26,
+  fis5: 739.99,
+  a5: 880,
+  d6: 1174.66,
+} as const;
+export type Note = keyof typeof SCALE;
+
+/** One of the tones that a note is made of. */
+export interface Partial {
+  /** Its pitch, as a part of the note's. */
+  readonly by: number;
+  readonly loud: number;
+  /** How long it rings, as a part of the note's length. */
+  readonly ring: number;
+}
+
+/**
+ * A note is a small bowl that's struck and rings out. `soft`, 0 to 1, takes away the strike and
+ * the high tones, until it's only breathed. Together they're never louder than 1.
+ */
+export function bowl(soft: number): readonly Partial[] {
+  // The tones of a bowl aren't whole multiples. A second one, a hair away, makes it beat.
+  const tones = [
+    { by: 1, loud: 1, ring: 1 },
+    { by: 1.0035, loud: 0.45, ring: 1 },
+    { by: 2.71, loud: 0.3 * (1 - 0.8 * soft), ring: 0.42 },
+    { by: 5.15, loud: 0.12 * (1 - soft), ring: 0.2 },
+  ].filter(({ loud }) => loud > 0);
+  const all = tones.reduce((sum, { loud }) => sum + loud, 0);
+  return tones.map((tone) => ({ ...tone, loud: tone.loud / all }));
 }
 
 /** How loud something is from a distance: 1 right there, a quarter at `reach`, never quite gone. */

@@ -11,6 +11,10 @@ export type AreaId = (typeof AREA_IDS)[number];
 export const FRAGMENT_IDS = ['boat', 'letter', 'key', 'watch', 'cup'] as const;
 export type FragmentId = (typeof FRAGMENT_IDS)[number];
 
+/** The ways from one island to the next, in the order they open. */
+export const GATE_IDS = ['stones', 'mist', 'bridge', 'arch'] as const;
+export type GateId = (typeof GATE_IDS)[number];
+
 /** The Guide's lines, by where they're said. */
 export const LINE_IDS = ['shore', 'path', 'stones', 'light', 'falls'] as const;
 export type LineId = (typeof LINE_IDS)[number];

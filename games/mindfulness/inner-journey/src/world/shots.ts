@@ -1,0 +1,168 @@
+/**
+ * Where the camera is: behind the Wanderer, at the title's view of the river, or before a gate
+ * that's opening. From one to the next it glides, if that's near. If it's far, or the player has
+ * asked for less motion, the picture fades out and comes back somewhere else.
+ */
+import { Vector3, type PerspectiveCamera } from 'three';
+import type { GateId } from '../content/ids.ts';
+import { viewFrom, type Orbit } from '../logic/orbit.ts';
+import { LOOKOUTS } from './ways.ts';
+
+export type Shot = 'title' | 'walk' | GateId;
+
+/** Seconds for a glide from the title, and for one to a gate and back; and for a fade. */
+const GLIDE = 2.6;
+const TURN = 1.5;
+const FADE = 1.1;
+/** Further than this, in metres, it fades. */
+const NEAR = 13;
+
+/**
+ * The view behind the title, for a wide screen and for a tall one. The words take one side of it,
+ * so its middle is moved over to the other: `aside` and `up` are parts of the screen.
+ */
+const TITLE = {
+  wide: { from: new Vector3(3.4, 1.8, 17.9), to: new Vector3(-0.4, 5.4, -40), aside: 0.13, up: 0 },
+  tall: { from: new Vector3(3.3, 2, 20), to: new Vector3(-0.6, 5.4, -40), aside: 0, up: 0.21 },
+} as const;
+/** What the title's view needs shadows around. */
+const FRONT = new Vector3(2, 0, 12);
+
+export interface Shots {
+  /** The one that's on, or on its way. */
+  readonly shot: Shot;
+  /** It has arrived. */
+  readonly settled: boolean;
+  /** Goes to another one. `atOnce` is without a glide or a fade. */
+  go(shot: Shot, atOnce?: boolean): void;
+  /** Puts the camera where it belongs now. Every frame. */
+  update(delta: number, orbit: Orbit): void;
+  /** Around which place the picture needs its shadows. */
+  centre(walker: Vector3): Vector3;
+}
+
+export interface ShotsOptions {
+  readonly camera: PerspectiveCamera;
+  readonly canvas: HTMLCanvasElement;
+  readonly ground: (x: number, z: number) => number;
+  /** Less motion: it never glides. */
+  readonly still: () => boolean;
+  /** The picture is gone for a moment: whatever would show can be done now. */
+  readonly onDark: (shot: Shot) => void;
+}
+
+export function createShots({ camera, canvas, ground, still, onDark }: ShotsOptions): Shots {
+  let shot: Shot = 'title';
+  let last: Shot = 'title';
+  /** From the last one to this one: 0 to 1. */
+  let part = 1;
+  let fades = false;
+  let dark = false;
+  let orbit: Orbit | undefined;
+  const now = { from: new Vector3(), to: new Vector3() };
+  const then = { from: new Vector3(), to: new Vector3() };
+
+  const aim = (of: Shot, into: typeof now) => {
+    if (of === 'title') {
+      const { from, to } = camera.aspect < 1 ? TITLE.tall : TITLE.wide;
+      into.from.copy(from);
+      into.to.copy(to);
+    } else if (of === 'walk') {
+      if (!orbit) return;
+      const { x, y, z } = viewFrom(orbit, orbit.distance);
+      into.from.set(x, y, z);
+      into.to.set(orbit.x, orbit.y, orbit.z);
+    } else {
+      const { from, to } = LOOKOUTS[of];
+      const [here, there] = [ground(from[0], from[2]), ground(to[0], to[2])];
+      into.from.set(from[0], here + from[1], from[2]);
+      // Between two islands there's no ground to be above of.
+      into.to.set(to[0], (there < here - 20 ? here : there) + to[1], to[2]);
+      // On a tall screen the gate wouldn't fit from there.
+      if (camera.aspect < 1) into.from.lerp(into.to, -0.35);
+    }
+  };
+  const veil = (much: number) => {
+    canvas.style.opacity = much > 0 ? String(1 - much) : '';
+    canvas.style.transition = much > 0 ? 'none' : '';
+  };
+
+  return {
+    get shot() {
+      return shot;
+    },
+    get settled() {
+      return part === 1;
+    },
+    go(next, atOnce = false) {
+      if (next === shot) return;
+      // Turning back halfway, it goes on from where it is.
+      const back = next === last && part < 1 && !fades;
+      last = shot;
+      shot = next;
+      part = back ? 1 - part : atOnce ? 1 : 0;
+      if (back) return;
+      aim(last, then);
+      aim(shot, now);
+      fades = still() || then.from.distanceTo(now.from) > NEAR;
+      dark = false;
+      if (atOnce) onDark(shot);
+    },
+    update(delta, next) {
+      orbit = next;
+      const seconds = fades ? FADE : last === 'title' || shot === 'title' ? GLIDE : TURN;
+      part = Math.min(1, part + delta / seconds);
+      aim(shot, now);
+      let { from, to } = now;
+      /** How much of the title's view is left, whose middle lies aside. */
+      let titled = shot === 'title' ? 1 : 0;
+      if (part < 1) {
+        aim(last, then);
+        if (fades) {
+          // The first part of the time goes out, the rest comes back.
+          const out = 0.4;
+          if (part < out) {
+            ({ from, to } = then);
+            titled = last === 'title' ? 1 : 0;
+          } else if (!dark) {
+            dark = true;
+            onDark(shot);
+          }
+          veil(part < out ? part / out : (1 - part) / (1 - out));
+        } else {
+          const t = part * part * (3 - 2 * part);
+          from.lerpVectors(then.from, from, t);
+          // A little higher on the way, over whatever lies between.
+          if (last !== 'title' && shot !== 'title') from.y += 1.1 * Math.sin(Math.PI * t);
+          to.lerpVectors(then.to, to, t);
+          titled = shot === 'title' ? t : last === 'title' ? 1 - t : 0;
+        }
+      } else if (fades) {
+        fades = false;
+        veil(0);
+      }
+      camera.position.copy(from);
+      camera.lookAt(to);
+      const { clientWidth: width, clientHeight: height } = canvas;
+      if (titled === 0 || width === 0 || height === 0) {
+        if (camera.view?.enabled) camera.clearViewOffset();
+        return;
+      }
+      const { aside, up } = camera.aspect < 1 ? TITLE.tall : TITLE.wide;
+      camera.setViewOffset(
+        width,
+        height,
+        -aside * width * titled,
+        up * height * titled,
+        width,
+        height,
+      );
+    },
+    centre(walker) {
+      const seen = fades && part < 0.4 ? last : shot;
+      if (seen === 'walk') return walker;
+      if (seen === 'title') return walker.distanceTo(FRONT) < 30 ? walker : FRONT;
+      return now.to;
+    },
+  };
+}

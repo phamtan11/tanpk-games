@@ -8,9 +8,10 @@ import {
   InstancedBufferGeometry,
   Mesh,
   ShaderMaterial,
+  Vector3,
+  type Camera,
 } from 'three';
 import { FRAGMENT_AIR, type Air } from './materials.ts';
-import { ink } from './palette.ts';
 
 export interface Puff {
   readonly x: number;
@@ -23,11 +24,13 @@ export interface Puff {
   readonly thick: number;
   /** 0 is cloud, drifting slowly. 1 is spray, which rises. */
   readonly spray?: number;
+  /** From how many metres on all of it can be seen. Nearer, it goes, and nobody walks into it. */
+  readonly clear?: number;
 }
 
 const VERTEX = /* glsl */ `
 attribute vec4 aPuff;
-attribute vec3 aKind;
+attribute vec4 aKind;
 uniform float uTime;
 uniform vec3 uWind;
 varying vec2 vAt;
@@ -42,7 +45,7 @@ void main() {
   vec3 up = mix(vec3(0.0, 1.0, 0.0), vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]), 0.6);
   vWorld = centre + right * position.x * aPuff.w + normalize(up) * position.y * aPuff.w * aKind.x;
   vAt = position.xy;
-  vKind = vec4(own, aKind.y, aKind.z, 0.0);
+  vKind = vec4(own, aKind.y, aKind.z, aKind.w);
   gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.0);
 }
 `;
@@ -51,6 +54,7 @@ const FRAGMENT = /* glsl */ `
 ${FRAGMENT_AIR}
 uniform vec3 uPuff;
 uniform vec3 uPuffShade;
+uniform float uAmount;
 varying vec2 vAt;
 varying vec3 vWorld;
 varying vec4 vKind;
@@ -64,7 +68,7 @@ void main() {
   float body = smoothstep(0.0, 0.75, (1.0 - out_) * (0.55 + 1.05 * shape) - 0.2 * out_);
   float away = length(vWorld - cameraPosition);
   // Nobody walks into the edge of a patch: it's gone before the camera reaches it.
-  float alpha = body * vKind.y * smoothstep(3.0, 14.0, away);
+  float alpha = body * vKind.y * smoothstep(0.21, 1.0, away / vKind.w) * uAmount;
   if (alpha < 0.004) discard;
   vec3 direction = (vWorld - cameraPosition) / away;
   float towards = max(dot(direction, uSun), 0.0);
@@ -77,9 +81,16 @@ void main() {
 `;
 
 export interface Clouds {
-  readonly mesh: Mesh;
+  readonly mesh: Mesh<InstancedBufferGeometry, ShaderMaterial>;
+  /** How much of them there is, 0 to 1. */
+  setAmount(amount: number): void;
+  /** Every frame: what's further away is drawn first. */
+  update(camera: Camera): void;
   dispose(): void;
 }
+
+/** How far the camera goes before they're put in order again, in metres. */
+const SORT = 3;
 
 export function createClouds(air: Air, puffs: readonly Puff[]): Clouds {
   const geometry = new InstancedBufferGeometry();
@@ -88,29 +99,19 @@ export function createClouds(air: Air, puffs: readonly Puff[]): Clouds {
     new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0]), 3),
   );
   geometry.setIndex([0, 1, 2, 2, 1, 3]);
-  // Far ones first: they lie behind the near ones from everywhere on the shore.
-  const sorted = [...puffs].sort((a, b) => a.z - b.z);
-  geometry.setAttribute(
-    'aPuff',
-    new InstancedBufferAttribute(
-      new Float32Array(sorted.flatMap(({ x, y, z, size }) => [x, y, z, size])),
-      4,
-    ),
-  );
-  geometry.setAttribute(
-    'aKind',
-    new InstancedBufferAttribute(
-      new Float32Array(sorted.flatMap(({ flat, thick, spray = 0 }) => [flat, thick, spray])),
-      3,
-    ),
-  );
-  geometry.instanceCount = sorted.length;
+  const places = new InstancedBufferAttribute(new Float32Array(puffs.length * 4), 4);
+  const kinds = new InstancedBufferAttribute(new Float32Array(puffs.length * 4), 4);
+  geometry.setAttribute('aPuff', places);
+  geometry.setAttribute('aKind', kinds);
+  geometry.instanceCount = puffs.length;
+  const sorted = [...puffs];
+  const from = new Vector3(Infinity, 0, 0);
+
   const material = new ShaderMaterial({
     name: 'clouds',
     uniforms: {
       ...air.uniforms,
-      uPuff: { value: ink('mist', 'gold', 0.12) },
-      uPuffShade: { value: ink('river', 'mist', 0.62) },
+      uAmount: { value: 1 },
     },
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
@@ -123,6 +124,22 @@ export function createClouds(air: Air, puffs: readonly Puff[]): Clouds {
   mesh.renderOrder = 2;
   return {
     mesh,
+    setAmount(amount) {
+      material.uniforms['uAmount']!.value = amount;
+      mesh.visible = amount > 0.004;
+    },
+    update({ position }) {
+      if (from.distanceTo(position) < SORT) return;
+      from.copy(position);
+      const away = ({ x, y, z }: Puff) =>
+        (x - position.x) ** 2 + (y - position.y) ** 2 + (z - position.z) ** 2;
+      sorted.sort((a, b) => away(b) - away(a));
+      sorted.forEach(({ x, y, z, size, flat, thick, spray = 0, clear = 14 }, i) => {
+        places.setXYZW(i, x, y, z, size);
+        kinds.setXYZW(i, flat, thick, spray, clear);
+      });
+      places.needsUpdate = kinds.needsUpdate = true;
+    },
     dispose() {
       geometry.dispose();
       material.dispose();

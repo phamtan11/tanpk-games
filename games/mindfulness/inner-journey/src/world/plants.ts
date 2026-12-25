@@ -1,25 +1,33 @@
 /**
  * Trees, bushes, ferns and stones. The shapes come from the kit (scripts/assets.mjs); the colours,
  * the light and the wind are this world's own (materials.ts). Each kind is drawn in one go,
- * however many there are.
+ * however many there are, and what's far away with far fewer corners.
  */
 import {
   BufferGeometry,
   Color,
   DoubleSide,
+  DynamicDrawUsage,
   Euler,
+  Frustum,
+  Group,
   InstancedBufferAttribute,
   InstancedMesh,
   Matrix4,
+  Mesh,
   Quaternion,
   Vector3,
+  type Camera,
   type ShaderMaterial,
+  type Sphere,
 } from 'three';
 import type { TreeKind } from '../content/river.ts';
 import { MILLIMETRE, type Nature } from './assets.ts';
 import { ROCK, rockUniforms } from './ground.ts';
-import { createShadow, createSurface, type Air, type SurfaceOptions } from './materials.ts';
+import { SUN, createShadow, createSurface, type Air, type SurfaceOptions } from './materials.ts';
+import type { Model } from './model.ts';
 import { ink } from './palette.ts';
+import type { Level } from './quality.ts';
 
 /** One of a kind: where it stands, and what's its own. */
 export interface Standing {
@@ -121,7 +129,8 @@ float covered() {
   if (cover < 0.35) discard;
 `,
     fragment: /* glsl */ `
-  alpha = cover * inTheWay(vWorld);
+  // A card right in front of the camera would fill the picture.
+  alpha = cover * inTheWay(vWorld) * smoothstep(1.2, 3.4, distance(vWorld, cameraPosition));
   if (alpha < 0.06 + 0.3 * grain(gl_FragCoord.xy)) discard;
   float patches = texture2D(uNoise, vWorld.xz * 0.06 + vWorld.y * 0.05).r;
   // Deep inside the crown it's cool and dark. Outside, some clusters are paler than others.
@@ -164,6 +173,16 @@ varying vec4 vStone;
 `,
 } satisfies SurfaceOptions;
 
+/** The same stone, overhead: it gives way where it would hide the Wanderer. */
+const overheadOptions = {
+  ...stoneOptions,
+  name: 'stone overhead',
+  fragment: /* glsl */ `
+  ${stoneOptions.fragment}
+  if (inTheWay(vWorld) < grain(gl_FragCoord.xy)) discard;
+`,
+} satisfies SurfaceOptions;
+
 /** What a crown is made of: its colours, and how far it gives way to the wind. */
 const CROWNS: Readonly<
   Record<TreeKind, { readonly tints: readonly Color[]; readonly sway: number }>
@@ -184,38 +203,129 @@ const size = new Vector3();
 const quaternion = new Quaternion();
 const euler = new Euler();
 
+type Made = 'bark' | 'leaves' | 'stone';
+/** What's one's own, beside its place: a colour and how far it sways, or what a stone needs. */
+export type Own = readonly [Color, number] | readonly [number, number, number, number];
+
+interface Many {
+  readonly material: Made;
+  readonly all: readonly Standing[];
+  readonly own: (one: Standing) => Own;
+  readonly shadow: boolean;
+}
+
 export interface Plants {
-  /** Many of one shape. `own` is what each one's `aOwn` holds beside its tint. */
-  add(options: {
-    readonly shape: string;
-    readonly material: 'bark' | 'leaves' | 'stone';
-    readonly all: readonly Standing[];
-    readonly own: (
-      one: Standing,
-    ) => readonly [Color, number] | readonly [number, number, number, number];
-    readonly shadow: boolean;
-  }): InstancedMesh | undefined;
-  /** Trees of every kind, close by or far away. */
-  trees(all: readonly (Standing & { readonly kind: TreeKind })[], near: boolean): InstancedMesh[];
+  /** Whatever is drawn simpler from far away, wherever it stands. */
+  readonly group: Group;
+  /** Many of one shape, all drawn whenever one of them can be seen. */
+  add(options: Many & { readonly shape: string }): InstancedMesh | undefined;
+  /**
+   * Many of one shape, each drawn by its own distance: up to `reach` metres with every corner,
+   * from there on with the `far` shape, if it has one.
+   */
+  scatter(
+    options: Many & {
+      readonly near?: string;
+      readonly far?: string;
+      readonly reach: (level: Level) => number;
+      /** Those that are ever seen from close by: all of them, unless this says otherwise. */
+      readonly close?: (one: Standing) => boolean;
+    },
+  ): void;
+  trees(all: readonly (Standing & { readonly kind: TreeKind })[]): void;
+  /**
+   * Something cut out of the same stone as the boulders, once or many times. The camera keeps out
+   * of stones; what it can't keep out of, because one walks under it, is `overhead`.
+   */
+  carved(model: Model, name: string, count?: number, overhead?: boolean): InstancedMesh;
+  /** Something with the same leaves as the trees. */
+  leafy(geometry: BufferGeometry, name: string): Mesh;
+  setLevel(level: Level): void;
+  /** Every frame. */
+  update(camera: Camera): void;
   dispose(): void;
 }
 
-export function createPlants(air: Air, nature: Nature): Plants {
+/** One that comes closer than this much past its limit changes back: nothing flickers. */
+const HOLD = 1.5;
+/** From how many metres away something may throw a shadow into the picture from outside it. */
+const SHADED = 34;
+/** How long the shadows of the tallest trees are, along the light. */
+const SHADOW = 30;
+
+/** Those of a crowd that are drawn now, by their numbers, in one of its two shapes. */
+interface Shown {
+  readonly mesh: InstancedMesh;
+  readonly own: InstancedBufferAttribute;
+  list: number[];
+  next: number[];
+}
+
+interface Crowd {
+  /** Sixteen numbers of a matrix for each one, four of its own, and the ball around it. */
+  readonly matrices: Float32Array;
+  readonly owned: Float32Array;
+  readonly balls: readonly Sphere[];
+  readonly isNear: Uint8Array;
+  readonly near: Shown | undefined;
+  readonly far: Shown | undefined;
+  readonly reach: (level: Level) => number;
+  /** 1 for those that somebody can come close to. */
+  readonly close: Uint8Array;
+  /** The ball around all of them. */
+  readonly about: Sphere;
+}
+
+export function createPlants(air: Air, nature: Nature, first: Level): Plants {
   const leaves = leafOptions(nature.leaves);
   const materials = {
     bark: createSurface(air, barkOptions),
     leaves: createSurface(air, leaves),
     stone: createSurface(air, stoneOptions),
+    overhead: createSurface(air, overheadOptions),
   };
-  const shadows: Record<keyof typeof materials, ShaderMaterial> = {
+  const shadows: Record<Made, ShaderMaterial> = {
     bark: createShadow(air, barkOptions),
     leaves: createShadow(air, leaves),
     stone: createShadow(air, stoneOptions),
   };
-  const meshes: InstancedMesh[] = [];
+  const meshes: Mesh[] = [];
+  const crowds: Crowd[] = [];
+  const group = new Group();
+  group.name = 'plants';
+  let level = first;
 
-  const add: Plants['add'] = ({ shape, material, all, own, shadow }) => {
-    if (all.length === 0) return undefined;
+  /** The numbers of every one of them, in one row. */
+  const measure = (all: readonly Standing[], own: (one: Standing) => Own) => {
+    const matrices = new Float32Array(all.length * 16);
+    const owned = new Float32Array(all.length * 4);
+    all.forEach((one, i) => {
+      const { x, y, z, scale, turn, lean = 0, tall = 1 } = one;
+      euler.set(lean, turn, 0, 'YXZ');
+      const metres = scale * MILLIMETRE;
+      matrix
+        .compose(
+          place.set(x, y, z),
+          quaternion.setFromEuler(euler),
+          size.set(metres, metres * tall, metres),
+        )
+        .toArray(matrices, i * 16);
+      const values = own(one);
+      if (values.length === 2) owned.set([values[0].r, values[0].g, values[0].b, values[1]], i * 4);
+      else owned.set(values, i * 4);
+    });
+    return { matrices, owned };
+  };
+
+  const dressed = <T extends Mesh>(mesh: T, name: string, material: Made): T => {
+    mesh.name = name;
+    mesh.receiveShadow = true;
+    mesh.castShadow = true;
+    mesh.customDepthMaterial = shadows[material];
+    meshes.push(mesh);
+    return mesh;
+  };
+  const build = (shape: string, material: Made, count: number, shadow: boolean) => {
     // The same corners, with this crowd's own numbers beside them.
     const geometry = new BufferGeometry().copy(nature.shape(shape));
     const card = geometry.getAttribute('color');
@@ -223,70 +333,168 @@ export function createPlants(air: Air, nature: Nature): Plants {
       geometry.setAttribute('aCard', card);
       geometry.deleteAttribute('color');
     }
-    const owned = new Float32Array(all.length * 4);
-    const mesh = new InstancedMesh(geometry, materials[material], all.length);
-    all.forEach((one, i) => {
-      const { x, y, z, scale, turn, lean = 0, tall = 1 } = one;
-      euler.set(lean, turn, 0, 'YXZ');
-      const metres = scale * MILLIMETRE;
-      matrix.compose(
-        place.set(x, y, z),
-        quaternion.setFromEuler(euler),
-        size.set(metres, metres * tall, metres),
-      );
-      mesh.setMatrixAt(i, matrix);
-      const values = own(one);
-      if (values.length === 2) owned.set([values[0].r, values[0].g, values[0].b, values[1]], i * 4);
-      else owned.set(values, i * 4);
-    });
-    geometry.setAttribute('aOwn', new InstancedBufferAttribute(owned, 4));
-    mesh.name = shape;
-    mesh.receiveShadow = true;
+    const own = new InstancedBufferAttribute(new Float32Array(count * 4), 4);
+    geometry.setAttribute('aOwn', own);
+    const mesh = dressed(new InstancedMesh(geometry, materials[material], count), shape, material);
     mesh.castShadow = shadow;
-    mesh.customDepthMaterial = shadows[material];
-    mesh.computeBoundingSphere();
-    meshes.push(mesh);
-    return mesh;
+    return { mesh, own };
+  };
+
+  const scatter: Plants['scatter'] = ({
+    near,
+    far,
+    reach,
+    material,
+    all,
+    own,
+    shadow,
+    close = () => true,
+  }) => {
+    if (all.length === 0) return;
+    const show = (shape: string | undefined, throws: boolean): Shown | undefined => {
+      if (!shape) return undefined;
+      const { mesh, own: attribute } = build(shape, material, all.length, throws);
+      // Each one is looked for in the picture by itself.
+      mesh.frustumCulled = false;
+      mesh.count = 0;
+      mesh.visible = false;
+      mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+      attribute.setUsage(DynamicDrawUsage);
+      group.add(mesh);
+      return { mesh, own: attribute, list: [], next: [] };
+    };
+    const numbers = measure(all, own);
+    const geometry = nature.shape((near ?? far)!);
+    if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+    const balls = all.map((_, i) =>
+      (geometry.boundingSphere as Sphere)
+        .clone()
+        .applyMatrix4(matrix.fromArray(numbers.matrices, i * 16)),
+    );
+    crowds.push({
+      ...numbers,
+      balls,
+      about: balls.reduce((sum, ball) => sum.union(ball), balls[0]!.clone()),
+      isNear: new Uint8Array(all.length),
+      close: Uint8Array.from(all, (one) => Number(close(one))),
+      near: show(near, shadow),
+      far: show(far, false),
+      reach,
+    });
+  };
+
+  /** Copies those that are drawn now next to each other, if they aren't the same as before. */
+  const settle = ({ matrices, owned }: Crowd, shown: Shown | undefined) => {
+    if (!shown) return;
+    const { mesh, own, list, next } = shown;
+    const same = next.length === list.length && next.every((one, i) => one === list[i]);
+    [shown.list, shown.next] = [next, list];
+    list.length = 0;
+    if (same) return;
+    next.forEach((one, i) => {
+      mesh.instanceMatrix.array.set(matrices.subarray(one * 16, one * 16 + 16), i * 16);
+      own.array.set(owned.subarray(one * 4, one * 4 + 4), i * 4);
+    });
+    mesh.count = next.length;
+    // With none of them to draw, it isn't even looked at.
+    mesh.visible = next.length > 0;
+    for (const attribute of [mesh.instanceMatrix, own]) {
+      attribute.clearUpdateRanges();
+      attribute.addUpdateRange(0, next.length * attribute.itemSize);
+      attribute.needsUpdate = true;
+    }
+  };
+  const frustum = new Frustum();
+  const shadow = { center: new Vector3(), radius: 0 } as Sphere;
+  /** Whether the shadow of something, from it down to the ground, comes into the picture. */
+  const shades = ({ center, radius }: Sphere): boolean => {
+    shadow.radius = radius;
+    for (let along = 0; along <= SHADOW; along += radius) {
+      shadow.center.copy(center).addScaledVector(SUN, -along);
+      if (frustum.intersectsSphere(shadow)) return true;
+    }
+    return false;
   };
 
   return {
-    add,
-    trees(all, near) {
-      const made: (InstancedMesh | undefined)[] = [];
+    group,
+    scatter,
+    add({ shape, material, all, own, shadow }) {
+      if (all.length === 0) return undefined;
+      const { mesh, own: attribute } = build(shape, material, all.length, shadow);
+      const { matrices, owned } = measure(all, own);
+      mesh.instanceMatrix.array.set(matrices);
+      attribute.array.set(owned);
+      mesh.computeBoundingSphere();
+      return mesh;
+    },
+    trees(all) {
       for (const [kind, { tints, sway }] of Object.entries(CROWNS)) {
         const those = all.filter((tree) => tree.kind === kind);
-        const far = near ? '' : '-far';
         // A larger tree is stiffer for its size, and moves as far at its top.
         const give = ({ scale }: Standing) => sway / scale;
-        made.push(
-          add({
-            shape: `${kind}-trunk${far}`,
-            material: 'bark',
-            all: those,
-            own: (tree) => [NOTHING, give(tree)],
-            shadow: near,
-          }),
-        );
+        const reach = ({ trees }: Level) => trees;
+        scatter({
+          near: `${kind}-trunk`,
+          far: `${kind}-trunk-far`,
+          reach,
+          material: 'bark',
+          all: those,
+          own: (tree) => [NOTHING, give(tree)],
+          shadow: true,
+        });
         if (kind === 'bare') continue;
-        made.push(
-          add({
-            shape: `${kind}-leaves${far}`,
-            material: 'leaves',
-            all: those,
-            own: (tree) => [
-              tree.tint ?? (tints[Math.floor(tree.turn * 53) % tints.length] as Color),
-              give(tree),
-            ],
-            shadow: near,
-          }),
-        );
+        scatter({
+          near: `${kind}-leaves`,
+          far: `${kind}-leaves-far`,
+          reach,
+          material: 'leaves',
+          all: those,
+          own: (tree) => [
+            tree.tint ?? (tints[Math.floor(tree.turn * 53) % tints.length] as Color),
+            give(tree),
+          ],
+          shadow: true,
+        });
       }
-      return made.filter((mesh) => mesh !== undefined);
+    },
+    carved(model, name, count = 1, overhead = false) {
+      const material = overhead ? materials.overhead : materials.stone;
+      const mesh = new InstancedMesh(model.build('aOwn'), material, count);
+      mesh.setMatrixAt(0, matrix.identity());
+      return dressed(mesh, name, 'stone');
+    },
+    leafy: (geometry, name) => dressed(new Mesh(geometry, materials.leaves), name, 'leaves'),
+    setLevel(next) {
+      level = next;
+    },
+    update(camera) {
+      frustum.setFromProjectionMatrix(
+        matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+      );
+      for (const crowd of crowds) {
+        const { near, far, balls, isNear, close, about } = crowd;
+        const reach = crowd.reach(level);
+        const none = !far && camera.position.distanceTo(about.center) > about.radius + reach;
+        balls.forEach((ball, i) => {
+          if (none) return;
+          const away = camera.position.distanceTo(ball.center);
+          isNear[i] =
+            near && close[i] && (!far || away < reach + (isNear[i] ? HOLD : -HOLD)) ? 1 : 0;
+          if (isNear[i]) {
+            if (!far && away > reach) return;
+            const throws = near?.mesh.castShadow && away < SHADED;
+            if (throws ? shades(ball) : frustum.intersectsSphere(ball)) near?.next.push(i);
+          } else if (frustum.intersectsSphere(ball)) far?.next.push(i);
+        });
+        settle(crowd, near);
+        settle(crowd, far);
+      }
     },
     dispose() {
       for (const mesh of meshes) {
         mesh.geometry.dispose();
-        mesh.dispose();
+        if (mesh instanceof InstancedMesh) mesh.dispose();
       }
       for (const one of [...Object.values(materials), ...Object.values(shadows)]) one.dispose();
     },

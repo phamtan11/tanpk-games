@@ -37,15 +37,15 @@ The river falls from island to island, each a few metres lower than the last. Th
 
 The light follows the walk: early morning at the shore, a clear morning on the path, gold in the afternoon by the river, lavender dusk at the falls.
 
-Units are metres. x is east, z is south, y is up. The shore is as it was built in IJ1. The others are the layout's starting numbers; `src/content/river.ts` has the final ones.
+Units are metres. x is east, z is south, y is up. These are the numbers as built (IJ1 and IJ2). `src/content/river.ts` is where they live.
 
 | Area | Centre (x, z) | Size | Ground | What's there |
 |---|---|---|---|---|
 | **Awakening Shore** | 0, −5 | 48 × 49 | 0 to 3 | The start, at 2, 12, facing the falls. A small beach where the river spreads out and pours over the edge. A big tree in blossom on a rise at 11, 4. Fragment 1, by the driftwood at 9, 10. A path to a knoll at 13, −13, over the lagoon to the north, 14 m across, which will hold the stepping stones. |
-| **Whispering Path** | −12, −46 | 34 × 40 | 3 to 5 | A path winding between trees, with an empty swing, a chair, and ribbons in the branches. Fragments 2 (−20, −40) and 3 (−4, −54). |
-| **Flowing River** | 2, −92 | 48 × 44 | 7 to 9 | Reached over a 4 m stone bridge. The widest water. The Memory Point, a flat stone above the bend (−12, −86). The jetty for Let It Go (−4, −80). The Silent Stones, on the east bank (18, −84; 22, −87; 24, −91). |
-| The islet, part of the river | 40, −96 | 16 × 18 | 8 | Across a 6 m gap to the east. The first two crystals of Flowing Light and fragment 4 (46, −98). |
-| **Quiet Falls** | 0, −138 | 40 × 34 | 12 to 14 | Up stone steps from the arch. The waterfall, from 30 m up, and its pool. Fragment 5 (−10, −142). The place to sit, for the ending (0, −144). |
+| **Whispering Path** | −8, −49 | 42 × 46 | 3 to 6 | A path winding between trees, with an empty swing (−11, −43), a chair that looks out over the clouds (−21, −41) and a tree with ribbons in its branches (−8, −54). Fragment 2, the letter, lies on the chair. Fragment 3, the key, on a stone by the stream (−3, −55). |
+| **Flowing River** | 2, −93 | 54 × 50 | 7 to 10 | Up old stairs through the mist. The widest water, with a ford of shallow water in the middle (around −5, −97). The Memory Point, a flat stone above the bend (−15, −87). The jetty for Let It Go (−5 to 0, −80). The Silent Stones, on the east bank: ripple (16, −85), leaf (20, −83), wave (24, −86). |
+| The islet, part of the river | 42, −96 | 20 × 22 | 8 | Across a gap of about 6 m to the east. The spring of light (48, −90), the first two crystals (44, −90 and 36, −98) and fragment 4, the watch (45, −100). |
+| **Quiet Falls** | 0, −141 | 54 × 50 | 12 to 14 | Up stone stairs from the arch (8, −108). A path along the water to the pool, with the great waterfall behind it, over 30 m high, and a ford below the pool. Fragment 5, the cup, across the water (−9, −140). The place to sit, for the ending (9, −142). |
 
 Walking from the start to the falls without stopping takes about two minutes. Everything else is looking around.
 
@@ -55,10 +55,16 @@ Each gate opens for something the player did, and always shows it: stones rise, 
 
 | Gate | Opens when | What the player sees |
 |---|---|---|
-| Stepping stones, shore to path | Fragment 1 is found | Five flat stones rise out of the water, one after another |
-| Mist on the stone bridge, path to river | Two fragments are found, of the three within reach | The mist gets thinner with each fragment, and lifts at the second |
+| Stepping stones, shore to path | Fragment 1 is found | Flat stones rise out of the lagoon, one after another, and stay in the air like stairs |
+| Mist on the old stairs, path to river | Two fragments are found, of the three within reach | The mist gets thinner with each fragment, and lifts at the second |
 | Bridge of light, river to islet | Silent Stones is solved | A bridge of light grows from the east bank, plank by plank |
-| The arch, river to falls | Flowing Light is solved | The light runs up the arch, and the curtain of vines draws back |
+| The arch, river to falls | Flowing Light is solved | The light runs down both sides of the arch, and the curtain of vines draws back |
+
+The camera leaves the Wanderer for a few seconds to show it, with one line of text, and comes back. "Skip", or E, ends that early. With reduced motion the picture fades from one view to the other instead of gliding.
+
+**A closed way can be looked at.** Its line says what it waits for ("Vines keep the arch closed. They would make way for light."), so nobody has to guess where to go next.
+
+**A save someone has edited** can put the Wanderer behind a closed gate. Whatever has been found or visited opens the ways that lead there, so it always goes on.
 
 A unit test proves that no player can get stuck: from the start, each gate's condition can always be met in the areas already open, and the ending can be reached **without any meditation**.
 
@@ -68,24 +74,32 @@ A unit test proves that no player can get stuck: from the start, each gate's con
 |---|---|---|
 | Walk | W, A, S, D, relative to the camera. Shift to hurry. | A stick under the left thumb |
 | Look | Move the mouse after clicking the scene, or use the arrow keys | Drag on the right side |
-| Interact | E, or click the prompt | Tap the prompt |
+| Interact | E or Enter, or click the prompt | Tap the prompt |
 | Camera behind the Wanderer | C | Two-finger tap |
 | Menu (journal, settings, back to the title) | M | The menu button |
 | Pause | Esc, which also gives the mouse back, or the Pause button in the top bar | The Pause button |
 
 Walking is 1.9 m/s, hurrying 3.8 m/s: the first numbers, 2.6 and 4.2, looked like a march. The camera sits 5.5 m behind and a little above, follows smoothly, and slides closer instead of passing through the ground, trees or rocks.
 
-**The first minute teaches the controls**, one line at a time, each gone as soon as the player has done it: look around, walk to the light, press E. No tutorial screen.
+**The first minute teaches the controls**, one line at a time, each gone as soon as the player has done it: look around, walk, and then where the first light is, by the driftwood. The prompt itself teaches E. No tutorial screen.
 
 ### Interactions
 
-One prompt at a time, for the nearest thing the player faces, within 2.5 m. It's a line of text near the bottom of the screen, with its key: "E: Pick up the paper boat". While the player is with something (a card, a crystal, a meditation), no other prompt shows.
+One prompt at a time, for the nearest thing the player faces, within 2.5 m. It's a button near the bottom of the screen, with its key: "E Pick up the paper boat". Between two things close together, the one that's meant stays meant until the other is clearly nearer, so the prompt never flickers. While a card is open or a gate is opening, there's no prompt.
 
-Types: a Memory Fragment, a meditation place, a puzzle piece, the Guide, an object to look at.
+Types: a Memory Fragment, a stone or a crystal, a way that's still closed, something to look at, and with IJ3 a meditation place.
+
+**Things to look at** say one line and change nothing:
+
+| | English | Tiếng Việt |
+|---|---|---|
+| The swing | It still sways a little, as if someone had just got up. | Nó vẫn khẽ đung đưa, như thể ai đó vừa đứng dậy. |
+| The chair | Whoever sat here wasn't in a hurry either. | Người từng ngồi đây chắc cũng không vội. |
+| The ribbons | Each one was tied for someone. The wind goes through them all. | Mỗi dải được buộc vì một ai đó. Gió đi qua tất cả. |
 
 ## Memory Fragments
 
-Each is a small object, half turned to light. Picking one up plays a chord, brightens the lantern, and opens a card with its name and one line.
+Each is a small object, half turned to light. Picking one up plays a chord, brightens the lantern, and opens a card with its name and one line. "Keep it" closes the card, and only then does a gate open, so nothing happens behind the player's back.
 
 | | Name | Line | Tên | Dòng chữ |
 |---|---|---|---|---|
@@ -99,7 +113,7 @@ Texts here are drafts. The owner reads both languages before release.
 
 ## The Guide
 
-A small light with a trail of sparks, about the size of an apple. It appears at a few places, drifts ahead for a moment, and leaves. It never blocks the way, follows for long or repeats itself. Its line shows as a caption for as long as it takes to read twice.
+A small light with a trail of sparks, about the size of an apple. It appears at a few places, drifts ahead for a moment, and leaves. It never blocks the way, follows for long or says a line twice. At a puzzle that's still unsolved it can come again, without a word. Its line shows as a caption for as long as it takes to read twice, and a pause holds it.
 
 | Where | English | Tiếng Việt |
 |---|---|---|
@@ -119,7 +133,7 @@ Three standing stones, carved with a ripple, a leaf and a wave. Each has its own
 - **The move:** touch them in that order. A stone touched in turn stays lit.
 - **Out of order:** the stones go dark with a soft low note, and the clue starts again. Nothing is lost.
 - **Reset:** touching a lit stone puts them all out.
-- **Help:** after 45 seconds near the stones without solving them, the Guide flies the order.
+- **Help:** after 45 seconds near the stones without solving them, the Guide flies the order, and again after every 45 more.
 - **Solved:** the three notes sound together and the bridge of light grows. It stays solved.
 
 The order is seen as well as heard, so the puzzle works with the sound off.
@@ -128,12 +142,12 @@ The order is seen as well as heard, so the puzzle works with the sound off.
 
 A spring of light on the islet, three crystals, and the arch to the falls. Each crystal turns in eighths of a circle and sends on whatever light reaches it.
 
-- **Positions:** crystal A at 44, −92; B at 36, −100; C at 14, −100, back on the main bank; the arch at 0, −114. Each crystal has exactly one direction that passes the light on (north-west, west, north-west), checked by a test.
+- **Positions:** the spring at 48.4, −90.5; the first crystal at 44, −90.5; the second at 36, −98.5; the third at 18, −98.5, back on the main bank; the arch at 8, −108.5. Each crystal has exactly one direction that passes the light on (north-west, west, north-west), checked by a test.
 - **The move:** E turns the crystal one eighth, clockwise. The beam moves with it.
 - **Feedback:** a lit crystal glows and hums, one tone higher for each crystal reached. The beam fades into the air where it hits nothing.
 - **Reset:** none needed; every turn can be undone by turning on.
 - **Help:** after 60 seconds, the Guide rests on the first crystal that points the wrong way.
-- **Solved:** the light runs up the arch and along the water to the falls.
+- **Solved:** the light runs down the arch from its keystone, and the vines draw back.
 
 ## Meditation
 

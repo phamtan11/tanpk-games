@@ -47,12 +47,12 @@ A finished corner of the game, not a rough whole. It's the milestone where the g
 | Still image for the title, and the live scene behind it | All of the above |
 | At least three review rounds, logged in [visual-review.md](visual-review.md) | |
 
-- [ ] The player walks from the start across the shore, and along the first stretch of river, and wants to stop and look.
+- [x] The player walks from the start across the shore, and along the first stretch of river, and wants to stop and look. (The owner's to judge, at gate 1.)
 - [x] Nothing on screen reads as a primitive shape. The Wanderer reads as a character from 10 m away.
 - [x] The camera never shows the inside of the ground, a rock or the Wanderer, on a walk along every edge of the shore.
-- [ ] 60 fps on the owner's laptop at High (yes: 8 to 10 ms a frame); the frame time on the owner's phone is measured and written down (at gate 1).
+- [ ] 60 fps on the owner's laptop at High (yes: 8 to 10 ms a frame); the frame time on the owner's phone is measured and written down (still open: the owner approved the look without it, so it's part of IJ5's speed work).
 - [x] Every asset is in the manifest with its licence text.
-- [ ] **Gate 1:** the owner opens the preview on a laptop and a phone, and approves the look.
+- [x] **Gate 1:** the owner opens the preview and approves the look. Approved 2026-12-25.
 
 ## IJ2: Exploring
 
@@ -65,10 +65,10 @@ A finished corner of the game, not a rough whole. It's the milestone where the g
 | The Guide, its places and lines | Interactions |
 | The first minute's teaching lines | Interactions |
 
-- [ ] A unit test walks every route: nobody can get stuck, and the ending is reachable without a meditation.
-- [ ] Both puzzles have exactly one solution, survive a reload once solved, and can be solved with the sound off.
-- [ ] Only one prompt ever shows. Two things close together never fight over the E key.
-- [ ] The e2e test plays from the start to the falls, with a reload at the river.
+- [x] A unit test walks every route: nobody can get stuck, and the ending is reachable without a meditation. (The place where it will be; the ending itself is IJ4.)
+- [x] Both puzzles have exactly one solution, survive a reload once solved, and can be solved with the sound off.
+- [x] Only one prompt ever shows. Two things close together never fight over the E key.
+- [x] The e2e test plays from the start to the falls, with a reload at the river.
 
 ## IJ3: Meditation
 

@@ -15,6 +15,8 @@ export interface Asked {
   readonly tilt: number;
   /** The camera should come round behind the Wanderer. */
   readonly behind: boolean;
+  /** Whatever is at hand should be used. */
+  readonly use: boolean;
 }
 
 export interface InputSettings {
@@ -55,6 +57,8 @@ const KEYS = {
   ShiftLeft: 'hurry',
   ShiftRight: 'hurry',
   KeyC: 'behind',
+  KeyE: 'use',
+  Enter: 'use',
 } as const;
 type Held = (typeof KEYS)[keyof typeof KEYS];
 
@@ -69,6 +73,7 @@ export function createInput(
   let turn = 0;
   let tilt = 0;
   let behind = false;
+  let use = false;
   const stick = { right: 0, ahead: 0 };
   /** The finger, or the pressed mouse, that's turning the view. */
   let drag: { id: number; x: number; y: number } | undefined;
@@ -85,6 +90,7 @@ export function createInput(
     fingers.clear();
     tap = undefined;
     turn = tilt = 0;
+    use = false;
     stick.right = stick.ahead = 0;
   };
   const look = (x: number, y: number, by: number) => {
@@ -105,6 +111,8 @@ export function createInput(
     if (!key) return;
     event.preventDefault();
     if (key === 'behind') behind = true;
+    // Held down, it's still one press.
+    else if (key === 'use') use ||= !event.repeat;
     else held.add(key);
   };
   const onKeyUp = (event: KeyboardEvent) => {
@@ -206,9 +214,10 @@ export function createInput(
         turn: turn + axis('turnLeft', 'turnRight') * arrows,
         tilt: tilt + axis('up', 'down') * arrows * TILT * (now.invertY ? 1 : -1),
         behind,
+        use,
       };
       turn = tilt = 0;
-      behind = false;
+      behind = use = false;
       return asked;
     },
     steer(right, ahead) {

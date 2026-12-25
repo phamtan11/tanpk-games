@@ -6,6 +6,7 @@
   import type { Action } from 'svelte/action';
   import stillTall from '../../assets/still-tall.webp?url';
   import stillWide from '../../assets/still-wide.webp?url';
+  import Card from './Card.svelte';
   import Hud from './Hud.svelte';
   import Notice from './Notice.svelte';
   import Speed from './Speed.svelte';
@@ -32,6 +33,7 @@
   class:motion={!session.settings.reducedMotion}
   data-phase={session.flow.phase}
   data-world={session.world}
+  data-scene={session.shown === 'main-menu' ? 'title' : 'walk'}
 >
   <!-- The same view, still: until the world is there, and when it can't be. -->
   <picture class="still">
@@ -70,6 +72,8 @@
     <Notice text={t.loading} action={t.toTitle} onaction={() => session.toTitle()} />
   {:else if session.shown === 'exploring'}
     <Hud {session} />
+  {:else if session.shown === 'interacting' && session.held}
+    <Card {session} id={session.held} />
   {/if}
   {#if session.measured}
     <Speed {session} />

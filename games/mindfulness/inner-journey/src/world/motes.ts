@@ -64,6 +64,7 @@ attribute float aKind;
 uniform vec3 uTree;
 uniform vec2 uReach;
 uniform float uMetre;
+uniform float uDusk;
 varying vec4 vMote;
 varying vec3 vWorld;
 void main() {
@@ -84,6 +85,11 @@ void main() {
     seen *= 0.12 + 0.88 * sq(towards);
     seen *= 0.55 + 0.45 * sin(uTime * (0.6 + aSeed.w) + aSeed.x * 60.0);
     size = 0.012 + 0.012 * aSeed.w;
+    // Fireflies: one in four of them, larger, each with a slow light of its own. They keep low.
+    float glows = sq(max(0.0, sin(uTime * (0.35 + 0.4 * aSeed.y) + aSeed.x * 60.0)));
+    float firefly = step(0.75, fract(aSeed.w * 7.3)) * smoothstep(1.6, 0.2, world.y - uWalker.y - 1.0);
+    seen = mix(seen, firefly * glows * (1.0 - smoothstep(0.6, 1.0, max(edge.x, edge.z))), uDusk);
+    size = mix(size, 0.045, uDusk);
   } else {
     // A petal lets go, sails down, and is gone before it reaches the ground.
     float height = uTree.y - uReach.y;
@@ -110,6 +116,7 @@ void main() {
     fragmentShader: /* glsl */ `
 ${FRAGMENT_AIR}
 uniform vec3 uPetal;
+uniform float uDusk;
 varying vec4 vMote;
 varying vec3 vWorld;
 void main() {
@@ -117,7 +124,7 @@ void main() {
   if (vMote.y < 0.5) {
     float round_ = sq(max(0.0, 1.0 - length(at)));
     // Light added to what's behind it.
-    gl_FragColor = vec4(uSunLight * round_ * vMote.x * 0.42, 0.0);
+    gl_FragColor = vec4(mix(uSunLight * 0.42, uLanternLight * vec3(0.9, 1.0, 0.75), uDusk) * round_ * vMote.x, 0.0);
     return;
   }
   // A petal turns as it falls: a leaf shape that's narrower when it's seen from the side.

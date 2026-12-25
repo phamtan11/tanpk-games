@@ -23,7 +23,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { Writer, primitives, readGltf } from './glb.mjs';
-import { simplify, smoothNormals, weld } from './shapes.mjs';
+import { simplify, simplifySheet, smoothNormals, weld } from './shapes.mjs';
 import { recording } from './sound.mjs';
 import { wanderer } from './wanderer.mjs';
 
@@ -168,6 +168,45 @@ function farCrown({ position, normal, uv, colour, index, list }, part, grow) {
     if (to.has(index[i])) far.index.push(...[0, 1, 2].map((n) => to.get(index[i + n])));
   }
   return far;
+}
+
+/**
+ * The pine's boughs, whole again. In the kit some of them are loose triangles: each would flutter
+ * by itself, and none of them could be left out.
+ */
+function mended({ position, normal, uv, index }) {
+  const places = new Map();
+  const to = [];
+  const out = { position: [], normal: [], uv: [], index: [] };
+  for (let i = 0; i < position.length / 3; i += 1) {
+    const here = [...position.slice(i * 3, i * 3 + 3), ...uv.slice(i * 2, i * 2 + 2)];
+    const key = here.map((value) => Math.round(value * 1000)).join();
+    if (!places.has(key)) {
+      places.set(key, out.position.length / 3);
+      out.position.push(...position.slice(i * 3, i * 3 + 3));
+      out.normal.push(...normal.slice(i * 3, i * 3 + 3));
+      out.uv.push(...uv.slice(i * 2, i * 2 + 2));
+    }
+    to.push(places.get(key));
+  }
+  out.index = Array.from(index, (corner) => to[corner]);
+  return out;
+}
+
+/** A pine for far away: every bough, with fewer corners. Without one of them there'd be a gap. */
+function farPine(full, triangles) {
+  const index = simplifySheet(full, triangles, 0.4);
+  const kept = [...new Set(index)];
+  const to = new Map(kept.map((corner, n) => [corner, n]));
+  const pick = (values, parts) =>
+    kept.flatMap((corner) => [...values.slice(corner * parts, (corner + 1) * parts)]);
+  return {
+    position: pick(full.position, 3),
+    normal: pick(full.normal, 3),
+    uv: pick(full.uv, 2),
+    colour: pick(full.colour, 4),
+    index: Array.from(index, (corner) => to.get(corner)),
+  };
 }
 
 const solid = (shape) => ({ ...shape, normal: smoothNormals(shape) });
@@ -317,11 +356,10 @@ async function nature() {
       writer.thing(`${name}-trunk-far`, far);
       let told = `trunk ${count(near)}, far ${count(far)}`;
       if (leaves) {
-        const full = crown(
-          parts.find(({ material }) => !material.startsWith('Bark')),
-          CELLS[leaves],
-        );
-        const few = farCrown(full, 0.25, leaves === 'pine' ? 1.25 : 1.85);
+        const pine = leaves === 'pine';
+        const cards = parts.find(({ material }) => !material.startsWith('Bark'));
+        const full = crown(pine ? mended(cards) : cards, CELLS[leaves]);
+        const few = pine ? farPine(full, 340) : farCrown(full, 0.25, 1.85);
         writer.thing(`${name}-leaves`, full);
         writer.thing(`${name}-leaves-far`, few);
         told += `; leaves ${count(full)}, far ${count(few)}`;

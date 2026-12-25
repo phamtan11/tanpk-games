@@ -62,9 +62,9 @@ export const viewFrom = ({ x, y, z, yaw, pitch }: Orbit, distance: number): View
   z: z + Math.cos(yaw) * Math.cos(pitch) * distance,
 });
 
-const blocked = ({ terrain, obstacles }: Land, { x, y, z }: View): boolean =>
+const blocked = ({ terrain, around }: Land, { x, y, z }: View): boolean =>
   y < terrain.height(x, z) + CLEAR ||
-  obstacles.some(
+  around(x, z).some(
     (rock) => y < rock.top + CLEAR && Math.hypot(x - rock.x, z - rock.z) < rock.radius + CLEAR,
   );
 

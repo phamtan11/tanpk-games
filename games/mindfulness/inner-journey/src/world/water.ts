@@ -20,14 +20,20 @@ import { ink } from './palette.ts';
 /** How fast falling water picks up speed. Slower than real: everything here has time. */
 const GRAVITY = 5.2;
 
+/** A place where another part of the river falls into this one. */
+export interface Landing {
+  readonly x: number;
+  readonly z: number;
+  readonly radius: number;
+}
+
 export interface WaterOptions {
   readonly terrain: Terrain;
   /** Boulders in the stream, which the water breaks on. */
   readonly rocks: readonly Rock[];
   /** Where the curtain ends: the pool below, or somewhere in the clouds. */
   readonly pool: number;
-  /** Another part of the river falls into this one, here. */
-  readonly landing?: { readonly x: number; readonly z: number; readonly radius: number };
+  readonly landing?: Landing;
   /** The distance between rows, and how many columns. */
   readonly step: number;
   readonly columns: number;
@@ -153,7 +159,6 @@ export function createWaterMaterial(air: Air): ShaderMaterial {
       uDeepWater: { value: ink('teal', 'river', 0.22) },
       uShallowWater: { value: ink('river', 'mist', 0.38) },
       uFoam: { value: ink('mist', 'gold', 0.06) },
-      uSkyHigh: { value: ink('river', 'mist', 0.42) },
       uShade: { value: ink('teal', 'moss', 0.4) },
       /** Where someone wades, and how much. */
       uWade: { value: new Vector4(0, -100, 0, 0) },
@@ -265,7 +270,7 @@ export function createWater(material: ShaderMaterial, options: WaterOptions): Me
   const geometry = createWaterGeometry(options);
   if (!geometry) return undefined;
   const mesh = new Mesh(geometry, material);
-  mesh.name = `water ${options.terrain.island.id}`;
+  mesh.name = `water-${options.terrain.island.id}`;
   mesh.receiveShadow = true;
   mesh.renderOrder = 1;
   return mesh;

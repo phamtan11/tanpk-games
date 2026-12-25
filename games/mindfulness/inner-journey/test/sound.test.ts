@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  SCALE,
   SURFACES,
   VARIATIONS,
+  bowl,
   footstep,
   nearness,
   rushing,
@@ -67,6 +69,30 @@ describe('a footstep', () => {
     expect(underfoot({ ...dry, path: 0.8 })).toBe('earth');
     expect(underfoot({ ...dry, path: 0.8, sand: 0.9 })).toBe('sand');
     expect(underfoot({ depth: 0.1, sand: 1, path: 0 })).toBe('water');
+    expect(underfoot({ ...dry, deck: 'wood' })).toBe('wood');
+    expect(underfoot({ ...dry, deck: 'light' })).toBe('stone');
+  });
+});
+
+describe('a note', () => {
+  it('is never louder than it should be, struck or breathed', () => {
+    for (const soft of [0, 0.3, 1]) {
+      const all = bowl(soft).reduce((sum, { loud }) => sum + loud, 0);
+      expect(all).toBeCloseTo(1);
+    }
+  });
+
+  it('loses its high tones the softer it is', () => {
+    expect(bowl(1).length).toBeLessThan(bowl(0).length);
+    expect(bowl(1).find(({ by }) => by > 2)!.loud).toBeLessThan(0.05);
+  });
+
+  it('is one of a scale without a clash in it', () => {
+    // Whole steps and wider: no two notes are a half step apart, in any octave.
+    const pitches = Object.values(SCALE).map((hertz) => Math.round(12 * Math.log2(hertz / 440)));
+    for (const a of pitches) {
+      for (const b of pitches) expect([1, 11]).not.toContain((((a - b) % 12) + 12) % 12);
+    }
   });
 });
 

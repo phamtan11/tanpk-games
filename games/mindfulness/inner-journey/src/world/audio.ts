@@ -1,15 +1,19 @@
 /**
- * What the walk sounds like: the river, louder close to it and from where it is; the same gusts of
- * wind that bend the grass; birds; and the Wanderer's own steps. Nothing sounds before the player's first tap or
- * key, because browsers don't allow it, and nothing is ever said by sound alone.
+ * What the walk sounds like: the river, louder close to it and from where it is; the falls; the
+ * same gusts of wind that bend the grass; birds; the Wanderer's own steps; and the notes of what
+ * they touch. Nothing sounds before the player's first tap or key, because browsers don't allow
+ * it, and nothing is ever said by sound alone.
  */
 import {
+  SCALE,
   VARIATIONS,
+  bowl,
   footstep,
   nearness,
   rushing,
   seamless,
   side,
+  type Note,
   type Surface,
 } from '../logic/sound.ts';
 import birdsUrl from '../../assets/birds.m4a?url';
@@ -28,6 +32,15 @@ export interface SoundSettings {
 export interface Heard {
   /** Metres to the water's edge, and which way the water is. */
   readonly river: { readonly distance: number; readonly dx: number; readonly dz: number };
+  /** The same for the nearest falling water, and how much of it there is, 0 to 1. */
+  readonly falls: {
+    readonly distance: number;
+    readonly dx: number;
+    readonly dz: number;
+    readonly mighty: number;
+  };
+  /** How many birds there are here, 0 to 1. */
+  readonly birds: number;
   /** The way the camera looks. */
   readonly yaw: number;
   /** How hard the wind blows here, 0 to 1. */
@@ -40,12 +53,76 @@ export interface Audio {
   update(heard: Heard): void;
   /** A foot comes down. `loud` is 0 to 1. */
   step(surface: Surface, loud: number): void;
+  /** Something is touched, found or opened. */
+  play(sound: Sound): void;
   pause(): void;
   resume(): void;
   dispose(): void;
   /** For the e2e tests: whether there's sound now, and which recordings have come. */
-  state(): { readonly on: boolean; readonly layers: readonly string[]; readonly steps: number };
+  state(): {
+    readonly on: boolean;
+    readonly layers: readonly string[];
+    readonly steps: number;
+    readonly played: readonly Sound[];
+  };
 }
+
+interface Ring {
+  readonly note: Note;
+  /** Seconds after the first one. */
+  readonly after: number;
+  readonly seconds: number;
+  readonly loud: number;
+  /** 0 is struck, 1 is only breathed. */
+  readonly soft: number;
+}
+
+const struck = (note: Note, after = 0, loud = 0.4, seconds = 3.2): Ring => ({
+  note,
+  after,
+  seconds,
+  loud,
+  soft: 0.1,
+});
+const breathed = (note: Note, after = 0, loud = 0.3, seconds = 5): Ring => ({
+  note,
+  after,
+  seconds,
+  loud,
+  soft: 1,
+});
+
+/** Everything that rings, by what it's for. */
+const SOUNDS = {
+  found: [
+    breathed('d4', 0, 0.26),
+    struck('a4', 0.02, 0.26),
+    struck('d5', 0.16, 0.28),
+    struck('fis5', 0.34, 0.24),
+    struck('a5', 0.6, 0.14),
+  ],
+  gate: [
+    breathed('d3', 0, 0.4, 7),
+    breathed('a3', 0.5, 0.32, 6.5),
+    breathed('d4', 1.1, 0.26, 6),
+    breathed('fis4', 1.8, 0.22, 5.5),
+  ],
+  ripple: [struck('a4')],
+  leaf: [struck('d5')],
+  wave: [struck('fis5', 0, 0.34)],
+  wrong: [breathed('d3', 0, 0.5, 2.6), breathed('e4', 0.03, 0.1, 1.6)],
+  stones: [struck('a4', 0, 0.3, 4), struck('d5', 0.08, 0.3, 4), struck('fis5', 0.16, 0.26, 4)],
+  turn1: [struck('d5', 0, 0.2, 1.6), breathed('d4', 0, 0.16, 2.4)],
+  turn2: [struck('fis5', 0, 0.2, 1.6), breathed('fis4', 0, 0.16, 2.4)],
+  turn3: [struck('a5', 0, 0.18, 1.6), breathed('a4', 0, 0.16, 2.4)],
+  light: [
+    struck('d5', 0, 0.24, 4),
+    struck('fis5', 0.14, 0.24, 4),
+    struck('a5', 0.28, 0.22, 4),
+    struck('d6', 0.46, 0.16, 4),
+  ],
+} as const satisfies Record<string, readonly Ring[]>;
+export type Sound = keyof typeof SOUNDS;
 
 const RECORDINGS = { river: riverUrl, birds: birdsUrl } as const;
 type Recording = keyof typeof RECORDINGS;
@@ -90,6 +167,26 @@ function blow(context: AudioContext, to: AudioNode): Wind {
   return { air, pitch: low.frequency, leaves };
 }
 
+/** Falling water: the same moving air, lower and without gusts. */
+function pour(context: AudioContext, to: AudioNode) {
+  const [left, right] = rushing(AIR - 2, context.sampleRate);
+  const buffer = context.createBuffer(2, left.length, context.sampleRate);
+  buffer.getChannelData(0).set(left);
+  buffer.getChannelData(1).set(right);
+  const source = new AudioBufferSourceNode(context, { buffer, loop: true, playbackRate: 0.83 });
+  const gain = new GainNode(context, { gain: 0 });
+  const pan = new StereoPannerNode(context);
+  // A body that rumbles, and spray on top of it.
+  const body = new BiquadFilterNode(context, { type: 'lowpass', frequency: 420, Q: 0.3 });
+  const spray = new BiquadFilterNode(context, { type: 'bandpass', frequency: 1500, Q: 0.35 });
+  const thin = new GainNode(context, { gain: 0.32 });
+  source.connect(body).connect(gain);
+  source.connect(spray).connect(thin).connect(gain);
+  gain.connect(pan).connect(to);
+  source.start();
+  return { gain: gain.gain, pan: pan.pan };
+}
+
 export function createAudio(settings: SoundSettings): Audio {
   let current = settings;
   let graph: Graph | undefined;
@@ -97,6 +194,8 @@ export function createAudio(settings: SoundSettings): Audio {
   let over = false;
   const layers = new Map<Recording, { readonly gain: GainNode; readonly pan: StereoPannerNode }>();
   let wind: Wind | undefined;
+  let falling: ReturnType<typeof pour> | undefined;
+  const played: Sound[] = [];
   const treads = new Map<Surface, AudioBuffer[]>();
   let last = 0;
   let steps = 0;
@@ -146,6 +245,7 @@ export function createAudio(settings: SoundSettings): Audio {
     if (wanted && !graph && typeof AudioContext !== 'undefined') {
       graph = open();
       wind = blow(graph.context, graph.ambience);
+      falling = pour(graph.context, graph.ambience);
       for (const name of Object.keys(RECORDINGS) as Recording[]) void add(graph, name);
     }
     if (!graph) return;
@@ -178,14 +278,17 @@ export function createAudio(settings: SoundSettings): Audio {
       // Switched on: the player has just pressed something. Otherwise only what's on changes.
       if (graph || (next.sound && !was.sound)) settle();
     },
-    update({ river, yaw, gust }) {
+    update({ river, falls, birds, yaw, gust }) {
       if (!graph) return;
       const now = graph.context.currentTime;
       const near = nearness(river.distance, 10);
       layers.get('river')?.gain.gain.setTargetAtTime(0.12 + 0.88 * near, now, EASE);
       const where = 0.7 * side(river.dx, river.dz, yaw, 5);
       layers.get('river')?.pan.pan.setTargetAtTime(where, now, 0.15);
-      layers.get('birds')?.gain.gain.setTargetAtTime(0.6, now, EASE);
+      layers.get('birds')?.gain.gain.setTargetAtTime(0.6 * birds, now, 2 * EASE);
+      const loud = falls.mighty * nearness(falls.distance, 14);
+      falling?.gain.setTargetAtTime(0.62 * loud, now, EASE);
+      falling?.pan.setTargetAtTime(0.6 * side(falls.dx, falls.dz, yaw, 8), now, 0.15);
       if (!wind) return;
       wind.air.gain.setTargetAtTime(0.1 + 0.34 * gust, now, EASE);
       wind.pitch.setTargetAtTime(280 + 260 * gust, now, EASE);
@@ -214,6 +317,26 @@ export function createAudio(settings: SoundSettings): Audio {
       source.start();
       steps += 1;
     },
+    play(sound) {
+      if (__TANPK_E2E__) played.push(sound);
+      if (!graph || graph.context.state !== 'running') return;
+      const { context, effects } = graph;
+      for (const { note, after, seconds, loud, soft } of SOUNDS[sound]) {
+        const start = context.currentTime + after;
+        const come = 0.006 + 0.3 * soft;
+        for (const { by, loud: part, ring: long } of bowl(soft)) {
+          const tone = new OscillatorNode(context, { frequency: SCALE[note] * by });
+          const gain = new GainNode(context, { gain: 0 });
+          gain.gain.setValueAtTime(0, start);
+          gain.gain.linearRampToValueAtTime(loud * part, start + come);
+          gain.gain.setTargetAtTime(0, start + come, (seconds * long) / 4.6);
+          tone.connect(gain).connect(effects);
+          tone.start(start);
+          // By then there's a thousandth of it left.
+          tone.stop(start + come + 1.5 * seconds * long);
+        }
+      }
+    },
     pause() {
       paused = true;
       settle();
@@ -231,6 +354,7 @@ export function createAudio(settings: SoundSettings): Audio {
       on: graph?.context.state === 'running' && current.sound && !paused,
       layers: [...layers.keys()],
       steps,
+      played,
     }),
   };
 }

@@ -360,8 +360,8 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 |---|---|---|
 | Plan (PR #38, docs only, merged 2026-12-25) | Nine documents, and the shared docs they change | The owner approves the PR |
 | IJ0. Foundation (PR #39, merged 2026-12-25) | The Mindfulness category, the package, the play shell in two languages, a budget for 3D, an empty world that runs | |
-| IJ1. Visual prototype (in review) | The shore and the first stretch of river at final quality, with the Wanderer, walking, camera, light, water, plants and sound | **Gate 1:** the owner approves the look, on a laptop and a phone |
-| IJ2. Exploring | The whole river, gates, fragments, Silent Stones, Flowing Light, the Guide | |
+| IJ1. Visual prototype (PR #40, merged 2026-12-25) | The shore and the first stretch of river at final quality, with the Wanderer, walking, camera, light, water, plants and sound | **Gate 1:** the owner approves the look. Approved 2026-12-25. |
+| IJ2. Exploring (in review) | The whole river, gates, fragments, Silent Stones, Flowing Light, the Guide | |
 | IJ3. Meditation | River Breathing, Let It Go, reflections | |
 | IJ4. Progress | The journal, saving, the ending, music, settings | |
 | IJ5. Release | Touch, speed, accessibility, both languages proofread | **Gate 2:** the owner approves putting it on the live site |

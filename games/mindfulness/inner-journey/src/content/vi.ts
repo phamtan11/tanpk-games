@@ -19,7 +19,8 @@ export const vi: Texts = {
     text: 'Thiết bị cần bộ nhớ đồ hoạ cho việc khác. Chuyến đi của bạn vẫn an toàn.',
     carryOn: 'Đi tiếp',
   },
-  scene: 'Dòng sông. W, A, S, D để đi, phím mũi tên để nhìn quanh, Esc để tạm dừng.',
+  scene:
+    'Dòng sông. W, A, S, D để đi, phím mũi tên để nhìn quanh, E để dùng thứ ở gần, Esc để tạm dừng.',
   areas: {
     shore: 'Bến Thức Giấc',
     path: 'Lối Thì Thầm',
@@ -35,7 +36,83 @@ export const vi: Texts = {
       keys: 'Đi: W, A, S, D. Giữ Shift để đi nhanh',
       touch: 'Đi: đẩy cần gạt bên trái',
     },
+    light: {
+      keys: 'Có gì đó phát sáng cạnh khúc gỗ dạt, phía bên phải bạn',
+      touch: 'Có gì đó phát sáng cạnh khúc gỗ dạt, phía bên phải bạn',
+    },
   },
+  prompts: {
+    fragments: {
+      boat: 'Nhặt chiếc thuyền giấy',
+      letter: 'Nhặt lá thư',
+      key: 'Nhặt chiếc chìa khoá nhỏ',
+      watch: 'Nhặt chiếc đồng hồ',
+      cup: 'Nhặt chiếc cốc',
+    },
+    stones: {
+      ripple: 'Chạm vào phiến đá khắc gợn nước',
+      leaf: 'Chạm vào phiến đá khắc chiếc lá',
+      wave: 'Chạm vào phiến đá khắc con sóng',
+    },
+    crystal: 'Xoay viên pha lê',
+    keepsakes: {
+      swing: 'Nhìn chiếc xích đu',
+      chair: 'Nhìn chiếc ghế',
+      ribbons: 'Nhìn những dải lụa',
+    },
+    gates: {
+      stones: 'Nhìn xuống nước',
+      mist: 'Nhìn vào màn sương',
+      bridge: 'Nhìn sang bên kia',
+      arch: 'Nhìn cổng vòm',
+    },
+  },
+  fragments: {
+    boat: {
+      name: 'Chiếc thuyền giấy',
+      line: 'Ai đó gấp nó rất cẩn thận, rồi không bao giờ thả nó trôi.',
+    },
+    letter: {
+      name: 'Lá thư chưa gửi',
+      line: 'Từng chữ vẫn còn đây. Chỉ lý do để gửi là không còn nữa.',
+    },
+    key: {
+      name: 'Chiếc chìa khoá nhỏ',
+      line: 'Cánh cửa nó từng mở đã mất từ lâu. Nó vẫn vừa lòng bàn tay.',
+    },
+    watch: {
+      name: 'Chiếc đồng hồ đã dừng',
+      line: 'Kim đồng hồ dừng lại. Dòng sông thì không.',
+    },
+    cup: { name: 'Chiếc cốc trống', line: 'Giờ nó có chỗ cho một điều gì đó.' },
+  },
+  keep: 'Giữ lấy',
+  guide: {
+    shore: 'Chào buổi sáng. Không có gì phải vội.',
+    path: 'Người ta để lại nhiều thứ ở đây. Không phải đánh mất, chỉ là đặt xuống.',
+    stones: 'Chúng luôn lên tiếng theo cùng một thứ tự.',
+    light: 'Ánh sáng đi theo hướng ta xoay. Hãy bắt đầu từ viên đầu tiên.',
+    falls: 'Cuối con đường lại là đầu dòng sông.',
+  },
+  keepsakes: {
+    swing: 'Nó vẫn khẽ đung đưa, như thể ai đó vừa đứng dậy.',
+    chair: 'Người từng ngồi đây chắc cũng không vội.',
+    ribbons: 'Mỗi dải được buộc vì một ai đó. Gió đi qua tất cả.',
+  },
+  closed: {
+    stones:
+      'Dưới nước có những phiến đá phẳng đang chờ. Thứ ở cạnh khúc gỗ dạt có thể đánh thức chúng.',
+    mist: 'Trong đó có bậc thang. Mỗi thứ bạn tìm thấy làm sương mỏng đi một chút.',
+    bridge: 'Một hòn đảo, mà không có lối sang. Có lẽ ba phiến đá đứng kia biết.',
+    arch: 'Dây leo khép kín cổng vòm. Chúng sẽ nhường lối cho ánh sáng.',
+  },
+  opened: {
+    stones: 'Từng phiến đá một nhô lên khỏi mặt nước.',
+    mist: 'Sương tan. Những bậc thang vẫn ở đây từ đầu.',
+    bridge: 'Từ ba nốt nhạc, một cây cầu ánh sáng lớn dần.',
+    arch: 'Ánh sáng chạy dọc cổng vòm, và dây leo lùi lại.',
+  },
+  skip: 'Bỏ qua',
   graphics: 'Đồ hoạ',
   qualities: { auto: 'Tự động', low: 'Thấp', medium: 'Vừa', high: 'Cao' },
 };

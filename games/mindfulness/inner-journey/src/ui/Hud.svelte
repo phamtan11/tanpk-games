@@ -1,44 +1,149 @@
 <!--
   What's on the screen during the walk: almost nothing. The area's name when the player arrives,
-  then one line at a time about the controls until each has been tried.
+  what can be done with the thing at hand, one line at a time about whatever there is to say, and
+  a mark for the Guide when it's out of sight. Nothing here has to be read in time: a line only
+  goes away while the player walks.
 -->
 <script lang="ts">
+  import type { Texts } from '../content/index.ts';
+  import type { ThingId } from '../logic/explore.ts';
   import Stick from './Stick.svelte';
-  import type { Session } from './session.svelte.ts';
+  import type { Passing, Session } from './session.svelte.ts';
 
   let { session }: { session: Session } = $props();
 
-  /** How long the area's name stays, in milliseconds. */
-  const NAMED = 4000;
+  /** How long nothing else has been said before a hint comes, in milliseconds. */
+  const CALM = 1000;
 
   const t = $derived(session.t);
-  let naming = $state(true);
-  /** A finger, rather than a mouse and keys. It follows what the player uses. */
+  /**
+   * A finger, rather than a mouse and keys. It follows what the player uses, but never during a
+   * press: the prompt would move away from under it. A mouse moves before it presses, and after a
+   * finger has let go, its tap still has to arrive.
+   */
   let touch = $state(matchMedia('(pointer: coarse)').matches);
+  const TAP = 100;
+  let tapped: ReturnType<typeof setTimeout> | undefined;
+  const onpointermove = ({ pointerType }: PointerEvent) => {
+    if (pointerType === 'mouse') touch = false;
+  };
+  const onpointerup = ({ pointerType }: PointerEvent) => {
+    if (pointerType === 'touch') tapped = setTimeout(() => (touch = true), TAP);
+  };
+  $effect(() => () => clearTimeout(tapped));
 
+  /** "stone-leaf" is the stone with the leaf. */
+  const promptFor = ({ prompts }: Texts, thing: ThingId): string => {
+    const [kind, name] = thing.split('-') as [string, never];
+    switch (kind) {
+      case 'fragment':
+        return prompts.fragments[name];
+      case 'stone':
+        return prompts.stones[name];
+      case 'keepsake':
+        return prompts.keepsakes[name];
+      case 'gate':
+        return prompts.gates[name];
+      default:
+        return prompts.crystal;
+    }
+  };
+
+  /** Lets time pass for something that's on the screen, as long as the player walks. */
+  const lasting = (what: () => Passing | undefined, done: () => void) => {
+    $effect(() => {
+      const one = what();
+      if (!one || !session.walking) return;
+      const since = performance.now();
+      const timer = setTimeout(done, 1000 * one.left);
+      return () => {
+        clearTimeout(timer);
+        one.left -= (performance.now() - since) / 1000;
+      };
+    });
+  };
+  lasting(
+    () => session.arrival,
+    () => (session.arrival = undefined),
+  );
+  lasting(
+    () => session.caption,
+    () => session.heard(),
+  );
+
+  const busy = $derived(
+    Boolean(session.arrival ?? session.caption ?? session.watching ?? session.near),
+  );
+  let calm = $state(false);
   $effect(() => {
-    const timer = setTimeout(() => (naming = false), NAMED);
+    calm = false;
+    if (busy) return;
+    const timer = setTimeout(() => (calm = true), CALM);
     return () => clearTimeout(timer);
   });
 </script>
 
 <svelte:window
-  onpointerdown={(event) => (touch = event.pointerType === 'touch')}
+  {onpointermove}
+  {onpointerup}
+  onpointercancel={onpointerup}
   onkeydown={() => (touch = false)}
 />
 
 <div class="hud" class:touch>
-  <button type="button" class="quiet" onclick={() => session.toTitle()}>{t.toTitle}</button>
+  <button type="button" class="quiet leave" onclick={() => session.toTitle()}>{t.toTitle}</button>
   <p class="line name" role="status">
-    {#if naming}<span class="shown">{t.areas.shore}</span>{/if}
+    {#if session.arrival}<span class="shown">{t.areas[session.arrival.area]}</span>{/if}
   </p>
-  <p class="line hint" role="status">
-    {#if !naming && session.hint}
-      {#key session.hint}
-        <span class="shown">{t.hints[session.hint][touch ? 'touch' : 'keys']}</span>
-      {/key}
-    {/if}
-  </p>
+  <div class="foot">
+    <p class="line" role="status">
+      {#if session.caption}
+        {#key session.caption}
+          <span class="shown">{session.caption.say(t)}</span>
+        {/key}
+      {:else if calm && session.hint}
+        {#key session.hint}
+          <span class="shown">{t.hints[session.hint][touch ? 'touch' : 'keys']}</span>
+        {/key}
+      {/if}
+    </p>
+    <!-- The key does the same from the scene, so the button leaves the focus where it is. -->
+    <p class="line act" role="status">
+      {#if session.watching}
+        <button
+          type="button"
+          class="quiet"
+          tabindex="-1"
+          onmousedown={(event) => event.preventDefault()}
+          onclick={() => session.skip()}
+        >
+          {#if !touch}<kbd>E</kbd>{/if}
+          {t.skip}
+        </button>
+      {:else if session.near}
+        {@const thing = session.near}
+        <button
+          type="button"
+          class="quiet"
+          tabindex="-1"
+          onmousedown={(event) => event.preventDefault()}
+          onclick={() => session.use(thing)}
+        >
+          {#if !touch}<kbd>E</kbd>{/if}
+          {promptFor(t, thing)}
+        </button>
+      {/if}
+    </p>
+  </div>
+  {#if session.mark}
+    {@const { x, y } = session.mark}
+    <span
+      class="mark"
+      aria-hidden="true"
+      style:left="calc(50% + {x} * (50% - 30px))"
+      style:top="calc(50% - {y} * (50% - 30px))"
+    ></span>
+  {/if}
   {#if touch}
     <Stick onsteer={(right, ahead) => session.steer(right, ahead)} />
   {/if}
@@ -52,31 +157,90 @@
     pointer-events: none;
   }
   button {
+    pointer-events: auto;
+  }
+  .leave {
     position: absolute;
     top: 16px;
     right: 16px;
-    pointer-events: auto;
   }
   .line {
-    position: absolute;
-    inset-inline: 0;
     display: flex;
     justify-content: center;
     text-align: center;
   }
   .name {
+    position: absolute;
+    inset-inline: 0;
     top: 20%;
     font: 700 clamp(1.75rem, 5vw, 2.75rem) / 1.2 var(--j-display);
   }
-  .hint {
+  .foot {
+    position: absolute;
+    inset-inline: 0;
     bottom: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
     font-size: 1.0625rem;
     line-height: 1.5;
   }
-  /* The thumbs are at the foot of the screen, and so is the Wanderer. */
-  .touch .hint {
+  /* The line above it keeps its place, whether or not there's something at hand. */
+  .act {
+    min-height: 48px;
+  }
+  .act button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: start;
+  }
+  kbd {
+    flex: none;
+    min-width: 28px;
+    padding: 2px 6px;
+    border: 2px solid var(--j-gold);
+    color: var(--j-gold);
+    font: inherit;
+    font-size: 0.9375rem;
+    line-height: 1.25;
+    text-align: center;
+  }
+  /* The left thumb is on the stick: the right one has the prompt, and the words are on top. */
+  .touch .foot {
+    display: contents;
+  }
+  .touch .foot .line:first-child {
+    position: absolute;
+    inset-inline: 0;
     top: 84px;
-    bottom: auto;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+  .touch .act {
+    position: absolute;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(56px, env(safe-area-inset-bottom));
+    max-width: calc(100% - 188px);
+  }
+  .touch .act button {
+    min-height: 60px;
+    padding: 10px 18px;
+  }
+  /* A phone held sideways is low: the words go to the very top, beside the button. */
+  @media (max-height: 480px) and (min-width: 560px) {
+    .touch .name,
+    .touch .foot .line:first-child {
+      inset-inline: 0 212px;
+      top: 14px;
+    }
+    .name {
+      font-size: 1.75rem;
+    }
+    /* There's room for one of them: a line that's still there waits for the area's name. */
+    .touch .name:has(.shown) ~ .foot .line:first-child {
+      visibility: hidden;
+    }
   }
   /* Night behind the words, going out to both sides. */
   .shown {
@@ -89,9 +253,25 @@
       rgb(16 41 47 / 84%) calc(100% - clamp(24px, 10vw, 100px)),
       rgb(16 41 47 / 0%)
     );
+    text-wrap: balance;
+  }
+  /* The Guide's own light, at the edge it's behind. */
+  .mark {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    margin: -7px;
+    border-radius: 50%;
+    background: #fff6dc;
+    box-shadow:
+      0 0 0 2px rgb(16 41 47 / 55%),
+      0 0 18px 8px rgb(242 196 109 / 70%);
   }
   :global(.journey.motion) .shown {
     animation: appear 0.8s ease both;
+  }
+  :global(.journey.motion) .act button {
+    animation: appear 0.25s ease both;
   }
   @keyframes appear {
     from {
@@ -102,6 +282,10 @@
     .shown {
       border: 2px solid CanvasText;
       background: Canvas;
+    }
+    .mark {
+      border: 2px solid CanvasText;
+      background: Highlight;
     }
   }
 </style>

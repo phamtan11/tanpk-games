@@ -90,7 +90,7 @@ V1 to V5 at 1440 × 900 in Chromium, on High, and the widest of them on Low. The
 5. **V4: the walk still crept,** with knees up to the hips and feet that slid. The clip is a march, and no scaling makes it a walk. The legs now follow a person's: the heel comes down first, on a nearly straight knee.
 6. **Auto went down to Low on anything that shows thirty frames a second,** whatever its GPU could do. It listens first now (TD-19).
 
-What's left, for gate 1 to judge:
+What was left for gate 1 to judge:
 
 - On Low, the blades of grass close to the camera are few and wide.
 - The foot of the small falls has little foam seen from the side.
@@ -109,5 +109,55 @@ What's left, for gate 1 to judge:
 WebKit without a window shows thirty frames a second on this Mac, even of an empty page. The world keeps up with that on every level, but WebKit's real speed is for the phone at gate 1 to say.
 
 The world is ready 0.7 seconds after the page opens in Chromium, and 1.2 in WebKit, from a local server. Before that the title shows a still picture of the same view.
+
+### 2026-12-25: gate 1
+
+The owner approved the look. No numbers from a phone were given, and nothing was said about the sound, so both are still open.
+
+### 2026-12-25, IJ2, round 1: the whole valley for the first time
+
+V6 (the path from inside the trees), V7 (the bend from the Memory Point), V8 (the falls from the pool), and a view of each way before and after it opens. Then the walk itself, played from the title to the empty cup, with a picture at every step. The weakest things in each area, and what was done:
+
+1. **The ribbons hung in pieces,** and too low. Each is one cloth now, longer and higher up.
+2. **What the player holds was blown out to white,** and the letter could be seen from behind. The things shine less by themselves, and turn their face to the camera.
+3. **The crystals weren't drawn at all** at first (a fault in their shader), and then were a white glare. They keep their lavender now.
+4. **The arch had its carving on one side only.** Both sides have it.
+5. **The camera looked straight down when the bridge of light grew.** It has a lookout of its own now, from which both banks can be seen.
+6. **Trees grown by seed stood too close** to the Silent Stones, the third crystal and the spring. The clearings are larger.
+
+**The Wanderer** had brown spots on the cloak: the tunic under it came through behind the legs. The cloth keeps further away from the body there. In one direction a dot of it can still be seen.
+
+### 2026-12-25, IJ2, round 2: the finished build
+
+The same views in Chromium on High, the second half of the walk in WebKit at 390 × 760 with reduced motion, and Vietnamese on a phone, upright and held sideways.
+
+1. **The flat stones to sit on looked like manhole covers,** at the two most important places of the chapter, and grass came through one of them. They're broken slabs now, with worn edges and moss, and nothing grows or lies on them.
+2. **By the jetty the camera was pressed against the Wanderer's back** by a boulder behind it. The boulder lies at the water's edge now.
+3. **On a phone held sideways the words covered what they were about:** the arch's keystone, the crystals. They're at the very top now, beside the button.
+4. **The falls were still in the brown light of the afternoon** where the stairs come up. Dusk falls on the stairs now, so the first look at the falls is lavender.
+5. **The view back from the falls and the one along the path were over the budget,** with up to 171 draw calls and 478,000 triangles. Far grass is drawn in larger blocks and ends at 50 m instead of 58, boulders far away are drawn together, and pebbles, path stones and ropes leave the picture where nobody can tell. Compared side by side, the pictures look the same.
+
+Then the title's still picture was taken again, and the stairs behind the arch were looked at step by step. Both showed something the fixed views had missed:
+
+6. **Pines further than 30 m away had fallen apart,** with pieces of them in the air. Their far shape kept a quarter of the boughs, and in the kit some boughs are loose triangles. The boughs are joined now, and the far shape has all of them, with fewer corners each. It costs the same.
+7. **The arch hid the Wanderer** for a few steps on the stairs. Its stones, the lines cut into them and the light in the keystone give way now, as leaves do.
+
+What's left:
+
+- The camera comes close when a boulder or a trunk is right behind the Wanderer. Walking on frees it.
+- The foot of the great falls is soft spray, with little foam, on every level.
+- Trees and grass change to simpler shapes further away. With the pines mended it doesn't show in the pictures, but no film of the walk was made to look for jumps.
+- Nobody has listened to the sounds yet: the stones, the crystals, the gates and the falls were set by numbers, not by ear.
+
+**Measured** as in IJ1, standing in fifteen places over the whole valley:
+
+| | High | Medium | Low |
+|---|---|---|---|
+| 1440 × 900 on a 2× screen: the middle frame | 6.5 to 9 ms | 4.5 to 6.5 ms | 2.5 to 5 ms |
+| 390 × 844 on a 3× screen: the middle frame | 2.5 to 6 ms | 2 to 4 ms | 1.5 to 6 ms |
+| Triangles in view, the most | 446,000 | 370,000 | 265,000 |
+| Draw calls, the most | 149 | 146 | 117 |
+
+Other programs were running on the laptop: single frames took up to 20 ms on High, and in some runs a place measured 10 to 15 ms that took 7 in the others.
 
 **How to see the speed on a phone:** put `#speed` at the end of the preview's address and load it again. A line in the corner then says the level, the frames a second, how long the slowest twentieth of them took, and the pixels drawn. The live site doesn't have it.
