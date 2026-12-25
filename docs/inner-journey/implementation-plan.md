@@ -113,7 +113,7 @@ A finished corner of the game, not a rough whole. It's the milestone where the g
 
 - [ ] No known critical defect. What remains is listed in [progress.md](progress.md).
 - [ ] Budgets hold on the final build, and the numbers are written down.
-- [ ] A phone plays the whole chapter at 30 fps or better on Low.
+- [ ] A phone plays the whole chapter at 30 fps or better on Low. (It was played by touch at a phone's size on the laptop. A real phone is the owner's to try.)
 - [ ] **Gate 2:** the owner approves putting it on the live site.
 
 After that: a playtest with five players, after the playtests already planned for the other games.

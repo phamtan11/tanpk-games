@@ -117,6 +117,25 @@ function keepIn({ terrain, around }: Land, x: number, z: number): { x: number; z
   return { x, z };
 }
 
+/** How far aside a step may turn along steep ground, in radians, the least first. */
+const ASIDE = [0.35, 0.7, 1.05, 1.4];
+
+/**
+ * A step that ends on steep ground goes along it instead, as far as it still leads where it was
+ * meant to. `side` is the one to try first: whoever goes round something keeps going round it.
+ */
+function along(land: Land, { x, z }: Walker, dx: number, dz: number, side: number) {
+  for (const angle of ASIDE) {
+    for (const turn of [angle * side, -angle * side]) {
+      const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
+      const less = Math.cos(angle);
+      const next = keepIn(land, x + (dx * cos - dz * sin) * less, z + (dx * sin + dz * cos) * less);
+      if (canStand(land, next.x, next.z)) return next;
+    }
+  }
+  return { x, z };
+}
+
 /** The part of a gap that's closed in a time, when half of it closes every `half` seconds. */
 export const closes = (half: number, delta: number): number => 1 - 0.5 ** (delta / half);
 
@@ -141,7 +160,10 @@ export function walk(land: Land, walker: Walker, wish: Wish, delta: number): Wal
   let next = { x, z };
   if (vx !== 0 || vz !== 0) {
     next = keepIn(land, x + vx * delta, z + vz * delta);
-    if (!canStand(land, next.x, next.z)) next = { x, z };
+    if (!canStand(land, next.x, next.z)) {
+      const side = wish.x * walker.vz - wish.z * walker.vx < 0 ? -1 : 1;
+      next = along(land, walker, vx * delta, vz * delta, side);
+    }
     // What was really walked: someone pushing against a rock stands still.
     vx = (next.x - x) / delta;
     vz = (next.z - z) / delta;

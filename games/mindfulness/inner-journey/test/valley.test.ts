@@ -183,6 +183,20 @@ describe('the way through the valley', () => {
     expect(stuck).toEqual([]);
   });
 
+  it('leads along steep ground instead of stopping at it', () => {
+    open = GATE_IDS;
+    // West of the ford, right below a bank too steep to climb.
+    const [x, z] = [-14.2438, -94.3817];
+    const held = Array.from({ length: 16 }, (_, n) => (n / 8) * Math.PI).filter((angle) => {
+      const wish = { x: Math.sin(angle), z: Math.cos(angle), hurry: false };
+      let walker: Walker = { x, z, facing: 0, vx: 0, vz: 0 };
+      for (let step = 0; step < 120; step += 1) walker = walk(land, walker, wish, 1 / 60);
+      return Math.hypot(walker.x - x, walker.z - z) < 1;
+    });
+    // Only whoever walks straight at it stands still.
+    expect(held.length).toBeLessThanOrEqual(1);
+  });
+
   it('joins the places where Continue starts to the start, there and back', () => {
     for (const [id, at] of Object.entries(SAFE)) {
       expect(places[4]!.has(cell(at)), id).toBe(true);

@@ -109,7 +109,7 @@ One phase at a time, in `logic/flow.ts`. A transition that isn't in the table th
 - **One source of truth.** `logic/terrain.ts` computes height and ground type from `content/river.ts`: island outlines, hills from seeded noise (`createRng`), the path pressed flat, the river carved in. The mesh is built from the same function the Wanderer walks on, so feet and ground always match, and it can be tested without a GPU.
 - **The mesh is coarser than the function,** so a survey measures the ground on the mesh's own points, and plants stand on what's drawn.
 - **Walkable** means inside an island's edge by 0.6 m, not in water deeper than 0.35 m, on a slope under 40°, and outside obstacles (circles). Stepping stones and bridges are extra walkable strips, on when their gate is open.
-- **At an edge,** the Wanderer slides along it. Nobody falls off.
+- **At an edge,** a stone or steep ground, the Wanderer slides along it. Nobody falls off.
 - **One land.** `logic/valley.ts` joins the islands and the ways between them. Where a way lies over an island, the higher ground counts.
 - **Tests** walk a 0.5 m grid from the start: every place in game-design.md can be reached when its gates are open, and not before. Another plays the rules from every state a save can be in, with nothing but what's in reach, and always gets to the falls.
 - **Working it out** takes the processor a while for five islands, so `logic/slowly.ts` does it in pieces of a few milliseconds, and the title keeps moving.
@@ -239,14 +239,14 @@ Done in IJ0. How each one works is in [technical-architecture.md](../technical-a
 
 | Item | Budget | Now |
 |---|---|---|
-| JavaScript, gzipped, including Three.js, Svelte and the world | 300 KB | 273 KB |
+| JavaScript, gzipped, including Three.js, Svelte and the world | 300 KB | 274 KB |
 | Assets before the first live scene | 5 MB | 0.95 MB, and 0.88 MB of sound that nothing waits for |
 | All assets of the chapter | 15 MB (the brief's limit) | 2.0 MB |
 | Frame time on the owner's laptop (Apple M3), High, 1440 × 900 | 60 fps | 6.5 to 9 ms a frame in every area (IJ2, Chromium on a 2× screen). Sitting costs no more than walking there. |
 | Frame time on a mid-range phone, Low | 30 fps | Not measured yet |
 | Draw calls, worst view, High | 150 | 149, looking back from the falls. 141 in a meditation, 132 in the ending. |
-| Triangles in view, High | 450,000 | 447,000, on the path. 265,000 on Low. 334,000 in the ending. |
-| Memory after leaving and coming back five times | No growth (`renderer.info`) | None: 99 to 101 shapes and 6 textures after each of six worlds, and the same 33 MB of JavaScript memory |
+| Triangles in view, High | 450,000 | 447,000, on the path. 278,000 on Low. 334,000 in the ending. |
+| Memory after leaving and coming back five times | No growth (`renderer.info`) | None: 99 to 101 shapes and 6 textures after each of six worlds, and the same 31 MB of JavaScript memory |
 
 The first budget for triangles was 400,000. On the laptop the time goes into pixels, not triangles, so 50,000 more for a fuller meadow were worth it. Shadows draw about 65,000 more, for the map.
 

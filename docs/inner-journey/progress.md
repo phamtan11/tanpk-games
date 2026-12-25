@@ -68,6 +68,20 @@ Updated with every pull request. The tasks and acceptance criteria are in [imple
 - **Size:** 273 KB of JavaScript gzipped. No new files: the music and its echo are made in code.
 - **Nothing is left behind** after losing the picture five times and carrying on: as many shapes and textures as the first time, and the same 33 MB of JavaScript memory.
 
+**IJ5, on the same Mac, 2026-12-26:**
+
+- **By touch, from the title to the ending,** with two real fingers, upright in Vietnamese and sideways in English. Nothing scrolled, zoomed or was selected by accident, and the screen was kept on and let go at the right moments (Chromium).
+- **Small screens:** the title, the choices and the question at five sizes from 320 × 568 to 1280 × 720, the same in Chromium and WebKit. The page never grows past the screen.
+- **What a screen reader is given** was read on eleven screens and moments, in Vietnamese: every panel has a name and takes the focus, and Chromium and WebKit give the same.
+- **The preview** ran in both browsers with the site's real CSP and nothing in the console, at 60 frames a second on Medium.
+- **Speed:** 60 frames a second on Medium at a phone's size, on the laptop. Another project kept it busy, so there are still no frame times to put beside IJ2's.
+- **Size:** 274 KB of JavaScript gzipped, and the same 2.0 MB of files.
+- **Nothing is left behind** after losing the picture five times: 99 to 101 shapes, 6 textures and 31 MB of JavaScript memory each time.
+
+**Found by playing IJ5 by touch, and fixed:**
+
+- Below a steep bank by the river, the Wanderer stood still for almost half of all directions, though there was room beside it. Steep ground now leads aside, as water and stones always did.
+
 **Found by IJ4's e2e tests, and fixed:**
 
 - After saving the last answer the keyboard had no place on the page: the button that saved it was gone. It goes on from "Stay a while" now.
@@ -136,6 +150,7 @@ None in the code. Gate 2 waits for what only the owner can do:
 - The 3D world can't be explored with a screen reader (game-design.md, Accessibility).
 - The game's texts are drafts until the owner has read both languages.
 - Without a graphics chip, the world draws about one frame a second. Auto starts at Low there, and that isn't enough. The title says so, and that Breathe works.
+- That the screen stays on was seen in Chromium only. WebKit gave no answer in the tests, so it has to be seen on an iPhone.
 - Your shelf keeps the language its line was written in until the walk next has something to report.
 - Around one bend, with reduced motion, the leaf is out of the picture for about six seconds.
 - The speed on a real phone isn't known. The preview can show it ([visual-review.md](visual-review.md)), and it has to be known before gate 2.
