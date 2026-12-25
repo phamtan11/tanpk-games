@@ -126,7 +126,7 @@ Following the Game Accessibility Guidelines (basic and intermediate) and WCAG 2.
 - **No time limit without a no-timer mode.**
 - **Reduced motion is respected.** No flashing more than 3 times a second.
 - **Colour is never the only cue.** Text contrast is at least 4.5:1.
-- **Screen readers announce outcomes** through `aria-live`. Turn-based games are fully playable with a screen reader.
+- **Screen readers announce outcomes** through `aria-live`. Turn-based games are fully playable with a screen reader. A 3D world can't be, so its menus, texts and every activity that doesn't need the world must be, and at least one of those activities is on the title screen.
 
 ## 9. Playtesting
 

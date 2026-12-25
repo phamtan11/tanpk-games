@@ -238,11 +238,13 @@ How it runs:
 | Text, choices, cards, quizzes, forms | **DOM + Svelte**, CSS and Web Animations | Engineering Manager Simulator, Vocabulary Challenge, Meeting English, Poker |
 | Grid or board puzzles with discrete moves | **DOM or SVG + Svelte**, with Canvas only for effects | Logic Challenge, Sequence Lab |
 | Many moving objects, physics, particles, tile maps, a real-time loop | **Phaser 4** | An arcade typing game, a factory or server-room simulation with many agents |
-| 3D | Out of scope | |
+| A 3D place to walk through | **Three.js** for the world, **Svelte 5** for everything around it, no physics engine and no post-processing. Only when being in a place is the game. | Inner Journey ([its technical spec](inner-journey/technical-spec.md)) |
 
 Use Phaser if the game needs a frame loop with more than a few dozen animated objects, physics, or a sprite and tile-map workflow. Otherwise use the DOM.
 
-DOM games get accessibility, real text, Vietnamese typesetting and small bundles for free. Phaser games must still provide keyboard controls, a pause menu and DOM text for anything the player needs to read.
+DOM games get accessibility, real text, Vietnamese typesetting and small bundles for free. Phaser and 3D games must still provide keyboard controls, a pause menu and DOM text for anything the player needs to read.
+
+A 3D game must also fit the CSP as it is. WebAssembly, workers and `blob:` images are blocked, so it uses no Draco, Meshopt or KTX2 files and keeps textures out of its GLB files.
 
 ## 6. Performance budgets
 
@@ -253,6 +255,7 @@ DOM games get accessibility, real text, Vietnamese typesetting and small bundles
 | Fonts | The Latin faces every page uses are preloaded: Anybody, and Be Vietnam Pro 400, 600 and 700, about 122 KB. Other subsets and weights load on demand. Total under 150 KB. |
 | DOM game chunk | Under 120 KB gzipped, including Svelte |
 | Phaser game first load | Measure Phaser 4 at the first such game. Load only on its play page, show a progress bar, and cache it under a long-lived hashed filename. |
+| 3D game (Inner Journey) | 300 KB of JavaScript gzipped, including Three.js (162 KB of it, measured). Assets: 5 MB before the first live scene, 15 MB in all. Loaded only on its play page, after a title that shows at once. |
 | Box art | SVG under 4 KB each |
 | Painted images in a game | AVIF with a WebP fallback, two widths each, through `<picture>`, loaded only on the play page. A full-screen background up to 180 KB (90 KB for its phone crop), a portrait up to 30 KB, a small scene up to 40 KB. Each game's artwork manifest lists its images (Kingdom Advisor's is the first). |
 | Lighthouse (portal) | 95 or higher for performance, accessibility and best practices; 100 for SEO |
