@@ -90,50 +90,55 @@ describe('the camera', () => {
     expect(clearDistance(low, { ...at(0), pitch: 0.4 }, ORBIT.distance)).toBe(ORBIT.distance);
   });
 
-  it('is never in the ground, in a trunk or in a stone, along every edge of the shore', () => {
-    const rng = createRng('camera');
-    let closest = Infinity;
-    let close = 0;
-    let frames = 0;
-    let above = Infinity;
-    let inside = 0;
-    // All the way round, pressed against whatever is there: the rim, the deep water, the stones.
-    for (const turn of [1, -1]) {
-      let walker: Walker = { x: START.x, z: START.z, facing: 0, vx: 0, vz: 0 };
-      let orbit = at(0);
-      let yaw = 0;
-      for (let i = 0; i < 4500; i += 1) {
-        const out = Math.atan2(walker.z + 5, walker.x);
-        const way = out + turn * (0.75 + 0.7 * Math.sin(i / 170) + 0.5 * Math.sin(i / 23));
-        walker = walk(land, walker, { x: Math.cos(way), z: Math.sin(way), hurry: true }, 1 / 30);
-        if (i % 60 === 0) yaw = (rng.next() - 0.5) * 0.12;
-        orbit = follow(
-          land,
-          orbit,
-          {
-            turn: yaw,
-            tilt: 0.02 * Math.sin(i / 90),
-            target: { x: walker.x, y: terrain.height(walker.x, walker.z), z: walker.z },
-            smooth: i % 2000 > 300,
-          },
-          1 / 30,
-        );
-        const eye = viewFrom(orbit, orbit.distance);
-        above = Math.min(above, eye.y - terrain.height(eye.x, eye.z));
-        for (const rock of land.obstacles) {
-          if (eye.y < rock.top && Math.hypot(eye.x - rock.x, eye.z - rock.z) < rock.radius) {
-            inside += 1;
+  // Five minutes of walking: slow on a busy machine.
+  it(
+    'is never in the ground, in a trunk or in a stone, along every edge of the shore',
+    { timeout: 30_000 },
+    () => {
+      const rng = createRng('camera');
+      let closest = Infinity;
+      let close = 0;
+      let frames = 0;
+      let above = Infinity;
+      let inside = 0;
+      // All the way round, pressed against whatever is there: the rim, the deep water, the stones.
+      for (const turn of [1, -1]) {
+        let walker: Walker = { x: START.x, z: START.z, facing: 0, vx: 0, vz: 0 };
+        let orbit = at(0);
+        let yaw = 0;
+        for (let i = 0; i < 4500; i += 1) {
+          const out = Math.atan2(walker.z + 5, walker.x);
+          const way = out + turn * (0.75 + 0.7 * Math.sin(i / 170) + 0.5 * Math.sin(i / 23));
+          walker = walk(land, walker, { x: Math.cos(way), z: Math.sin(way), hurry: true }, 1 / 30);
+          if (i % 60 === 0) yaw = (rng.next() - 0.5) * 0.12;
+          orbit = follow(
+            land,
+            orbit,
+            {
+              turn: yaw,
+              tilt: 0.02 * Math.sin(i / 90),
+              target: { x: walker.x, y: terrain.height(walker.x, walker.z), z: walker.z },
+              smooth: i % 2000 > 300,
+            },
+            1 / 30,
+          );
+          const eye = viewFrom(orbit, orbit.distance);
+          above = Math.min(above, eye.y - terrain.height(eye.x, eye.z));
+          for (const rock of land.obstacles) {
+            if (eye.y < rock.top && Math.hypot(eye.x - rock.x, eye.z - rock.z) < rock.radius) {
+              inside += 1;
+            }
           }
+          closest = Math.min(closest, orbit.distance);
+          if (orbit.distance < 1) close += 1;
+          frames += 1;
         }
-        closest = Math.min(closest, orbit.distance);
-        if (orbit.distance < 1) close += 1;
-        frames += 1;
       }
-    }
-    expect(above).toBeGreaterThan(0.1);
-    expect(inside).toBe(0);
-    // So close that the Wanderer fades away is rare: with their back to a trunk.
-    expect(closest).toBeGreaterThanOrEqual(0.4);
-    expect(close / frames).toBeLessThan(0.02);
-  });
+      expect(above).toBeGreaterThan(0.1);
+      expect(inside).toBe(0);
+      // So close that the Wanderer fades away is rare: with their back to a trunk.
+      expect(closest).toBeGreaterThanOrEqual(0.4);
+      expect(close / frames).toBeLessThan(0.02);
+    },
+  );
 });

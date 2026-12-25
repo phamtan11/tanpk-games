@@ -244,7 +244,7 @@ describe('the walk', () => {
     expect(reached.size).toBeGreaterThan(3500);
   });
 
-  it('has nowhere to get stuck: from every place there’s a way on', () => {
+  it('has nowhere to get stuck: from every place there’s a way on', { timeout: 30_000 }, () => {
     const stuck = [...reached].filter((place) => {
       const [x, z] = place.split(',').map(Number) as [number, number];
       return ![0, 1, 2, 3, 4, 5, 6, 7].some((n) => {

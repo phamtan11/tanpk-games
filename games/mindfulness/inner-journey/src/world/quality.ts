@@ -12,6 +12,8 @@ export interface Level {
   readonly shadows: number;
   /** How much of the meadow is drawn, 0 to 1. */
   readonly grass: number;
+  /** How many of the flowers, ferns and pebbles there are, 0 to 1. */
+  readonly small: number;
   /** Specks of dust in the sun. */
   readonly motes: number;
   /** The sun breaks into sparks on the water. */
@@ -19,9 +21,33 @@ export interface Level {
 }
 
 export const LEVELS: Readonly<Record<Quality, Level>> = {
-  low: { pixelRatio: 1, pixels: 2, shadows: 0, grass: 0.16, motes: 60, sparkles: false },
-  medium: { pixelRatio: 1.25, pixels: 2.6, shadows: 1024, grass: 0.4, motes: 200, sparkles: false },
-  high: { pixelRatio: 1.5, pixels: 3.8, shadows: 2048, grass: 0.8, motes: 400, sparkles: true },
+  low: {
+    pixelRatio: 1,
+    pixels: 2,
+    shadows: 0,
+    grass: 0.13,
+    small: 0.5,
+    motes: 60,
+    sparkles: false,
+  },
+  medium: {
+    pixelRatio: 1.25,
+    pixels: 2.6,
+    shadows: 1024,
+    grass: 0.35,
+    small: 1,
+    motes: 200,
+    sparkles: false,
+  },
+  high: {
+    pixelRatio: 1.5,
+    pixels: 3.8,
+    shadows: 2048,
+    grass: 0.65,
+    small: 1,
+    motes: 400,
+    sparkles: true,
+  },
 };
 
 /** How many pixels are drawn for each CSS pixel of a canvas this large. */

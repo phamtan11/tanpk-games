@@ -96,7 +96,7 @@ function createTuft(far: boolean): Corners {
   const to = empty();
   for (let i = 0; i < BLADES; i += 1) {
     const turn = (i / BLADES) * Math.PI * 2 + rng.next();
-    const out = 0.03 + 0.13 * rng.next();
+    const out = 0.04 + 0.17 * rng.next();
     const blade = {
       x: Math.sin(turn) * out,
       z: Math.cos(turn) * out,
@@ -184,9 +184,9 @@ varying vec2 vRoot;
   vertex: /* glsl */ `
   float away = distance(cameraPosition, aPlace.xyz);
   // Further away there are fewer tufts, and each is wider, so the meadow stays as full.
-  float share = uShare * mix(1.0, 0.3, smoothstep(8.0, 34.0, away));
+  float share = uShare * mix(1.0, 0.2, smoothstep(6.0, 30.0, away));
   float height = aTuft.x * smoothstep(share, share * 0.85, aTuft.y);
-  float wide = min(inversesqrt(share), 3.4) * (1.0 + 0.05 * clamp(away - 5.0, 0.0, 24.0));
+  float wide = min(inversesqrt(share), 3.6) * (1.0 + 0.05 * clamp(away - 5.0, 0.0, 24.0));
   vec2 turn = vec2(cos(aPlace.w), sin(aPlace.w));
   mat2 turned = mat2(turn.x, -turn.y, turn.y, turn.x);
   float up = aGrow.z;
@@ -249,12 +249,12 @@ varying vec2 vRoot;
 /** The side of a square of meadow that's drawn, or left out, as one. */
 const TILE = 8;
 /** From here on, a blade is a single triangle. */
-const FAR = 9;
+const FAR = 7;
 
 export interface Meadow {
   readonly group: Group;
-  /** How much of it is drawn: 1 is all of it. */
-  setShare(share: number): void;
+  /** How much of the grass is drawn, and of the flowers: 1 is all. */
+  setShare(share: number, flowers: number): void;
   /** Leaves out what's too far away to be seen. Every frame. */
   update(camera: Camera): void;
   dispose(): void;
@@ -321,7 +321,7 @@ export function createMeadow(air: Air, { grass, reeds, flowers }: MeadowPlants):
     return mesh;
   };
   const put = (name: string, shape: Shape, plants: readonly Plant[]) => {
-    if (plants.length > 0) add(name, crowd(shape, plants, true));
+    return plants.length > 0 ? add(name, crowd(shape, plants, true)) : undefined;
   };
 
   const tuft = shapeOf(createTuft(false));
@@ -343,12 +343,13 @@ export function createMeadow(air: Air, { grass, reeds, flowers }: MeadowPlants):
     tiles.push({ near, far, count: plants.length });
   }
   put('reeds', tuft, reeds);
-  put('flowers', shapeOf(createBunch()), flowers);
+  const bunches = put('flowers', shapeOf(createBunch()), flowers);
 
   return {
     group,
-    setShare(next) {
+    setShare(next, some) {
       share = next;
+      if (bunches) bunches.geometry.instanceCount = Math.ceil(flowers.length * some);
       material.uniforms['uShare']!.value = next;
     },
     update(camera) {
@@ -358,8 +359,8 @@ export function createMeadow(air: Air, { grass, reeds, flowers }: MeadowPlants):
         near.visible = away < FAR;
         far.visible = !near.visible;
         // The same curve as in the shader: past it, a tuft has no height.
-        const t = Math.min(1, Math.max(0, (away - 8) / 26));
-        const kept = share * (1 - 0.7 * t * t * (3 - 2 * t));
+        const t = Math.min(1, Math.max(0, (away - 6) / 24));
+        const kept = share * (1 - 0.8 * t * t * (3 - 2 * t));
         (near.visible ? near : far).geometry.instanceCount = Math.min(
           count,
           Math.ceil(count * kept),

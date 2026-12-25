@@ -7,3 +7,5 @@ declare module '*?url' {
 }
 /** True in the e2e build only (apps/portal/astro.config.mjs). */
 declare const __TANPK_E2E__: boolean;
+/** True in the builds of pull requests, and in the e2e build: never on the live site. */
+declare const __TANPK_PREVIEW__: boolean;

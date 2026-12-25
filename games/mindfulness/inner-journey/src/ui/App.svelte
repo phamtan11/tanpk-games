@@ -8,6 +8,7 @@
   import stillWide from '../../assets/still-wide.webp?url';
   import Hud from './Hud.svelte';
   import Notice from './Notice.svelte';
+  import Speed from './Speed.svelte';
   import Title from './Title.svelte';
   import type { Session } from './session.svelte.ts';
 
@@ -69,5 +70,8 @@
     <Notice text={t.loading} action={t.toTitle} onaction={() => session.toTitle()} />
   {:else if session.shown === 'exploring'}
     <Hud {session} />
+  {/if}
+  {#if session.measured}
+    <Speed {session} />
   {/if}
 </div>

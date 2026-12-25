@@ -34,8 +34,9 @@ export interface Beach extends Point {
   readonly radius: number;
 }
 
-/** An island, or a part of the river's course: the islet has no name on the screen. */
-export type IslandId = AreaId | 'islet';
+/** An area, or an islet that's only there to be seen: it has no name on the screen. */
+export type IslandId = AreaId | IsletId;
+export type IsletId = 'islet' | 'below' | 'beyond';
 
 export interface Island {
   readonly id: IslandId;
@@ -191,7 +192,33 @@ const islet: Island = {
   path: [],
 };
 
-export const ISLANDS: Readonly<Record<IslandId, Island>> = { shore, path, river, islet, falls };
+/** Downstream, where the walk doesn't go: lower than the shore, so the world goes on under it. */
+const below: Island = {
+  ...islet,
+  id: 'below',
+  centre: { x: -27, z: 70 },
+  half: { x: 12, z: 9 },
+  low: -7.4,
+  high: -5.6,
+};
+const beyond: Island = {
+  ...islet,
+  id: 'beyond',
+  centre: { x: 17, z: 112 },
+  half: { x: 18, z: 12 },
+  low: -13,
+  high: -10,
+};
+
+export const ISLANDS: Readonly<Record<IslandId, Island>> = {
+  shore,
+  path,
+  river,
+  islet,
+  falls,
+  below,
+  beyond,
+};
 
 /** The great waterfall that the whole walk leads to: where it stands, and how it falls. */
 export const GREAT_FALLS = { x: 0, z: -156, foot: 12.4, top: 45, half: 7.5 } as const;

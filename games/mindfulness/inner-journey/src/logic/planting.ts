@@ -69,7 +69,7 @@ export function grass(survey: Survey, obstacles: readonly Obstacle[], tries: num
     obstacles,
     grows(at, x, z, chance) {
       const meadow = meadowAt(at);
-      if (meadow < 0.12 + 0.5 * chance) return 0;
+      if (meadow < 0.08 + 0.34 * chance) return 0;
       // Long and short grass in patches, and shorter towards the path and the sand.
       const patch = layered(patches, x / 5, z / 5, 2);
       return (
@@ -279,7 +279,7 @@ export function plantShore(survey: Survey): Shore {
   ];
   return {
     land: { terrain, obstacles },
-    grass: grass(survey, obstacles, 42000),
+    grass: grass(survey, obstacles, 56000),
     reeds: reeds(survey, obstacles, 9000),
     flowers: flowers(survey, obstacles, 5200),
     ferns: ferns(survey, obstacles, 1500),

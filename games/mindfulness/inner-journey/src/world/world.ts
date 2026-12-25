@@ -83,6 +83,8 @@ export interface WorldOptions {
 export interface World {
   /** Where the Wanderer is now. */
   readonly place: Place;
+  /** The graphics level that's drawn now: with Auto, the one it has come to. */
+  readonly quality: Quality;
   show(scene: WorldScene): void;
   /** The touch stick: how far to the right and ahead it's pushed, each from -1 to 1. */
   steer(right: number, ahead: number): void;
@@ -410,6 +412,9 @@ export function createWorld(options: WorldOptions): World {
     get place() {
       const { x, z, facing } = walker;
       return { x, z, facing };
+    },
+    get quality() {
+      return quality();
     },
     show(next) {
       if (next === shown) return;

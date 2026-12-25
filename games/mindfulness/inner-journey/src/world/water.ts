@@ -85,6 +85,8 @@ function createWaterGeometry(options: WaterOptions): BufferGeometry | undefined 
   const drop = Math.max(0.1, lip - pool);
   const falling = Math.sqrt((2 * drop) / GRAVITY);
   const falls = Math.max(6, Math.ceil(drop / 0.7));
+  // Over the clouds it comes apart until nothing is left. Into a pool, it arrives.
+  const gone = drop > 12 ? 1 : 0.5;
 
   const height = rows.length + falls;
   for (let c = 0; c <= columns; c += 1) {
@@ -107,7 +109,7 @@ function createWaterGeometry(options: WaterOptions): BufferGeometry | undefined 
       const speed = speedAt(at.half);
       position.push(x, at.level - 0.04 * brink * brink, z);
       flow.push(row.time - (row.along - along) / speed, across, speed + brink * 0.6);
-      body.push(depth, Math.max(stirred(x, z, along), 0.55 * brink), 0);
+      body.push(depth, Math.max(stirred(x, z, along), 0.45 * brink * brink), 0);
     }
     const { at, across, x, z } = place(end, side);
     const { depth } = terrain.at(x, z);
@@ -123,7 +125,7 @@ function createWaterGeometry(options: WaterOptions): BufferGeometry | undefined 
         z + at.dz * throwOut * seconds,
       );
       flow.push(start + seconds, across, 1.6);
-      body.push(depth, 1, part);
+      body.push(depth, 1, part * gone);
     }
   }
   for (let c = 0; c < columns; c += 1) {
@@ -192,10 +194,13 @@ varying vec3 vBody;
     float threads = texture2D(uNoise, vec2(vFlow.y * 0.31, (vFlow.x - uTime) * 0.34)).r * 0.62
       + texture2D(uNoise, vec2(vFlow.y * 0.93, (vFlow.x - uTime) * 0.5)).g * 0.38;
     float body = smoothstep(0.3 + 0.24 * fallen, 0.66 + 0.1 * fallen, threads + 0.12 * (1.0 - fallen));
-    colour = mix(uShallowWater * 0.95, uFoam, 0.35 + 0.65 * body);
+    // It bends over the edge like glass, and only then breaks.
+    float breaks = smoothstep(0.0, 0.07, fallen);
+    body *= mix(0.3, 1.0, breaks);
+    colour = mix(uShallowWater * 0.95, uFoam, 0.35 * breaks + 0.65 * body);
     normalAt = normalize(vec3(normalAt.x, 0.35, normalAt.z));
     thin = 0.7;
-    alpha = (0.35 + 0.65 * body) * smoothstep(-0.12, 0.05, depth) * (1.0 - smoothstep(0.55, 1.0, fallen));
+    alpha = (mix(0.7, 0.35, breaks) + mix(0.3, 0.65, breaks) * body) * smoothstep(-0.12, 0.05, depth) * (1.0 - smoothstep(0.55, 1.0, fallen));
   } else {
     vec2 lean = (swell.rg - 0.5) * 0.34 + (small.rg - 0.5) * (0.22 + 0.5 * stir) * (0.45 + 0.7 * vFlow.z);
 
@@ -228,6 +233,15 @@ varying vec3 vBody;
     glow = above * mirror * lightOnIt + uSunLight * glint * 0.9;
     colour *= 1.0 - mirror * 0.8;
     alpha = max(alpha, mirror);
+
+    // Light on the bottom, where it's shallow: a net of bright lines that never holds still.
+    float net = max(
+      0.0,
+      1.0 - 5.0 * abs(texture2D(uRipples, vWorld.xz * 0.17 + uTime * vec2(0.012, 0.02)).b
+        - texture2D(uRipples, vWorld.xz * 0.14 - uTime * vec2(0.017, 0.006)).b)
+    );
+    float bottom = smoothstep(0.03, 0.14, depth) * smoothstep(0.95, 0.2, depth);
+    glow += uSunLight * net * net * bottom * sun * 0.16 * (1.0 - mirror);
 
     // Foam: a bright line where water meets land, lines coming in to it, and all that's stirred.
     float lace = 1.0 - smoothstep(0.03, 0.34, mix(small.a, texture2D(uRipples, stream * vec2(0.4, 0.27)).a, 0.5));

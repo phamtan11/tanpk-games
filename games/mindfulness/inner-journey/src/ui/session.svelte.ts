@@ -27,6 +27,8 @@ export class Session {
   world: WorldState = $state('loading');
   /** Which canvas the world is on. A lost canvas can't be used again, so the next is a new one. */
   canvas = $state(0);
+  /** Someone wants to see how fast it runs (Speed.svelte). Never on the live site. */
+  readonly measured = __TANPK_PREVIEW__ && location.hash === '#speed';
   /** False until the player first moves: the game doesn't take focus on load. */
   moved = $state(false);
   /** What the player has done since the page loaded, of what the first minute teaches. */
@@ -100,6 +102,11 @@ export class Session {
   /** After the picture stopped: a new world on a new canvas. The walk goes on once it's drawn. */
   carryOn(): void {
     if (this.world === 'lost') this.#renew();
+  }
+
+  /** The graphics level that's drawn now. */
+  get quality(): Exclude<QualitySetting, 'auto'> | undefined {
+    return this.#world?.quality;
   }
 
   /** The touch stick: to the right and ahead, each from -1 to 1. */

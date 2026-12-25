@@ -3,7 +3,7 @@
  * as they're seen from there. It puts together what the map (content/river.ts) and the planting
  * (logic/planting.ts) say, and keeps no rules of its own.
  */
-import { Group, Vector3, type Camera, type Mesh, type Vector4 } from 'three';
+import { Group, Vector3, type Camera, type InstancedMesh, type Mesh, type Vector4 } from 'three';
 import {
   DRIFTWOOD,
   GREAT_FALLS,
@@ -34,7 +34,18 @@ const POOLS: Readonly<Record<IslandId, number>> = {
   river: 3.3,
   islet: 0,
   falls: 7.5,
+  below: 0,
+  beyond: 0,
 };
+/** The islands that are only seen from the shore, and how many places for a tree each has. */
+const FAR = Object.entries({
+  path: 420,
+  river: 420,
+  islet: 90,
+  falls: 420,
+  below: 110,
+  beyond: 200,
+} satisfies Record<Exclude<IslandId, 'shore'>, number>) as [Exclude<IslandId, 'shore'>, number][];
 /** Where the small falls from the next island land in the shore's lagoon. */
 const LANDING = { x: 1.6, z: -26.4, radius: 3.6 } as const;
 /** Far below everything: a stone with this water level is never wet. */
@@ -62,9 +73,7 @@ function driftwood(height: (x: number, z: number) => number): Standing & { reado
 
 /** Boulders under the edges of the islands further up. */
 const farRims = (surveys: Readonly<Record<IslandId, Survey>>): Plant[] =>
-  (['path', 'river', 'islet', 'falls'] as const).flatMap((id) =>
-    rimStones(surveys[id], id === 'islet' ? 14 : 34, 1.7),
-  );
+  FAR.flatMap(([id, places]) => rimStones(surveys[id], places > 400 ? 34 : 14, 1.7));
 
 /** A boulder in a cliff's side is wider than it's high. */
 const squat = (one: Plant): Standing => ({ ...one, tall: 0.7 + 0.5 * one.chance });
@@ -107,6 +116,25 @@ function puffs(): Puff[] {
       z: z + 7 + 3 * rng.next(),
       size: 7 + 4 * rng.next(),
       flat: 0.8,
+      thick: 0.5,
+      spray: 1,
+    })),
+    // Banks below the shore, where the river goes.
+    ...some(9, (i) => ({
+      x: (rng.next() - 0.5) * 120,
+      y: -20 + 9 * rng.next(),
+      z: 48 + i * 12,
+      size: 18 + 16 * rng.next(),
+      flat: 0.2,
+      thick: 0.55,
+    })),
+    // A breath of spray where the small falls come down.
+    ...some(4, (i) => ({
+      x: LANDING.x + (i - 1.5) * 0.9,
+      y: 0.35 + 0.3 * rng.next(),
+      z: LANDING.z + 0.3 * rng.next(),
+      size: 1.3 + 0.6 * rng.next(),
+      flat: 0.7,
       thick: 0.5,
       spray: 1,
     })),
@@ -163,6 +191,12 @@ export function createScenery(air: Air, nature: Nature): Scenery {
   const survey = surveys.shore;
   const shore = plantShore(survey);
   const { terrain } = shore.land;
+  /** What the lowest level has less of. They stand in no order, so any part of them is spread evenly. */
+  const small: { readonly mesh: InstancedMesh; readonly all: number }[] = [];
+  const strew = (mesh: InstancedMesh | undefined) => {
+    if (mesh) small.push({ mesh, all: mesh.count });
+    return mesh;
+  };
   const at = (x: number, z: number) => terrain.height(x, z);
   put(
     ...plants.trees(
@@ -194,19 +228,21 @@ export function createScenery(air: Air, nature: Nature): Scenery {
         own: () => [1, DRY, 0.8, 0],
         shadow: false,
       }),
-      plants.add({
-        shape: `pebble-${kind}`,
-        material: 'stone',
-        all: shore.pebbles
-          .filter((_, i) => i % 3 === kind)
-          .map((one) => ({ ...one, y: one.y - 0.03 * one.scale })),
-        // They lie at the water's edge, and most of them are wet.
-        own: ({ x, z }) => {
-          const place = terrain.at(x, z);
-          return [0.2, place.depth > -0.5 ? place.height + place.depth : DRY, 0, 0];
-        },
-        shadow: false,
-      }),
+      strew(
+        plants.add({
+          shape: `pebble-${kind}`,
+          material: 'stone',
+          all: shore.pebbles
+            .filter((_, i) => i % 3 === kind)
+            .map((one) => ({ ...one, y: one.y - 0.03 * one.scale })),
+          // They lie at the water's edge, and most of them are wet.
+          own: ({ x, z }) => {
+            const place = terrain.at(x, z);
+            return [0.2, place.depth > -0.5 ? place.height + place.depth : DRY, 0, 0];
+          },
+          shadow: false,
+        }),
+      ),
       plants.add({
         shape: `step-${kind}`,
         material: 'stone',
@@ -219,13 +255,15 @@ export function createScenery(air: Air, nature: Nature): Scenery {
     );
   }
   put(
-    plants.add({
-      shape: 'fern',
-      material: 'leaves',
-      all: shore.ferns,
-      own: () => [FERN, 0.16],
-      shadow: false,
-    }),
+    strew(
+      plants.add({
+        shape: 'fern',
+        material: 'leaves',
+        all: shore.ferns,
+        own: () => [FERN, 0.16],
+        shadow: false,
+      }),
+    ),
     plants.add({
       shape: 'bush',
       material: 'leaves',
@@ -240,13 +278,20 @@ export function createScenery(air: Air, nature: Nature): Scenery {
   // The islands further up, seen through the mist, and the great falls behind them all.
   const falls = createFalls(ground, water);
   group.add(falls.group);
-  const far = (['path', 'river', 'islet', 'falls'] as const).flatMap((id) =>
-    woods(surveys[id], id === 'islet' ? 90 : 420).map((tree) => ({
+  const far = FAR.flatMap(([id, places]) =>
+    woods(surveys[id], places).map((tree) => ({
       ...tree,
       y: surveys[id].at(tree.x, tree.z).height - 0.2,
     })),
   );
-  put(...plants.trees([...falls.trees, ...far], false));
+  // Up the river and down it apart: nobody sees both at once.
+  put(...plants.trees([...falls.trees, ...far.filter(({ z }) => z < 0)], false));
+  put(
+    ...plants.trees(
+      far.filter(({ z }) => z > 0),
+      false,
+    ),
+  );
 
   const elder = SHORE_TREES.find(({ kind }) => kind === 'elder') as (typeof SHORE_TREES)[number];
   const clouds = createClouds(air, puffs());
@@ -260,8 +305,9 @@ export function createScenery(air: Air, nature: Nature): Scenery {
       reach: 7 * elder.scale,
       foot: at(elder.x, elder.z),
     },
-    setLevel({ grass, sparkles }) {
-      meadow.setShare(grass);
+    setLevel({ grass, small: some, sparkles }) {
+      meadow.setShare(grass, some);
+      for (const { mesh, all } of small) mesh.count = Math.ceil(all * some);
       if ('SPARKLES' in water.defines === sparkles) return;
       if (sparkles) water.defines['SPARKLES'] = '';
       else delete water.defines['SPARKLES'];
