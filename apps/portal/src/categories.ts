@@ -1,10 +1,10 @@
 import type { CategoryId } from '@tanpk-games/platform';
 
-/** The four category shapes. Overprinted together they make the logo. */
-export type ShapeKind = 'square' | 'circle' | 'triangle' | 'hexagon';
+/** One shape a category. The first four, overprinted together, make the logo. */
+export type ShapeKind = 'square' | 'circle' | 'triangle' | 'hexagon' | 'drop';
 
 /** Category inks. Fills only, never text on paper (docs/visual-design-system.md). */
-export type Ink = 'blue' | 'pink' | 'green' | 'orange';
+export type Ink = 'blue' | 'pink' | 'green' | 'orange' | 'lavender';
 
 export interface Category {
   id: CategoryId;
@@ -44,6 +44,13 @@ export const categories: readonly Category[] = [
     promise: 'Plan with too little time and too many options.',
     shape: 'triangle',
     ink: 'green',
+  },
+  {
+    id: 'mindfulness',
+    name: 'Mindfulness',
+    promise: 'Slow down, breathe, and notice.',
+    shape: 'drop',
+    ink: 'lavender',
   },
 ];
 

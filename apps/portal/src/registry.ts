@@ -2,7 +2,8 @@
  * The games on the shelf. Adding a game is one entry here: the home page, the all-games page,
  * its category page and its own detail page all come from this list. A playable game also
  * needs a loader in lib/loaders.ts, for its play page, and so does a workshop game marked
- * `tryout`. Private games are kept apart, in `privateGames`.
+ * `tryout` (behind `__TANPK_PREVIEW__` when it's `'previews'`). Private games are kept apart, in
+ * `privateGames`.
  *
  * Pages import only manifests (metadata), never game code.
  *
@@ -11,6 +12,7 @@
 import type { GameManifest } from '@tanpk-games/platform';
 import emSimulator from '@tanpk-games/em-simulator/manifest';
 import fixtureGame from '@tanpk-games/fixture-game/manifest';
+import innerJourney from '@tanpk-games/inner-journey/manifest';
 import kingdomAdvisor from '@tanpk-games/kingdom-advisor/manifest';
 import logicChallenge from '@tanpk-games/logic-challenge/manifest';
 import meetingEnglish from '@tanpk-games/meeting-english/manifest';
@@ -23,9 +25,11 @@ export interface RegistryEntry {
   /**
    * A workshop game that can already be tried: it gets a play page, and its detail page offers
    * "Try <game>". Everywhere else it stays in the workshop (no "New" tag, no Play button on its
-   * box) until its status is `playable`.
+   * box) until its status is `playable`. `'previews'`: the same, but only on pull request
+   * previews, in the e2e build and in the owner's build. On the live site the game has a detail
+   * page and no more (Inner Journey, until the owner approves the whole chapter).
    */
-  tryout?: boolean;
+  tryout?: boolean | 'previews';
 }
 
 export const registry: readonly RegistryEntry[] = [
@@ -33,6 +37,7 @@ export const registry: readonly RegistryEntry[] = [
   { manifest: emSimulator, tryout: true },
   { manifest: logicChallenge, tryout: true },
   { manifest: kingdomAdvisor, tryout: true },
+  { manifest: innerJourney, tryout: 'previews' },
   { manifest: meetingEnglish },
   { manifest: releasePlanner },
 ];
@@ -58,7 +63,8 @@ export const routedGames: readonly RegistryEntry[] = [
   ...(__TANPK_E2E__ ? [{ manifest: fixtureGame }] : []),
 ];
 
-/** Playable games and tryouts have a play page. */
+/** Playable games and tryouts have a play page; tryouts for previews only where those are built. */
 export function hasPlayPage(entry: RegistryEntry): boolean {
-  return entry.manifest.status === 'playable' || entry.tryout === true;
+  if (entry.manifest.status === 'playable' || entry.tryout === true) return true;
+  return entry.tryout === 'previews' && __TANPK_PREVIEW__;
 }

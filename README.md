@@ -26,7 +26,7 @@ pnpm dev               # http://localhost:4321
 | `pnpm format`     | Prettier, writing changes                                                                              |
 | `pnpm typecheck`  | `astro check` and `tsc` in every package                                                               |
 | `pnpm test`       | Unit tests (Vitest) with coverage; `packages/platform` must stay above 90%                             |
-| `pnpm budgets`    | Page JavaScript budgets against both builds (the home page under 30 KB, no game code up front)         |
+| `pnpm budgets`    | JavaScript budgets against both builds: the home page, each game, and no game code up front            |
 | `pnpm e2e`        | Browser tests (Playwright) against both builds. Run `pnpm build` and `pnpm build:e2e` first.           |
 | `pnpm lighthouse` | Lighthouse, mobile, median of three runs per page, against the build. Reports in `lighthouse-report/`. |
 | `pnpm check`      | All of the above, in CI order                                                                          |

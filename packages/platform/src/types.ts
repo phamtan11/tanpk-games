@@ -3,7 +3,10 @@
  * See docs/technical-architecture.md, section 4.
  */
 
-export type CategoryId = 'management' | 'puzzle' | 'english' | 'strategy';
+export type CategoryId = 'management' | 'puzzle' | 'english' | 'strategy' | 'mindfulness';
+
+/** The languages a game can be played in. The portal around the games is English. */
+export type Language = 'en' | 'vi';
 
 export interface GameManifest {
   /** Permanent and unique. Also the storage namespace. Never rename. */
@@ -19,11 +22,17 @@ export interface GameManifest {
    * shell take that language, and show this pitch while the game loads.
    */
   language?: { code: 'vi'; pitch: string };
+  /**
+   * Set for a game with two languages, which the player switches with `PlayerSettings.language`:
+   * the pitch in Vietnamese, next to the English one above. The play page's shell follows the
+   * switch. A game has `language` or `translations`, never both.
+   */
+  translations?: { vi: { pitch: string } };
   status: 'playable' | 'workshop';
   difficulty: { level: 1 | 2 | 3; label: string };
   /** "round" and "session" read as "5 min"; the others add the unit: "15 min a week". */
   playtime: { minutes: number; per: 'round' | 'session' | 'week' | 'grid' | 'meeting' };
-  tech: 'dom' | 'canvas' | 'phaser';
+  tech: 'dom' | 'canvas' | 'phaser' | '3d';
   /** Up to three short lines for the detail page. */
   howToPlay: string[];
   /** Learning goals shown on the detail page. */
@@ -48,6 +57,11 @@ export interface PlayerSettings {
   /** Follows the system setting until the player changes it. */
   reducedMotion: boolean;
   hintLanguage: 'vi' | 'none';
+  /**
+   * The language of the games that have two (`GameManifest.translations`). Follows the browser
+   * until the player picks one.
+   */
+  language: Language;
 }
 
 export interface GameResult {
@@ -56,6 +70,8 @@ export interface GameResult {
   completed: boolean;
   /** Short human summary for the shelf, e.g. "8 of 10" or "Ending: The team that trusts you". */
   summary: string;
+  /** The language `summary` is written in, for a game with two. */
+  language?: Language;
 }
 
 /** A game's saved data, namespaced to its id and versioned with `storageVersion`. */
@@ -120,4 +136,6 @@ export interface ShelfEntry {
   best?: number;
   /** The summary of the last reported result. */
   lastResult?: string;
+  /** The language of `lastResult`, when the game said. */
+  lastResultLanguage?: Language;
 }

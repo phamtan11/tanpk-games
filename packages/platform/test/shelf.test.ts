@@ -53,6 +53,20 @@ describe('shelf', () => {
     expect(readShelf(store).sim?.best).toBe(3);
   });
 
+  it('remembers the language of the last result, and forgets it with the next', () => {
+    const store = memoryStore();
+    const walk = {
+      completed: false,
+      summary: 'Dòng sông: ở Bờ Thức Giấc',
+      language: 'vi',
+    } as const;
+    expect(recordResult(store, 'walk', walk, monday).lastResultLanguage).toBe('vi');
+    expect(recordPlayed(store, 'walk', tuesday).lastResultLanguage).toBe('vi');
+    expect(readShelf(store).walk?.lastResultLanguage).toBe('vi');
+    const next = recordResult(store, 'walk', { completed: false, summary: 'Hand 2' }, tuesday);
+    expect(next).not.toHaveProperty('lastResultLanguage');
+  });
+
   it('drops invalid saved data instead of breaking', () => {
     const store = memoryStore();
     store.set(SHELF_KEY, 'not json');
@@ -68,6 +82,14 @@ describe('shelf', () => {
           noDate: { completions: 1 },
           badDate: { lastPlayed: 'yesterday' },
           odd: { lastPlayed: monday.toISOString(), completions: -1, best: 'high' },
+          french: {
+            lastPlayed: monday.toISOString(),
+            completions: 0,
+            lastResult: 'fini',
+            lastResultLanguage: 'fr',
+          },
+          // A language with no result to describe.
+          alone: { lastPlayed: monday.toISOString(), completions: 0, lastResultLanguage: 'vi' },
           notObject: 3,
         },
       }),
@@ -75,6 +97,8 @@ describe('shelf', () => {
     expect(readShelf(store)).toEqual({
       good: { lastPlayed: monday.toISOString(), completions: 2, best: 5, lastResult: 'ok' },
       odd: { lastPlayed: monday.toISOString(), completions: 0 },
+      french: { lastPlayed: monday.toISOString(), completions: 0, lastResult: 'fini' },
+      alone: { lastPlayed: monday.toISOString(), completions: 0 },
     });
   });
 });

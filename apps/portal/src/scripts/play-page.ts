@@ -9,14 +9,16 @@ import {
   createGameStorage,
   createPauseController,
   createSettings,
+  isLanguage,
   recordPlayed,
   recordResult,
   type GameContext,
   type GameHandle,
+  type Language,
   type PauseState,
 } from '@tanpk-games/platform';
 import { loaderFor } from '../lib/loaders.ts';
-import { playStrings } from '../lib/play-strings.ts';
+import { playStrings, type PlayStrings } from '../lib/play-strings.ts';
 
 function find<T extends Element>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -29,7 +31,10 @@ export function startPlayPage(): void {
   const id = root.dataset.gameId ?? '';
   const version = Number(root.dataset.storageVersion);
   const detailUrl = root.dataset.detailUrl ?? '/';
-  const strings = playStrings(document.documentElement.lang);
+  const title = root.dataset.gameTitle ?? '';
+  const { pitchEn, pitchVi } = root.dataset;
+  const { lang } = document.documentElement;
+  let strings = playStrings(isLanguage(lang) ? lang : 'en', title);
 
   const titleCard = find<HTMLElement>('[data-title-card]');
   const errorCard = find<HTMLElement>('[data-load-error]');
@@ -45,7 +50,28 @@ export function startPlayPage(): void {
   });
   const settings = createSettings(store, {
     prefersReducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+    languages: navigator.languages,
   });
+
+  // A game with two languages: the page was built in English, and follows the player's choice.
+  if (pitchEn !== undefined && pitchVi !== undefined) {
+    let shown: Language = 'en';
+    const show = (language: Language) => {
+      if (language === shown) return;
+      shown = language;
+      strings = playStrings(language, title);
+      document.documentElement.lang = language;
+      document.title = strings.pageTitle;
+      find('[data-pitch]').textContent = language === 'vi' ? pitchVi : pitchEn;
+      for (const element of document.querySelectorAll<HTMLElement>('[data-shell-word]')) {
+        element.textContent = strings[element.dataset.shellWord as keyof PlayStrings];
+      }
+      if (notice.textContent) notice.textContent = strings.cantSave;
+      if (reason.textContent) reason.textContent = strings.away;
+    };
+    show(settings.get().language);
+    settings.subscribe(({ language }) => show(language));
+  }
 
   const soundToggles = document.querySelectorAll<HTMLButtonElement>('[data-sound-toggle]');
   const showSound = () => {

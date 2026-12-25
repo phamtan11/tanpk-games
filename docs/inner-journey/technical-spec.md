@@ -18,17 +18,18 @@ games/mindfulness/inner-journey/
 │  │  ├─ journal.ts            # entries, limits, summaries for the shelf
 │  │  └─ save.ts               # the saved data, its parser and limits
 │  ├─ content/
+│  │  ├─ ids.ts                # the permanent names of areas, fragments, lines, …
 │  │  ├─ river.ts              # islands, river, path, places, gates, planting zones
-│  │  └─ en.ts, vi.ts          # every text, with the same keys (a type checks it)
+│  │  └─ en.ts, vi.ts, index.ts   # every text, with the same keys (a type checks it)
 │  ├─ world/                   # Three.js. No Svelte.
-│  │  ├─ index.ts              # createWorld(canvas, options): the only entry
-│  │  ├─ loop.ts, quality.ts, assets.ts, materials.ts
+│  │  ├─ world.ts              # createWorld({ canvas, settings, … }): the only entry
+│  │  ├─ loop.ts, quality.ts, palette.ts, assets.ts, materials.ts
 │  │  ├─ ground.ts, water.ts, plants.ts, sky.ts, air.ts
 │  │  ├─ wanderer.ts, guide.ts, camera.ts, input.ts, interactions.ts
 │  │  └─ audio.ts
 │  └─ ui/                      # Svelte 5. No Three.js.
-│     ├─ App.svelte, session.svelte.ts
-│     └─ Title, Hud, Card, Breathing, LetItGo, Reflection, Journal, Settings, About, Ending
+│     ├─ App.svelte, session.svelte.ts, journey.css
+│     └─ Title, Hud, Notice, Card, Breathing, LetItGo, Reflection, Journal, Settings, About, Ending
 ├─ assets/                     # optimised GLB, WebP and M4A files, in git
 ├─ scripts/assets.mjs          # originals → optimised files, with sizes and licences checked
 └─ test/
@@ -37,14 +38,14 @@ games/mindfulness/inner-journey/
 **Rules between the layers**, checked by a unit test that reads the imports:
 
 - `logic` and `content` import neither Three.js nor Svelte.
-- `ui` never imports Three.js. It talks to the world through the interface in `world/index.ts`.
+- `ui` never imports Three.js. It talks to the world through the interface in `world/world.ts`.
 - `world` never imports Svelte or reads storage.
 
 The world reports what happens (`onNearby`, `onInteract`, `onAreaEntered`, `onReady`, `onLost`). The session decides what it means, using `logic`, saves, and tells the world what to show (`setPhase`, `openGate`, `setLantern`, `turnCrystal`, `releaseLeaf`, `applySettings`).
 
 ## Phases
 
-One phase at a time, in `logic/flow.ts`. A transition that isn't in the table throws in tests and in development. In production it's ignored and logged once.
+One phase at a time, in `logic/flow.ts`. A transition that isn't in the table throws and leaves the phase as it was: a button that does nothing and an error in the console are easier to find than a screen that opened over another.
 
 | Phase | The player | Goes to |
 |---|---|---|
@@ -58,7 +59,9 @@ One phase at a time, in `logic/flow.ts`. A transition that isn't in the table th
 | `chapter-complete` | The ending | `exploring` (Stay a while), `main-menu` |
 | `paused` | Paused from any phase but `booting` and `main-menu` | back to the phase before |
 
-`paused` comes from the shell: the Pause button, a hidden tab, or leaving the page call the game's `pause()` (platform/shell.ts). The simulation, the meditation clock and all sound stop, and rendering stops too. Losing the WebGL context also pauses, with a notice; Resume rebuilds the world.
+`paused` comes from the shell: the Pause button, a hidden tab, or leaving the page call the game's `pause()` (platform/shell.ts). The simulation, the meditation clock and all sound stop, and rendering stops too.
+
+**A lost picture.** The browser can take the graphics memory away (`webglcontextlost`). Whatever happens in the world then stops, with a notice: "The picture stopped", and Carry on. That makes a new world on a new canvas, and the walk goes on once its first frame is drawn; Resume in the pause menu can't skip it. The title and River Breathing don't need the world, so they go on, and Begin makes a new one.
 
 ## Meditation clock
 
@@ -107,10 +110,10 @@ Auto starts at Medium, or Low on a phone. After 2 seconds of exploring it steps 
 ## Loading
 
 1. The title shows at once, over a still image of the river (a WebP rendered from the real scene).
-2. The world's code loads (`import('./world/index.ts')`), then the first group of assets: the Wanderer, the shore, the sky, the water. The live scene fades in over the still.
+2. The world's code loads (`import('../world/world.ts')`), then the first group of assets: the Wanderer, the shore, the sky, the water. The live scene fades in over the still.
 3. The rest of the chapter loads while the player looks around the title or the shore.
 
-A failed file is tried twice more. If it still fails, the game shows a card with Try again. A browser without WebGL2 gets the title, the journal and River Breathing, with one line saying the walk needs WebGL2.
+A failed file is tried twice more. If it still fails, the game shows a card with Try again, which reloads the page, because a failed `import()` can't be retried in the same one. A browser without WebGL2 gets the title, the journal and River Breathing, with one line saying the walk needs WebGL2.
 
 ## Sound
 
@@ -148,8 +151,8 @@ interface SaveV1 {
 }
 ```
 
-- **Checked on load** by a hand-written parser, like the other games': wrong types fall back to defaults, numbers are clamped, unknown ids are dropped, dates must parse. Data that isn't an object at all is backed up and reset by the platform.
-- **Limits:** a reflection has at most 500 characters. The journal keeps 200 of them and then asks which to delete, never deleting one by itself. It keeps the last 300 sessions.
+- **Checked on load** by a hand-written parser, like the other games': wrong types fall back to defaults, numbers are clamped, unknown ids are dropped, dates must parse. Data that isn't an object at all is backed up and reset by the platform. A person's own words are never cut or dropped on load, whatever the limits say.
+- **Limits, when something is written:** a reflection has at most 500 characters. The journal keeps 200 of them and then asks which to delete, never deleting one by itself. It keeps the last 300 sessions.
 - **Saved when:** a fragment is found, a puzzle is solved, an area is entered, a session ends, a reflection is saved or deleted, a setting changes, the game pauses, the page is left. Never per frame.
 - **Reset** (in Settings) asks first. It clears the walk, and the journal too if the player ticks that box.
 - `storageVersion` starts at 1. Later shapes come with `migrate`, tested with saved files of every older version.
@@ -157,12 +160,12 @@ interface SaveV1 {
 ## Languages
 
 - `content/en.ts` defines the shape; `vi.ts` is typed `typeof en`, so a missing key fails the type check. A test checks that no Vietnamese text is empty or left in English, and that every text is normalised (NFC).
-- The language is a platform setting, `language: 'en' | 'vi'`, for any two-language game. It follows the browser's first language until the player picks one on the title or in Settings.
+- The language is a platform setting, `language: 'en' | 'vi'`, for any two-language game. Until the player picks one, on the title or in Settings, it's the first of the browser's languages that games have, or English.
 - The page is built in English. The play shell swaps its own words and `<html lang>` when it starts and whenever the setting changes.
 
 ## Changes outside the game
 
-They come with IJ0, together with this page's text moving into technical-architecture.md §4.
+Done in IJ0. How each one works is in [technical-architecture.md](../technical-architecture.md) §4 and §6.
 
 | Where | Change |
 |---|---|
@@ -171,14 +174,14 @@ They come with IJ0, together with this page's text moving into technical-archite
 | `apps/portal/src/categories.ts`, `components/Shape.astro`, `styles/tokens.css`, `pages/index.astro` | The Mindfulness category: lavender ink, a drop, and a grid that fits five tiles |
 | `apps/portal/src/registry.ts`, `astro.config.mjs`, `.github/workflows/preview.yml` | `tryout: 'previews'` again, as Poker had in PR #26: a play page on pull request previews and in the e2e build, and nothing of the game's code on the live site |
 | `apps/portal/src/lib/play-strings.ts`, `scripts/play-page.ts`, `layouts/PlayLayout.astro`, `play.astro` | The shell's words can change while the page is open |
-| `apps/portal/public/_redirects` | `/games/inner-journey/` and `/games/inner-journey/play/` to the game's address |
-| `scripts/check-budgets.mjs` | A budget per game. For a 3D game, the world's chunk counts too, and so do its asset files. |
+| `apps/portal/public/_redirects` | `/games/inner-journey/` and everything under it to the game's address |
+| `scripts/check-budgets.mjs` | A budget per game, counting what it loads on demand and its asset files. It also keeps a game that's for previews only out of the production build. |
 
 ## Performance budgets
 
 | Item | Budget | Now |
 |---|---|---|
-| JavaScript, gzipped, including Three.js, Svelte and the world | 300 KB | Three.js with what the game imports from it and the GLTF loader: 162 KB (measured 2026-12-25) |
+| JavaScript, gzipped, including Three.js, Svelte and the world | 300 KB | 158 KB at IJ0, with only a sky: 130 KB Three.js and the world, 18 KB Svelte, 5 KB the game's own screens, 5 KB the play page's script |
 | Assets before the first live scene | 5 MB | — |
 | All assets of the chapter | 15 MB (the brief's limit) | — |
 | Frame time on the owner's laptop (Apple M3), High, 1440 × 900 | 60 fps | — |
@@ -198,12 +201,11 @@ The portal's own budgets don't change: the game's code and files load only on it
 ## Testing
 
 - **Unit** (`logic` and `content`): transitions, both clocks, both puzzles, gates and the "never stuck" walk, the parser with broken and old saves, limits, and both languages' texts.
-- **End to end,** in the e2e build only, through `window.__TANPK_INNER__` (like Poker's test hook): move the Wanderer to a place, skip time in the meditation clock, read the phase, force Low. The tests:
+- **End to end,** in `e2e/inner.spec.ts`, against the e2e build. Since IJ0: both languages, Begin and Continue, a pause that stops the drawing, a lost picture, no WebGL 2, a world that doesn't arrive, a WebGL context given back whenever a visit ends, 320 px with wider text spacing, forced colours, and axe on every screen. The game says its phase and the world's state in `data-phase` and `data-world` on its root. From IJ1, `window.__TANPK_INNER__` (in the e2e build only, like Poker's test hook) moves the Wanderer to a place and skips time in the meditation clock. The tests then also:
   - play the chapter from start to end, without meditating, with a reload in the middle
   - do both meditations, with a pause, an early end and a saved reflection
   - switch language in the middle
   - play with touch in mobile WebKit
-  - run axe on every menu, card and panel, at 320 px with wider text spacing, in forced colours, with reduced motion
-  - load the title with WebGL2 turned off
-- **CI has no GPU.** Chromium draws with software there, so the tests run at Low with a small canvas, and judge behaviour, not looks.
+  - run axe on every new menu, card and panel, at 320 px with wider text spacing, in forced colours, with reduced motion
+- **CI has no GPU.** Chromium draws with software there (a full window of sky takes 60 ms a frame even on the owner's laptop), so the tests use a small canvas, and judge behaviour, not looks. WebKit has WebGL 2 on CI too; if that ever changes, its tests of the world skip themselves.
 - **Looks and speed** are checked on a machine with a GPU: Playwright's Chromium with `--use-angle=metal --enable-gpu`, which uses the Mac's real GPU, and WebKit. See [visual-review.md](visual-review.md).

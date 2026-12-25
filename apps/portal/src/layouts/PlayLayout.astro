@@ -11,7 +11,6 @@ import Shape from '../components/Shape.astro';
 import SoundToggle from '../components/SoundToggle.astro';
 import { detailUrl } from '../lib/games.ts';
 import { playStrings } from '../lib/play-strings.ts';
-import { SITE_NAME } from '../site.ts';
 
 interface Props {
   game: GameManifest;
@@ -20,16 +19,13 @@ interface Props {
 const { game } = Astro.props;
 const category = getCategory(game.category);
 const lang = game.language?.code ?? 'en';
-const strings = playStrings(lang);
+const strings = playStrings(lang, game.title);
 ---
 
 <!doctype html>
 <html lang={lang}>
   <head>
-    <BaseHead
-      title={`${strings.pageTitle(game.title)}: ${SITE_NAME}`}
-      description={game.language?.pitch ?? game.pitch}
-    />
+    <BaseHead title={strings.pageTitle} description={game.language?.pitch ?? game.pitch} />
     <!-- The detail page is the one to index and share. -->
     <meta name="robots" content="noindex" />
   </head>
@@ -40,8 +36,10 @@ const strings = playStrings(lang);
           <path d="M15 5 8 12l7 7" />
         </svg>
         <span class="label">
-          {strings.back}
-          <span class="visually-hidden">{strings.backTo(game.title)}</span>
+          <span data-shell-word="back">{strings.back}</span>
+          <span class="visually-hidden" data-shell-word="backTo">
+            {strings.backTo}
+          </span>
         </span>
       </a>
       <div class="title">
@@ -54,7 +52,9 @@ const strings = playStrings(lang);
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M8 5v14M16 5v14" />
           </svg>
-          <span class="label">{strings.pause}</span>
+          <span class="label" data-shell-word="pause">
+            {strings.pause}
+          </span>
         </button>
       </div>
     </header>
@@ -95,12 +95,15 @@ const strings = playStrings(lang);
     height: 20px;
   }
   h1 {
+    min-width: 0;
     font-size: var(--step-1);
     font-stretch: 112%;
     line-height: 1.2;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    /* Where there's no room, two lines rather than an ellipsis, so the whole name shows. A word
+       breaks only if it can't fit on a line at all, as with a reader's wider spacing. */
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: break-word;
   }
   .controls {
     display: flex;
@@ -172,15 +175,9 @@ const strings = playStrings(lang);
       display: none;
     }
     h1 {
+      /* Two of these lines fit beside the 44px controls, so the bar keeps its height. */
       font-size: var(--step-0);
       font-stretch: 100%;
-      /* Two lines rather than an ellipsis, so the whole name shows. They fit
-         beside the 44px controls, so the bar keeps its height. A word breaks
-         only if it can't fit on a line at all, as with a reader's wider spacing. */
-      white-space: normal;
-      text-align: center;
-      text-wrap: balance;
-      overflow-wrap: break-word;
     }
   }
 </style>

@@ -17,6 +17,11 @@ const loaders = new Map<string, GameLoader>([
   ['kingdom-advisor', () => import('@tanpk-games/kingdom-advisor/game')],
 ]);
 
+// Tryouts for previews only (registry.ts): the live site's build leaves their code out.
+if (__TANPK_PREVIEW__) {
+  loaders.set('inner-journey', () => import('@tanpk-games/inner-journey/game'));
+}
+
 // Private games (registry.ts): only the owner's build and the e2e build contain their code.
 if (__TANPK_PRIVATE__) {
   loaders.set('poker', () => import('@tanpk-games/poker/game'));

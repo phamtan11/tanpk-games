@@ -94,6 +94,10 @@ a:hover {
   --cat-ink: var(--orange);
   --cat-tint: var(--tint-orange);
 }
+[data-ink='lavender'] {
+  --cat-ink: var(--lavender);
+  --cat-tint: var(--tint-lavender);
+}
 
 /* Halftone dots, only on box art (7px grid, 10% opacity). */
 .halftone::after {

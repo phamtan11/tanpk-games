@@ -75,6 +75,9 @@ export function statusTag(
 
 const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 
+/** "Five", as a sentence starts. Past ten, figures: "12". */
+export const inWords = (n: number): string => WORDS[n] ?? String(n);
+
 /** "1 game", "3 games". */
 export function gameCount(n: number): string {
   return `${n} ${n === 1 ? 'game' : 'games'}`;
@@ -84,8 +87,7 @@ export function gameCount(n: number): string {
 export function shelfSummary(games: readonly GameManifest[]): string {
   const playable = games.filter((m) => m.status === 'playable').length;
   if (playable === 0) return 'Nothing is playable yet. These games are in the workshop.';
-  const count = WORDS[playable] ?? String(playable);
   const noun = playable === 1 ? 'game' : 'games';
   const rest = playable < games.length ? ' The rest are still in the workshop.' : '';
-  return `${count} ${noun} to play now.${rest}`;
+  return `${inWords(playable)} ${noun} to play now.${rest}`;
 }

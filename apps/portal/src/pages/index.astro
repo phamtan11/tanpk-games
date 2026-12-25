@@ -7,7 +7,7 @@ import FeaturedGame from '../components/FeaturedGame.astro';
 import GameBox from '../components/GameBox.astro';
 import Shape from '../components/Shape.astro';
 import PortalLayout from '../layouts/PortalLayout.astro';
-import { featuredGame, gamesIn, playUrl, shelfOrder, shelfSummary } from '../lib/games.ts';
+import { featuredGame, gamesIn, inWords, playUrl, shelfOrder, shelfSummary } from '../lib/games.ts';
 
 const tagline: { word: string; shape: ShapeKind }[] = [
   { word: 'Play', shape: 'square' },
@@ -73,7 +73,10 @@ const firstPlayable = shelf.find((game) => game.status === 'playable');
       <h2 id="categories-title" class="section-title">
         Pick what to train
       </h2>
-      <p>Four kinds of game. Each one plays differently, so each one looks different too.</p>
+      <p>
+        {inWords(categories.length)} kinds of game. Each one plays differently, so each one looks
+        different too.
+      </p>
     </div>
     <div class="tiles">
       {categories.map((category) => (
@@ -165,10 +168,30 @@ const firstPlayable = shelf.find((game) => game.status === 'playable');
     max-width: 44ch;
     color: var(--ink-3);
   }
+  /* Five tiles: one column, then two with the last tile across both, then three over two. */
   .tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
+  }
+  @media (min-width: 701px) {
+    .tiles {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .tiles > :global(*) {
+      grid-column: span 3;
+    }
+    .tiles > :global(:last-child) {
+      grid-column: span 6;
+    }
+  }
+  @media (min-width: 1081px) {
+    .tiles > :global(:nth-child(-n + 3)) {
+      grid-column: span 2;
+    }
+    .tiles > :global(:last-child) {
+      grid-column: span 3;
+    }
   }
   .shelf {
     display: grid;

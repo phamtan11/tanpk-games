@@ -34,7 +34,15 @@ export {
   type GameStorageOptions,
   type SavedRecord,
 } from './storage.ts';
-export { SETTINGS_KEY, createSettings, defaultSettings, type SettingsStore } from './settings.ts';
+export {
+  SETTINGS_KEY,
+  createSettings,
+  defaultSettings,
+  isLanguage,
+  preferredLanguage,
+  type SettingsStore,
+  type SystemPreferences,
+} from './settings.ts';
 export { SHELF_KEY, readShelf, recordPlayed, recordResult, type Shelf } from './shelf.ts';
 export {
   bindPageLifecycle,

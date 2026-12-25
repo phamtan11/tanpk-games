@@ -25,11 +25,11 @@ The play page exists on pull request previews only, until gate 2.
 | The world's module loads on demand, draws an empty sky, pauses, resumes, and frees everything on `destroy` | The package |
 | Budgets per game, with the world's chunk and the assets | The package |
 
-- [ ] The detail page is on the shelf, in the workshop, in the Mindfulness category. The live build has no play page and none of the game's code.
-- [ ] On the preview, the title switches between English and Vietnamese, including the shell and `<html lang>`.
-- [ ] Every page still passes the portal's checks at 320 px, with text spacing and in forced colours, and Lighthouse scores don't drop.
-- [ ] Loading the page fifty times and pausing at random leaves no WebGL context behind.
-- [ ] JavaScript is under 300 KB gzipped.
+- [x] The detail page is on the shelf, in the workshop, in the Mindfulness category. The live build has no play page and none of the game's code.
+- [x] On the preview, the title switches between English and Vietnamese, including the shell and `<html lang>`.
+- [x] Every page still passes the portal's checks at 320 px, with text spacing and in forced colours, and Lighthouse scores don't drop.
+- [x] Loading the page fifty times and pausing at random leaves no WebGL context behind.
+- [x] JavaScript is under 300 KB gzipped.
 
 ## IJ1: Visual prototype
 
@@ -42,7 +42,7 @@ A finished corner of the game, not a rough whole. It's the milestone where the g
 | Water: the river, the lagoon, the falls over the edge | Terrain |
 | Grass, trees, rocks, driftwood; islands far away; clouds below | Terrain, assets |
 | The Wanderer: colours, cloak, lantern, animations, footsteps | Assets |
-| Walking and the camera, by keyboard and mouse | Terrain |
+| Walking and the camera, by keyboard and mouse. Escape opens the pause menu, also with the pointer locked, which needs a small addition to the shell. | Terrain |
 | River and wind sound, dust and drifting leaves | |
 | Still image for the title, and the live scene behind it | All of the above |
 | At least three review rounds, logged in [visual-review.md](visual-review.md) | |
@@ -60,7 +60,7 @@ A finished corner of the game, not a rough whole. It's the milestone where the g
 |---|---|
 | Layout, plants and light for the path, the river, the islet and the falls | Gate 1 |
 | Interactions: the nearest thing, one prompt, the card | |
-| Fragments, gates and the lantern | Interactions |
+| Fragments, gates and the lantern. A save edited to stand behind a closed gate still leads somewhere. | Interactions |
 | Silent Stones and Flowing Light: logic first, then the world | Interactions |
 | The Guide, its places and lines | Interactions |
 | The first minute's teaching lines | Interactions |
@@ -90,7 +90,7 @@ A finished corner of the game, not a rough whole. It's the milestone where the g
 | Task | Depends on |
 |---|---|
 | The journal: memories, places, sitting, reflections | IJ3 |
-| Continue, reset with a question, and the shelf's line in the player's language | |
+| Continue, reset with a question, and the shelf's line, marked with the language it's in | |
 | The ending | IJ2 |
 | Generated music and the final sound balance | |
 | Settings, and About with credits for every asset | |
@@ -109,7 +109,7 @@ A finished corner of the game, not a rough whole. It's the milestone where the g
 | Accessibility: axe, keyboard, screen readers, forced colours, reduced motion | IJ4 |
 | Text: both languages proofread by the owner | IJ4 |
 | A full play-through on the preview, in Chromium and WebKit, and on the owner's phone | All |
-| Release notes, `tryout: true`, README and roadmap | Gate 2 |
+| Release notes, `tryout: true`, README and roadmap. Philosopher's credit on the About page. The site's one-line description, "about leadership, logic, English and strategy", gains the fifth theme. | Gate 2 |
 
 - [ ] No known critical defect. What remains is listed in [progress.md](progress.md).
 - [ ] Budgets hold on the final build, and the numbers are written down.
