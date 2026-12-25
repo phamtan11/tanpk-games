@@ -26,8 +26,8 @@ The play page exists on pull request previews only, until gate 2.
 | Budgets per game, with the world's chunk and the assets | The package |
 
 - [x] The detail page is on the shelf, in the workshop, in the Mindfulness category. The live build has no play page and none of the game's code.
-- [ ] On the preview, the title switches between English and Vietnamese, including the shell and `<html lang>`.
-- [ ] Every page still passes the portal's checks at 320 px, with text spacing and in forced colours, and Lighthouse scores don't drop.
+- [x] On the preview, the title switches between English and Vietnamese, including the shell and `<html lang>`.
+- [x] Every page still passes the portal's checks at 320 px, with text spacing and in forced colours, and Lighthouse scores don't drop.
 - [x] Loading the page fifty times and pausing at random leaves no WebGL context behind.
 - [x] JavaScript is under 300 KB gzipped.
 

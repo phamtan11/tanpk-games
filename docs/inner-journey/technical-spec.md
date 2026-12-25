@@ -207,5 +207,5 @@ The portal's own budgets don't change: the game's code and files load only on it
   - switch language in the middle
   - play with touch in mobile WebKit
   - run axe on every new menu, card and panel, at 320 px with wider text spacing, in forced colours, with reduced motion
-- **CI has no GPU.** Chromium draws with software there (a full window of sky takes 60 ms a frame even on the owner's laptop), so the tests use a small canvas, and judge behaviour, not looks. WebKit may have no WebGL 2 at all on CI. Its tests of the world are skipped there, and run on the Mac.
+- **CI has no GPU.** Chromium draws with software there (a full window of sky takes 60 ms a frame even on the owner's laptop), so the tests use a small canvas, and judge behaviour, not looks. WebKit has WebGL 2 on CI too; if that ever changes, its tests of the world skip themselves.
 - **Looks and speed** are checked on a machine with a GPU: Playwright's Chromium with `--use-angle=metal --enable-gpu`, which uses the Mac's real GPU, and WebKit. See [visual-review.md](visual-review.md).
