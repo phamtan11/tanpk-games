@@ -44,6 +44,8 @@
         return prompts.keepsakes[name];
       case 'gate':
         return prompts.gates[name];
+      case 'seat':
+        return prompts.seats[name];
       default:
         return prompts.crystal;
     }

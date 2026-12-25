@@ -34,6 +34,11 @@ export interface ClothStep {
   readonly floor: number;
   /** The wind, in metres per second. */
   readonly wind: { readonly x: number; readonly y: number; readonly z: number };
+  /**
+   * How long the cloth hangs, as a part of its whole length: 1 if it isn't given. Someone who sits
+   * down gathers it up, or half of it would lie in a heap on the ground.
+   */
+  readonly length?: number;
 }
 
 const GRAVITY = 7.5;
@@ -123,10 +128,14 @@ function hold(
 }
 
 /** One step of `CLOTH_STEP` seconds. */
-export function stepCloth(cloth: Cloth, { held, balls, floor, wind }: ClothStep): void {
+export function stepCloth(cloth: Cloth, { held, balls, floor, wind, length = 1 }: ClothStep): void {
   const { position, before, columns, rows, along, down, cross, reach, held: first } = cloth;
   const count = columns * rows;
   const dt = CLOTH_STEP;
+  /** What a thread across a piece loses when the threads down get shorter. */
+  const less = 1 - length * length;
+  const shorter = (across: number, low: number) =>
+    less === 0 ? across : Math.sqrt(Math.max(0, across * across - low * low * less));
   for (let i = 0; i < first * 3; i += 1) before[i] = position[i] = held[i]!;
   for (let n = first; n < count; n += 1) {
     const i = n * 3;
@@ -145,11 +154,11 @@ export function stepCloth(cloth: Cloth, { held, balls, floor, wind }: ClothStep)
     for (let r = 0; r < rows; r += 1) {
       for (let c = 0; c < columns; c += 1) {
         const n = r * columns + c;
-        if (r < rows - 1) hold(cloth, n, n + columns, down[n]!, 1);
+        if (r < rows - 1) hold(cloth, n, n + columns, down[n]! * length, 1);
         if (c < columns - 1) hold(cloth, n, n + 1, along[n]!, 0.9);
         if (c < columns - 1 && r < rows - 1) {
-          hold(cloth, n, n + columns + 1, cross[n * 2]!, 0.35);
-          hold(cloth, n + 1, n + columns, cross[n * 2 + 1]!, 0.35);
+          hold(cloth, n, n + columns + 1, shorter(cross[n * 2]!, down[n]!), 0.35);
+          hold(cloth, n + 1, n + columns, shorter(cross[n * 2 + 1]!, down[n]!), 0.35);
         }
       }
     }
@@ -183,7 +192,7 @@ export function stepCloth(cloth: Cloth, { held, balls, floor, wind }: ClothStep)
     const dy = position[i + 1]! - position[top + 1]!;
     const dz = position[i + 2]! - position[top + 2]!;
     const now = Math.sqrt(dx * dx + dy * dy + dz * dz);
-    const most = reach[n]! * 1.04;
+    const most = reach[n]! * length * 1.04;
     if (now <= most) continue;
     const back = most / now;
     position[i] = position[top]! + dx * back;

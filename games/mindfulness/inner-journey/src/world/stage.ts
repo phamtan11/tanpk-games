@@ -13,7 +13,7 @@ import { astray } from '../logic/light.ts';
 import { ORDER, TURN } from '../logic/stones.ts';
 import type { Walker } from '../logic/walk.ts';
 import { createCrafts, createKeepsakes, createMemories } from './crafts.ts';
-import { createGlows } from './glows.ts';
+import { createGlows, type Glows } from './glows.ts';
 import { createGuide, type Stop } from './guide.ts';
 import type { Air } from './materials.ts';
 import type { Plants } from './plants.ts';
@@ -33,6 +33,8 @@ export interface StageStep {
 
 export interface Stage {
   readonly group: Group;
+  /** Every light of the picture. They're drawn by `update`, so put them there before it. */
+  readonly glows: Glows;
   set(shown: Shown, atOnce: boolean): void;
   /** Whatever is still opening is done soon. */
   hurry(): void;
@@ -157,6 +159,7 @@ export function createStage({ air, plants, landscape, onCall, onStone }: StageOp
 
   return {
     group,
+    glows,
     get guide() {
       return guide.leaving ? undefined : guide.at;
     },

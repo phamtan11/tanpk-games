@@ -107,6 +107,8 @@ const SOUNDS = {
     breathed('d4', 1.1, 0.26, 6),
     breathed('fis4', 1.8, 0.22, 5.5),
   ],
+  sit: [breathed('d3', 0, 0.3, 5), breathed('a3', 0.5, 0.2, 5)],
+  release: [struck('a4', 0, 0.2, 4), struck('d5', 0.3, 0.16, 4), breathed('d4', 0.2, 0.16, 6)],
   ripple: [struck('a4')],
   leaf: [struck('d5')],
   wave: [struck('fis5', 0, 0.34)],

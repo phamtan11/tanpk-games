@@ -46,13 +46,25 @@ interface Hook {
     /** How the puzzles stand: the stones that are lit, and which way each crystal points. */
     lit: string[];
     turns: Record<string, number>;
+    /** How far they've sat down: 0 to 1. */
+    seated: number;
   };
   sound(): { on: boolean; layers: number; steps: number; played: string[] };
   /** Puts the Wanderer somewhere, looking that way. */
   stand(x: number, z: number, facing: number): void;
   info(): { calls: number; triangles: number };
 }
-type Hooked = typeof globalThis & { __TANPK_INNER__: Hook };
+/** The hook that src/ui/session.svelte.ts leaves there. */
+interface SitHook {
+  /** Lets time go by at once, for whoever is meditating. */
+  skip(seconds: number): void;
+  tones(): { on: boolean; full: number };
+}
+type Hooked = typeof globalThis & { __TANPK_INNER__: Hook; __TANPK_INNER_SIT__: SitHook };
+const skipTime = (page: Page, seconds: number) =>
+  page.evaluate((s) => (globalThis as Hooked).__TANPK_INNER_SIT__.skip(s), seconds);
+const tones = (page: Page) =>
+  page.evaluate(() => (globalThis as Hooked).__TANPK_INNER_SIT__.tones());
 const state = (page: Page) => page.evaluate(() => (globalThis as Hooked).__TANPK_INNER__.state());
 const sound = (page: Page) => page.evaluate(() => (globalThis as Hooked).__TANPK_INNER__.sound());
 
@@ -76,9 +88,35 @@ const chapter = (page: Page) =>
     };
     return data?.chapter;
   }, SAVE_KEY);
+/** What's saved of sitting down. */
+const written = (page: Page) =>
+  page.evaluate((key) => {
+    const { data } = JSON.parse(localStorage.getItem(key) ?? '{}') as {
+      data?: { sessions?: Written[]; reflections?: Record<string, string>[] };
+    };
+    return { sessions: data?.sessions ?? [], reflections: data?.reflections ?? [] };
+  }, SAVE_KEY);
+interface Written {
+  kind: string;
+  seconds: number;
+  completed: boolean;
+}
+/** The seconds that are left, as the screen has it: "1:05". */
+const timeLeft = async (page: Page) => {
+  const [minutes, seconds] = (await page.locator('.time').innerText()).match(/\d+/g)!.map(Number);
+  return minutes! * 60 + seconds!;
+};
+/** The seats, and a place beside each of them. */
+const STONE = { at: [-15.9, -86.4], to: [-14.6, -87] } as const;
+const JETTY = { at: [-2.4, -80.1], to: [-0.96, -79.74] } as const;
+const AT_THE_RIVER = {
+  area: 'river',
+  visited: ['shore', 'path', 'river'],
+  lines: ['shore', 'path', 'stones', 'light', 'falls'],
+};
 /** A walk that's already under way. */
 const FOUND = '2026-12-25T08:00:00.000Z';
-const seed = (page: Page, more: object) =>
+const seed = (page: Page, more: object, rest: object = {}) =>
   page.addInitScript(
     ([key, saved]) => {
       if (!localStorage.getItem(key)) localStorage.setItem(key, saved);
@@ -99,6 +137,7 @@ const seed = (page: Page, more: object) =>
             lines: ['shore', 'path', 'falls'],
             ...more,
           },
+          ...rest,
         },
       }),
     ] as const,
@@ -171,6 +210,15 @@ const finger = (
     },
     { type, x, y, id },
   );
+
+/** A browser without WebGL 2. */
+const noWebGL = (page: Page) =>
+  page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: never[]) {
+      return args[0] === 'webgl2' ? null : (get as (...a: never[]) => unknown).apply(this, args);
+    } as typeof get;
+  });
 
 /** Takes the graphics memory away, as a browser does when it runs short. */
 const loseContext = (page: Page) =>
@@ -648,6 +696,272 @@ test.describe('on a preview', () => {
     await expect.poll(async () => (await sound(page)).on, SOON).toBe(false);
   });
 
+  test.describe('sitting down', () => {
+    const heading = (page: Page, name: string) => page.getByRole('heading', { name, level: 2 });
+    const line = (page: Page) => page.locator('.sitting .line');
+    const pauseMenu = (page: Page) => page.getByRole('dialog', { name: 'Paused' });
+
+    test('River Breathing, by the keyboard: a pause takes no time, and an end is an end', async ({
+      page,
+      browserName,
+    }) => {
+      const errors = consoleErrors(page);
+      await seed(page, AT_THE_RIVER);
+      await open(page);
+      await needsWebGL(page, browserName);
+      await world(page, 'ready');
+      await button(page, 'Continue').press('Enter');
+      await phase(page, 'exploring');
+      await stand(page, STONE.at, STONE.to);
+      await expect(prompt(page)).toHaveText(/Sit down and breathe$/, SOON);
+      await page.keyboard.press('KeyE');
+      await phase(page, 'meditating');
+      await expect(heading(page, 'River Breathing')).toBeFocused();
+      await expect(page.getByText('If you feel light-headed, breathe normally.')).toBeVisible();
+      expect(await axe(page)).toEqual([]);
+
+      // Not now: nothing has begun, so nothing is written down.
+      await button(page, 'Not now').press('Enter');
+      await phase(page, 'exploring');
+      await expect(scene(page)).toBeFocused();
+      expect(await written(page)).toEqual({ sessions: [], reflections: [] });
+      await expect.poll(async () => (await state(page)).seated, SOON).toBe(0);
+
+      await expect(prompt(page)).toHaveText(/Sit down and breathe$/, SOON);
+      await page.keyboard.press('KeyE');
+      const minutes = page.getByRole('group', { name: 'How long' });
+      await expect(minutes.getByRole('radio', { name: '2 minutes' })).toBeChecked();
+      await minutes.getByRole('radio', { name: '2 minutes' }).press('ArrowLeft');
+      await expect(minutes.getByRole('radio', { name: '1 minute' })).toBeChecked();
+      // Nobody is shown a clock who hasn't asked for one.
+      const clock = page.getByRole('checkbox', { name: 'Show the time left' });
+      await expect(clock).not.toBeChecked();
+      await clock.press('Space');
+      await button(page, 'Begin').press('Enter');
+
+      await expect(page.getByRole('region', { name: 'River Breathing' })).toBeFocused();
+      await expect(line(page)).toHaveText('Breathe in');
+      await expect(line(page)).toHaveRole('status');
+      await expect.poll(async () => (await tones(page)).on, SOON).toBe(true);
+      await expect.poll(async () => (await state(page)).seated, SOON).toBe(1);
+      expect((await state(page)).shot).toBe('breathing');
+      await expect(line(page)).toHaveText('Breathe out', SOON);
+
+      // Escape pauses, and the time stands still for as long as the menu is open.
+      await page.keyboard.press('Escape');
+      await expect(pauseMenu(page)).toBeVisible();
+      await phase(page, 'paused');
+      const before = await timeLeft(page);
+      expect((await tones(page)).on).toBe(false);
+      await skipTime(page, 20);
+      await page.waitForTimeout(2500);
+      expect(await timeLeft(page)).toBe(before);
+      // If the page closed now, this is what it would have been.
+      const { sessions } = await written(page);
+      expect(sessions).toMatchObject([{ kind: 'breathing', completed: false }]);
+      expect(60 - sessions[0]!.seconds - before).toBeLessThanOrEqual(1);
+      await page.keyboard.press('Escape');
+      await phase(page, 'meditating');
+      await expect.poll(() => timeLeft(page), SOON).toBeLessThan(before);
+
+      await button(page, 'End here').press('Enter');
+      await phase(page, 'reflecting');
+      await expect(heading(page, 'What do you notice now?')).toBeFocused();
+      expect((await tones(page)).on).toBe(false);
+      expect(await axe(page)).toEqual([]);
+      const ended = await written(page);
+      expect(ended.sessions).toMatchObject([{ kind: 'breathing', completed: false }]);
+      expect(ended.sessions[0]!.seconds).toBeLessThan(40);
+      await expect(button(page, 'Save')).toBeDisabled();
+      await button(page, 'Go on without saving').press('Enter');
+      await phase(page, 'exploring');
+      await expect(scene(page)).toBeFocused();
+      expect((await written(page)).reflections).toEqual([]);
+      await expect.poll(async () => (await state(page)).seated, SOON).toBe(0);
+      expect(errors).toEqual([]);
+    });
+
+    test('Let It Go: the words go with the leaf, and only the answer can be kept', async ({
+      page,
+      browserName,
+    }) => {
+      const errors = consoleErrors(page);
+      await seed(page, AT_THE_RIVER, { settings: { showTime: true } });
+      await open(page);
+      await needsWebGL(page, browserName);
+      await world(page, 'ready');
+      await button(page, 'Continue').click();
+      await phase(page, 'exploring');
+      await stand(page, JETTY.at, JETTY.to);
+      await expect(prompt(page)).toHaveText(/Sit down and let a leaf go$/, SOON);
+      await prompt(page).click();
+      await expect(heading(page, 'Let It Go')).toBeFocused();
+      const carries = page.getByRole('group', { name: 'What the leaf carries' });
+      await expect(carries.getByRole('radio', { name: 'Nothing' })).toBeChecked();
+      await carries.getByRole('radio', { name: 'Worry' }).check();
+      const secret = 'The talk tomorrow';
+      await page.getByRole('textbox', { name: 'A line or two, if you like' }).fill(secret);
+      expect(await axe(page)).toEqual([]);
+      await button(page, 'Let it go').click();
+      await expect(page.getByText(secret)).toBeVisible();
+      await expect.poll(async () => (await state(page)).shot, SOON).toBe('drift');
+
+      // The words are gone after a while, and one line at a time comes with the leaf.
+      await skipTime(page, 12);
+      await expect(page.getByText(secret)).toHaveCount(0);
+      for (const [seconds, text] of [
+        [16, "You don't have to push. The river does the carrying."],
+        [57, 'You can watch it go without following.'],
+        [54, "It can still matter. You're just not holding it right now."],
+      ] as const) {
+        await skipTime(page, seconds);
+        await expect(line(page)).toHaveText(text);
+      }
+      expect(await axe(page)).toEqual([]);
+      await skipTime(page, 180);
+      await phase(page, 'reflecting');
+      await expect(heading(page, 'What are you ready to release today?')).toBeFocused();
+      expect((await written(page)).sessions).toEqual([
+        { kind: 'leaf', on: expect.any(String), seconds: 180, completed: true },
+      ]);
+      const answer = page.getByRole('textbox', { name: 'What are you ready to release today?' });
+      await answer.fill('  Wanting it to go perfectly.  ');
+      await button(page, 'Save').click();
+      await phase(page, 'exploring');
+      await expect(page.getByText('Saved, in this browser only.')).toBeVisible(SOON);
+      const { reflections } = await written(page);
+      expect(reflections).toMatchObject([
+        { from: 'leaf', word: 'worry', text: 'Wanting it to go perfectly.' },
+      ]);
+      // Nothing that went with the leaf is anywhere.
+      const everything = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+      expect(everything).not.toContain(secret);
+      expect(errors).toEqual([]);
+    });
+
+    test('a page that closes in the middle leaves a session that was ended', async ({
+      page,
+      browserName,
+    }) => {
+      await seed(page, AT_THE_RIVER);
+      await open(page);
+      await needsWebGL(page, browserName);
+      await world(page, 'ready');
+      await button(page, 'Continue').click();
+      await phase(page, 'exploring');
+      await stand(page, JETTY.at, JETTY.to);
+      await expect(prompt(page)).toHaveText(/Sit down and let a leaf go$/, SOON);
+      await prompt(page).click();
+      await button(page, 'Let it go').click();
+      await skipTime(page, 100);
+      await page.reload();
+      await world(page, 'ready');
+      const { sessions } = await written(page);
+      expect(sessions).toMatchObject([{ kind: 'leaf', completed: false }]);
+      expect(sessions[0]!.seconds).toBeGreaterThanOrEqual(99);
+      expect(sessions[0]!.seconds).toBeLessThan(140);
+      // It's behind them: the walk goes on standing.
+      await button(page, 'Continue').click();
+      await phase(page, 'exploring');
+      expect((await state(page)).seated).toBe(0);
+    });
+
+    test('when the picture is lost, whoever sits there comes back to where they were', async ({
+      page,
+      browserName,
+    }) => {
+      // Without motion the words don't fade with every breath, which axe would see.
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await seed(page, AT_THE_RIVER, { settings: { showTime: true } });
+      await open(page);
+      await needsWebGL(page, browserName);
+      await world(page, 'ready');
+      await button(page, 'Continue').click();
+      await phase(page, 'exploring');
+      await stand(page, STONE.at, STONE.to);
+      await expect(prompt(page)).toHaveText(/Sit down and breathe$/, SOON);
+      await prompt(page).click();
+      await button(page, 'Begin').click();
+      expect(await axe(page)).toEqual([]);
+      await skipTime(page, 30);
+      await loseContext(page);
+      await phase(page, 'paused');
+      await expect(page.getByRole('heading', { name: 'The picture stopped' })).toBeVisible();
+      await skipTime(page, 30);
+      await button(page, 'Carry on').click();
+      await phase(page, 'meditating');
+      expect(await timeLeft(page)).toBeGreaterThan(50);
+      expect(await timeLeft(page)).toBeLessThan(91);
+      expect(await state(page)).toMatchObject({ shot: 'breathing', seated: 1 });
+      await skipTime(page, 120);
+      await phase(page, 'reflecting');
+      expect((await written(page)).sessions).toMatchObject([
+        { kind: 'breathing', seconds: 120, completed: true },
+      ]);
+    });
+
+    test('Breathe works from the title, without WebGL 2 and with less motion', async ({ page }) => {
+      const errors = consoleErrors(page);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await noWebGL(page);
+      await open(page);
+      await world(page, 'unsupported');
+      await button(page, 'Breathe').click();
+      await phase(page, 'meditating');
+      await expect(heading(page, 'River Breathing')).toBeFocused();
+      expect(await axe(page)).toEqual([]);
+      await button(page, 'Begin').click();
+      // The light keeps its size, and the words follow the rhythm all the same.
+      const orb = page.locator('.orb');
+      const box = await orb.boundingBox();
+      await expect(line(page)).toHaveText('Breathe in');
+      await skipTime(page, 4);
+      await expect(line(page)).toHaveText('Breathe out');
+      expect(await orb.boundingBox()).toEqual(box);
+      await skipTime(page, 6);
+      await expect(line(page)).toHaveText('Breathe in');
+      expect(await axe(page)).toEqual([]);
+      await skipTime(page, 120);
+      await phase(page, 'reflecting');
+      await page.getByRole('textbox', { name: 'What do you notice now?' }).fill('Rain outside.');
+      await button(page, 'Save').click();
+      await phase(page, 'main-menu');
+      await expect(
+        page.getByRole('status').filter({ hasText: 'Saved, in this browser only.' }),
+      ).toBeVisible();
+      expect(await written(page)).toMatchObject({
+        sessions: [{ kind: 'breathing', seconds: 120, completed: true }],
+        reflections: [{ from: 'breathing', text: 'Rain outside.' }],
+      });
+      expect(await axe(page)).toEqual([]);
+      expect(errors).toEqual([]);
+    });
+
+    test('with 200 reflections there’s no room for more, and none of them is lost', async ({
+      page,
+    }) => {
+      const reflections = Array.from({ length: 200 }, (_, i) => ({
+        id: `r${i}`,
+        on: FOUND,
+        from: 'breathing',
+        text: `Line ${i}`,
+      }));
+      await seed(page, {}, { reflections });
+      await noWebGL(page);
+      await open(page);
+      await button(page, 'Breathe').click();
+      await button(page, 'Begin').click();
+      await skipTime(page, 5);
+      await button(page, 'End here').click();
+      await expect(page.getByText('This browser already keeps 200 reflections')).toBeVisible();
+      await expect(page.getByRole('textbox')).toHaveCount(0);
+      expect(await axe(page)).toEqual([]);
+      await button(page, 'Go on').click();
+      await phase(page, 'main-menu');
+      expect((await written(page)).reflections).toHaveLength(200);
+    });
+  });
+
   test('the graphics choice counts at once, and is remembered', async ({ page, browserName }) => {
     await open(page);
     await needsWebGL(page, browserName);
@@ -735,15 +1049,7 @@ test.describe('on a preview', () => {
 
   test('without WebGL 2, the title still works and says what the walk needs', async ({ page }) => {
     const errors = consoleErrors(page);
-    await page.addInitScript(() => {
-      const get = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function (
-        this: HTMLCanvasElement,
-        ...args: never[]
-      ) {
-        return args[0] === 'webgl2' ? null : (get as (...a: never[]) => unknown).apply(this, args);
-      } as typeof get;
-    });
+    await noWebGL(page);
     await open(page);
     await world(page, 'unsupported');
     await expect(page.getByText('The walk needs WebGL 2')).toBeVisible();
@@ -901,6 +1207,36 @@ test.describe('on a preview', () => {
       await stand(page, [16.4, -87], [16.2, -85.4]);
       await expect(prompt(page)).toHaveText(/khắc gợn nước$/, SOON);
       await fits('a prompt with wider spacing');
+      // Both meditations, with the longest words there are.
+      await stand(page, JETTY.at, JETTY.to);
+      await expect(prompt(page)).toHaveText(/thả một chiếc lá$/, SOON);
+      await fits('the prompt of a seat with wider spacing');
+      await prompt(page).click();
+      await expect(button(page, 'Thả lá')).toBeVisible();
+      await page.getByRole('radio', { name: 'Tiếc nuối' }).check();
+      await page.getByRole('textbox').fill('nghiêng '.repeat(62).trim());
+      await page.getByRole('checkbox').check();
+      await fits('the leaf’s choices with wider spacing');
+      await button(page, 'Thả lá').click();
+      await expect(page.locator('.carried')).toBeVisible();
+      await fits('the leaf’s words with wider spacing');
+      await skipTime(page, 140);
+      await expect(page.getByText(/^Nó vẫn có thể quan trọng/)).toBeVisible();
+      await fits('a line on the river with wider spacing');
+      await button(page, 'Dừng ở đây').click();
+      await expect(button(page, 'Đi tiếp, không lưu')).toBeVisible();
+      await fits('the question with wider spacing');
+      await button(page, 'Đi tiếp, không lưu').click();
+      await button(page, 'Về màn hình đầu').click();
+      await button(page, 'Ngồi thở').click();
+      await fits('River Breathing with wider spacing');
+      await button(page, 'Bắt đầu').click();
+      await expect(page.getByText('Hít vào')).toBeVisible();
+      await fits('the light with wider spacing');
+      await button(page, 'Dừng ở đây').click();
+      await button(page, 'Đi tiếp, không lưu').click();
+      await button(page, 'Đi tiếp').click();
+      await phase(page, 'exploring');
       await loseContext(page);
       await expect(button(page, 'Đi tiếp')).toBeVisible();
       await fits('the stopped picture with wider spacing');
@@ -914,7 +1250,8 @@ test.describe('on a preview', () => {
     browserName,
   }) => {
     test.skip(browserName !== 'chromium', 'Playwright emulates forced colours in Chromium only');
-    await page.emulateMedia({ forcedColors: 'active' });
+    // The words come and go with the breath, and axe would see them fade. Without motion they don't.
+    await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
     await open(page);
     const title = page.locator('.journey .title');
     expect(await title.evaluate((el) => getComputedStyle(el).backgroundImage)).toBe('none');
@@ -934,10 +1271,25 @@ test.describe('on a preview', () => {
     await expect(prompt(page)).toHaveText(/Pick up the paper boat$/, SOON);
     expect(await prompt(page).evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(canvas);
     await page.keyboard.press('KeyE');
-    const card = page.locator('.journey .card');
+    const card = page.locator('.journey .panel');
     await expect(card).toBeVisible();
     expect(await card.evaluate((el) => getComputedStyle(el).backgroundImage)).toBe('none');
     expect(await card.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(canvas);
+    expect(await axe(page)).toEqual([]);
+
+    await button(page, 'Keep it').click();
+    await phase(page, 'exploring');
+    await expect(prompt(page)).toHaveText(/Skip$/, SOON);
+    await prompt(page).click();
+    await stand(page, STONE.at, STONE.to);
+    await expect(prompt(page)).toHaveText(/Sit down and breathe$/, SOON);
+    await prompt(page).click();
+    await expect(button(page, 'Begin')).toBeVisible();
+    expect(await axe(page)).toEqual([]);
+    await button(page, 'Begin').click();
+    const shown = page.locator('.sitting .shown');
+    await expect(shown).toHaveText('Breathe in');
+    expect(await shown.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(canvas);
     expect(await axe(page)).toEqual([]);
   });
 

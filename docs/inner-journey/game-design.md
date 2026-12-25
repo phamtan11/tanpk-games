@@ -87,7 +87,7 @@ Walking is 1.9 m/s, hurrying 3.8 m/s: the first numbers, 2.6 and 4.2, looked lik
 
 One prompt at a time, for the nearest thing the player faces, within 2.5 m. It's a button near the bottom of the screen, with its key: "E Pick up the paper boat". Between two things close together, the one that's meant stays meant until the other is clearly nearer, so the prompt never flickers. While a card is open or a gate is opening, there's no prompt.
 
-Types: a Memory Fragment, a stone or a crystal, a way that's still closed, something to look at, and with IJ3 a meditation place.
+Types: a Memory Fragment, a stone or a crystal, a way that's still closed, something to look at, and a place to sit down.
 
 **Things to look at** say one line and change nothing:
 
@@ -159,17 +159,18 @@ Both are places, not tasks: the Wanderer sits down only if the player presses E 
 
 - Default 2 minutes. 1, 3 and 5 minutes can be chosen.
 - An orb of light over the water grows for 4 seconds (breathe in) and shrinks for 6 (breathe out). No holding.
-- Two soft tones, rising and falling, carry the same rhythm for people who'd rather close their eyes.
+- Four soft notes carry the same rhythm for people who'd rather close their eyes: they join one by one as the light grows, and leave as it shrinks.
 - The session ends at the end of a breath, not in the middle of one.
 - **Reduced motion:** the orb keeps its size. Its light brightens and dims, and the words "Breathe in" and "Breathe out" change with it.
 - **Before starting:** "Follow the light, or don't. Breathe at your own pace. If you feel light-headed, breathe normally."
+- The time left is only shown to whoever asks for it.
 - No microphone, no accuracy, no score.
 
 ### Let It Go
 
 1. The player picks a leaf: Worry, Regret, Expectation, Attachment (Lo lắng, Tiếc nuối, Kỳ vọng, Níu giữ), or a leaf with no word.
-2. They may write a line or two, up to 500 characters. The text is on the leaf for a moment, then only the leaf remains.
-3. They let it go. It drifts down the whole river, over each small fall, and off the edge of the shore, in 3 minutes, with the camera above it. Three lines come up on the way, one at each bend. With reduced motion, the camera holds still at three places instead of travelling.
+2. They may write a line or two, up to 500 characters. The text is on the leaf for a moment (the first words of a long one), then only the leaf remains. It isn't saved anywhere, and the screen says so.
+3. They let it go. It drifts down the whole river, over each small fall, and off the edge of the shore, in 3 minutes, with the camera above it. Three lines come up on the way. With reduced motion, the camera waits at eight places instead of travelling, and the leaf drifts through each of them.
 4. The question: **"What are you ready to release today?"** ("Hôm nay bạn sẵn lòng buông điều gì?") They can write an answer, save it to the journal, or go on without saving.
 
 The three lines on the way:
@@ -202,7 +203,7 @@ It doesn't matter how many fragments were found or whether the player ever sat d
 | **Title** | The real river behind it. "Inner Journey", the pitch, Continue or Begin, Breathe, Journal, Settings, About, and a language switch (English, Tiếng Việt). |
 | **Exploring** | Almost nothing: the area's name for 4 seconds on arrival, the prompt, the Guide's captions, a mark at the edge of the screen while the Guide is near but out of view, a menu button. The lantern shows progress. |
 | **Fragment card** | The object turning slowly, its name, its line, and "Keep it" |
-| **Breathing, Let It Go** | The orb or the leaf, one line of text, the time left if switched on, Pause, End, sound |
+| **Breathing, Let It Go** | First the choices, with "Not now". Then the orb or the leaf, one line of text, the time left if switched on, and "End here". Pause and Sound are in the page's own bar. |
 | **Reflection** | The question, a text box, Save, "Go on without saving" |
 | **Journal, Settings, About** | One panel over the dimmed world |
 | **Ending** | The theme line, the question, Stay a while, Back to the title |

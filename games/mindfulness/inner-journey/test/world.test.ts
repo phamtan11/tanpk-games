@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { MAX_STEP, createLoop, type FrameSource } from '../src/world/loop.ts';
+import { MAX_STEP, createLoop, type FrameSource } from '../src/logic/loop.ts';
 import {
   LEVELS,
   createGovernor,

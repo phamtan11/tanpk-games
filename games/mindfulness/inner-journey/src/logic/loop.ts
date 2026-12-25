@@ -1,9 +1,10 @@
 /**
- * The frame loop. It hands out the time that passed since the last frame, and stops completely
- * when the game is paused: no frames, so no work and no heat.
+ * The frame loop: one for the world's picture, and one for the clock of a meditation, which runs
+ * without a world too. It hands out the time that passed since the last frame, and stops
+ * completely when the game is paused: no frames, so no work and no heat.
  */
 
-/** A frame never counts for more than this, so a slow one can't make anything jump. */
+/** In the world a frame never counts for more, so a slow one can't make anything jump. */
 export const MAX_STEP = 1 / 20;
 
 export interface Loop {
@@ -22,10 +23,11 @@ const browserFrames: FrameSource = {
   cancel: (id) => cancelAnimationFrame(id),
 };
 
-/** `step` gets the seconds since the last frame. */
+/** `step` gets the seconds since the last frame, and never more than `most`. */
 export function createLoop(
   step: (delta: number) => void,
   frames: FrameSource = browserFrames,
+  most = MAX_STEP,
 ): Loop {
   let id: number | undefined;
   let last: number | undefined;
@@ -34,7 +36,7 @@ export function createLoop(
     // Asked for first, so that `step` can stop the loop.
     id = frames.request(frame);
     // The first frame after a start has nothing to measure from: a pause never counts as time.
-    const delta = last === undefined ? 0 : Math.min(MAX_STEP, Math.max(0, (now - last) / 1000));
+    const delta = last === undefined ? 0 : Math.min(most, Math.max(0, (now - last) / 1000));
     last = now;
     step(delta);
   };

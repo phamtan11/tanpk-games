@@ -57,6 +57,20 @@ describe('cloth', () => {
     expect(hem).toBeGreaterThan(middle);
   });
 
+  it('hangs shorter when it is gathered up, and just as long again after', () => {
+    const cloth = make();
+    const hem = () => at(cloth.position, 10 * 9 + 4)[1];
+    run(cloth, given(cloth), 2);
+    const long = hem();
+    // Nobody gathers it at once: it would be flung over their shoulders.
+    for (let i = 1; i <= 30; i += 1) run(cloth, given(cloth, { length: 1 - i / 100 }), 0.05);
+    run(cloth, given(cloth, { length: 0.7 }), 3);
+    // Nine rows hang free, of ten centimetres each.
+    expect(hem()).toBeCloseTo(long + 0.3 * 0.9, 1);
+    run(cloth, given(cloth), 3);
+    expect(hem()).toBeCloseTo(long, 2);
+  });
+
   it('stays outside the body, and above the ground', () => {
     const cloth = make();
     const balls = new Float32Array([0, 0.95, 0.02, 0.2]);

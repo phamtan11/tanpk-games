@@ -90,21 +90,23 @@ function createWaterGeometry(options: WaterOptions): BufferGeometry | undefined 
   const lip = river.at(river.length).level;
   const drop = Math.max(0.1, lip - pool);
   const falling = Math.sqrt((2 * drop) / GRAVITY);
-  const falls = Math.max(6, Math.ceil(drop / 0.7));
+  const falls = Math.max(9, Math.ceil(drop / 0.7));
   // Over the clouds it comes apart until nothing is left. Into a pool, it arrives.
   const gone = drop > 12 ? 1 : 0.5;
 
   const height = rows.length + falls;
   for (let c = 0; c <= columns; c += 1) {
     const side = (c / columns) * 2 - 1;
-    // Where this column leaves the island.
-    let end = river.length;
-    for (const { along } of rows) {
+    // Where this column leaves the island: between two rows, or the edge would have steps.
+    const left = (along: number) => {
       const { x, z } = place(along, side);
-      if (along > river.length * 0.5 && terrain.rim(x, z) < 0.05) {
-        end = along;
-        break;
-      }
+      return along > river.length * 0.5 && terrain.rim(x, z) < 0.05;
+    };
+    let end = river.length;
+    const past = rows.find(({ along }) => left(along));
+    if (past) {
+      end = past.along;
+      for (let part = step / 2; part > 0.005; part /= 2) end += left(end) ? -part : part;
     }
     for (const [r, row] of rows.entries()) {
       // The last rows crowd up to the rim instead of going past it.
@@ -120,7 +122,8 @@ function createWaterGeometry(options: WaterOptions): BufferGeometry | undefined 
     const { at, across, x, z } = place(end, side);
     const { depth } = terrain.at(x, z);
     const start = flow[flow.length - 3]!;
-    const throwOut = 1.15 + 0.5 * noise(c * 0.6, 3);
+    // Uneven, but not from one column to the next: someone may look down on it.
+    const throwOut = 1.15 + 0.3 * noise((c * 40 * 0.17) / columns, 3);
     for (let f = 1; f <= falls; f += 1) {
       const part = f / falls;
       const seconds = falling * part;
@@ -134,11 +137,15 @@ function createWaterGeometry(options: WaterOptions): BufferGeometry | undefined 
       body.push(depth, 1, part * gone);
     }
   }
-  for (let c = 0; c < columns; c += 1) {
-    for (let r = 0; r < height - 1; r += 1) {
-      const a = c * height + r;
-      const b = a + height;
-      index.push(a, a + 1, b, b, a + 1, b + 1);
+  // The curtain is drawn first, and the river over it: whoever sees both looks down from above.
+  const [first, last] = [rows.length - 1, height - 1];
+  for (const [from, to] of [[first, last] as const, [0, first] as const]) {
+    for (let c = 0; c < columns; c += 1) {
+      for (let r = from; r < to; r += 1) {
+        const a = c * height + r;
+        const b = a + height;
+        index.push(a, a + 1, b, b, a + 1, b + 1);
+      }
     }
   }
 
@@ -194,6 +201,10 @@ varying vec3 vBody;
   vec4 small = texture2D(uRipples, stream * vec2(0.21, 0.13));
   vec4 streaks = texture2D(uNoise, stream * vec2(0.34, 0.075));
 
+  vec3 fallingColour = vec3(0.0);
+  float fallingAlpha = 0.0;
+  // Where it bends over the edge it's still the river, and only then a curtain.
+  float over = smoothstep(0.0, 0.16, fallen);
   if (fallen > 0.0) {
     // The curtain: long threads of white, thinner as it falls, gone before anyone sees an end.
     float threads = texture2D(uNoise, vec2(vFlow.y * 0.31, (vFlow.x - uTime) * 0.34)).r * 0.62
@@ -202,11 +213,11 @@ varying vec3 vBody;
     // It bends over the edge like glass, and only then breaks.
     float breaks = smoothstep(0.0, 0.07, fallen);
     body *= mix(0.3, 1.0, breaks);
-    colour = mix(uShallowWater * 0.95, uFoam, 0.35 * breaks + 0.65 * body);
-    normalAt = normalize(vec3(normalAt.x, 0.35, normalAt.z));
-    thin = 0.7;
-    alpha = (mix(0.7, 0.35, breaks) + mix(0.3, 0.65, breaks) * body) * smoothstep(-0.12, 0.05, depth) * (1.0 - smoothstep(0.55, 1.0, fallen));
-  } else {
+    fallingColour = mix(uShallowWater * 0.95, uFoam, 0.35 * breaks + 0.65 * body);
+    fallingAlpha = (mix(0.7, 0.35, breaks) + mix(0.3, 0.65, breaks) * body) * smoothstep(-0.12, 0.05, depth) * (1.0 - smoothstep(0.55, 1.0, fallen));
+  }
+  vec3 falling = normalize(vec3(normalAt.x, 0.35, normalAt.z));
+  if (over < 1.0) {
     vec2 lean = (swell.rg - 0.5) * 0.34 + (small.rg - 0.5) * (0.22 + 0.5 * stir) * (0.45 + 0.7 * vFlow.z);
 
     // Rings around someone wading.
@@ -249,7 +260,11 @@ varying vec3 vBody;
     glow += uSunLight * net * net * bottom * sun * 0.16 * (1.0 - mirror);
 
     // Foam: a bright line where water meets land, lines coming in to it, and all that's stirred.
+    float fine = texture2D(uRipples, stream * vec2(1.13, 0.87) + 0.3 * lean).a;
+    float close = smoothstep(16.0, 5.0, distance(vWorld, cameraPosition));
     float lace = 1.0 - smoothstep(0.03, 0.34, mix(small.a, texture2D(uRipples, stream * vec2(0.4, 0.27)).a, 0.5));
+    // From close by, bubbles between the lines, instead of one white sheet.
+    lace *= 1.0 - 0.85 * close * smoothstep(0.1, 0.42, fine);
     float shoreline = smoothstep(0.075, 0.018, depth + 0.035 * (swell.b - 0.5));
     float incoming = smoothstep(0.55, 0.95, sin(depth * 46.0 + uTime * 0.9 + 5.0 * swell.b))
       * smoothstep(0.24, 0.05, depth) * 0.5;
@@ -261,6 +276,13 @@ varying vec3 vBody;
     colour = mix(colour, uFoam * 0.92, foam);
     glow *= 1.0 - 0.8 * foam;
     alpha = max(alpha, foam * 0.94) * smoothstep(-0.03, 0.012, depth);
+  }
+  if (over > 0.0) {
+    colour = mix(colour, fallingColour, over);
+    alpha = mix(alpha, fallingAlpha, over);
+    glow *= 1.0 - over;
+    normalAt = normalize(mix(normalAt, falling, over));
+    thin = 0.7 * over;
   }
 `,
   });

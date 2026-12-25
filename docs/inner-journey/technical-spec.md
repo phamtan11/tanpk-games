@@ -11,7 +11,10 @@ games/mindfulness/inner-journey/
 │  ├─ game.ts                  # mount(): the Svelte app. Loads the world on demand.
 │  ├─ logic/                   # pure TypeScript, 90% test coverage
 │  │  ├─ flow.ts               # the phases and their transitions
-│  │  ├─ breathing.ts, leaf.ts # the two meditations, driven by a clock they're given
+│  │  ├─ meditation.ts         # the clock of both meditations, and what's written down of one
+│  │  ├─ breathing.ts, leaf.ts # the breath at any second; the leaf's way and its camera's
+│  │  ├─ seat.ts               # walking to a seat, sitting down, getting up
+│  │  ├─ loop.ts               # frames, one step at a time: for the world and for the clock
 │  │  ├─ stones.ts, light.ts   # the two puzzles
 │  │  ├─ gates.ts              # which gate opens when, and what can be reached
 │  │  ├─ explore.ts            # the walk as the player changes it: what can be used, what comes of it
@@ -28,7 +31,7 @@ games/mindfulness/inner-journey/
 │  │  ├─ planting.ts           # what grows where, by seed
 │  │  ├─ cloth.ts              # the cloak
 │  │  ├─ sound.ts              # footsteps and wind, made; how loud the river is from here
-│  │  ├─ journal.ts            # entries, limits, summaries for the shelf
+│  │  ├─ journal.ts            # sessions and answers, and how many there's room for
 │  │  └─ save.ts               # the saved data, its parser and limits
 │  ├─ content/
 │  │  ├─ ids.ts                # the permanent names of areas, fragments, lines, …
@@ -36,18 +39,22 @@ games/mindfulness/inner-journey/
 │  │  └─ en.ts, vi.ts, index.ts   # every text, with the same keys (a type checks it)
 │  ├─ world/                   # Three.js. No Svelte.
 │  │  ├─ world.ts              # createWorld({ canvas, settings, … }): the only entry
-│  │  ├─ loop.ts, quality.ts, palette.ts, assets.ts, materials.ts, textures.ts, shade.ts
+│  │  ├─ quality.ts, palette.ts, assets.ts, materials.ts, textures.ts, shade.ts
 │  │  ├─ scenery.ts            # puts the land together from the next seven
 │  │  ├─ ground.ts, water.ts, falls.ts, plants.ts, meadow.ts, clouds.ts, sky.ts, motes.ts
 │  │  ├─ wanderer.ts, cloak.ts, input.ts, audio.ts
 │  │  ├─ day.ts                # the light of each area, from early morning to dusk
 │  │  ├─ stage.ts              # what happens on the way, put together from the next five
 │  │  ├─ ways.ts, crafts.ts, riddles.ts, guide.ts, glows.ts
-│  │  ├─ shots.ts              # where the camera goes for the title, a card or an opening gate
+│  │  ├─ rest.ts, orb.ts       # what a meditation looks like by the river: the light, the leaf, its views
+│  │  ├─ shots.ts              # where the camera goes for the title, a card, an opening gate or a seat
 │  │  └─ model.ts              # small things built from shapes, in the palette's colours
 │  └─ ui/                      # Svelte 5. No Three.js.
 │     ├─ App.svelte, session.svelte.ts, journey.css
-│     └─ Title, Hud, Stick, Notice, Speed, Card, Breathing, LetItGo, Reflection, Journal, Settings, About, Ending
+│     ├─ tones.ts              # the notes of River Breathing
+│     ├─ Title, Hud, Stick, Notice, Speed, Panel, Card
+│     ├─ Breathing, LetItGo, Sitting, ShowTime, Orb, Reflection
+│     └─ Journal, Settings, About, Ending   # with IJ4
 ├─ assets/                     # optimised GLB, WebP and M4A files, in git
 ├─ scripts/assets.mjs          # originals → optimised files, each original checked by its hash
 ├─ scripts/still.mjs           # the title's still pictures, taken from the running game
@@ -62,7 +69,7 @@ games/mindfulness/inner-journey/
 
 The world reports what happens: `onReady`, `onFailed`, `onLost`, `onPause`, `onLearned`, and in the walk `onArea` (an island was entered), `onNear` (the one thing at hand), `onUse` (E), `onCall` (the Guide comes, with or without a line), `onWatch` (the camera shows a gate) and `onMark` (the Guide is out of view, and on which side).
 
-The session decides what it means. It holds one `Trail` (`logic/explore.ts`): the saved chapter and how both puzzles stand. `use(trail, thing)` gives the next trail and what happened; the session saves it and hands the world `set(shown, did)`. `Shown` is the whole state of the walk as it should look, never a list of commands, so a world made after a reload or a lost picture looks the same as the one before. The other calls are `show` (title, walk or card), `hush` (the Guide's line was read), `skip`, `steer` and `applySettings`; `releaseLeaf` comes with IJ3.
+The session decides what it means. It holds one `Trail` (`logic/explore.ts`): the saved chapter and how both puzzles stand. `use(trail, thing)` gives the next trail and what happened; the session saves it and hands the world `set(shown, did)`. `Shown` is the whole state of the walk as it should look, never a list of commands, so a world made after a reload or a lost picture looks the same as the one before. The other calls are `show` (title, walk, card or rest), `sit` (the meditation that's on, as it stands now, or none), `hush` (the Guide's line was read), `skip`, `steer` and `applySettings`.
 
 ## Phases
 
@@ -75,7 +82,7 @@ One phase at a time, in `logic/flow.ts`. A transition that isn't in the table th
 | `loading-world` | Pressed Begin before the world was ready | `exploring`, `main-menu` (failed or cancelled) |
 | `exploring` | Walking | `interacting`, `meditating`, `chapter-complete`, `main-menu` |
 | `interacting` | At a fragment's card, or the journal and settings panel. Turning a crystal and touching a stone don't leave the walk. | `exploring`, `main-menu` |
-| `meditating` | Breathing, or following the leaf | `reflecting` |
+| `meditating` | Breathing, or following the leaf | `reflecting`, or before it has begun (Not now) the phase it started from |
 | `reflecting` | At the question afterwards | the phase it started from: `exploring` or `main-menu` |
 | `chapter-complete` | The ending | `exploring` (Stay a while), `main-menu` |
 | `paused` | Paused from any phase but `booting` and `main-menu` | back to the phase before |
@@ -86,7 +93,12 @@ One phase at a time, in `logic/flow.ts`. A transition that isn't in the table th
 
 ## Meditation clock
 
-`breathing.ts` and `leaf.ts` hold no timers. They take the time that passed while active, so a pause, a hidden tab or a slow frame can't add to a session. One session is `{ kind, target, active, state }`, where `state` is `ready`, `active`, `paused`, `completed` or `ended`. `completed` is only reached by the clock; `ended` is the player's End button. Tests drive both with a fake clock.
+`meditation.ts` holds no timer. It takes the time that passed while active, so a pause, a hidden tab or a slow frame can't add to a session: no single step counts for more than a quarter of a second. One session is `{ kind, target, active, state }`, where `state` is `ready`, `active`, `paused`, `completed` or `ended`. `completed` is only reached by the clock; `ended` is the player's End button. Everything else follows from `active`: `breathAt` says how full the breath is, and the leaf's way says where it is and where its camera is.
+
+- **Its frames** come from a loop of its own (TD-25), which only runs while someone meditates. From the title it needs no world.
+- **The world is told** with every step (`sit`), and shows it. When the picture is lost the session waits, and a new world starts with the Wanderer already sitting.
+- **Written down** when it's over, and as ended whenever the game pauses in the middle.
+- **Tests** drive it with a fake clock, and the e2e build can skip time in it.
 
 ## Terrain and walking
 
@@ -108,6 +120,7 @@ One phase at a time, in `logic/flow.ts`. A transition that isn't in the table th
 | Look up and down | −12° to 50° |
 | Following | Eased, half-life 0.12 s. In direct mode, and with reduced motion, not eased. |
 | Behind the Wanderer | C, or a tap with two fingers. It comes round, and stops when the player looks elsewhere. |
+| Someone sits | The camera goes beside them, with the picture moved over so that the words have a side of their own. It follows the leaf a few metres behind, never inside anything. With reduced motion it waits at eight places instead (`WAITS`). |
 | A gate opens | The camera goes to a lookout of its own for that gate, and comes back. Skip, or E, ends it. When that's far, or with reduced motion, the picture fades out and in again instead of gliding. |
 | Obstacles | The boom is checked against the terrain and the same circles as walking. It comes in at once and goes out slowly. Leaves and the arch don't stop it. What stands between it and the Wanderer fades, and so does the Wanderer when it's right behind them. |
 
@@ -120,7 +133,7 @@ One phase at a time, in `logic/flow.ts`. A transition that isn't in the table th
 - **Plants** are instanced per type. Leaves are flat cards with their outlines in one small picture, drawn once for depth first, so hidden ones cost little. Grass grows by seed, so every player sees the same meadow: squares of 8 m that are left out when they're out of view, with fewer, wider and simpler tufts further away. Far grass is drawn in blocks of 16 m, to save draw calls.
 - **Small things leave the picture** before anyone could see them go: pebbles at 32 m, steps at 40, anything smaller than a fiftieth of its distance, and shadows of the small things beyond 34 m.
 - **The light of the day** belongs to the place, not to a clock: each area has its own colours of sunlight, sky, shade and mist (`day.ts`), and the walk from one to the next mixes them. The sun itself stays where it is, so shadows never jump.
-- **The Wanderer** is one skinned mesh with idle, walk and hurry, mixed by speed. The walk's legs follow a person's (`scripts/wanderer.mjs`), and the round is paced by the distance walked, so the foot on the ground never slides. The sitting clips come with IJ3. The cloak is cloth (`logic/cloth.ts`), and the lantern swings from its stick. The arm that holds it stays out to the side, on top of the walk.
+- **The Wanderer** is one skinned mesh with idle, walk and hurry, mixed by speed. The walk's legs follow a person's (`scripts/wanderer.mjs`), and the round is paced by the distance walked, so the foot on the ground never slides. Sitting is posed in code, on top of the idle clip (TD-24), and breathes with the light during River Breathing. The cloak is cloth (`logic/cloth.ts`), and the lantern swings from its stick. The arm that holds it stays out to the side, on top of the walk.
 - **Glow and light shafts** are additive planes and points, not bloom.
 
 ### Graphics quality
@@ -155,6 +168,8 @@ A failed file is tried twice more. If it still fails, the game shows a card with
 - **Wind and footsteps** are made in code (TD-18): the wind is noise through two filters that open with the same gust that lays the grass over, and each kind of ground has four footsteps of its own, as loud as each other.
 - **It starts** at the first key, click or tap: browsers allow nothing earlier. A recording that can't be read only makes the walk quieter.
 - **Files:** AAC in M4A, encoded with macOS's `afconvert`. Safari reads Ogg Vorbis fully only from iOS 18.4.
+- **The breathing tones** (`ui/tones.ts`, TD-26): D, A, D and A, which join one by one as the light grows and leave as it shrinks.
+- **Following the leaf,** the ears go with it, not with whoever sits on the jetty.
 - `pause()` suspends the audio context; `resume()` starts it again.
 
 ## Saved data
@@ -216,14 +231,14 @@ Done in IJ0. How each one works is in [technical-architecture.md](../technical-a
 
 | Item | Budget | Now |
 |---|---|---|
-| JavaScript, gzipped, including Three.js, Svelte and the world | 300 KB | 250 KB |
+| JavaScript, gzipped, including Three.js, Svelte and the world | 300 KB | 263 KB |
 | Assets before the first live scene | 5 MB | 0.95 MB, and 0.88 MB of sound that nothing waits for |
 | All assets of the chapter | 15 MB (the brief's limit) | 2.0 MB |
-| Frame time on the owner's laptop (Apple M3), High, 1440 × 900 | 60 fps | 6.5 to 9 ms a frame in every area (Chromium on a 2× screen) |
+| Frame time on the owner's laptop (Apple M3), High, 1440 × 900 | 60 fps | 6.5 to 9 ms a frame in every area (IJ2, Chromium on a 2× screen). Sitting costs no more than walking there. |
 | Frame time on a mid-range phone, Low | 30 fps | Not measured yet |
-| Draw calls, worst view, High | 150 | 149, looking back from the falls |
-| Triangles in view, High | 450,000 | 446,000, on the path. 265,000 on Low. |
-| Memory after leaving and coming back five times | No growth (`renderer.info`) | None: 109 shapes and 6 textures after each of six worlds, and the same 31 MB of JavaScript memory |
+| Draw calls, worst view, High | 150 | 149, looking back from the falls. 141 in a meditation. |
+| Triangles in view, High | 450,000 | 447,000, on the path. 265,000 on Low. |
+| Memory after leaving and coming back five times | No growth (`renderer.info`) | None: 97 to 100 shapes and 6 textures after each of six worlds, and the same 31 MB of JavaScript memory |
 
 The first budget for triangles was 400,000. On the laptop the time goes into pixels, not triangles, so 50,000 more for a fuller meadow were worth it. Shadows draw about 65,000 more, for the map.
 
@@ -238,10 +253,9 @@ The portal's own budgets don't change: the game's code and files load only on it
 ## Testing
 
 - **Unit** (`logic` and `content`): transitions, both clocks, both puzzles, gates and the "never stuck" walk, the parser with broken and old saves, limits, and both languages' texts.
-- **End to end,** in `e2e/inner.spec.ts`, against the e2e build. Since IJ0: both languages, Begin and Continue, a pause that stops the drawing, a lost picture, no WebGL 2, a world that doesn't arrive, a WebGL context given back whenever a visit ends, 320 px with wider text spacing, forced colours, and axe on every screen. The game says its phase and the world's state in `data-phase` and `data-world` on its root. Since IJ1: walking, looking and Escape by keyboard, the stick, dragging and the two-finger tap by touch, each hint, the sound switch, the graphics choice, and the whole world drawn once in each browser without an error. `window.__TANPK_INNER__` (in the e2e build only, like Poker's test hook) says where the Wanderer and the camera are, and moves them. Since IJ2: the whole walk from the shore to the falls without a meditation, with every gate, both puzzles and a reload at the river; a save edited to stand behind closed gates; and lines and cards that wait while the game is paused. Later milestones add to the hook, to skip time in the meditation clock. The tests then also:
+- **End to end,** in `e2e/inner.spec.ts`, against the e2e build. Since IJ0: both languages, Begin and Continue, a pause that stops the drawing, a lost picture, no WebGL 2, a world that doesn't arrive, a WebGL context given back whenever a visit ends, 320 px with wider text spacing, forced colours, and axe on every screen. The game says its phase and the world's state in `data-phase` and `data-world` on its root. Since IJ1: walking, looking and Escape by keyboard, the stick, dragging and the two-finger tap by touch, each hint, the sound switch, the graphics choice, and the whole world drawn once in each browser without an error. `window.__TANPK_INNER__` (in the e2e build only, like Poker's test hook) says where the Wanderer and the camera are, and moves them. Since IJ2: the whole walk from the shore to the falls without a meditation, with every gate, both puzzles and a reload at the river; a save edited to stand behind closed gates; and lines and cards that wait while the game is paused. Since IJ3: both meditations, by the river and from the title without WebGL 2, with a pause, an early end, a reload and a lost picture in the middle, a saved answer and a full journal. `window.__TANPK_INNER_SIT__` skips time in their clock. With IJ4 the tests also:
   - play the ending
-  - do both meditations, with a pause, an early end and a saved reflection
   - switch language in the middle
-  - run axe on every new menu, card and panel, at 320 px with wider text spacing, in forced colours, with reduced motion
+  - run axe on every new menu and panel, at 320 px with wider text spacing, in forced colours, with reduced motion
 - **CI has no GPU.** Chromium draws with the processor there, so most tests ask for a sketch of the world (TD-20) on a small canvas, and judge behaviour, not looks. WebKit has WebGL 2 on CI too; if that ever changes, its tests of the world skip themselves.
 - **Looks and speed** are checked on a machine with a GPU: Playwright's Chromium with `--use-angle=metal --enable-gpu`, which uses the Mac's real GPU, and WebKit. See [visual-review.md](visual-review.md).

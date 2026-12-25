@@ -13,6 +13,7 @@ import {
   FRAGMENTS,
   KEEPSAKES,
   SAFE,
+  SEATS,
   STONES,
   WAYS,
   type CrystalId,
@@ -142,6 +143,8 @@ describe('the walk', () => {
     const trail = fresh();
     expect(use(trail, 'keepsake-swing')).toEqual({ trail, did: { kind: 'looked', id: 'swing' } });
     expect(use(trail, 'gate-stones')).toEqual({ trail, did: { kind: 'waits', id: 'stones' } });
+    // Sitting down changes nothing about the walk, before or after.
+    expect(use(trail, 'seat-leaf')).toEqual({ trail, did: { kind: 'sat', id: 'leaf' } });
     const later = all(trail, ['fragment-boat']);
     expect(use(later, 'gate-stones')).toBeUndefined();
     expect(use(later, 'gate-mist')?.did).toEqual({ kind: 'waits', id: 'mist' });
@@ -151,7 +154,7 @@ describe('the walk', () => {
     const ids = usable(fresh()).map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toHaveLength(
-      [FRAGMENTS, STONES, CRYSTALS, KEEPSAKES, GATE_IDS].reduce(
+      [FRAGMENTS, STONES, CRYSTALS, KEEPSAKES, GATE_IDS, SEATS].reduce(
         (sum, some) => sum + Object.keys(some).length,
         0,
       ),
@@ -166,9 +169,10 @@ describe('the walk', () => {
       stones: true,
       light: true,
     });
-    expect(usable(done).map(({ id }) => id)).toEqual(
-      Object.keys(KEEPSAKES).map((id) => `keepsake-${id}`),
-    );
+    expect(usable(done).map(({ id }) => id)).toEqual([
+      ...Object.keys(KEEPSAKES).map((id) => `keepsake-${id}`),
+      ...Object.keys(SEATS).map((id) => `seat-${id}`),
+    ]);
   });
 
   it('remembers areas and lines once, and saves nothing when nothing is new', () => {

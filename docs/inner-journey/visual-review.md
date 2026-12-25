@@ -161,3 +161,34 @@ What's left:
 Other programs were running on the laptop: single frames took up to 20 ms on High, and in some runs a place measured 10 to 15 ms that took 7 in the others.
 
 **How to see the speed on a phone:** put `#speed` at the end of the preview's address and load it again. A line in the corner then says the level, the frames a second, how long the slowest twentieth of them took, and the pixels drawn. The live site doesn't have it.
+
+### 2026-12-25, IJ3, round 1: sitting down for the first time
+
+Both meditations played through the real screens on High at 1440 × 900, with a picture at every step: sitting down, the choices, the breath at its fullest and emptiest, fifteen moments of the leaf's way, the question, and getting up. River Breathing from the title too.
+
+1. **The light over the river was small, blown out and stuck to the lantern.** It hangs higher over the water, is larger, and has a path of its own on the river.
+2. **The leaf looked like a banana peel.** It has a stem, teeth and veins now, and turns from amber to rust.
+3. **Foam from close by was torn paper.** The camera had never been this near to the water. From close by there are bubbles between the lines now.
+4. **Half the Wanderer sat behind the words.** The picture moves over while there are words beside it.
+
+### 2026-12-25, IJ3, round 2: up close
+
+1. **The light was pale and grey against the bank.** It's cream with a golden edge now, and stands out from the trees behind it.
+2. **The cloak lay in a heap** around whoever sat, with its folds through one another: it reaches the ankles, and there was half a metre too much of it. The Wanderer gathers it up while sitting down. Getting up, the back no longer comes through it.
+3. **The edge of both falls was a flight of steps** from above, where the camera follows the leaf over it. Each strand of water now ends exactly where the island does. Parts of the curtain were also drawn over the river in front of it: white teeth, right beside the leaf.
+4. **Everything was behind a white veil** in one run. That was a real fault: sitting down during a fade kept half of it for good.
+
+### 2026-12-25, IJ3, round 3: every other way to see it
+
+Reduced motion, Vietnamese on a phone upright (390 × 844) and sideways (844 × 390), and WebKit at 1180 × 820. Then nine of IJ2's views again, because the water changed for the whole game.
+
+1. **With reduced motion the leaf was gone for most of its way.** The camera waited at three places, and the leaf takes about twenty seconds to cross one. It's eight places now.
+2. **WebKit** shows the same as Chromium, and IJ2's views are as they were, with a cleaner edge to the falls.
+3. The title's still pictures were taken again.
+
+What's left:
+
+- On a phone held sideways the choices before a meditation have to be scrolled to reach Begin.
+- Seen from above, the stepping stones are a row of cones in the air. That's what they are, but it's an odd sight for a few seconds.
+- Nobody has listened to the breathing notes yet.
+- The speed has to be measured again on a quiet computer. Turn by turn on a busy one, a picture from either seat took as long as one from the walk at the same place.
