@@ -67,6 +67,32 @@ test('every game on the shelf has a detail page and appears on its category page
   }
 });
 
+test('the category tiles fill every row of the home page', async ({ page }) => {
+  await page.goto('/');
+  const tiles = page.locator('#categories .tile');
+  await expect(tiles).toHaveCount(5);
+  for (const width of [320, 390, 720, 1080, 1100, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const { left, right, rows } = await tiles.evaluateAll((els) => {
+      const boxes = els.map((el) => el.getBoundingClientRect());
+      const rows = new Map<number, { left: number; right: number }>();
+      for (const box of boxes) {
+        const row = rows.get(Math.round(box.top)) ?? { left: Infinity, right: 0 };
+        rows.set(Math.round(box.top), {
+          left: Math.min(row.left, box.left),
+          right: Math.max(row.right, box.right),
+        });
+      }
+      const grid = els[0]!.parentElement!.getBoundingClientRect();
+      return { left: grid.left, right: grid.right, rows: [...rows.values()] };
+    });
+    for (const row of rows) {
+      expect(row.left, `at ${width}px`).toBeCloseTo(left, 0);
+      expect(row.right, `at ${width}px`).toBeCloseTo(right, 0);
+    }
+  }
+});
+
 test('filters narrow the list, update the URL, and clear', async ({ page }) => {
   await page.goto('/games/');
   const items = page.locator('[data-games] > li');
@@ -202,8 +228,8 @@ test.describe('small screens and wider text spacing', () => {
       expect(await textCutOff(page), 'cut off').toEqual([]);
 
       await page.addStyleTag({ content: TEXT_SPACING });
-      // 1240px: four category tiles a row, where a name has the least room.
-      for (const width of [320, 1240]) {
+      // 720px and 1090px: two and three category tiles a row, where a name has the least room.
+      for (const width of [320, 720, 1090]) {
         await page.setViewportSize({ width, height: 800 });
         expect(await textCutOff(page), `cut off with wider spacing at ${width}px`).toEqual([]);
       }
