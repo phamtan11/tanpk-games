@@ -33,6 +33,8 @@ export interface Orbit {
   readonly x: number;
   readonly y: number;
   readonly z: number;
+  /** The way it's coming round to, since the player asked for it. */
+  readonly round?: number | undefined;
 }
 
 export interface View {
@@ -47,7 +49,7 @@ export interface OrbitStep {
   readonly tilt: number;
   /** The Wanderer's place, with the height of the ground. */
   readonly target: View;
-  /** The way they face, when the camera should come round behind them. */
+  /** The way they face, when the player has just asked the camera to come round behind them. */
   readonly behind?: number | undefined;
   /** Follow softly. Off for a direct camera, and with reduced motion. */
   readonly smooth: boolean;
@@ -81,13 +83,16 @@ export function startOrbit(target: View, yaw: number): Orbit {
 }
 
 export function follow(land: Land, orbit: Orbit, step: OrbitStep, delta: number): Orbit {
-  const { target, smooth, behind } = step;
+  const { target, smooth } = step;
+  // It goes on until it's there, or until the player looks somewhere else.
+  let round = step.turn !== 0 || step.tilt !== 0 ? undefined : (step.behind ?? orbit.round);
   let yaw = turned(orbit.yaw + step.turn);
   let pitch = Math.min(ORBIT.highest, Math.max(ORBIT.lowest, orbit.pitch + step.tilt));
-  if (behind !== undefined) {
+  if (round !== undefined) {
     const part = smooth ? closes(0.12, delta) : 1;
-    yaw = turned(yaw + turned(behind - yaw) * part);
+    yaw = turned(yaw + turned(round - yaw) * part);
     pitch += (ORBIT.pitch - pitch) * part;
+    if (Math.abs(turned(round - yaw)) + Math.abs(ORBIT.pitch - pitch) < 0.01) round = undefined;
   }
 
   const part = smooth ? closes(0.12, delta) : 1;
@@ -98,6 +103,7 @@ export function follow(land: Land, orbit: Orbit, step: OrbitStep, delta: number)
     x: orbit.x + (target.x - orbit.x) * part,
     y: orbit.y + (target.y + ORBIT.height - orbit.y) * part,
     z: orbit.z + (target.z - orbit.z) * part,
+    round,
   };
   const clear = clearDistance(land, next, ORBIT.distance);
   // In at once, out slowly: a tree going past doesn't make the picture pump.

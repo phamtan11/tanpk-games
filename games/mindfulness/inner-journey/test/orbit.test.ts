@@ -45,9 +45,17 @@ describe('the camera', () => {
   });
 
   it('comes round behind them when asked, the short way', () => {
-    const orbit = run(at(3), { behind: -3 }, 0.1);
+    // Asked once, as a key is: it still goes all the way, and then it's free again.
+    const once = { turn: 0, tilt: 0, target, smooth: true, behind: -3 };
+    const asked = follow(open, { ...at(3), pitch: ORBIT.highest }, once, 1 / 60);
+    const orbit = run(asked, {}, 0.1);
     expect(Math.abs(orbit.yaw)).toBeGreaterThan(3);
-    expect(run(at(3), { behind: -3 }, 2).yaw).toBeCloseTo(-3);
+    const there = run(asked, {}, 2);
+    expect(there.yaw).toBeCloseTo(-3, 1);
+    expect(there.pitch).toBeCloseTo(ORBIT.pitch, 1);
+    expect(there.round).toBeUndefined();
+    // Looking somewhere else stops it.
+    expect(run(run(asked, { turn: 0.01 }, 0.1), {}, 1).yaw).toBeGreaterThan(3);
     expect(
       follow(open, at(1), { turn: 0, tilt: 0, target, behind: 0, smooth: false }, 1 / 60).yaw,
     ).toBe(0);

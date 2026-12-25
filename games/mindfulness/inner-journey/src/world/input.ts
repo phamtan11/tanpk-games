@@ -39,6 +39,8 @@ const FINGER = 0.0062;
 const ARROWS = 1.9;
 /** Looking up and down goes slower than turning. */
 const TILT = 0.75;
+/** Two fingers that come and go within this many milliseconds, and pixels, are a tap. */
+const TAP = { time: 350, move: 24 };
 
 /** By the key's place, not its letter: W A S D is Z Q S D on a French keyboard. */
 const KEYS = {
@@ -70,6 +72,9 @@ export function createInput(
   const stick = { right: 0, ahead: 0 };
   /** The finger, or the pressed mouse, that's turning the view. */
   let drag: { id: number; x: number; y: number } | undefined;
+  /** The fingers on the scene, and since when there have been two. */
+  const fingers = new Map<number, { x: number; y: number }>();
+  let tap: number | undefined;
   /** True while we ask the browser to let go: then it isn't the player who did. */
   let letting = false;
 
@@ -77,6 +82,8 @@ export function createInput(
   const letGo = () => {
     held.clear();
     drag = undefined;
+    fingers.clear();
+    tap = undefined;
     turn = tilt = 0;
     stick.right = stick.ahead = 0;
   };
@@ -105,6 +112,10 @@ export function createInput(
     if (key) held.delete(key);
   };
   const onPointerDown = (event: PointerEvent) => {
+    if (event.pointerType === 'touch') {
+      fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      tap = fingers.size === 2 ? event.timeStamp : undefined;
+    }
     if (drag || locked() || (event.pointerType === 'mouse' && event.button !== 0)) return;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
     // It may have been let go already, for example by a test.
@@ -118,6 +129,10 @@ export function createInput(
       }
       return;
     }
+    const down = fingers.get(event.pointerId);
+    if (down && Math.hypot(event.clientX - down.x, event.clientY - down.y) > TAP.move) {
+      tap = undefined;
+    }
     if (!drag || event.pointerId !== drag.id) return;
     look(
       event.clientX - drag.x,
@@ -128,6 +143,10 @@ export function createInput(
   };
   const onPointerUp = (event: PointerEvent) => {
     if (drag?.id === event.pointerId) drag = undefined;
+    fingers.delete(event.pointerId);
+    if (fingers.size > 0 || tap === undefined) return;
+    if (event.type === 'pointerup' && event.timeStamp - tap < TAP.time) behind = true;
+    tap = undefined;
   };
   const onClick = (event: MouseEvent) => {
     scene.focus({ preventScroll: true });

@@ -31,8 +31,9 @@ import {
   LEVELS,
   createGovernor,
   isPhone,
+  isSoftware,
   pixelRatio,
-  resolveQuality,
+  startQuality,
   type Quality,
 } from './quality.ts';
 import { createScenery, type Scenery } from './scenery.ts';
@@ -93,6 +94,12 @@ export interface World {
   destroy(): void;
 }
 
+/**
+ * For the tests of what the game does, on machines without a GPU: only the sky and the Wanderer
+ * are drawn, and coarsely.
+ */
+const isSketch = () => __TANPK_E2E__ && '__TANPK_INNER_SKETCH__' in globalThis;
+
 /** This browser can't give a WebGL 2 context. */
 export class NoWebGLError extends Error {
   override readonly name = 'NoWebGLError';
@@ -149,7 +156,8 @@ export function createWorld(options: WorldOptions): World {
   /** Set by a test, or by whoever takes pictures: the camera stays there. */
   let fixed = false;
 
-  const auto = createGovernor(resolveQuality('auto', isPhone()));
+  const software = isSoftware(String(context.getParameter(context.RENDERER)));
+  const auto = createGovernor(startQuality({ phone: isPhone(), software }));
   const quality = (): Quality => (current.quality === 'auto' ? auto.quality : current.quality);
 
   let nature: Nature | undefined;
@@ -268,13 +276,16 @@ export function createWorld(options: WorldOptions): World {
   };
 
   const loop = createLoop((delta) => {
+    if (current.quality === 'auto' && ready && !fixed) {
+      if (auto.frame(delta)) applyLevel();
+      if (auto.listening) return;
+    }
     clock += current.reducedMotion ? delta * SLOW : delta;
     air.uniforms.uTime.value = clock;
     step(delta);
     view(delta);
     scenery?.update(camera);
     renderer.render(scene, camera);
-    if (current.quality === 'auto' && ready && !fixed && auto.frame(delta)) applyLevel();
     if (!ready) {
       ready = true;
       onReady();
@@ -284,7 +295,9 @@ export function createWorld(options: WorldOptions): World {
   const resize = () => {
     const { clientWidth, clientHeight } = canvas;
     if (over || clientWidth === 0 || clientHeight === 0) return;
-    const ratio = pixelRatio(LEVELS[quality()], clientWidth, clientHeight, devicePixelRatio);
+    const ratio = isSketch()
+      ? 0.2
+      : pixelRatio(LEVELS[quality()], clientWidth, clientHeight, devicePixelRatio);
     renderer.setPixelRatio(ratio);
     renderer.setSize(clientWidth, clientHeight, false);
     motes?.resize(clientHeight, ratio);
@@ -325,7 +338,7 @@ export function createWorld(options: WorldOptions): World {
     if (over) return;
     scenery = createScenery(air, plants);
     motes = createMotes(air, scenery.elder);
-    scene.add(scenery.group, motes.points);
+    if (!isSketch()) scene.add(scenery.group, motes.points);
     wanderer = createWanderer(air, traveller);
     scene.add(wanderer.group);
     const y = ground(walker.x, walker.z);
