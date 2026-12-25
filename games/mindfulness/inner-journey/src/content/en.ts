@@ -8,6 +8,8 @@ export const en = {
   language: 'Language',
   begin: 'Begin',
   continue: 'Continue',
+  /** On the title: River Breathing, without the walk. */
+  breathe: 'Breathe',
   toTitle: 'Back to the title',
   loading: 'Loading the river…',
   failed: "The river didn't load. Check your connection, then try again. Your walk is safe.",
@@ -69,6 +71,10 @@ export const en = {
       bridge: 'Look across',
       arch: 'Look at the arch',
     },
+    seats: {
+      breathing: 'Sit down and breathe',
+      leaf: 'Sit down and let a leaf go',
+    },
   },
   fragments: {
     boat: {
@@ -115,6 +121,59 @@ export const en = {
     mist: 'The mist lifts. The stairs were here all along.',
     bridge: 'Out of the three notes, a bridge of light grows.',
     arch: 'The light runs down the arch, and the vines draw back.',
+  },
+  /** What both meditations have. Nothing here promises anything, and nothing says well done. */
+  sitting: {
+    notNow: 'Not now',
+    showTime: 'Show the time left',
+    left: 'Time left',
+    end: 'End here',
+  },
+  breathing: {
+    name: 'River Breathing',
+    text: "Follow the light, or don't. Breathe at your own pace. If you feel light-headed, breathe normally.",
+    howLong: 'How long',
+    minutes: { 1: '1 minute', 2: '2 minutes', 3: '3 minutes', 5: '5 minutes' },
+    in: 'Breathe in',
+    out: 'Breathe out',
+  },
+  leaf: {
+    name: 'Let It Go',
+    text: 'Choose a leaf. It can carry a word, or nothing at all.',
+    carries: 'What the leaf carries',
+    words: {
+      worry: 'Worry',
+      regret: 'Regret',
+      expectation: 'Expectation',
+      attachment: 'Attachment',
+    },
+    none: 'Nothing',
+    write: 'A line or two, if you like',
+    note: "Up to 500 characters. They aren't kept anywhere: they go with the leaf.",
+    go: 'Let it go',
+    /** One at a time, on its way down the river. */
+    lines: {
+      first: "You don't have to push. The river does the carrying.",
+      second: 'You can watch it go without following.',
+      third: "It can still matter. You're just not holding it right now.",
+    },
+  },
+  /** One question afterwards. The same words whether somebody stayed to the end or not. */
+  reflection: {
+    questions: {
+      breathing: 'What do you notice now?',
+      leaf: 'What are you ready to release today?',
+    },
+    after: {
+      breathing: 'You can sit down again whenever you like.',
+      leaf: 'The leaf goes on down the river.',
+    },
+    note: 'Up to 500 characters. If you save them, they stay in this browser only, and in the file if you export your progress.',
+    save: 'Save',
+    without: 'Go on without saving',
+    goOn: 'Go on',
+    full: 'This browser already keeps 200 reflections, and has no room for another. Everything you wrote before is still here.',
+    saved: 'Saved, in this browser only.',
   },
   skip: 'Skip',
   graphics: 'Graphics',

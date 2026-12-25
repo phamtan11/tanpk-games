@@ -131,6 +131,9 @@ describe('what the player means', () => {
     // Right behind them, but at their feet.
     expect(nearest([{ id: 'feet', x: 0, z: 0.5 }], north)?.id).toBe('feet');
     expect(nearest([], north)).toBeUndefined();
+    // Nobody climbs out of the water onto a jetty.
+    expect(nearest([{ ...one, dry: true }], { ...north, wet: true })).toBeUndefined();
+    expect(nearest([{ ...one, dry: true }], north)?.id).toBe('one');
   });
 
   it('stays the same while two things are about as near', () => {

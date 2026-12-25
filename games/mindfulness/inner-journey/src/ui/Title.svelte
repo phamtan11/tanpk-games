@@ -23,12 +23,25 @@
       <p>{t.unsupported}</p>
     {:else if session.world === 'failed'}
       <p role="status">{t.failed}</p>
-      <button type="button" class="go" onclick={() => location.reload()}>{t.retry}</button>
-    {:else}
-      <button type="button" class="go" onclick={() => session.begin()}>
-        {session.save.chapter ? t.continue : t.begin}
-      </button>
     {/if}
+    <!-- Breathing needs no world, so it's always there. -->
+    <div class="ways">
+      {#if session.world === 'failed'}
+        <button type="button" class="go" onclick={() => location.reload()}>{t.retry}</button>
+      {:else if session.world !== 'unsupported'}
+        <button type="button" class="go" onclick={() => session.begin()}>
+          {session.save.chapter ? t.continue : t.begin}
+        </button>
+      {/if}
+      <button
+        type="button"
+        class={session.world === 'unsupported' ? 'go' : 'quiet'}
+        onclick={() => session.breathe()}
+      >
+        {t.breathe}
+      </button>
+    </div>
+    <p class="kept" role="status">{session.kept ? t.reflection.saved : ''}</p>
 
     <fieldset>
       <legend class="vh">{t.language}</legend>
@@ -97,6 +110,9 @@
   .pitch {
     font-size: 1.1875rem;
     line-height: 1.6;
+  }
+  .kept:empty {
+    display: none;
   }
   fieldset {
     display: flex;

@@ -6,9 +6,14 @@
   import type { Action } from 'svelte/action';
   import stillTall from '../../assets/still-tall.webp?url';
   import stillWide from '../../assets/still-wide.webp?url';
+  import { createLoop } from '../logic/loop.ts';
+  import { LONGEST } from '../logic/meditation.ts';
+  import Breathing from './Breathing.svelte';
   import Card from './Card.svelte';
   import Hud from './Hud.svelte';
+  import LetItGo from './LetItGo.svelte';
   import Notice from './Notice.svelte';
+  import Reflection from './Reflection.svelte';
   import Speed from './Speed.svelte';
   import Title from './Title.svelte';
   import type { Session } from './session.svelte.ts';
@@ -26,6 +31,15 @@
   $effect(() => {
     if (session.walking) scene?.focus({ preventScroll: true });
   });
+
+  // The clock of a meditation. It has frames of its own, because it may have no world, and it only
+  // has them while someone sits there: none of a pause, a hidden tab or a sleeping laptop counts.
+  $effect(() => {
+    if (!session.running) return;
+    const loop = createLoop((seconds) => session.pass(seconds), undefined, LONGEST);
+    loop.start();
+    return () => loop.stop();
+  });
 </script>
 
 <div
@@ -33,7 +47,7 @@
   class:motion={!session.settings.reducedMotion}
   data-phase={session.flow.phase}
   data-world={session.world}
-  data-scene={session.shown === 'main-menu' ? 'title' : 'walk'}
+  data-scene={session.shown === 'main-menu' || session.indoors ? 'title' : 'walk'}
 >
   <!-- The same view, still: until the world is there, and when it can't be. -->
   <picture class="still">
@@ -74,6 +88,12 @@
     <Hud {session} />
   {:else if session.shown === 'interacting' && session.held}
     <Card {session} id={session.held} />
+  {:else if session.shown === 'meditating' && session.sitting?.kind === 'breathing'}
+    <Breathing {session} one={session.sitting} />
+  {:else if session.shown === 'meditating' && session.sitting}
+    <LetItGo {session} one={session.sitting} />
+  {:else if session.shown === 'reflecting' && session.sitting}
+    <Reflection {session} kind={session.sitting.kind} />
   {/if}
   {#if session.measured}
     <Speed {session} />

@@ -93,6 +93,8 @@ export interface CloakStep {
   readonly balls: Balls;
   readonly floor: number;
   readonly wind: Vector3;
+  /** How long it hangs, as a part of its length: it's gathered up to sit down. */
+  readonly length: number;
 }
 
 export interface Cloak {
@@ -154,7 +156,13 @@ export function createCloak(air: Air, chestRest: Matrix4): Cloak {
     facing.needsUpdate = true;
   };
   const step = (given: CloakStep) =>
-    stepCloth(cloth, { held, balls: given.balls, floor: given.floor, wind: given.wind });
+    stepCloth(cloth, {
+      held,
+      balls: given.balls,
+      floor: given.floor,
+      wind: given.wind,
+      length: given.length,
+    });
 
   return {
     mesh,

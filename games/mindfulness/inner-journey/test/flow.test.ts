@@ -66,10 +66,10 @@ describe('the phases', () => {
     expect(go(fromRiver, 'exploring')).toEqual({ phase: 'exploring' });
   });
 
-  it('never skip the question after a meditation', () => {
-    expect(ACTIVE.filter((to) => canGo(after('main-menu', 'meditating'), to))).toEqual([
-      'reflecting',
-    ]);
+  it('lead from a meditation to its question, or straight back to where it started', () => {
+    const ways = (flow: Flow) => ACTIVE.filter((to) => canGo(flow, to));
+    expect(ways(after('main-menu', 'meditating'))).toEqual(['main-menu', 'reflecting']);
+    expect(ways(go(walking, 'meditating'))).toEqual(['exploring', 'reflecting']);
   });
 });
 

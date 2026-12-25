@@ -17,21 +17,23 @@ import {
   type InstancedBufferGeometry,
 } from 'three';
 import type { AreaId, GateId } from '../content/ids.ts';
-import { GREAT_FALLS, WALKED, type WalkedId } from '../content/river.ts';
+import { GREAT_FALLS, SEATS, WALKED, type WalkedId } from '../content/river.ts';
 import type { Did, Shown, ThingId } from '../logic/explore.ts';
 import type { Call } from '../logic/guide.ts';
 import { createLandscape, type Landscape } from '../logic/landscape.ts';
 import { flowing } from '../logic/light.ts';
+import { createLoop } from '../logic/loop.ts';
 import { nearest } from '../logic/nearby.ts';
 import { follow, startOrbit, type Orbit } from '../logic/orbit.ts';
+import type { Meditation } from '../logic/meditation.ts';
 import type { QualitySetting } from '../logic/save.ts';
+import { facing, getUp, sit } from '../logic/seat.ts';
 import { underfoot } from '../logic/sound.ts';
 import { solved } from '../logic/stones.ts';
 import { WADE, WALK, closes, walk, type Walker } from '../logic/walk.ts';
 import { loadNature, loadTraveller, type Nature } from './assets.ts';
 import { createAudio, type Sound, type SoundSettings } from './audio.ts';
 import { createInput } from './input.ts';
-import { createLoop } from './loop.ts';
 import { createAir } from './materials.ts';
 import { createMotes, type Motes } from './motes.ts';
 import {
@@ -43,6 +45,7 @@ import {
   startQuality,
   type Quality,
 } from './quality.ts';
+import { createRest, type Rest } from './rest.ts';
 import { createScenery, type Scenery } from './scenery.ts';
 import { createShade } from './shade.ts';
 import { createShots } from './shots.ts';
@@ -67,8 +70,11 @@ export interface Place {
   readonly facing: number;
 }
 
-/** What the world shows: the title's view of the river, the walk, or the walk under a card. */
-export type WorldScene = 'title' | 'walk' | 'card';
+/**
+ * What the world shows: the title's view of the river, the walk, the walk under a card, or
+ * somebody who has sat down for a meditation.
+ */
+export type WorldScene = 'title' | 'walk' | 'card' | 'rest';
 
 /** Where the Guide is when it's out of sight: at the edge of the screen, from -1 to 1. */
 export interface Mark {
@@ -118,6 +124,11 @@ export interface World {
   show(scene: WorldScene): void;
   /** The walk stands differently now, by something the player did. */
   set(shown: Shown, did?: Did): void;
+  /**
+   * How the meditation stands that's on now. It says so again whenever its clock has moved: the
+   * world shows it, and counts nothing itself.
+   */
+  sit(one: Meditation | undefined): void;
   /** The Guide's line has been read. */
   hush(): void;
   /** The player has seen enough of a gate that opens. */
@@ -180,6 +191,8 @@ function soundOf(did: Did): Sound | undefined {
     case 'turned':
       if (did.solved) return 'light';
       return did.lit > 2 ? 'turn3' : did.lit > 1 ? 'turn2' : 'turn1';
+    case 'sat':
+      return 'sit';
     case 'looked':
     case 'waits':
       return undefined;
@@ -227,10 +240,16 @@ export function createWorld(options: WorldOptions): World {
   let scenery: Scenery | undefined;
   let stage: Stage | undefined;
   let state = options.shown;
+  let rest: Rest | undefined;
+  /** The meditation that's on, and since when they've been on their way to sit down. */
+  let sitting: Meditation | undefined;
+  let since = 0;
   let motes: Motes | undefined;
   let wanderer: Wanderer | undefined;
   const from = options.place;
   let walker: Walker = { ...from, vx: 0, vz: 0 };
+  /** How far they've sat down, 0 to 1. */
+  let seated = 0;
   let orbit: Orbit = startOrbit({ x: from.x, y: 0, z: from.z }, from.facing);
   const input = createInput(canvas, settings, onPause);
   const audio = createAudio(settings);
@@ -243,6 +262,8 @@ export function createWorld(options: WorldOptions): World {
     // The land alone: a view doesn't rise because someone built stairs there.
     ground: (x, z) => landscape?.valley.ground(x, z) ?? 0,
     still: () => current.reducedMotion,
+    rest: (shot) => rest?.view(shot, camera.aspect < 1),
+    beside: () => shown === 'rest' && rest?.beside === true,
     // Out of sight, the island there can grow all at once.
     onDark: (shot) => {
       const island = shot === 'walk' && landscape?.valley.island(walker.x, walker.z);
@@ -266,10 +287,14 @@ export function createWorld(options: WorldOptions): World {
     onLearned(lesson);
   };
 
-  /** What there is to hear from where they stand, for ears that turn with the camera. */
-  const listen = (on: WalkedId) => {
+  /**
+   * What there is to hear from where they stand, for ears that turn with the camera. Somebody who
+   * watches a leaf go is with the leaf.
+   */
+  const listen = () => {
     if (!landscape) return;
-    const { x, z } = walker;
+    const { x, z } = rest?.ears ?? walker;
+    const on = landscape.valley.island(x, z) ?? island;
     // The islet has no water of its own, but the river is across from it.
     const course = landscape.terrains[on === 'islet' ? 'river' : on].river;
     if (!course) return;
@@ -284,7 +309,7 @@ export function createWorld(options: WorldOptions): World {
       river: { distance: Math.max(0, distance - place.half), dx: place.x - x, dz: place.z - z },
       falls,
       birds: BIRDS[on],
-      yaw: orbit.yaw,
+      yaw: Math.atan2(camera.matrixWorld.elements[8]!, camera.matrixWorld.elements[10]!),
       gust: air.gust(x, z),
     });
   };
@@ -297,7 +322,7 @@ export function createWorld(options: WorldOptions): World {
   let watching: { readonly gate: GateId; seconds: number } | undefined;
 
   /** The player has the Wanderer in their hands: nothing else is on. */
-  const free = () => shown === 'walk' && !watching;
+  const free = () => shown === 'walk' && !watching && seated === 0;
   const reachFor = (thing: ThingId | undefined) => {
     if (thing === near) return;
     near = thing;
@@ -333,12 +358,25 @@ export function createWorld(options: WorldOptions): World {
     // Ahead is where the camera looks: away from it, over the ground.
     const [sin, cos] = [Math.sin(orbit.yaw), Math.cos(orbit.yaw)];
     const { right = 0, ahead = 0, hurry = false } = walking ?? {};
-    walker = walk(
-      land,
-      walker,
-      { x: cos * right - sin * ahead, z: -sin * right - cos * ahead, hurry },
-      delta,
-    );
+    if (shown === 'rest' && sitting) {
+      ({ walker, seated, since } = sit(
+        land,
+        { walker, seated, since },
+        SEATS[sitting.kind],
+        delta,
+      ));
+      const shot = rest?.shot(current.reducedMotion);
+      if (shot) shots.go(shot);
+    } else if (seated > 0) {
+      seated = getUp(seated, delta);
+    } else {
+      walker = walk(
+        land,
+        walker,
+        { x: cos * right - sin * ahead, z: -sin * right - cos * ahead, hurry },
+        delta,
+      );
+    }
     const here = valley.at(walker.x, walker.z);
     const y = here.height;
     orbit = follow(
@@ -357,10 +395,19 @@ export function createWorld(options: WorldOptions): World {
     const wading = Math.max(0, here.depth);
     const speed = Math.hypot(walker.vx, walker.vz);
     if (
-      wanderer?.update({ walker, ground: y, wading, delta, time: clock, found: state.found.length })
+      wanderer?.update({
+        walker,
+        ground: y,
+        wading,
+        delta,
+        time: clock,
+        found: state.found.length,
+        seated,
+        breath: rest?.breath,
+      })
     )
       audio.step(underfoot(here), Math.min(1, 0.3 + (0.2 * speed) / WALK));
-    listen(island);
+    listen();
     if (walking) {
       practise('look', Math.abs(walking.turn) + Math.abs(walking.tilt));
       practise('walk', speed * delta);
@@ -369,12 +416,14 @@ export function createWorld(options: WorldOptions): World {
         area = now;
         options.onArea(now);
       }
-      reachFor(nearest(state.things, walker, near)?.id);
+      reachFor(nearest(state.things, { ...walker, wet: wading > 0 }, near)?.id);
       if (walking.use && near) options.onUse(near);
     }
     const stirs = Math.min(1, (3 * wading) / WADE) * Math.min(1, 0.3 + (0.7 * speed) / WALK);
     stirring += (stirs - stirring) * closes(0.25, delta);
-    scenery.wade(walker.x, walker.z, stirring);
+    const ripple = rest?.ripple;
+    if (ripple) scenery.wade(ripple.x, ripple.z, ripple.much);
+    else scenery.wade(walker.x, walker.z, stirring);
     const { x, y: high, z } = shots.centre(feet.set(walker.x, y, walker.z));
     shade.follow(x, high, z);
   };
@@ -417,6 +466,7 @@ export function createWorld(options: WorldOptions): World {
     air.uniforms.uTime.value = clock;
     step(delta);
     view(delta);
+    if (stage) rest?.update({ delta, camera, glows: stage.glows, still: current.reducedMotion });
     stage?.update({
       delta,
       time: clock,
@@ -506,8 +556,16 @@ export function createWorld(options: WorldOptions): World {
       onStone: (id) => audio.play(id),
     });
     stage.set(state, true);
+    rest = createRest(air, landscape);
+    rest.set(sitting);
+    if (sitting && shown === 'rest') {
+      // The picture was lost while they sat: they still do.
+      const { x, z, towards } = SEATS[sitting.kind];
+      walker = { x, z, facing: facing({ x, z }, towards), vx: 0, vz: 0 };
+      seated = 1;
+    }
     motes = createMotes(air, scenery.elder);
-    if (!isSketch()) scene.add(scenery.group, motes.points, stage.group);
+    if (!isSketch()) scene.add(scenery.group, motes.points, stage.group, rest.group);
     wanderer = createWanderer(air, traveller);
     scene.add(wanderer.group);
     const y = ground(walker.x, walker.z);
@@ -519,7 +577,10 @@ export function createWorld(options: WorldOptions): World {
       delta: 0,
       time: clock,
       found: state.found.length,
+      seated,
     });
+    const shot = shown === 'rest' ? rest.shot(current.reducedMotion) : undefined;
+    if (shot) shots.go(shot, true);
     shade.follow(walker.x, y, walker.z);
     applyLevel();
     // The shaders compile beside the page where the browser can, so the title never freezes.
@@ -554,8 +615,9 @@ export function createWorld(options: WorldOptions): World {
         /** Lets everything grow at once. */
         grow: () => WALKED.forEach((id) => scenery?.finish(id)),
         /** Puts the Wanderer somewhere, with the camera behind them. */
-        stand(x: number, z: number, facing: number, yaw = facing) {
+        stand(x: number, z: number, facing: number, yaw = facing, sits = 0) {
           shown = 'walk';
+          seated = sits;
           shots.go('walk', true);
           walker = { x, z, facing, vx: 0, vz: 0 };
           orbit = startOrbit({ x, y: ground(x, z), z }, yaw);
@@ -566,6 +628,7 @@ export function createWorld(options: WorldOptions): World {
             delta: 0,
             time: clock,
             found: state.found.length,
+            seated,
           });
           shade.follow(x, ground(x, z), z);
         },
@@ -575,6 +638,7 @@ export function createWorld(options: WorldOptions): World {
           camera: camera.position.toArray(),
           quality: quality(),
           shot: shots.shot,
+          seated,
           near,
           lit: state.stones.lit,
           turns: state.turns,
@@ -617,6 +681,7 @@ export function createWorld(options: WorldOptions): World {
     },
     show(next) {
       if (next === shown) return;
+      const sat = shown === 'rest';
       shown = next;
       input.setActive(next === 'walk' && !paused);
       if (next !== 'walk') reachFor(undefined);
@@ -625,7 +690,26 @@ export function createWorld(options: WorldOptions): World {
         // Coming back to the walk is arriving again.
         area = undefined;
         shots.go('title');
-      } else if (shots.shot === 'title') shots.go('walk');
+      } else if (next === 'rest') {
+        stopWatching();
+        const shot = rest?.shot(current.reducedMotion);
+        if (shot) shots.go(shot);
+      } else if (sat || shots.shot === 'title') {
+        // They get up with the camera behind them, whichever way it looked before.
+        if (sat) {
+          const { x, z } = walker;
+          orbit = startOrbit({ x, y: ground(x, z), z }, walker.facing);
+        }
+        shots.go('walk');
+      }
+    },
+    sit(next) {
+      if (next?.kind === 'leaf' && next.state === 'active' && sitting?.state === 'ready') {
+        audio.play('release');
+      }
+      if (next && !sitting) since = 0;
+      sitting = next;
+      rest?.set(next);
     },
     set(next, did) {
       const opened = next.gates.filter((gate) => !state.gates.includes(gate));
@@ -677,6 +761,7 @@ export function createWorld(options: WorldOptions): World {
       void built.finally(() => {
         scene.clear();
         wanderer?.dispose();
+        rest?.dispose();
         stage?.dispose();
         scenery?.dispose();
         motes?.dispose();

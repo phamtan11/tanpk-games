@@ -8,6 +8,7 @@ import {
   AdditiveBlending,
   AnimationMixer,
   DoubleSide,
+  Euler,
   Group,
   Matrix4,
   Mesh,
@@ -101,6 +102,32 @@ type Gait = { readonly seconds: number; readonly speed: number; readonly steps: 
 const WRIST = new Vector3(-0.29, 0.985, 0.2);
 const STICK = new Vector3(-0.42, 0.55, 0.72).normalize();
 const ELBOW = new Vector3(-0.55, -1, -0.45).normalize();
+/**
+ * Sitting with the legs crossed: where the hips are, and for the left side where the knee and the
+ * ankle point. The right side mirrors it, with that foot a little closer in.
+ */
+const SAT = {
+  hips: new Vector3(0, 0.155, -0.04),
+  knee: new Vector3(0.85, 0.12, 0.5).normalize(),
+  ankle: new Vector3(-0.035, 0.062, 0.27),
+  closer: 0.075,
+  /** The hand lies on the knee. */
+  palm: new Vector3(0, 0.075, -0.02),
+} as const;
+/** How much of the cloak they gather up when they sit down. */
+const GATHERED = 0.27;
+/** How much more room their back and legs need while they bend, and how thick those are. */
+const ROOM = 0.05;
+const TRUNK = 0.1;
+/** How many steps of the cloth it takes to be put somewhere sitting. */
+const SETTLES = 110;
+/** How far they lean over their knees halfway down, in radians. */
+const LEAN = 0.62;
+const UP = new Vector3(0, 1, 0);
+const ACROSS = new Vector3(1, 0, 0);
+/** How a foot lies when the legs are crossed. */
+const CROSSED = new Euler(0.35, -1.25, 0.5);
+const CROSSED_RIGHT = new Euler(0.35, 1.25, -0.5);
 /** From the lantern's ring to the middle of its paper. */
 const HANGS = 0.212;
 /** How bright it is before the first memory is found. */
@@ -155,6 +182,10 @@ export interface WandererStep {
   readonly time: number;
   /** How many fragments the player has found: the lantern is brighter with each. */
   readonly found: number;
+  /** How far they've sat down: 0 is standing, 1 is sitting on the ground. */
+  readonly seated: number;
+  /** How their breath stands, 0 to 1 and round again, if it follows something. */
+  readonly breath?: number | undefined;
 }
 
 export interface Wanderer {
@@ -198,6 +229,13 @@ export function createWanderer(air: Air, traveller: Traveller): Wanderer {
     hold: bone('hold'),
     armL: bone('armL'),
     forearmL: bone('forearmL'),
+    wristL: bone('wristL'),
+    legL: bone('legL'),
+    legR: bone('legR'),
+    shinL: bone('shinL'),
+    shinR: bone('shinR'),
+    footL: bone('footL'),
+    footR: bone('footR'),
   };
   bones.hold.add(stick);
   figure.updateMatrixWorld(true);
@@ -207,8 +245,6 @@ export function createWanderer(air: Air, traveller: Traveller): Wanderer {
   );
   /** The left arm at ease, for a walk without swagger. */
   const easy = new Map<Object3D, Quaternion>();
-  const lengths = { arm: bones.forearm.position.length(), forearm: bones.wrist.position.length() };
-
   const mixer = new AnimationMixer(figure);
   const actions = Object.fromEntries(
     clips.map((clip) => {
@@ -247,7 +283,6 @@ export function createWanderer(air: Air, traveller: Traveller): Wanderer {
   const [v1, v2, v3, v4] = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];
   const [q1, q2, q3] = [new Quaternion(), new Quaternion(), new Quaternion()];
   const matrix = new Matrix4();
-  const UP = new Vector3(0, 1, 0);
 
   /** Turns a bone to point at a place, with as little twist as it can. */
   const aim = (one: Bone, at: Vector3) => {
@@ -260,25 +295,42 @@ export function createWanderer(air: Air, traveller: Traveller): Wanderer {
     one.updateMatrixWorld(true);
   };
 
+  /**
+   * Bends an arm or a leg so that its end comes to a place, as far as it reaches, with the elbow or
+   * the knee on the side of `pole`. Returns where that joint is.
+   */
+  const reach = (upper: Bone, lower: Bone, end: Bone, to: Vector3, pole: Vector3): Vector3 => {
+    const [long, short] = [lower.position.length(), end.position.length()];
+    const from = upper.getWorldPosition(new Vector3());
+    const way = to.clone().sub(from);
+    const far = Math.min(way.length(), (long + short) * 0.985);
+    way.normalize();
+    const cos = (long ** 2 + far ** 2 - short ** 2) / (2 * long * far);
+    const along = long * Math.min(1, Math.max(-1, cos));
+    const aside = Math.sqrt(Math.max(0, long ** 2 - along ** 2));
+    const out = pole.clone().addScaledVector(way, -pole.dot(way)).normalize();
+    const joint = from.addScaledVector(way, along).addScaledVector(out, aside);
+    aim(upper, joint);
+    aim(lower, to);
+    return joint;
+  };
+
   /** The arm with the lantern: shoulder, elbow, hand, in that order. */
-  const holdOut = () => {
+  const holdOut = (down: number) => {
     const turn = figure.getWorldQuaternion(new Quaternion());
-    const shoulder = bones.arm.getWorldPosition(new Vector3());
-    // The hand goes along with the chest, but only half as far.
-    const base = v1.copy(WRIST).applyQuaternion(turn).add(figure.getWorldPosition(v2));
+    // The hand goes along with the chest, but only half as far. Sitting, it goes down with it.
+    const base = v1.copy(WRIST);
+    base.y -= down;
+    base.applyQuaternion(turn).add(figure.getWorldPosition(v2));
     const carried = v2.copy(WRIST).applyMatrix4(chestRest).applyMatrix4(bones.chest.matrixWorld);
     const wrist = base.lerp(carried, 0.5).clone();
-    const way = wrist.clone().sub(shoulder);
-    const far = Math.min(way.length(), (lengths.arm + lengths.forearm) * 0.985);
-    way.normalize();
-    const cos = (lengths.arm ** 2 + far ** 2 - lengths.forearm ** 2) / (2 * lengths.arm * far);
-    const along = lengths.arm * Math.min(1, Math.max(-1, cos));
-    const aside = Math.sqrt(Math.max(0, lengths.arm ** 2 - along ** 2));
-    const pole = ELBOW.clone().applyQuaternion(turn);
-    pole.addScaledVector(way, -pole.dot(way)).normalize();
-    const elbow = shoulder.clone().addScaledVector(way, along).addScaledVector(pole, aside);
-    aim(bones.arm, elbow);
-    aim(bones.forearm, wrist);
+    const elbow = reach(
+      bones.arm,
+      bones.forearm,
+      bones.wrist,
+      wrist,
+      ELBOW.clone().applyQuaternion(turn),
+    );
     bones.wrist.quaternion.copy(rest.get(bones.wrist) as Quaternion);
     // The hand is turned so that the stick, which runs along its −x, points where it should.
     const stickWay = STICK.clone().applyQuaternion(turn);
@@ -292,7 +344,66 @@ export function createWanderer(air: Air, traveller: Traveller): Wanderer {
     bones.hand.updateMatrixWorld(true);
   };
 
-  const pose = ({ walker, ground }: WandererStep) => {
+  /**
+   * Sits them down, a part of the way or all of it: the hips go down and the feet stay where they
+   * are until the legs cross. Returns how far the hips have come down.
+   */
+  const sitDown = (seated: number): number => {
+    const t = seated * seated * (3 - 2 * seated);
+    /** The legs only cross once the weight is low. */
+    const cross = Math.min(1, Math.max(0, (seated - 0.35) / 0.65)) ** 2;
+    const turn = figure.getWorldQuaternion(new Quaternion());
+    const own = (at: Vector3) => at.applyMatrix4(figure.matrixWorld);
+    const feet = [bones.footL, bones.footR].map((foot) => ({
+      foot,
+      at: foot.getWorldPosition(new Vector3()),
+      turned: foot.getWorldQuaternion(new Quaternion()),
+    }));
+    const hand = bones.wristL.getWorldPosition(new Vector3());
+    const was = root.position.y;
+    root.position.lerp(SAT.hips, t);
+    // Over the feet on the way, or they would fall over backwards.
+    root.position.z += 0.05 * Math.sin(Math.PI * t);
+    q1.setFromAxisAngle(ACROSS, LEAN * Math.sin(Math.PI * t) ** 1.5 + 0.05 * t);
+    root.quaternion.premultiply(q1);
+    figure.updateMatrixWorld(true);
+    const knees = feet.map(({ foot, at, turned }, i) => {
+      const [leg, shin, side] = i ? [bones.legR, bones.shinR, -1] : [bones.legL, bones.shinL, 1];
+      const to = new Vector3(side * SAT.ankle.x, SAT.ankle.y, SAT.ankle.z - i * SAT.closer);
+      const ankle = at.lerp(own(to), cross);
+      // It's lifted a little to get past the other one.
+      ankle.y += 0.05 * Math.sin(Math.PI * cross);
+      const pole = new Vector3(side * 0.22, 0, 1).lerp(
+        new Vector3(side * SAT.knee.x, SAT.knee.y, SAT.knee.z),
+        cross,
+      );
+      const knee = reach(leg, shin, foot, ankle, pole.applyQuaternion(turn));
+      // Flat on the ground, then on its side with the toes under the other knee.
+      q2.setFromEuler(CROSSED).premultiply(turn);
+      if (i) q2.setFromEuler(CROSSED_RIGHT).premultiply(turn);
+      q3.copy(turned).slerp(q2.multiply(q1.copy(turn).invert().multiply(turned)), cross);
+      foot.quaternion.copy((foot.parent as Object3D).getWorldQuaternion(q1).invert()).multiply(q3);
+      foot.updateMatrixWorld(true);
+      return knee;
+    });
+    const palm = knees[0]!.clone().add(SAT.palm.clone().applyQuaternion(turn));
+    const elbow = new Vector3(0.7, -0.6, -0.5).applyQuaternion(turn);
+    reach(bones.armL, bones.forearmL, bones.wristL, hand.lerp(palm, t), elbow);
+    return was - root.position.y;
+  };
+
+  /**
+   * What sitting down moves, as the clips left it. The mixer only writes what has changed since
+   * the last frame, so without this every frame would sit down from where the last one sat.
+   */
+  const { legL, legR, shinL, shinR, footL, footR, armL, forearmL } = bones;
+  const upright = [root, legL, legR, shinL, shinR, footL, footR, armL, forearmL].map((one) => ({
+    one,
+    position: one.position.clone(),
+    quaternion: one.quaternion.clone(),
+  }));
+
+  const pose = ({ walker, ground, seated }: WandererStep) => {
     figure.position.set(walker.x, ground, walker.z);
     figure.rotation.y = walker.facing + Math.PI;
     actions.idle.time = breath * actions.idle.getClip().duration;
@@ -302,21 +413,31 @@ export function createWanderer(air: Air, traveller: Traveller): Wanderer {
     actions.idle.setEffectiveWeight(1 - moving);
     actions.walk.setEffectiveWeight(moving * (1 - pace));
     actions.hurry.setEffectiveWeight(moving * pace);
+    for (const { one, position, quaternion } of upright) {
+      one.position.copy(position);
+      one.quaternion.copy(quaternion);
+    }
     mixer.update(0);
+    for (const { one, position, quaternion } of upright) {
+      position.copy(one.position);
+      quaternion.copy(one.quaternion);
+    }
     for (const [one, turn] of easy) one.quaternion.slerp(turn, 0.72);
     figure.updateMatrixWorld(true);
-    holdOut();
+    holdOut(seated > 0 ? sitDown(seated) : 0);
   };
 
-  const surroundings = ({ walker, ground, wading, time }: WandererStep) => {
+  const surroundings = ({ walker, ground, wading, time, seated }: WandererStep) => {
     const [sin, cos] = [Math.sin(walker.facing), Math.cos(walker.facing)];
+    // Halfway down they lean over their knees, and their back needs more room under the cloak.
+    const bent = ROOM * 4 * seated * (1 - seated);
     body.forEach(({ bone: one, other, up, radius, back }, i) => {
       v1.set(0, up, 0).applyMatrix4(one.matrixWorld);
       if (other) v1.lerp(v2.set(0, up, 0).applyMatrix4(other.matrixWorld), 0.5);
       v1.x += sin * back;
       v1.z += cos * back;
       v1.toArray(balls, i * 4);
-      balls[i * 4 + 3] = radius;
+      balls[i * 4 + 3] = radius >= TRUNK ? radius + bent : radius;
     });
     // The gust that passes through the grass here, and never quite still.
     const gust = 0.2 + 0.7 * air.gust(walker.x, walker.z) + 0.15 * Math.sin(time * 1.31 + 1);
@@ -327,8 +448,10 @@ export function createWanderer(air: Air, traveller: Traveller): Wanderer {
     return {
       chest: bones.chest.matrixWorld,
       balls,
-      floor: ground + Math.max(0.015, 0.7 * wading - 0.03),
+      // The stone or the planks they sit on are a little higher than the ground.
+      floor: ground + Math.max(0.015 + 0.03 * seated, 0.7 * wading - 0.03),
       wind,
+      length: 1 - GATHERED * seated,
     };
   };
 
@@ -387,7 +510,12 @@ export function createWanderer(air: Air, traveller: Traveller): Wanderer {
     group,
     place(step) {
       [phase, moving, pace] = [0, 0, 0];
-      everything(step, true);
+      everything({ ...step, seated: 0 }, true);
+      // The cloak only lies well around someone who has really sat down.
+      for (let i = 1; i <= SETTLES && step.seated > 0; i += 1) {
+        const seated = step.seated * Math.min(1, (1.4 * i) / SETTLES);
+        everything({ ...step, seated, delta: 1 / 60 }, false);
+      }
     },
     update(step) {
       const { walker, delta } = step;
@@ -401,7 +529,11 @@ export function createWanderer(air: Air, traveller: Traveller): Wanderer {
       const was = phase;
       const round = phase + (speed * delta) / stride;
       phase = round % 1;
-      breath = (breath + delta * 0.36) % 1;
+      // In time with the light, or by itself.
+      breath =
+        step.breath === undefined
+          ? (breath + delta * 0.36) % 1
+          : (breath + turned01(step.breath - breath) * closes(0.25, delta) + 1) % 1;
       everything(step, false);
       if (speed < 0.3) return false;
       return LANDS.some(
@@ -420,6 +552,9 @@ export function createWanderer(air: Air, traveller: Traveller): Wanderer {
     },
   };
 }
+
+/** The short way round from one part of a round to another. */
+const turned01 = (part: number): number => part - Math.round(part);
 
 /** Where in the round each foot comes down. */
 const LANDS = [0.47, 0.97];

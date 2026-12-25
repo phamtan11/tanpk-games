@@ -10,6 +10,14 @@ export interface Thing extends Point {
   readonly id: string;
   /** The size of what stands there: distance counts from its edge. */
   readonly radius?: number;
+  /** Out of reach for someone who stands in the water: they'd have to climb up to it. */
+  readonly dry?: boolean;
+}
+
+/** Someone who looks around for something to use. */
+export interface Looker extends Pick<Walker, 'x' | 'z' | 'facing'> {
+  /** They stand in the water. */
+  readonly wet?: boolean;
 }
 
 /** From here on something can be reached, in metres. */
@@ -23,12 +31,13 @@ const KEEP = 0.5;
 
 export function nearest<T extends Thing>(
   things: readonly T[],
-  { x, z, facing }: Pick<Walker, 'x' | 'z' | 'facing'>,
+  { x, z, facing, wet = false }: Looker,
   meant?: string,
 ): T | undefined {
   let best: T | undefined;
   let least = Infinity;
   for (const thing of things) {
+    if (thing.dry && wet) continue;
     const [dx, dz] = [thing.x - x, thing.z - z];
     const away = Math.max(0, Math.hypot(dx, dz) - (thing.radius ?? 0));
     const held = thing.id === meant;

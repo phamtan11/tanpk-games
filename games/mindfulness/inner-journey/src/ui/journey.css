@@ -113,9 +113,79 @@
 .journey .quiet:hover {
   border-color: var(--j-mist);
 }
+.journey button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.journey .go:disabled:hover {
+  border-color: var(--j-gold);
+}
+/* The buttons at the end of a screen, the one to press first. */
+.journey .ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.journey .choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.journey .choices legend {
+  padding: 0;
+  font-weight: 700;
+}
+.journey .choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.journey .choices input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--j-gold);
+  cursor: pointer;
+}
+.journey .write {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+.journey .write label {
+  font-weight: 700;
+}
+.journey textarea {
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 10px 14px;
+  border: 2px solid var(--j-river);
+  border-radius: 0;
+  background: var(--j-night);
+  color: inherit;
+  font: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}
+.journey textarea:hover {
+  border-color: var(--j-mist);
+}
 @media (forced-colors: active) {
   /* The reader's colours keep a background's transparency, so ask for a solid one. */
   .journey {
     --j-panel: Canvas;
+  }
+  /* The browser does this too, but a text's fill still reads as ours. */
+  .journey,
+  .journey .go,
+  .journey .quiet {
+    color: CanvasText;
   }
 }

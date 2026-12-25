@@ -560,6 +560,11 @@ export type KeepsakeId = keyof typeof KEEPSAKES;
 
 /** The flat stone above the river's bend, for River Breathing. */
 export const MEMORY_POINT = { x: -14.6, z: -87, towards: { x: -4, z: -88 } } as const;
+/** The end of the jetty, for Let It Go: one looks down the river from there. */
+export const JETTY_SEAT = { x: -0.96, z: -79.74, towards: { x: 2.4, z: -71 } } as const;
+/** Where each meditation is, and which way one looks there. */
+export const SEATS = { breathing: MEMORY_POINT, leaf: JETTY_SEAT } as const;
+export type SeatId = keyof typeof SEATS;
 /** The place by the pool where the walk ends. */
 export const SEAT = { x: 9, z: -142.4, towards: { x: 0, z: -156 } } as const;
 

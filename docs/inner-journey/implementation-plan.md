@@ -80,10 +80,10 @@ A finished corner of the game, not a rough whole. It's the milestone where the g
 | Reflections: the question, saving, going on without saving | |
 | Breathe from the main menu, with and without WebGL2 | The breathing screen |
 
-- [ ] Paused, hidden or slept through, a session never counts time that wasn't active. Checked with a fake clock and in e2e.
-- [ ] Ending early at any second leads to the question and is saved as ended, not completed.
-- [ ] Every step works by keyboard and with a screen reader, and the words follow the rhythm with reduced motion.
-- [ ] Nothing in either language promises a benefit or judges the player.
+- [x] Paused, hidden or slept through, a session never counts time that wasn't active. Checked with a fake clock and in e2e.
+- [x] Ending early at any second leads to the question and is saved as ended, not completed.
+- [x] Every step works by keyboard and with a screen reader, and the words follow the rhythm with reduced motion. (By keyboard, and with axe on every screen. Trying it with VoiceOver and NVDA is part of IJ5.)
+- [x] Nothing in either language promises a benefit or judges the player.
 
 ## IJ4: Progress
 

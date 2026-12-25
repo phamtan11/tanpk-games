@@ -7,8 +7,8 @@ Updated with every pull request. The tasks and acceptance criteria are in [imple
 | Docs | Done 2026-12-25 | #38 | Written 2026-12-25 from the owner's brief and four decisions: Three.js with Svelte, a Mindfulness category, a CC0 character reworked, both languages |
 | IJ0 Foundation | Done 2026-12-25 | #39 | The category, the package, the title in both languages, and a sky. Playable on the pull request's preview only. |
 | IJ1 Visual prototype | Done 2026-12-25 | #40 | The shore and the first stretch of river, with the Wanderer, the camera and the sound. **Gate 1:** the owner approved the look on 2026-12-25. |
-| IJ2 Exploring | In review | This one | The whole river, from the shore to the falls: four areas and the islet, four gates, five fragments, both puzzles and the Guide. No meditation, journal or ending yet. |
-| IJ3 Meditation | Not started | | |
+| IJ2 Exploring | Done 2026-12-25 | #41 | The whole river, from the shore to the falls: four areas and the islet, four gates, five fragments, both puzzles and the Guide. No meditation, journal or ending yet. |
+| IJ3 Meditation | In review | This one | River Breathing and Let It Go, each at its own place by the river, and the question after them. River Breathing is on the title too. No journal yet: what's saved can't be read again until IJ4. |
 | IJ4 Progress | Not started | | |
 | IJ5 Release | Not started | | **Gate 2** |
 
@@ -47,7 +47,23 @@ Updated with every pull request. The tasks and acceptance criteria are in [imple
 - **Size:** 250 KB of JavaScript gzipped. The files are the same 2.0 MB: everything new is made in code.
 - **Nothing is left behind** after losing the picture five times with the whole valley grown.
 
-**Found by the e2e tests, and fixed:**
+**IJ3, on the same Mac, 2026-12-25:**
+
+- **The clock** is tried with steps of every length: a pause, a hidden tab or a sleeping laptop adds nothing, and a single step counts for a quarter of a second at most. An end at any second is written down as ended. So is a page that closes in the middle.
+- **Both meditations** are done in the e2e tests in both browsers, one of them by keyboard alone, with a pause, an early end, a reload in the middle, a lost picture, and an answer that's saved. What goes with the leaf is nowhere in the browser's storage afterwards.
+- **The leaf's way** is tried at every tenth of a second: on the water, clear of stones and banks, at the water's own speed, always in the camera's sight, and the camera never in the ground or a tree.
+- **The words** are searched in both languages for promises and for judgements, by a list of about eighty of them. Proofreading them is still the owner's.
+- **The look** went through three logged rounds ([visual-review.md](visual-review.md)).
+- **Speed:** sitting down costs no more than walking at the same place, and River Breathing kept to the browser's 60 frames a second on High at 1440 × 900 (1× screen; the middle frame). Other programs kept the laptop busy, so there are no numbers yet to put beside IJ2's.
+- **Size:** 263 KB of JavaScript gzipped. No new files.
+- **Nothing is left behind** after losing the picture five times.
+
+**Found on the way, and fixed:**
+
+- Whoever sat down while the picture was still fading in saw the whole meditation through half a fade. A new view now takes over the fade that's on.
+- The edge of the falls was a flight of steps when seen from above, and parts of the curtain were drawn over the river in front of it.
+
+**Found by IJ2's e2e tests, and fixed:**
 
 - Changing from a finger to a mouse moved the prompt away from under the first click.
 - In Chromium, clicking the Sound button in the top bar took the keys away from the walk. The button leaves the focus where it is now, in every game, as it always did in Safari.
@@ -65,13 +81,19 @@ Updated with every pull request. The tasks and acceptance criteria are in [imple
 | IJ1 | Two islands downstream that can't be reached. Without them, the view over the edge was empty. |
 | IJ1 | Graphics is on the title until Settings comes with IJ4: at gate 1 the owner may want to change it. |
 | IJ1 | The budget for triangles went from 400,000 to 450,000 ([technical-spec.md](technical-spec.md#performance-budgets)). |
-
 | IJ2 | The way up from the path is a flight of old stairs in the mist, not a flat stone bridge: the river's island lies four metres higher. |
 | IJ2 | A closed way can be looked at, and says what it waits for. So can the swing, the chair and the ribbons. They change nothing, and say something about whoever was here before. |
 | IJ2 | A gate opens after the card is closed, with the camera on it for a few seconds. Skip, or E, ends that. |
 | IJ2 | Enter does what E does, so the walk needs no letter key but the four to walk. |
 | IJ2 | How a half-solved puzzle stands isn't saved. Both are short, and nothing is lost but a few turns. |
 | IJ2 | The river can be crossed on foot at two fords, so both banks belong to the walk. |
+| IJ3 | The Wanderer sits cross-legged, posed in code. The kit's sitting clips lean back on their hands, which nobody does who's about to breathe (TD-24). |
+| IJ3 | The time left isn't shown unless the player asks for it. |
+| IJ3 | An unfinished session is written down as ended whenever the game pauses. If the page closes then, that's what it was. If it goes on, the line is replaced. |
+| IJ3 | What's written for the leaf isn't saved anywhere, and the screen says so. On the leaf a long text shows its first words only: nobody reads 500 characters in nine seconds. |
+| IJ3 | "Not now" before a meditation begins leaves nothing behind, not even a line in the journal. |
+| IJ3 | With reduced motion the camera waits at eight places down the river, not three. With three, the leaf was out of the picture for most of the time. |
+| IJ3 | Four notes breathe with the light instead of two: they join one by one, and leave one by one. |
 
 ## Blockers
 
@@ -87,6 +109,8 @@ None.
 - The 3D world can't be explored with a screen reader (game-design.md, Accessibility).
 - The game's texts are drafts until the owner has read both languages.
 - Without a graphics chip, the world draws about one frame a second. Auto starts at Low there, and that isn't enough. The title could say so.
+- What's saved after a meditation can't be read or deleted in the game until the journal comes (IJ4). It's in the player's export.
+- Around one bend, with reduced motion, the leaf is out of the picture for about six seconds.
 - The speed on a real phone isn't known. The preview can show it ([visual-review.md](visual-review.md)), and it has to be known before gate 2.
 - The recordings and the sounds made in code were chosen and balanced by numbers. Nobody has said yet how they sound.
 - On Low, the blades of grass close to the camera are few and wide.

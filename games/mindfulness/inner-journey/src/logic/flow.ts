@@ -37,7 +37,9 @@ const NEXT: Readonly<Record<ActivePhase, readonly ActivePhase[]>> = {
   'loading-world': ['exploring', 'main-menu'],
   exploring: ['interacting', 'meditating', 'chapter-complete', 'main-menu'],
   interacting: ['exploring', 'main-menu'],
-  meditating: ['reflecting'],
+  // Back to where it started, for someone who only came to look. The session lets nobody do that
+  // once it has begun: from then on, the way out is the question.
+  meditating: ['reflecting', 'exploring', 'main-menu'],
   reflecting: ['exploring', 'main-menu'],
   'chapter-complete': ['exploring', 'main-menu'],
 };
@@ -46,7 +48,8 @@ export const START: Flow = { phase: 'booting' };
 
 export function canGo(flow: Flow, to: ActivePhase): boolean {
   if (flow.phase === 'paused' || !NEXT[flow.phase].includes(to)) return false;
-  return flow.phase !== 'reflecting' || to === flow.origin;
+  const sitting = flow.phase === 'meditating' || flow.phase === 'reflecting';
+  return !sitting || to === 'reflecting' || to === flow.origin;
 }
 
 /** The flow after a step. Throws if the table has no such step. */

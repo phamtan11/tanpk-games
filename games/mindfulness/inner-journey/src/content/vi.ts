@@ -7,6 +7,7 @@ export const vi: Texts = {
   language: 'Ngôn ngữ',
   begin: 'Bắt đầu',
   continue: 'Đi tiếp',
+  breathe: 'Ngồi thở',
   toTitle: 'Về màn hình đầu',
   loading: 'Đang tải dòng sông…',
   failed:
@@ -66,6 +67,10 @@ export const vi: Texts = {
       bridge: 'Nhìn sang bên kia',
       arch: 'Nhìn cổng vòm',
     },
+    seats: {
+      breathing: 'Ngồi xuống và thở',
+      leaf: 'Ngồi xuống và thả một chiếc lá',
+    },
   },
   fragments: {
     boat: {
@@ -111,6 +116,56 @@ export const vi: Texts = {
     mist: 'Sương tan. Những bậc thang vẫn ở đây từ đầu.',
     bridge: 'Từ ba nốt nhạc, một cây cầu ánh sáng lớn dần.',
     arch: 'Ánh sáng chạy dọc cổng vòm, và dây leo lùi lại.',
+  },
+  sitting: {
+    notNow: 'Để sau',
+    showTime: 'Hiện thời gian còn lại',
+    left: 'Còn lại',
+    end: 'Dừng ở đây',
+  },
+  breathing: {
+    name: 'Thở cùng dòng sông',
+    text: 'Thở theo ánh sáng, hoặc không cần theo. Cứ thở theo nhịp của bạn. Nếu thấy choáng, hãy thở bình thường.',
+    howLong: 'Trong bao lâu',
+    minutes: { 1: '1 phút', 2: '2 phút', 3: '3 phút', 5: '5 phút' },
+    in: 'Hít vào',
+    out: 'Thở ra',
+  },
+  leaf: {
+    name: 'Để nó trôi',
+    text: 'Chọn một chiếc lá. Nó có thể mang một từ, hoặc không mang gì cả.',
+    carries: 'Chiếc lá mang theo',
+    words: {
+      worry: 'Lo lắng',
+      regret: 'Tiếc nuối',
+      expectation: 'Kỳ vọng',
+      attachment: 'Níu giữ',
+    },
+    none: 'Không gì cả',
+    write: 'Một hai dòng, nếu bạn muốn',
+    note: 'Tối đa 500 ký tự. Những dòng này không được lưu ở đâu cả: chúng đi cùng chiếc lá.',
+    go: 'Thả lá',
+    lines: {
+      first: 'Bạn không cần đẩy. Dòng sông đang mang nó đi.',
+      second: 'Bạn có thể nhìn nó trôi mà không cần đi theo.',
+      third: 'Nó vẫn có thể quan trọng. Chỉ là lúc này bạn không cầm nó.',
+    },
+  },
+  reflection: {
+    questions: {
+      breathing: 'Lúc này bạn nhận thấy điều gì?',
+      leaf: 'Hôm nay bạn sẵn lòng buông điều gì?',
+    },
+    after: {
+      breathing: 'Bạn có thể ngồi lại bất cứ khi nào bạn muốn.',
+      leaf: 'Chiếc lá trôi tiếp theo dòng sông.',
+    },
+    note: 'Tối đa 500 ký tự. Nếu bạn lưu, chúng chỉ nằm trong trình duyệt này, và trong file nếu bạn xuất tiến trình.',
+    save: 'Lưu',
+    without: 'Đi tiếp, không lưu',
+    goOn: 'Đi tiếp',
+    full: 'Trình duyệt này đã giữ 200 dòng suy ngẫm, không còn chỗ cho dòng mới. Những gì bạn đã viết vẫn còn nguyên ở đây.',
+    saved: 'Đã lưu, chỉ trong trình duyệt này.',
   },
   skip: 'Bỏ qua',
   graphics: 'Đồ hoạ',

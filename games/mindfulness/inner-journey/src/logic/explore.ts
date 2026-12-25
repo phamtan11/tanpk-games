@@ -15,10 +15,12 @@ import {
   FRAGMENTS,
   KEEPSAKES,
   SAFE,
+  SEATS,
   STONES,
   WAYS,
   type CrystalId,
   type KeepsakeId,
+  type SeatId,
   type StoneId,
 } from '../content/river.ts';
 import { mistLifted, openGates } from './gates.ts';
@@ -26,6 +28,7 @@ import { SOLVED, UNTURNED, flowing, turnOn, type Turns } from './light.ts';
 import type { Thing } from './nearby.ts';
 import { STAND_RADIUS, STONE_RADIUS } from './obstacles.ts';
 import type { Chapter } from './save.ts';
+import { facing } from './seat.ts';
 import { DARK, LIT, touch, type Stones, type Touch } from './stones.ts';
 
 /** Whatever can be used, by its kind and its name. */
@@ -34,7 +37,8 @@ export type ThingId =
   | `stone-${StoneId}`
   | `crystal-${CrystalId}`
   | `keepsake-${KeepsakeId}`
-  | `gate-${GateId}`;
+  | `gate-${GateId}`
+  | `seat-${SeatId}`;
 
 export interface Usable extends Thing {
   readonly id: ThingId;
@@ -70,6 +74,8 @@ const MEMORIES = all(FRAGMENTS, (id) => `fragment-${id}` as const);
 const SPEAKERS = all(STONES, (id) => `stone-${id}` as const, STONE_RADIUS);
 const TURNERS = all(CRYSTALS, (id) => `crystal-${id}` as const, STAND_RADIUS);
 const LEFT = all(KEEPSAKES, (id) => `keepsake-${id}` as const);
+/** Someone can always sit down, and never has to. */
+const RESTS = all(SEATS, (id) => `seat-${id}` as const).map((one) => ({ ...one, dry: true }));
 
 /** Where each way begins. While it's closed one can look at it, and see what it waits for. */
 const CLOSED = GATE_IDS.map((id): Usable & { readonly gate: GateId } => {
@@ -85,6 +91,7 @@ export function usable({ chapter }: Trail): readonly Usable[] {
     ...(chapter.stones ? [] : SPEAKERS),
     ...(chapter.light ? [] : TURNERS),
     ...LEFT,
+    ...RESTS,
     ...CLOSED.filter(({ gate }) => !open.includes(gate)),
   ];
 }
@@ -101,6 +108,8 @@ export type Did =
       readonly solved: boolean;
     }
   | { readonly kind: 'looked'; readonly id: KeepsakeId }
+  /** Sat down there, for the meditation of that place. */
+  | { readonly kind: 'sat'; readonly id: SeatId }
   /** At a way that's still closed. */
   | { readonly kind: 'waits'; readonly id: GateId };
 
@@ -141,6 +150,9 @@ export function use(trail: Trail, thing: ThingId, now = new Date()): Used | unde
   }
   if (thing.startsWith('gate-')) {
     return { trail, did: { kind: 'waits', id: nameOf(thing) as GateId } };
+  }
+  if (thing.startsWith('seat-')) {
+    return { trail, did: { kind: 'sat', id: nameOf(thing) as SeatId } };
   }
   return { trail, did: { kind: 'looked', id: nameOf(thing) as KeepsakeId } };
 }
@@ -197,5 +209,5 @@ export const shownOf = (trail: Trail, held?: FragmentId): Shown => {
 /** Where Continue starts, and which way the Wanderer faces there. */
 export const startOf = ({ chapter }: Trail) => {
   const { x, z, towards } = SAFE[chapter.area];
-  return { x, z, facing: Math.atan2(x - towards.x, z - towards.z) };
+  return { x, z, facing: facing({ x, z }, towards) };
 };
