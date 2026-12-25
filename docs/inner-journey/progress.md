@@ -82,6 +82,10 @@ Updated with every pull request. The tasks and acceptance criteria are in [imple
 
 - Below a steep bank by the river, the Wanderer stood still for almost half of all directions, though there was room beside it. Steep ground now leads aside, as water and stones always did.
 
+**Found by IJ5's e2e tests, and fixed:**
+
+- Since IJ1 the game never noticed a missing graphics chip in Chrome, which hides the real name of what draws. So Auto started at High there. It starts at Low now, as it was meant to.
+
 **Found by IJ4's e2e tests, and fixed:**
 
 - After saving the last answer the keyboard had no place on the page: the button that saved it was gone. It goes on from "Stay a while" now.

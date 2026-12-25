@@ -72,6 +72,16 @@ export const pixelRatio = (level: Level, width: number, height: number, device: 
 export const startQuality = ({ phone = false, software = false }): Quality =>
   software ? 'low' : phone ? 'medium' : 'high';
 
+/**
+ * What draws the pictures. Chrome and Safari answer "WebKit WebGL" and keep the real name behind an
+ * extension. Firefox gives the name at once, and warns whoever asks for the extension.
+ */
+export function rendererOf(context: WebGL2RenderingContext): string {
+  const name = String(context.getParameter(context.RENDERER));
+  const more = name === 'WebKit WebGL' && context.getExtension('WEBGL_debug_renderer_info');
+  return more ? String(context.getParameter(more.UNMASKED_RENDERER_WEBGL)) : name;
+}
+
 /** No graphics chip: the processor draws every pixel, as on some virtual machines. */
 export const isSoftware = (renderer: string): boolean =>
   /swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer);

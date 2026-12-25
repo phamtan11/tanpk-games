@@ -42,6 +42,7 @@ import {
   isPhone,
   isSoftware,
   pixelRatio,
+  rendererOf,
   startQuality,
   type Quality,
 } from './quality.ts';
@@ -237,7 +238,7 @@ export function createWorld(options: WorldOptions): World {
   /** Set by a test, or by whoever takes pictures: the camera stays there. */
   let fixed = false;
 
-  const software = isSoftware(String(context.getParameter(context.RENDERER)));
+  const software = isSoftware(rendererOf(context));
   const auto = createGovernor(startQuality({ phone: isPhone(), software }));
   const quality = (): Quality => (current.quality === 'auto' ? auto.quality : current.quality);
 
