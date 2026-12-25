@@ -23,7 +23,7 @@
   data-world={session.world}
 >
   {#key session.canvas}
-    <canvas class="world" aria-hidden="true" use:world></canvas>
+    <canvas class="world" tabindex="-1" use:world></canvas>
   {/key}
 
   {#if session.stopped}

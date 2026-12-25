@@ -15,6 +15,7 @@ import {
   type GameContext,
   type GameHandle,
   type Language,
+  type PauseController,
   type PauseState,
 } from '@tanpk-games/platform';
 import { loaderFor } from '../lib/loaders.ts';
@@ -87,13 +88,16 @@ export function startPlayPage(): void {
   // A failed chunk can't be imported again in the same page, so retrying reloads it.
   find('[data-retry]').addEventListener('click', () => location.reload());
 
+  /** Set once the game is up: before that, there's nothing to pause. */
+  let controller: PauseController | undefined;
   const wirePause = (game: GameHandle) => {
-    const controller = createPauseController(game);
+    const controls = createPauseController(game);
+    controller = controls;
     const openMenu = (state: PauseState) => {
       reason.textContent = state.reason === 'player' ? '' : strings.away;
       if (!menu.open) menu.showModal();
     };
-    controller.subscribe((state) => {
+    controls.subscribe((state) => {
       // Leaving: the game has saved. Don't show the menu as the page goes; pageshow shows it
       // if the page comes back from the back-forward cache.
       if (state.paused && state.reason !== 'leaving') openMenu(state);
@@ -101,15 +105,15 @@ export function startPlayPage(): void {
     });
     // Resume, Escape and the form all close the dialog: closing it resumes the game.
     menu.addEventListener('close', () => {
-      if (controller.state.paused) controller.resume();
+      if (controls.state.paused) controls.resume();
     });
     addEventListener('pageshow', (event) => {
-      if (event.persisted && controller.state.paused) openMenu(controller.state);
+      if (event.persisted && controls.state.paused) openMenu(controls.state);
     });
-    pauseButton.addEventListener('click', () => controller.pause('player'));
+    pauseButton.addEventListener('click', () => controls.pause('player'));
     pauseButton.disabled = false;
-    bindPageLifecycle(controller, { document, window });
-    if (document.visibilityState === 'hidden') controller.pause('hidden');
+    bindPageLifecycle(controls, { document, window });
+    if (document.visibilityState === 'hidden') controls.pause('hidden');
   };
 
   const fail = (error: unknown) => {
@@ -131,6 +135,7 @@ export function startPlayPage(): void {
       updateSettings: (changes) => {
         settings.set(changes);
       },
+      pause: () => controller?.pause('player'),
       exit: () => location.assign(detailUrl),
       shareUrl: new URL(detailUrl, location.href).href,
       report: (result) => {

@@ -7,7 +7,7 @@ import type { GameContext, Language, PlayerSettings } from '@tanpk-games/platfor
 import { texts } from '../content/index.ts';
 import { START, go, inWorld, pause, resume, type ActivePhase, type Flow } from '../logic/flow.ts';
 import { begin, parseSave, type SaveData } from '../logic/save.ts';
-import type { World, WorldSettings } from '../world/world.ts';
+import type { Place, World, WorldSettings } from '../world/world.ts';
 
 /**
  * - `loading`: its code is on its way, or its first frame is
@@ -35,6 +35,8 @@ export class Session {
   readonly #ctx: GameContext;
   readonly #stopListening: () => void;
   #world: World | undefined;
+  /** Where the Wanderer was when the picture was lost. */
+  #place: Place | undefined;
   /** The play page has paused the game. */
   #held = false;
 
@@ -85,6 +87,11 @@ export class Session {
     if (this.world === 'lost') this.#renew();
   }
 
+  /** The touch stick: to the right and ahead, each from -1 to 1. */
+  steer(right: number, ahead: number): void {
+    this.#world?.steer(right, ahead);
+  }
+
   // The play page
 
   pause(): void {
@@ -112,26 +119,37 @@ export class Session {
         this.#world = createWorld({
           canvas,
           settings: this.#worldSettings(),
+          place: this.#place,
           onReady: () => {
             this.world = 'ready';
             this.#settle();
           },
+          onFailed: (error) => this.#fail(error),
           onLost: () => {
+            this.#place = this.#world?.place;
             this.world = 'lost';
             if (inWorld(this.flow)) this.flow = pause(this.flow);
             this.#settle();
           },
+          onPause: () => this.#ctx.pause(),
         });
       } catch (error) {
         if (!(error instanceof NoWebGLError)) throw error;
         this.world = 'unsupported';
       }
+      this.#show();
       if (this.#held) this.#world?.pause();
     } catch (error) {
       if (gone()) return;
-      console.error('The world failed to load.', error);
-      this.world = 'failed';
+      this.#fail(error);
+      return;
     }
+    this.#settle();
+  }
+
+  #fail(error: unknown): void {
+    console.error('The world failed to load.', error);
+    this.world = 'failed';
     this.#settle();
   }
 
@@ -153,12 +171,22 @@ export class Session {
 
   #go(to: ActivePhase): void {
     this.flow = go(this.flow, to);
+    this.#show();
+  }
+
+  /** The world follows what's on: the walk, or the view behind the title. */
+  #show(): void {
+    this.#world?.show(inWorld(this.flow) ? 'walk' : 'title');
   }
 
   #worldSettings(): WorldSettings {
+    const { quality, sensitivity, invertY, smoothCamera } = this.save.settings;
     return {
       reducedMotion: this.settings.reducedMotion,
-      quality: this.save.settings.quality,
+      quality,
+      sensitivity,
+      invertY,
+      smoothCamera,
     };
   }
 
