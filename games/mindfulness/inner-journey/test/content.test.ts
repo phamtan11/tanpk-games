@@ -24,9 +24,9 @@ describe('the texts', () => {
   });
 
   it('are Vietnamese in Vietnamese', () => {
-    // The game's name is the same in both.
+    // The game's name is the same in both, and so is a word that Vietnamese has taken in.
     const same = [...vietnamese].filter(([path, text]) => english.get(path) === text);
-    expect(same.map(([path]) => path)).toEqual(['title']);
+    expect(same.map(([path]) => path)).toEqual(['title', 'menu']);
     // Composed letters (NFC), so every font finds its accents.
     for (const [path, text] of vietnamese) expect(text.normalize('NFC'), path).toBe(text);
   });
@@ -74,12 +74,16 @@ describe('the texts', () => {
         ...['cố gắng', 'cố lên'],
       ]),
     };
-    const meditation = /^(breathe|sitting|breathing|leaf|reflection|prompts\.seats)(\.|$)/;
+    const meditation =
+      /^(breathe|sitting|breathing|leaf|reflection|ending|journal|shelf|prompts\.seats)(\.|$)/;
     for (const [language, all] of [['en', english] as const, ['vi', vietnamese] as const]) {
       const about = [...all].filter(([path]) => meditation.test(path));
       expect(about.length).toBeGreaterThan(25);
       for (const [path, text] of about) {
-        expect(text, `${language} ${path}`).not.toMatch(promises[language]);
+        // A question can't promise anything.
+        if (!text.endsWith('?')) {
+          expect(text, `${language} ${path}`).not.toMatch(promises[language]);
+        }
         expect(text, `${language} ${path}`).not.toMatch(judgements[language]);
         expect(text, `${language} ${path}`).not.toContain('!');
       }

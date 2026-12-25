@@ -21,6 +21,7 @@ import {
 } from '../src/content/river.ts';
 import {
   arrive,
+  finish,
   hear,
   shownOf,
   startOf,
@@ -81,6 +82,37 @@ describe('the walk', () => {
       stones: true,
       light: true,
     });
+  });
+
+  it('goes on after a reload at every step, from the first to the last', () => {
+    // What a page that closes leaves behind, and what the next one makes of it.
+    const reload = (trail: Trail): Trail => {
+      const save = { ...emptySave(), chapter: trail.chapter };
+      const { chapter } = parseSave(JSON.parse(JSON.stringify(save)), NOW);
+      expect(chapter).toEqual(trail.chapter);
+      const next = trailOf(chapter!);
+      expect(startOf(next)).toEqual(startOf(trail));
+      expect(shownOf(next).gates).toEqual(shownOf(trail).gates);
+      return next;
+    };
+    const steps: ((trail: Trail) => Trail)[] = [
+      (trail) => hear(trail, 'shore'),
+      (trail) => all(trail, ['fragment-boat']),
+      (trail) => arrive(trail, 'path'),
+      (trail) => all(trail, ['fragment-letter']),
+      (trail) => all(trail, ['fragment-key']),
+      (trail) => arrive(trail, 'river'),
+      (trail) => all(trail, THREE),
+      (trail) => all(trail, ['fragment-watch']),
+      (trail) => all(trail, LIGHT),
+      (trail) => arrive(trail, 'falls'),
+      (trail) => all(trail, ['fragment-cup']),
+      (trail) => finish(all(trail, ['seat-ending']), NOW),
+    ];
+    const { chapter } = steps.reduce((trail, step) => reload(step(trail)), reload(fresh()));
+    expect(chapter).toMatchObject({ area: 'falls', stones: true, light: true });
+    expect(chapter.fragments.map(({ id }) => id)).toEqual(FRAGMENT_IDS);
+    expect(chapter.finished).toBe(NOW.toISOString());
   });
 
   it('keeps what was found, with its date, and it cannot be found twice', () => {

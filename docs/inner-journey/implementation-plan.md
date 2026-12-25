@@ -96,9 +96,9 @@ A finished corner of the game, not a rough whole. It's the milestone where the g
 | Settings, and About with credits for every asset | |
 | The Privacy page: reflections, and that an export contains them | |
 
-- [ ] The chapter can be played from start to end, with a reload at every step, and always continues where it was.
-- [ ] A broken, edited or older save never crashes the game, and loses nothing it can keep.
-- [ ] Each volume works, and nothing plays twice at once.
+- [x] The chapter can be played from start to end, with a reload at every step, and always continues where it was.
+- [x] A broken, edited or older save never crashes the game, and loses nothing it can keep. (There's only one version of the save so far, so no older one yet.)
+- [x] Each volume works, and nothing plays twice at once.
 
 ## IJ5: Release
 
@@ -109,7 +109,7 @@ A finished corner of the game, not a rough whole. It's the milestone where the g
 | Accessibility: axe, keyboard, screen readers, forced colours, reduced motion | IJ4 |
 | Text: both languages proofread by the owner | IJ4 |
 | A full play-through on the preview, in Chromium and WebKit, and on the owner's phone | All |
-| Release notes, `tryout: true`, README and roadmap. Philosopher's credit on the About page. The site's one-line description, "about leadership, logic, English and strategy", gains the fifth theme. | Gate 2 |
+| Release notes, `tryout: true`, README and roadmap. Philosopher's credit on the site's About page. The site's one-line description, "about leadership, logic, English and strategy", gains the fifth theme. | Gate 2 |
 
 - [ ] No known critical defect. What remains is listed in [progress.md](progress.md).
 - [ ] Budgets hold on the final build, and the numbers are written down.

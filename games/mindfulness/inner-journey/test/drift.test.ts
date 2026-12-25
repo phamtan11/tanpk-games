@@ -141,7 +141,7 @@ describe('sitting down', () => {
   );
 
   it('works from wherever the seat can be reached', () => {
-    expect(new Set(places.map(({ id }) => id)).size).toBe(2);
+    expect(new Set(places.map(({ id }) => id)).size).toBe(3);
     for (const { id, x, z } of places) {
       const seat = SEATS[id];
       const walker: Walker = { x, z, facing: 0, vx: 1, vz: 0 };
@@ -166,8 +166,11 @@ describe('sitting down', () => {
   it('is on ground that can be stood on, looking out over the water', () => {
     for (const seat of Object.values(SEATS)) {
       expect(canStand(land, seat.x, seat.z)).toBe(true);
-      const { depth } = terrains.river.at(seat.towards.x, seat.towards.z);
-      expect(depth).toBeGreaterThan(0.3);
+      // For the last one it's the pool at the foot of the great falls, a few metres out.
+      const far = seat === SEATS.ending ? 0.6 : 1;
+      const x = seat.x + (seat.towards.x - seat.x) * far;
+      const z = seat.z + (seat.towards.z - seat.z) * far;
+      expect(valley.at(x, z).depth).toBeGreaterThan(0.3);
     }
     const end = WAYS.jetty.line.at(-1)!;
     expect(Math.hypot(end.x - SEATS.leaf.x, end.z - SEATS.leaf.z)).toBeLessThan(1);

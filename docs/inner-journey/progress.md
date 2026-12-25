@@ -8,8 +8,8 @@ Updated with every pull request. The tasks and acceptance criteria are in [imple
 | IJ0 Foundation | Done 2026-12-25 | #39 | The category, the package, the title in both languages, and a sky. Playable on the pull request's preview only. |
 | IJ1 Visual prototype | Done 2026-12-25 | #40 | The shore and the first stretch of river, with the Wanderer, the camera and the sound. **Gate 1:** the owner approved the look on 2026-12-25. |
 | IJ2 Exploring | Done 2026-12-25 | #41 | The whole river, from the shore to the falls: four areas and the islet, four gates, five fragments, both puzzles and the Guide. No meditation, journal or ending yet. |
-| IJ3 Meditation | In review | This one | River Breathing and Let It Go, each at its own place by the river, and the question after them. River Breathing is on the title too. No journal yet: what's saved can't be read again until IJ4. |
-| IJ4 Progress | Not started | | |
+| IJ3 Meditation | Done 2026-12-25 | #42 | River Breathing and Let It Go, each at its own place by the river, and the question after them. River Breathing is on the title too. |
+| IJ4 Progress | In review | This one | The chapter has its end. The journal, the menu, Settings, About, starting over, the music, the line on Your shelf, and the site's Privacy page. |
 | IJ5 Release | Not started | | **Gate 2** |
 
 ## Checked so far
@@ -58,6 +58,21 @@ Updated with every pull request. The tasks and acceptance criteria are in [imple
 - **Size:** 263 KB of JavaScript gzipped. No new files.
 - **Nothing is left behind** after losing the picture five times.
 
+**IJ4, on the same Mac, 2026-12-25:**
+
+- **The whole chapter** is played in both browsers with a reload at every step: with a card open, while a gate opens, with a puzzle half solved and in the middle of the ending. A unit test does the same with the rules alone.
+- **Broken saves:** two thousand saves with junk at any depth are read without an error, and read the same the second time.
+- **The volumes** each change their own part at once and are remembered. Only one thing on the page makes a sound at a time, also after a lost picture.
+- **The music's** timing was followed for 40 seconds by the audio clock: one phrase after another, none over another. Its loudness was measured beside the river, the falls and the shore, and then lowered a little ([technical-spec.md](technical-spec.md#sound)). Nobody has listened to it yet.
+- **The look** of the ending and every new panel was checked in pictures: wide and on a phone upright and sideways, in both languages, with reduced motion, and in WebKit ([visual-review.md](visual-review.md)).
+- **Size:** 273 KB of JavaScript gzipped. No new files: the music and its echo are made in code.
+- **Nothing is left behind** after losing the picture five times and carrying on: as many shapes and textures as the first time, and the same 33 MB of JavaScript memory.
+
+**Found by IJ4's e2e tests, and fixed:**
+
+- After saving the last answer the keyboard had no place on the page: the button that saved it was gone. It goes on from "Stay a while" now.
+- On a tablet with a mouse, the prompt jumped each time the player came back to the walk: the game had forgotten the mouse. It remembers what the player uses now.
+
 **Found on the way, and fixed:**
 
 - Whoever sat down while the picture was still fading in saw the whole meditation through half a fade. A new view now takes over the fade that's on.
@@ -94,6 +109,12 @@ Updated with every pull request. The tasks and acceptance criteria are in [imple
 | IJ3 | "Not now" before a meditation begins leaves nothing behind, not even a line in the journal. |
 | IJ3 | With reduced motion the camera waits at eight places down the river, not three. With three, the leaf was out of the picture for most of the time. |
 | IJ3 | Four notes breathe with the light instead of two: they join one by one, and leave one by one. |
+| IJ4 | The walk is finished when the Wanderer sits down at the pool, not when the ending has been seen. Skip is there from the first second. |
+| IJ4 | The menu over the walk is a panel of the game's own, with M. Escape and Pause still open the site's pause menu, which every game has. |
+| IJ4 | The journal has a line for a walk too, from one minute on. |
+| IJ4 | The music rests during River Breathing: two sets of slow notes at once were one too many. |
+| IJ4 | Deleting a reflection asks once more, because nothing can bring it back. |
+| IJ4 | Graphics has moved from the title to Settings. |
 
 ## Blockers
 
@@ -109,10 +130,10 @@ None.
 - The 3D world can't be explored with a screen reader (game-design.md, Accessibility).
 - The game's texts are drafts until the owner has read both languages.
 - Without a graphics chip, the world draws about one frame a second. Auto starts at Low there, and that isn't enough. The title could say so.
-- What's saved after a meditation can't be read or deleted in the game until the journal comes (IJ4). It's in the player's export.
+- Your shelf keeps the language its line was written in until the walk next has something to report.
 - Around one bend, with reduced motion, the leaf is out of the picture for about six seconds.
 - The speed on a real phone isn't known. The preview can show it ([visual-review.md](visual-review.md)), and it has to be known before gate 2.
-- The recordings and the sounds made in code were chosen and balanced by numbers. Nobody has said yet how they sound.
+- The recordings, the music and the sounds made in code were chosen and balanced by numbers. Nobody has said yet how they sound.
 - On Low, the blades of grass close to the camera are few and wide.
 
 ## Ideas for later

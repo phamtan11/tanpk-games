@@ -1,22 +1,23 @@
 <!--
-  The title: the game's name over the real sky, one button to walk, and the two languages. It
-  works before the world has loaded, and without it.
+  The title: the game's name over the real river, the ways in, and the two languages. It works
+  before the world has loaded, and without it.
 -->
 <script lang="ts">
   import { LANGUAGE_NAMES } from '../content/index.ts';
-  import { QUALITIES, type QualitySetting } from '../logic/save.ts';
   import { focusIf } from './focus.ts';
   import type { Session } from './session.svelte.ts';
 
   let { session }: { session: Session } = $props();
   const id = $props.id();
 
+  const PANELS = ['journal', 'settings', 'about'] as const;
+
   const t = $derived(session.t);
 </script>
 
 <section class="title" aria-labelledby="title-{id}">
   <div class="words">
-    <h2 id="title-{id}" tabindex="-1" use:focusIf={session.moved}>{t.title}</h2>
+    <h2 id="title-{id}" tabindex="-1" use:focusIf={session.moved && !session.closed}>{t.title}</h2>
     <p class="pitch">{t.pitch}</p>
 
     {#if session.world === 'unsupported'}
@@ -41,7 +42,19 @@
         {t.breathe}
       </button>
     </div>
-    <p class="kept" role="status">{session.kept ? t.reflection.saved : ''}</p>
+    <!-- All of it can be read and set without the walk. -->
+    <div class="more">
+      {#each PANELS as panel (panel)}
+        <button
+          type="button"
+          use:focusIf={session.closed === panel}
+          onclick={() => session.open(panel)}
+        >
+          {t[panel].name}
+        </button>
+      {/each}
+    </div>
+    <p class="note" role="status">{session.note?.(t) ?? ''}</p>
 
     <fieldset>
       <legend class="vh">{t.language}</legend>
@@ -58,18 +71,6 @@
         </label>
       {/each}
     </fieldset>
-
-    <label class="graphics">
-      {t.graphics}
-      <select
-        value={session.save.settings.quality}
-        onchange={(event) => session.setQuality(event.currentTarget.value as QualitySetting)}
-      >
-        {#each QUALITIES as quality (quality)}
-          <option value={quality}>{t.qualities[quality]}</option>
-        {/each}
-      </select>
-    </label>
   </div>
 </section>
 
@@ -111,7 +112,7 @@
     font-size: 1.1875rem;
     line-height: 1.6;
   }
-  .kept:empty {
+  .note:empty {
     display: none;
   }
   fieldset {
@@ -138,21 +139,25 @@
     accent-color: var(--j-gold);
     cursor: pointer;
   }
-  .graphics {
-    cursor: default;
+  /* Quieter than the two ways in: words with a line under them. */
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 26px;
   }
-  select {
+  .more button {
     min-height: 44px;
-    padding: 6px 12px;
-    border: 2px solid var(--j-river);
-    border-radius: 0;
-    background: var(--j-night);
+    padding: 6px 0;
+    border: 0;
+    background: none;
     color: inherit;
-    font: inherit;
-    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: var(--j-river);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
   }
-  select:hover {
-    border-color: var(--j-mist);
+  .more button:hover {
+    text-decoration-color: currentcolor;
   }
 
   @media (max-width: 699px) {

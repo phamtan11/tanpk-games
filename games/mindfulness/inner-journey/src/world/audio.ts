@@ -1,9 +1,10 @@
 /**
  * What the walk sounds like: the river, louder close to it and from where it is; the falls; the
- * same gusts of wind that bend the grass; birds; the Wanderer's own steps; and the notes of what
- * they touch. Nothing sounds before the player's first tap or key, because browsers don't allow
- * it, and nothing is ever said by sound alone.
+ * same gusts of wind that bend the grass; birds; the Wanderer's own steps; the notes of what they
+ * touch; and slow music over all of it. Nothing sounds before the player's first tap or key,
+ * because browsers don't allow it, and nothing is ever said by sound alone.
  */
+import { createMusic, dayOf, type Mood, type Phrase } from '../logic/music.ts';
 import {
   SCALE,
   VARIATIONS,
@@ -24,6 +25,7 @@ export interface SoundSettings {
   readonly sound: boolean;
   /** The volumes, 0 to 1. */
   readonly master: number;
+  readonly music: number;
   readonly ambience: number;
   readonly effects: number;
 }
@@ -45,6 +47,9 @@ export interface Heard {
   readonly yaw: number;
   /** How hard the wind blows here, 0 to 1. */
   readonly gust: number;
+  /** What the music goes by, and whether there's any now. */
+  readonly mood: Mood;
+  readonly music: boolean;
 }
 
 export interface Audio {
@@ -63,6 +68,9 @@ export interface Audio {
     readonly on: boolean;
     readonly layers: readonly string[];
     readonly steps: number;
+    /** How many phrases of music have begun, and how loud each part is meant to be. */
+    readonly phrases: number;
+    readonly volumes: Readonly<Record<'master' | 'music' | 'ambience' | 'effects', number>>;
     readonly played: readonly Sound[];
   };
 }
@@ -135,6 +143,11 @@ const AIR = 9;
 /** How quickly a layer follows the walk, and how quickly everything comes and goes. */
 const EASE = 0.7;
 const FADE = 0.05;
+/** How long the valley answers the music, in seconds. */
+const ECHO = 3.4;
+/** The first phrase waits this long, and every one is made ready this long before it's due. */
+const FIRST = 4;
+const AHEAD = 0.6;
 /** What a browser takes for a sign of the player. */
 const SIGNS = ['pointerup', 'touchend', 'click', 'keydown'] as const;
 
@@ -143,6 +156,9 @@ interface Graph {
   readonly master: GainNode;
   readonly ambience: GainNode;
   readonly effects: GainNode;
+  readonly music: GainNode;
+  /** Where the music is played into. */
+  readonly band: Band;
 }
 
 /** Moving air, and the leaves and the grass it goes through. */
@@ -189,6 +205,78 @@ function pour(context: AudioContext, to: AudioNode) {
   return { gain: gain.gain, pan: pan.pan };
 }
 
+/** What the music goes through: a soft filter, and a wide valley that answers. */
+interface Band {
+  readonly pads: AudioNode;
+  readonly bowls: AudioNode;
+  /** Fades it out while something else has the ear. */
+  readonly level: AudioParam;
+}
+
+function band(context: AudioContext, to: AudioNode): Band {
+  const level = new GainNode(context, { gain: 0 });
+  level.connect(to);
+  const [left, right] = rushing(ECHO, context.sampleRate);
+  const answer = context.createBuffer(2, left.length, context.sampleRate);
+  [left, right].forEach((ear, channel) => {
+    // It comes back a little later, and dies away.
+    const late = 0.02 * context.sampleRate;
+    const samples = ear.map((value, i) =>
+      i < late ? 0 : value * Math.exp((-6.2 * (i - late)) / ear.length),
+    );
+    answer.getChannelData(channel).set(samples);
+  });
+  const echo = new ConvolverNode(context, { buffer: answer });
+  const far = new GainNode(context, { gain: 0.5 });
+  const dull = new BiquadFilterNode(context, { type: 'lowpass', frequency: 1800, Q: 0.2 });
+  echo.connect(dull).connect(far).connect(level);
+  const pads = new BiquadFilterNode(context, { type: 'lowpass', frequency: 760, Q: 0.3 });
+  pads.connect(level);
+  pads.connect(echo);
+  const bowls = new GainNode(context, { gain: 0.6 });
+  bowls.connect(level);
+  bowls.connect(echo);
+  return { pads, bowls, level: level.gain };
+}
+
+/** Plays one phrase, from `start` on. */
+function perform(context: AudioContext, { pads, bowls }: Band, { tones }: Phrase, start: number) {
+  for (const { note, at, seconds, loud, pad } of tones) {
+    const from = start + at;
+    const until = from + seconds;
+    if (pad) {
+      const gain = new GainNode(context, { gain: 0 });
+      gain.connect(pads);
+      gain.gain.setValueAtTime(0, from);
+      gain.gain.linearRampToValueAtTime(loud, from + 0.42 * seconds);
+      gain.gain.linearRampToValueAtTime(0.7 * loud, from + 0.6 * seconds);
+      gain.gain.linearRampToValueAtTime(0, until);
+      // Two that are almost the same drift against each other, so it never stands still.
+      for (const [by, type, part] of [
+        [0.9985, 'triangle', 0.42],
+        [1.0015, 'triangle', 0.42],
+        [2.001, 'sine', 0.1],
+      ] as const) {
+        const tone = new OscillatorNode(context, { type, frequency: SCALE[note] * by });
+        tone.connect(new GainNode(context, { gain: part })).connect(gain);
+        tone.start(from);
+        tone.stop(until + 0.05);
+      }
+      continue;
+    }
+    for (const { by, loud: part, ring } of bowl(0.7)) {
+      const tone = new OscillatorNode(context, { frequency: SCALE[note] * by });
+      const gain = new GainNode(context, { gain: 0 });
+      gain.gain.setValueAtTime(0, from);
+      gain.gain.linearRampToValueAtTime(loud * part, from + 0.09);
+      gain.gain.setTargetAtTime(0, from + 0.09, (seconds * ring) / 4.6);
+      tone.connect(gain).connect(bowls);
+      tone.start(from);
+      tone.stop(from + 0.09 + 1.5 * seconds * ring);
+    }
+  }
+}
+
 export function createAudio(settings: SoundSettings): Audio {
   let current = settings;
   let graph: Graph | undefined;
@@ -201,6 +289,11 @@ export function createAudio(settings: SoundSettings): Audio {
   const treads = new Map<Surface, AudioBuffer[]>();
   let last = 0;
   let steps = 0;
+  const music = createMusic(dayOf(new Date()));
+  /** When the next phrase is due, by the context's own clock: it stands still in a pause. */
+  let due: number | undefined;
+  let phrases = 0;
+  let before: Mood | undefined;
 
   /** A layer comes in once its file is there. Without it, the walk is only quieter. */
   const add = async ({ context, ambience }: Graph, name: Recording) => {
@@ -232,10 +325,12 @@ export function createAudio(settings: SoundSettings): Audio {
     const master = new GainNode(context, { gain: 0 });
     const ambience = new GainNode(context, { gain: current.ambience });
     const effects = new GainNode(context, { gain: current.effects });
+    const tune = new GainNode(context, { gain: current.music });
     ambience.connect(master);
     effects.connect(master);
+    tune.connect(master);
     master.connect(context.destination);
-    return { context, master, ambience, effects };
+    return { context, master, ambience, effects, music: tune, band: band(context, tune) };
   };
 
   /**
@@ -251,10 +346,11 @@ export function createAudio(settings: SoundSettings): Audio {
       for (const name of Object.keys(RECORDINGS) as Recording[]) void add(graph, name);
     }
     if (!graph) return;
-    const { context, master, ambience, effects } = graph;
+    const { context, master, ambience, effects, music: tune } = graph;
     const now = context.currentTime;
     ambience.gain.setTargetAtTime(current.ambience, now, FADE);
     effects.gain.setTargetAtTime(current.effects, now, FADE);
+    tune.gain.setTargetAtTime(current.music, now, FADE);
     master.gain.setTargetAtTime(wanted ? current.master : 0, now, FADE);
     if (wanted) {
       if (context.state !== 'running') void context.resume().catch(() => undefined);
@@ -280,9 +376,22 @@ export function createAudio(settings: SoundSettings): Audio {
       // Switched on: the player has just pressed something. Otherwise only what's on changes.
       if (graph || (next.sound && !was.sound)) settle();
     },
-    update({ river, falls, birds, yaw, gust }) {
+    update({ river, falls, birds, yaw, gust, mood, music: plays }) {
       if (!graph) return;
       const now = graph.context.currentTime;
+      graph.band.level.setTargetAtTime(plays ? 1 : 0, now, 2 * EASE);
+      due ??= now + FIRST;
+      // The end of the walk has a tune, and doesn't wait for the last chord to be over.
+      if (mood === 'ending' && before !== 'ending') due = Math.min(due, now + FIRST);
+      before = mood;
+      if (graph.context.state === 'running' && now > due - AHEAD) {
+        const phrase = music.next(mood);
+        const start = Math.max(due, now + 0.05);
+        // Turned down to nothing, or not wanted now, it costs nothing either.
+        if (plays && current.music > 0) perform(graph.context, graph.band, phrase, start);
+        due = start + phrase.seconds;
+        phrases += 1;
+      }
       const near = nearness(river.distance, 10);
       layers.get('river')?.gain.gain.setTargetAtTime(0.12 + 0.88 * near, now, EASE);
       const where = 0.7 * side(river.dx, river.dz, yaw, 5);
@@ -356,6 +465,13 @@ export function createAudio(settings: SoundSettings): Audio {
       on: graph?.context.state === 'running' && current.sound && !paused,
       layers: [...layers.keys()],
       steps,
+      phrases,
+      volumes: {
+        master: current.master,
+        music: current.music,
+        ambience: current.ambience,
+        effects: current.effects,
+      },
       played,
     }),
   };

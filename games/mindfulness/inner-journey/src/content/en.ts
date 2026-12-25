@@ -23,7 +23,7 @@ export const en = {
   },
   /** Read out when the scene takes the focus. */
   scene:
-    "The river. W, A, S, D to walk, the arrow keys to look around, E to use what's near, Escape to pause.",
+    "The river. W, A, S, D to walk, the arrow keys to look around, E to use what's near, M for the menu, Escape to pause.",
   areas: {
     shore: 'Awakening Shore',
     path: 'Whispering Path',
@@ -74,6 +74,7 @@ export const en = {
     seats: {
       breathing: 'Sit down and breathe',
       leaf: 'Sit down and let a leaf go',
+      ending: 'Sit by the water',
     },
   },
   fragments: {
@@ -163,6 +164,7 @@ export const en = {
     questions: {
       breathing: 'What do you notice now?',
       leaf: 'What are you ready to release today?',
+      ending: 'What will you leave with the river?',
     },
     after: {
       breathing: 'You can sit down again whenever you like.',
@@ -172,12 +174,104 @@ export const en = {
     save: 'Save',
     without: 'Go on without saving',
     goOn: 'Go on',
-    full: 'This browser already keeps 200 reflections, and has no room for another. Everything you wrote before is still here.',
+    full: 'This browser already keeps 200 reflections, and has no room for another. You can delete some in the journal.',
     saved: 'Saved, in this browser only.',
   },
+  /** At the end of the walk. */
+  ending: {
+    name: 'The end of the walk',
+    line: 'Some things become lighter when we stop holding them.',
+    stay: 'Stay a while',
+    /** While there's something written that isn't saved. */
+    stayWithout: 'Stay a while, without saving',
+    leaveWithout: 'Back to the title, without saving',
+  },
   skip: 'Skip',
-  graphics: 'Graphics',
-  qualities: { auto: 'Auto', low: 'Low', medium: 'Medium', high: 'High' },
+  /** Opens over the walk. */
+  menu: 'Menu',
+  back: 'Back',
+  toWalk: 'Back to the walk',
+  journal: {
+    name: 'Journal',
+    memories: 'Memories',
+    noMemories: 'What you pick up on the way comes to lie here.',
+    more: 'There may be more along the river.',
+    places: 'Places',
+    noPlaces: 'The places you walk through are drawn here.',
+    sitting: 'Walks and sittings',
+    noSitting: 'When you were here is written here, once you have walked or sat down for a while.',
+    kinds: { walk: 'A walk', breathing: 'River Breathing', leaf: 'Let It Go' },
+    /** "3 min 20 s" */
+    minutes: 'min',
+    seconds: 's',
+    reflections: 'Reflections',
+    noReflections: 'What you write after sitting down, and choose to save, is kept here.',
+    /** Where it was written, and what the leaf carried. */
+    from: {
+      breathing: 'After River Breathing',
+      leaf: 'After Let It Go',
+      ending: 'At the end of the walk',
+    },
+    note: 'All of this is in this browser only. If you export your progress, it is in that file too.',
+    delete: 'Delete',
+    sure: 'Delete it for good?',
+    keep: 'Keep it',
+    deleted: 'Deleted.',
+    older: 'Show older ones',
+  },
+  settings: {
+    name: 'Settings',
+    language: 'Language',
+    sounds: 'Sound',
+    sound: 'Sound on',
+    master: 'All sounds',
+    music: 'Music',
+    ambience: 'River, wind and birds',
+    effects: 'Steps, notes and breathing tones',
+    looking: 'Looking around',
+    sensitivity: 'Speed',
+    invertY: 'Up and down the other way round',
+    smoothCamera: 'The view follows softly',
+    picture: 'Picture',
+    graphics: 'Graphics',
+    qualities: { auto: 'Auto', low: 'Low', medium: 'Medium', high: 'High' },
+    reducedMotion: 'Less motion',
+    startOver: 'Start over',
+    startOverText:
+      'The walk goes back to its first step. What you found on the way lies there again.',
+    journalToo: 'Empty the journal too, with everything you wrote',
+    startOverSure: 'Yes, start over',
+    keepWalk: 'Keep my walk',
+    over: 'The walk begins again at the shore.',
+    overAll: 'The walk begins again at the shore, and the journal is empty.',
+  },
+  about: {
+    name: 'About',
+    text: 'A quiet walk up a river, with two small practices on the way: slowing the breath on purpose, and noticing a thought and letting it pass. You never need either to go on.',
+    care: "This is a game. It isn't therapy or medical advice, and doesn't take the place of either. If you're having a hard time, please talk to someone you trust or to a professional.",
+    keeps: 'What you write stays in this browser. Nothing is sent anywhere.',
+    thanks: 'With thanks to',
+    /** What each of them made. Their names are in src/ui/About.svelte. */
+    credits: {
+      wanderer: "the figure under the Wanderer's cloak",
+      nature: 'the trees, the plants and the stones',
+      river: 'the sound of the river',
+      birds: 'the birds',
+      letters: 'the letters of the titles',
+      picture: 'the library that draws the picture',
+    },
+    ours: 'Everything else is made for this game: the land, the water, the light, the music and the words.',
+  },
+  /** One line on Your shelf, on the site: how far the walk has come. */
+  shelf: {
+    at: {
+      shore: 'The River: at the Awakening Shore',
+      path: 'The River: on the Whispering Path',
+      river: 'The River: by the Flowing River',
+      falls: 'The River: at the Quiet Falls',
+    },
+    finished: 'The River, walked to its beginning',
+  },
 };
 
 export type Texts = typeof en;

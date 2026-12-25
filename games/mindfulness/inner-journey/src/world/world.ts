@@ -100,6 +100,8 @@ export interface WorldOptions {
   onLost(): void;
   /** The player pressed Escape, or the browser gave the mouse back. */
   onPause(): void;
+  /** The player asks for the menu, with its key. */
+  onMenu(): void;
   /** The player has looked around, or walked, for the first time in this world. */
   onLearned(lesson: Lesson): void;
   /** The walk has come to an area. */
@@ -124,9 +126,11 @@ export interface World {
   show(scene: WorldScene): void;
   /** The walk stands differently now, by something the player did. */
   set(shown: Shown, did?: Did): void;
+  /** Lets one note be heard, for someone who's choosing how loud things are. */
+  sample(): void;
   /**
-   * How the meditation stands that's on now. It says so again whenever its clock has moved: the
-   * world shows it, and counts nothing itself.
+   * How the meditation or the ending stands that's on now. It says so again whenever its clock has
+   * moved: the world shows it, and counts nothing itself.
    */
   sit(one: Meditation | undefined): void;
   /** The Guide's line has been read. */
@@ -200,7 +204,7 @@ function soundOf(did: Did): Sound | undefined {
 }
 
 export function createWorld(options: WorldOptions): World {
-  const { canvas, settings, onReady, onFailed, onLost, onPause, onLearned } = options;
+  const { canvas, settings, onReady, onFailed, onLost, onPause, onMenu, onLearned } = options;
   const context = canvas.getContext('webgl2', {
     alpha: false,
     antialias: true,
@@ -251,7 +255,7 @@ export function createWorld(options: WorldOptions): World {
   /** How far they've sat down, 0 to 1. */
   let seated = 0;
   let orbit: Orbit = startOrbit({ x: from.x, y: 0, z: from.z }, from.facing);
-  const input = createInput(canvas, settings, onPause);
+  const input = createInput(canvas, settings, onPause, onMenu);
   const audio = createAudio(settings);
 
   const ground = (x: number, z: number) => landscape?.valley.height(x, z) ?? 0;
@@ -311,6 +315,9 @@ export function createWorld(options: WorldOptions): World {
       birds: BIRDS[on],
       yaw: Math.atan2(camera.matrixWorld.elements[8]!, camera.matrixWorld.elements[10]!),
       gust: air.gust(x, z),
+      mood: sitting?.kind === 'ending' ? 'ending' : on === 'islet' ? 'river' : on,
+      // The breath has notes of its own: nothing else plays over them.
+      music: sitting?.kind !== 'breathing' || sitting.state === 'ready',
     });
   };
 
@@ -724,6 +731,7 @@ export function createWorld(options: WorldOptions): World {
       if (shown !== 'title') watch(last);
     },
     hush: () => stage?.hush(),
+    sample: () => audio.play('leaf'),
     skip() {
       if (!watching) return;
       stage?.hurry();
