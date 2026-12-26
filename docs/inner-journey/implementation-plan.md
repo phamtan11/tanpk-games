@@ -2,7 +2,7 @@
 
 The brief's milestones M0 to M5 are called IJ0 to IJ5 here, because this repo already has an M0 to M7. Each milestone is one pull request, merged only when the owner approves that pull request. A milestone doesn't start while the one before it fails an acceptance criterion.
 
-The play page exists on pull request previews only, until gate 2.
+Until gate 2, the play page exists on pull request previews only. The pull request that goes live is a separate one, and merging it is gate 2.
 
 | Milestone | Result | Gate |
 |---|---|---|

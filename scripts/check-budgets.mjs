@@ -41,8 +41,8 @@ const ASSET = /[\w-]+(?:\.[\w-]+)*\.(?:glb|gltf|bin|webp|avif|png|jpe?g|m4a|mp3|
 const FIXTURE_ID = 'fixture-game';
 /** The ids of apps/portal/src/registry.ts's privateGames. */
 const PRIVATE_IDS = ['poker'];
-/** The ids of the games marked `tryout: 'previews'` in apps/portal/src/registry.ts. */
-const PREVIEW_IDS = ['inner-journey'];
+/** The ids of the games marked `tryout: 'previews'` in apps/portal/src/registry.ts: none now. */
+const PREVIEW_IDS = [];
 
 const args = process.argv.slice(2);
 const e2eAt = args.indexOf('--e2e');

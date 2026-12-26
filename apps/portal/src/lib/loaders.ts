@@ -15,12 +15,11 @@ const loaders = new Map<string, GameLoader>([
   ['em-simulator', () => import('@tanpk-games/em-simulator/game')],
   ['logic-challenge', () => import('@tanpk-games/logic-challenge/game')],
   ['kingdom-advisor', () => import('@tanpk-games/kingdom-advisor/game')],
+  ['inner-journey', () => import('@tanpk-games/inner-journey/game')],
 ]);
 
-// Tryouts for previews only (registry.ts): the live site's build leaves their code out.
-if (__TANPK_PREVIEW__) {
-  loaders.set('inner-journey', () => import('@tanpk-games/inner-journey/game'));
-}
+// A tryout for previews only (registry.ts, `tryout: 'previews'`) gets its loader inside
+// `if (__TANPK_PREVIEW__)`, so the live site's build leaves its code out.
 
 // Private games (registry.ts): only the owner's build and the e2e build contain their code.
 if (__TANPK_PRIVATE__) {

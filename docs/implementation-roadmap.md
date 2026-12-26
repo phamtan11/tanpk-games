@@ -354,7 +354,7 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 
 - **Scope:** as in [inner-journey/prd.md](inner-journey/prd.md): one chapter, The River. A traveller with a lantern walks up a river through four areas, finds five fragments, solves two gentle puzzles, and may sit down to breathe or let a leaf go. English and Vietnamese.
 - **Order:** the brief puts the look first, so the first finished corner of the world is judged before the rest is built. Tasks and acceptance criteria are in [inner-journey/implementation-plan.md](inner-journey/implementation-plan.md), and where each stands in [inner-journey/progress.md](inner-journey/progress.md).
-- **Not live until it's whole:** the play page exists on pull request previews only, until gate 2.
+- **Not live until it's whole:** until gate 2, the play page exists on pull request previews only. Then the game is a tryout, like the other four.
 
 | Milestone | What | Gate |
 |---|---|---|
@@ -364,7 +364,8 @@ If you'd rather lead with the Simulator, swap M4 and M5. Nothing else changes.
 | IJ2. Exploring (PR #41, merged 2026-12-25) | The whole river, gates, fragments, Silent Stones, Flowing Light, the Guide | |
 | IJ3. Meditation (PR #42, merged 2026-12-25) | River Breathing, Let It Go, reflections | |
 | IJ4. Progress (PR #43, merged 2026-12-25) | The journal, saving, the ending, music, settings | |
-| IJ5. Release (in review) | Touch, speed, accessibility, both languages proofread | **Gate 2:** the owner approves putting it on the live site |
+| IJ5. Release (PR #44, merged 2026-12-26) | Touch, speed, accessibility | |
+| Going live (a draft pull request) | `tryout: true`, the site's fifth theme, credits on its About page. Both languages proofread by the owner. | **Gate 2:** the owner approves putting it on the live site, by merging this one |
 
 Then a playtest with five players, after the playtests already planned for the other games.
 

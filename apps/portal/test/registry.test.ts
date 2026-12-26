@@ -36,11 +36,10 @@ describe('registry', () => {
 
   it('keeps tryouts for previews off the live site, code and all', () => {
     const previews = registry.filter((entry) => entry.tryout === 'previews');
-    expect(previews.map((entry) => entry.manifest.id)).toEqual(['inner-journey']);
-    for (const entry of previews) {
-      expect(hasPlayPage(entry)).toBe(false);
-      expect(loaderFor(entry.manifest.id)).toBeUndefined();
-    }
+    // None now. Add its id here, and to PREVIEW_IDS in scripts/check-budgets.mjs.
+    expect(previews.map((entry) => entry.manifest.id)).toEqual([]);
+    for (const entry of previews) expect(loaderFor(entry.manifest.id)).toBeUndefined();
+    expect(hasPlayPage({ manifest: registry[0]!.manifest, tryout: 'previews' })).toBe(false);
   });
 
   it('gives a workshop game a play page only when marked tryout', () => {

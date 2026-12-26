@@ -10,7 +10,8 @@ Updated with every pull request. The tasks and acceptance criteria are in [imple
 | IJ2 Exploring | Done 2026-12-25 | #41 | The whole river, from the shore to the falls: four areas and the islet, four gates, five fragments, both puzzles and the Guide. No meditation, journal or ending yet. |
 | IJ3 Meditation | Done 2026-12-25 | #42 | River Breathing and Let It Go, each at its own place by the river, and the question after them. River Breathing is on the title too. |
 | IJ4 Progress | Done 2026-12-25 | #43 | The chapter has its end. The journal, the menu, Settings, About, starting over, the music, the line on Your shelf, and the site's Privacy page. |
-| IJ5 Release | In review | This one | Phones, speed and accessibility. What needs the owner is under Blockers. Going live is a pull request of its own, after **gate 2**. |
+| IJ5 Release | Done 2026-12-26 | #44 | Phones, speed and accessibility. What needs the owner is under Blockers. |
+| Going live | Draft, waits for the owner | This one | The game becomes a tryout on the live site. Merging this is **gate 2**. |
 
 ## Checked so far
 
@@ -157,7 +158,7 @@ None in the code. Gate 2 waits for what only the owner can do:
 - That the screen stays on was seen in Chromium only. WebKit gave no answer in the tests, so it has to be seen on an iPhone.
 - Your shelf keeps the language its line was written in until the walk next has something to report.
 - Around one bend, with reduced motion, the leaf is out of the picture for about six seconds.
-- The speed on a real phone isn't known. The preview can show it ([visual-review.md](visual-review.md)), and it has to be known before gate 2.
+- The speed on a real phone isn't known. A preview can show it ([visual-review.md](visual-review.md)), and it has to be known before gate 2.
 - The recordings, the music and the sounds made in code were chosen and balanced by numbers. Nobody has said yet how they sound.
 - Nobody has tried it with VoiceOver or NVDA. What they're given was read on every screen, and is the same in Chromium and WebKit.
 

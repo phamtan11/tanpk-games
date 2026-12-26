@@ -1,8 +1,8 @@
 /**
- * Inner Journey in the real play page. It can be played on previews only (registry.ts, `tryout:
- * 'previews'`), so these tests use the e2e build, and check that the production build has its
- * detail page and no more. They judge what the game does, not how it looks: CI has no GPU, and
- * looks are reviewed on one (docs/inner-journey/visual-review.md).
+ * Inner Journey in the real play page. It's in the workshop as a tryout. Most of these tests use
+ * the e2e build, which has the hooks they need, and one opens the game on the production build.
+ * They judge what the game does, not how it looks: CI has no GPU, and looks are reviewed on one
+ * (docs/inner-journey/visual-review.md).
  *
  * Without a GPU the processor draws every pixel, a second or so for a frame. So most tests ask
  * for a sketch of the world: the land is all there to walk on, but only the sky and the Wanderer
@@ -264,7 +264,7 @@ const loseContext = (page: Page) =>
       canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext(),
     );
 
-test.describe('on a preview', () => {
+test.describe('the game', () => {
   test.use({ baseURL: FIXTURE_URL });
 
   test.beforeEach(async ({ page, browserName }) => {
@@ -2089,20 +2089,26 @@ test.describe('the whole world', () => {
   });
 });
 
-test('on the live site, Inner Journey is in the workshop, with nothing to play yet', async ({
+test('on the live site, Inner Journey is a tryout, without what only tests and previews have', async ({
   page,
 }) => {
-  await page.goto(INNER_DETAIL);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Inner Journey');
-  await expect(page.getByText("This game isn't playable yet.")).toBeVisible();
-  await expect(page.locator(`a[href="${INNER_PLAY}"]`)).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Mindfulness' }).first()).toHaveAttribute(
-    'href',
-    '/games/mindfulness/',
-  );
-  expect((await page.goto(INNER_PLAY))?.status()).toBe(404);
   await page.goto('/games/mindfulness/');
-  await expect(page.getByRole('link', { name: 'Inner Journey', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Inner Journey', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Inner Journey');
+  await expect(page.getByText("This game isn't finished yet")).toBeVisible();
+  await page.getByRole('link', { name: 'Try Inner Journey' }).click();
+  await expect(page).toHaveURL(new RegExp(`${INNER_PLAY}$`));
+  await expect(page.getByRole('heading', { name: 'Inner Journey', level: 2 })).toBeVisible();
+  await expect(button(page, 'Begin')).toBeVisible();
+  // The line about speed is for previews (Speed.svelte).
+  await page.goto(`${INNER_PLAY}#speed`);
+  await page.reload();
+  await expect(button(page, 'Begin')).toBeVisible();
+  await expect(page.getByText(/\d fps/)).toHaveCount(0);
+  const hooks = await page.evaluate(() =>
+    Object.keys(globalThis).filter((key) => key.startsWith('__TANPK_INNER')),
+  );
+  expect(hooks).toEqual([]);
 });
 
 test('Your shelf marks the language a result was written in', async ({ page }) => {
@@ -2124,6 +2130,5 @@ test('Your shelf marks the language a result was written in', async ({ page }) =
   const result = entry.locator('[data-field="lastResult"]');
   await expect(result).toHaveText('Bờ Tỉnh Thức');
   await expect(result).toHaveAttribute('lang', 'vi');
-  // The live site has nothing to continue yet: only the way to the detail page.
-  await expect(entry.getByRole('link')).toHaveCount(1);
+  await expect(entry.getByRole('link', { name: 'Continue' })).toHaveAttribute('href', INNER_PLAY);
 });

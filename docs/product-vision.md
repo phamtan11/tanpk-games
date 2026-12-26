@@ -57,7 +57,7 @@ Three sketches to design against:
 | Puzzle & Logic | Simple rules, hard to put down | Logic Challenge (after the first two) | Sequence Lab, Memory Grid |
 | English | Words and phrases for work, learned by using them | Vocabulary Challenge | Meeting English, Sentence Builder, Listening Stand-up |
 | Strategy & Simulation | Plan with too little time and too many options | Kingdom Advisor (in design, see kingdom-advisor-concept.md). Poker is built but private: the owner plays it alone. | Release Planner, Server Room, Startup Runway |
-| Mindfulness | Slow down, breathe, and notice | Inner Journey (in the workshop, see inner-journey/prd.md) | Its later chapters |
+| Mindfulness | Slow down, breathe, and notice | Inner Journey (a tryout, see inner-journey/prd.md) | Its later chapters |
 
 Mindfulness is a deliberate exception to "games that train a work skill" (the owner's decision, 2026-12-25). It keeps the same principles: the game comes first, sessions are short, and nothing leaves the device.
 
