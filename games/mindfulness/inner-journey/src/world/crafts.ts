@@ -14,6 +14,8 @@ import {
 } from 'three';
 import { FRAGMENT_IDS, type FragmentId } from '../content/ids.ts';
 import { FRAGMENTS, KEEPSAKES, TREES } from '../content/river.ts';
+import { smoothstep } from '../logic/noise.ts';
+import { ABOVE, SPARKS, ageOf } from '../logic/sparks.ts';
 import { closes } from '../logic/walk.ts';
 import { SHINE, type Glows } from './glows.ts';
 import { createShadow, createSurface, type Air, type SurfaceOptions } from './materials.ts';
@@ -348,19 +350,22 @@ export function createMemories(crafts: Crafts, ground: (x: number, z: number) =>
           glows.put(
             light.copy(mesh.position).setY(home.y + float + 0.12),
             1.15,
-            SHINE.warm,
-            0.62 * breath,
+            SHINE.pale,
+            0.7 * breath,
           );
-          // A few sparks go up from it, one after another.
-          for (let i = 0; i < 4 && !still; i += 1) {
-            const age = (time * 0.16 + i / 4 + own) % 1;
-            const angle = i * 2.4 + time * 0.5 + own;
+          // Sparks go up from it one after another, to over the head of whoever walks straight
+          // at it and hides it. Without motion they hang there.
+          for (let i = 0; i < SPARKS; i += 1) {
+            const age = ageOf(i, own, still ? undefined : time);
+            const angle = i * 2.4 + (still ? 0 : time * 0.5) + own;
+            const out = 0.16 * (1 + 0.6 * age);
             light.set(
-              home.x + Math.sin(angle) * 0.16 * (1 + age),
-              home.y + 0.1 + age * 1.15,
-              home.z + Math.cos(angle) * 0.16 * (1 + age),
+              home.x + Math.sin(angle) * out,
+              home.y + 0.1 + age * (ABOVE - FRAGMENTS[id].up),
+              home.z + Math.cos(angle) * out,
             );
-            glows.put(light, 0.05, SHINE.gold, 1.2 * Math.sin(Math.PI * age));
+            const fades = smoothstep(0, 0.12, age) * smoothstep(1, 0.85, age);
+            glows.put(light, 0.17 - 0.05 * age, SHINE.pale, 1.4 * fades);
           }
         }
         if (!shown.visible) continue;

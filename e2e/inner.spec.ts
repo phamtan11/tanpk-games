@@ -478,6 +478,30 @@ test.describe('the game', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the page around it is as dark and quiet as the game, and other games keep their paper', async ({
+    page,
+    browserName,
+  }) => {
+    const [NIGHT, PAPER] = ['rgb(16, 41, 47)', 'rgb(237, 238, 242)'];
+    await open(page);
+    await needsWebGL(page, browserName);
+    await world(page, 'ready');
+    const bar = page.locator('.top-bar');
+    await expect(bar).toHaveCSS('background-color', NIGHT);
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#10292f');
+    await button(page, 'Begin').click();
+    await phase(page, 'exploring');
+    await page.keyboard.press('Escape');
+    const menu = page.getByRole('dialog', { name: 'Paused' });
+    await expect(menu).toHaveCSS('background-color', NIGHT);
+    // Its buttons and links can be read on it.
+    expect(await axe(page)).toEqual([]);
+
+    await page.goto('/games/english/vocabulary-challenge/play/');
+    await expect(bar).toHaveCSS('background-color', PAPER);
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#edeef2');
+  });
+
   test('fingers walk with the stick, look by dragging, and tap for the view behind', async ({
     page,
     browserName,

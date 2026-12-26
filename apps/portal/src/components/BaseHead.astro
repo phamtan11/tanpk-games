@@ -21,9 +21,11 @@ import '../styles/base.css';
 interface Props {
   title: string;
   description: string;
+  /** What a phone's browser puts around the page. */
+  themeColor?: string | undefined;
 }
 
-const { title, description } = Astro.props;
+const { title, description, themeColor = '#edeef2' } = Astro.props;
 const preloadFonts = [displayLatin, textLatin400, textLatin600, textLatin700];
 ---
 
@@ -35,4 +37,4 @@ const preloadFonts = [displayLatin, textLatin400, textLatin600, textLatin700];
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<meta name="theme-color" content="#edeef2" />
+<meta name="theme-color" content={themeColor} />

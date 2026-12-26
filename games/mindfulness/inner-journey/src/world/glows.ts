@@ -24,6 +24,8 @@ export const SHINE = {
   gold: ink('gold', 'mist', 0.35).multiplyScalar(1.5),
   warm: new Color('#ffb65c').multiplyScalar(1.5),
   lavender: ink('lavender', 'mist', 0.45).multiplyScalar(1.4),
+  /** Only what others left behind: cool, where the lantern, the Guide and the sun are warm. */
+  pale: ink('mist', 'river', 0.3).multiplyScalar(1.6),
 } as const;
 
 /** The most lights there can be at once. */

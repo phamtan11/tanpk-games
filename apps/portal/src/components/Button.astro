@@ -64,9 +64,16 @@ const classes = ['button', variant, size, { pressable: variant !== 'secondary' }
     padding: 0 24px;
     font-size: 1.0625rem;
   }
+  .primary,
+  .primary:hover {
+    color: var(--on-yellow);
+  }
   .primary {
     background: var(--yellow);
     box-shadow: var(--shadow-press);
+  }
+  :global([data-shell='night']) .primary {
+    border-color: var(--yellow);
   }
   .ink {
     background: var(--cat-ink);

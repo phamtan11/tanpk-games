@@ -272,8 +272,10 @@
     background: linear-gradient(
       90deg,
       rgb(16 41 47 / 0%),
-      rgb(16 41 47 / 84%) clamp(24px, 10vw, 100px),
-      rgb(16 41 47 / 84%) calc(100% - clamp(24px, 10vw, 100px)),
+      rgb(16 41 47 / 62%) clamp(9px, 4vw, 40px),
+      rgb(16 41 47 / 88%) clamp(22px, 8vw, 80px),
+      rgb(16 41 47 / 88%) calc(100% - clamp(22px, 8vw, 80px)),
+      rgb(16 41 47 / 62%) calc(100% - clamp(9px, 4vw, 40px)),
       rgb(16 41 47 / 0%)
     );
     text-wrap: balance;

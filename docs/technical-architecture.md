@@ -119,6 +119,7 @@ export interface GameManifest {
   difficulty: { level: 1 | 2 | 3; label: string };          // label: "Adapts to you"
   playtime: { minutes: number; per: 'round' | 'session' | 'week' | 'grid' | 'meeting' };
   tech: 'dom' | 'canvas' | 'phaser' | '3d';
+  shell?: 'night';            // a dark play page around a dark game (visual-design-system.md §5)
   howToPlay: string[];        // up to 3 lines for the detail page
   learns?: string[];          // learning goals shown on the detail page
   releasedOn: string;         // ISO date, drives "New"

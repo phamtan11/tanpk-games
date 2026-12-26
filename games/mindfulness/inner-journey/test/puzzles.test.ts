@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CRYSTALS, STONES, type StoneId } from '../src/content/river.ts';
+import { CRYSTALS, FRAGMENTS, STONES, type StoneId } from '../src/content/river.ts';
 import {
   CRYSTAL_IDS,
   SOLVED,
@@ -12,6 +12,7 @@ import {
   type Turns,
 } from '../src/logic/light.ts';
 import { REACH, nearest } from '../src/logic/nearby.ts';
+import { SPARKS, ageOf } from '../src/logic/sparks.ts';
 import {
   DARK,
   LIT,
@@ -118,6 +119,24 @@ describe('Flowing Light', () => {
   });
 });
 
+describe('the sparks over what others left behind', () => {
+  it('go up all the time, wherever it lies', () => {
+    for (const { x } of Object.values(FRAGMENTS)) {
+      for (const time of [undefined, 0, 1.7, 40, 600]) {
+        const ages = Array.from({ length: SPARKS }, (_, i) => ageOf(i, x * 0.7, time));
+        ages.sort((a, b) => a - b);
+        for (const [i, age] of ages.entries()) {
+          expect(age).toBeGreaterThanOrEqual(0);
+          expect(age).toBeLessThan(1);
+          // Evenly one after another, so some are always over whoever stands before it.
+          if (i) expect(age - ages[i - 1]!).toBeCloseTo(1 / SPARKS);
+        }
+      }
+    }
+    expect(ageOf(0, -3, 2)).toBeGreaterThan(ageOf(0, -3, 1));
+  });
+});
+
 describe('what the player means', () => {
   const north = { x: 0, z: 0, facing: 0 };
   const one = { id: 'one', x: 0, z: -2 };
@@ -128,6 +147,7 @@ describe('what the player means', () => {
     expect(nearest([one], { ...north, facing: Math.PI })).toBeUndefined();
     expect(nearest([{ ...one, z: -REACH - 0.1 }], north)).toBeUndefined();
     expect(nearest([{ ...one, z: -REACH - 0.1, radius: 0.5 }], north)?.id).toBe('one');
+    expect(nearest([{ ...one, reach: 1.9 }], north)).toBeUndefined();
     // Right behind them, but at their feet.
     expect(nearest([{ id: 'feet', x: 0, z: 0.5 }], north)?.id).toBe('feet');
     expect(nearest([], north)).toBeUndefined();

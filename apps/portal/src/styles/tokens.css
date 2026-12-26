@@ -1,6 +1,8 @@
 /* TANPK Play design tokens, Concept A "Overprint".
    Source of truth: docs/visual-design-system.md */
-:root {
+/* Box art keeps them on a night page, too: it's print. */
+:root,
+[data-shell] [data-box-art] {
   /* Surfaces and ink */
   --paper: #edeef2;
   --card: #f8f8fb;
@@ -16,6 +18,8 @@
   --orange: #ff6c2f; /* Management & Leadership, hexagon */
   --lavender: #a98be0; /* Mindfulness, drop */
   --yellow: #ffe800; /* Brand highlight, primary action */
+  --on-yellow: var(--ink);
+  --accent: var(--blue); /* Focus, and links under the pointer */
 
   /* Tints for box art backgrounds */
   --tint-blue: #eaf3fa;
@@ -58,4 +62,35 @@
   --dur-press: 120ms;
   --dur-feedback: 250ms;
   --dur-page: 300ms;
+}
+
+/* The play page around a dark, quiet game (GameManifest.shell). Text is 13:1 on the background,
+   and the main button's 9:1. */
+[data-shell='night'] {
+  --paper: #10292f;
+  --card: #1a3a41;
+  --ink: #e9f3f0;
+  --ink-2: #d3e2df;
+  --ink-3: #b7ccc9;
+  --yellow: #f2c46d;
+  --on-yellow: #10292f;
+  --accent: #f2c46d;
+  --tint-yellow: #1a3a41;
+  --border: 2px solid #4fa3a5;
+  --shadow-press: 0 0 0 transparent;
+  --shadow-lift: 0 0 0 transparent;
+}
+@media (forced-colors: active) {
+  [data-shell='night'] {
+    --paper: Canvas;
+    --card: Canvas;
+    --tint-yellow: Canvas;
+    --ink: CanvasText;
+    --ink-2: CanvasText;
+    --ink-3: CanvasText;
+    --yellow: ButtonFace;
+    --on-yellow: ButtonText;
+    --accent: Highlight;
+    --border: 2px solid CanvasText;
+  }
 }
