@@ -3,6 +3,7 @@ import { FRAGMENT_IDS, GATE_IDS, type GateId } from '../src/content/ids.ts';
 import {
   ARCH,
   CRYSTALS,
+  FORD,
   FRAGMENTS,
   KEEPSAKES,
   MEMORY_POINT,
@@ -127,6 +128,47 @@ describe('the way through the valley', () => {
         }
         if (back && !way.to) continue;
         expect(along, `${way.deck} ${back ? 'down' : 'up'}`).toBeGreaterThan(end - 0.31);
+      }
+    }
+  });
+
+  it('has flat stones across the ford, out of the water and one stride apart', () => {
+    open = [];
+    const [first, last] = [FORD[0]!, FORD.at(-1)!];
+    FORD.forEach((stone, i) => {
+      const at = valley.at(stone.x, stone.z);
+      expect(at.deck).toBe('stones');
+      expect(at.depth).toBeLessThan(-0.04);
+      expect(at.depth).toBeGreaterThan(-0.12);
+      expect(canStand(land, stone.x, stone.z)).toBe(true);
+      const next = FORD[i + 1];
+      if (next) expect(Math.hypot(next.x - stone.x, next.z - stone.z)).toBeLessThan(1.25);
+    });
+    // From bank to bank the feet stay almost dry, both ways, and in a hurry too.
+    for (const [from, to] of [
+      [first, last],
+      [last, first],
+    ] as const) {
+      let walker: Walker = { x: from.x, z: from.z, facing: 0, vx: 0, vz: 0 };
+      let deepest = -1;
+      for (let i = 0; i < 400 && Math.hypot(to.x - walker.x, to.z - walker.z) > 0.3; i += 1) {
+        const [dx, dz] = [to.x - walker.x, to.z - walker.z];
+        const size = Math.hypot(dx, dz);
+        walker = walk(land, walker, { x: dx / size, z: dz / size, hurry: from === last }, 1 / 30);
+        deepest = Math.max(deepest, valley.at(walker.x, walker.z).depth);
+      }
+      expect(Math.hypot(to.x - walker.x, to.z - walker.z)).toBeLessThan(0.35);
+      expect(deepest).toBeLessThan(0.1);
+    }
+    // Whoever wades beside them can step up on one from any side.
+    for (const { x, z } of FORD) {
+      for (let turn = 0; turn < 8; turn += 1) {
+        const [dx, dz] = [Math.sin((turn * Math.PI) / 4), Math.cos((turn * Math.PI) / 4)];
+        let walker: Walker = { x: x + 1.6 * dx, z: z + 1.6 * dz, facing: 0, vx: 0, vz: 0 };
+        for (let i = 0; i < 90; i += 1)
+          walker = walk(land, walker, { x: -dx, z: -dz, hurry: false }, 1 / 30);
+        const past = (walker.x - x) * -dx + (walker.z - z) * -dz;
+        expect(past, `${x} from ${turn}`).toBeGreaterThan(0);
       }
     }
   });

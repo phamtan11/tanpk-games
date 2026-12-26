@@ -115,7 +115,7 @@ const SAT = {
   palm: new Vector3(0, 0.075, -0.02),
 } as const;
 /** How much of the cloak they gather up when they sit down. */
-const GATHERED = 0.27;
+const GATHERED = 0.34;
 /** How much more room their back and legs need while they bend, and how thick those are. */
 const ROOM = 0.05;
 const TRUNK = 0.1;
@@ -447,6 +447,7 @@ export function createWanderer(air: Air, traveller: Traveller): Wanderer {
     // In the water, the hem floats.
     return {
       chest: bones.chest.matrixWorld,
+      facing: walker.facing,
       balls,
       // The stone or the planks they sit on are a little higher than the ground.
       floor: ground + Math.max(0.015 + 0.03 * seated, 0.7 * wading - 0.03),

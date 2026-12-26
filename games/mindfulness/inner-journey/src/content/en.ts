@@ -100,6 +100,7 @@ export const en = {
   guide: {
     shore: "Good morning. There's no hurry.",
     path: 'People leave things here. Not lost. Set down.',
+    river: 'Where the river is widest, it is easiest to cross. Follow the flat stones.',
     stones: 'They always speak in the same order.',
     light: "Light goes where it's turned. Start with the first one.",
     falls: 'The end of the walk is the start of the river.',
@@ -117,6 +118,11 @@ export const en = {
     mist: 'There are stairs in there. The mist thins a little with everything you find.',
     bridge: 'An island, and no way across. The three standing stones may know one.',
     arch: 'Vines keep the arch closed. They would make way for light.',
+  },
+  /** In front of water that's too deep to wade: where to cross. */
+  deep: {
+    river: "It's too deep here. Flat stones lead across where the river is widest.",
+    falls: "It's too deep here. Below the pool, the water is shallow enough to wade.",
   },
   /** While it opens. */
   opened: {

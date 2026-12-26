@@ -4,7 +4,15 @@
  * the lower, and only a way leads up. The walk and the camera read it like any other land.
  */
 import type { GateId } from '../content/ids.ts';
-import { WALKED, WAYS, type Deck, type WalkedId, type Way, type WayId } from '../content/river.ts';
+import {
+  FORD,
+  WALKED,
+  WAYS,
+  type Deck,
+  type WalkedId,
+  type Way,
+  type WayId,
+} from '../content/river.ts';
 import { createCourse, type Course } from './course.ts';
 import { smoothstep } from './noise.ts';
 import type { Ground, Terrain } from './terrain.ts';
@@ -33,6 +41,8 @@ export interface Place extends Ground {
 export interface Valley extends Footing {
   readonly terrains: Terrains;
   readonly ways: Readonly<Record<WayId, Built>>;
+  /** How high the flat tops of the ford's stones are. */
+  readonly ford: number;
   at(x: number, z: number): Place;
   /** The highest island here, or none: out in the air. */
   island(x: number, z: number): WalkedId | undefined;
@@ -57,6 +67,10 @@ const stair = (part: number, count: number): number => {
   const gap = Math.round(step);
   return Math.min(1, Math.max(0, (gap - 0.5 + smoothstep(-0.3, 0.3, step - gap)) / count));
 };
+
+/** How far the ford's stones stand out of the water, and how steep they are under it. */
+export const FORD_DRY = 0.07;
+const FLANK = 0.7;
 
 function build(id: WayId, terrains: Terrains): Built {
   const way: Way = WAYS[id];
@@ -139,10 +153,26 @@ export function createValley(terrains: Terrains, isOpen: (gate: GateId) => boole
     return { along: along + past, aside };
   };
 
+  const { river } = terrains;
+  const crossing = FORD[Math.floor(FORD.length / 2)]!;
+  const ford = (river.river?.nearest(crossing.x, crossing.z).place.level ?? 0) + FORD_DRY;
+  /** The river's bed with the ford's stones on it. */
+  const bed = (x: number, z: number): Place => {
+    const ground = river.at(x, z);
+    if (ground.depth < -FORD_DRY) return ground;
+    const out = Math.min(...FORD.map((one) => Math.hypot(x - one.x, z - one.z) - one.radius));
+    const height = ford - FLANK * Math.max(0, out);
+    if (height <= ground.height) return ground;
+    const depth = ground.depth - (height - ground.height);
+    return { ...ground, height, depth, ...(out <= 0 ? { deck: 'stones' } : {}) };
+  };
+
   const at = (x: number, z: number): Place => {
     const { top, room } = look(x, z);
-    const land = top
-      ? top.terrain.at(x, z)
+    const land: Place = top
+      ? top.id === 'river'
+        ? bed(x, z)
+        : top.terrain.at(x, z)
       : { height: NOWHERE, rim: room, depth: NOWHERE, path: 0, sand: 0 };
     let rim = room;
     let deck: Place | undefined;
@@ -173,6 +203,7 @@ export function createValley(terrains: Terrains, isOpen: (gate: GateId) => boole
   return {
     terrains,
     ways,
+    ford,
     at,
     rim: (x, z) => at(x, z).rim,
     height: (x, z) => at(x, z).height,

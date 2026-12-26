@@ -18,8 +18,10 @@ import {
   createCloth,
   hangCloth,
   stepCloth,
+  turnCloth,
   type Balls,
 } from '../logic/cloth.ts';
+import { turned } from '../logic/walk.ts';
 import { createShadow, createSurface, type Air, type SurfaceOptions } from './materials.ts';
 import { ink } from './palette.ts';
 
@@ -59,7 +61,15 @@ const options = {
   },
   parameters: { side: DoubleSide },
   vertexHead: 'varying vec2 vPiece;',
-  vertex: 'vPiece = uv;',
+  vertex: /* glsl */ `
+  vPiece = uv;
+  // The tunic is a coarse figure and the cloak a coarse net: here and there a corner of one comes
+  // through the other. Seen from outside, the cloak is drawn a little nearer than it is, and under
+  // the mantle a little further away, so what covers the other always does.
+  vec3 toCamera = cameraPosition - world.xyz;
+  float outside = smoothstep(-0.25, 0.1, dot(normalAt, normalize(toCamera)));
+  world.xyz += normalize(toCamera) * outside * mix(-0.09, 0.065, smoothstep(0.2, 0.34, uv.y));
+`,
   fragmentHead: /* glsl */ `
 uniform vec3 uCloak;
 uniform vec3 uFolds;
@@ -90,6 +100,8 @@ varying vec2 vPiece;
 export interface CloakStep {
   /** The chest: the cloak hangs from it. */
   readonly chest: Matrix4;
+  /** The way they face, in radians: when it changes, the cloak goes round with them. */
+  readonly facing: number;
   readonly balls: Balls;
   readonly floor: number;
   readonly wind: Vector3;
@@ -115,6 +127,8 @@ export function createCloak(air: Air, chestRest: Matrix4): Cloak {
   const aim = held.slice();
   const point = new Vector3();
   let left = 0;
+  /** The way they faced at the last step. */
+  let faced = 0;
 
   const geometry = new BufferGeometry();
   const position = new BufferAttribute(cloth.position, 3).setUsage(DynamicDrawUsage);
@@ -136,7 +150,7 @@ export function createCloak(air: Air, chestRest: Matrix4): Cloak {
   geometry.setIndex(index);
 
   const material: ShaderMaterial = createSurface(air, options);
-  const shadow = createShadow(air, options);
+  const shadow = createShadow(air, { ...options, vertex: 'vPiece = uv;' });
   const mesh = new Mesh(geometry, material);
   mesh.name = 'cloak';
   mesh.frustumCulled = false;
@@ -174,6 +188,7 @@ export function createCloak(air: Air, chestRest: Matrix4): Cloak {
       last.set(held);
       for (let i = 0; i < 90; i += 1) step(given);
       left = 0;
+      faced = given.facing;
       show();
     },
     update(given, delta) {
@@ -181,13 +196,17 @@ export function createCloak(air: Air, chestRest: Matrix4): Cloak {
       left += delta;
       const steps = Math.min(6, Math.floor(left / CLOTH_STEP));
       if (steps > 0) left = Math.min(CLOTH_STEP, left - steps * CLOTH_STEP);
+      const turn = turned(given.facing - faced) / Math.max(1, steps);
+      const { 12: x = 0, 14: z = 0 } = given.chest.elements;
       // The shoulders move on evenly over the steps, or the cloth would feel a jerk every frame.
       for (let i = 1; i <= steps; i += 1) {
+        turnCloth(cloth, x, z, turn);
         for (let n = 0; n < held.length; n += 1) held[n] = mix(last[n]!, aim[n]!, i / steps);
         step(given);
       }
       if (steps > 0) {
         last.set(aim);
+        faced = given.facing;
         show();
       }
     },

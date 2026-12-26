@@ -235,3 +235,22 @@ What's left:
 
 - At 320 px, and at 667 × 375 in English, the question's two buttons don't fit side by side, and cover a part of the text box until it's scrolled.
 - Nobody has played it on a real phone yet.
+
+### 2026-12-26, after going live, round 1: a first reviewer's comments
+
+Somebody outside the project played the live game and sent the owner their comments. Each was measured in the game before anything was changed. The owner chose three of them for this round. Pictures on High at 1100 × 720 and on phones upright and sideways, in both languages; the cloak in 54 pictures while walking and turning on the path, the jetty and the bridge, and sitting down from four sides.
+
+1. **Nothing said how to cross the Flowing River.** The ford was there, but it looked like the rest of the water. Eight flat stones lie across it now, the Guide says so and flies there, and deep water says that it's deep.
+2. **The first hint came after 10.8 seconds, and it was about looking around.** How to walk is now said at once, under the area's name. On a phone held sideways, where there's room for one of them, it follows the name after 4 to 5 seconds. The Guide's first line waits until 8 seconds.
+3. **On a turn, the cloak went through the body and left the back bare.** It goes round with the Wanderer now (TD-34).
+4. **Small brown dots on the cloak, and a piece of gold band in the middle of the back.** The dots were the tunic, and the band was the mantle's hem, mostly buried. The dots are gone and the hem goes all the way round (TD-35).
+5. **Seated, the hem lay on the ground in crumpled pieces.** They gather up a third of the cloak now, not a quarter, and it lies closer.
+
+What's left, from the same comments:
+
+- The things to pick up glow in nearly the lantern's own orange, and the Wanderer hides them when walking straight at them.
+- They can be used from 2.5 m, which feels short.
+- A hard tree shadow on the small falls of Whispering Path looks like a hole.
+- The band behind a line of text could be a little darker towards its ends.
+- The page's own bar and the pause dialog don't share the game's quiet look. That's a decision for the whole site.
+- Now and then a corner of the seated hem still folds under.

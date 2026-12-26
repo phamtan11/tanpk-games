@@ -1,13 +1,16 @@
 /**
- * When the Guide comes, and what for: five times on the way it says a line, each once. At the two
+ * When the Guide comes, and what for: six times on the way it says a line, each once. At the two
  * puzzles it waits until someone has been there for a while, and comes again without a word if
  * they still are (docs/inner-journey/game-design.md, "The Guide").
  */
 import type { AreaId, LineId } from '../content/ids.ts';
 import { CRYSTALS, STONES, type Point } from '../content/river.ts';
 
-/** How long it lets someone look around before it speaks, in seconds. The area's name is gone by then. */
-const FIRST = { shore: 4.4, path: 4.6, falls: 4.6 } as const;
+/**
+ * How long it lets someone look around before it speaks, in seconds. The area's name is gone by
+ * then, and on the shore they've had the time to read how to walk.
+ */
+const FIRST = { shore: 8, path: 4.6, river: 4.6, falls: 4.6 } as const;
 /** How long someone tries by themselves, in seconds. */
 export const PATIENCE = { stones: 45, light: 60 } as const;
 /** How near the pieces of a puzzle someone is trying, in metres. */
@@ -53,7 +56,9 @@ export function wait(
     light: waiting.light + (now.trying.light && near(now, Object.values(CRYSTALS)) ? delta : 0),
   };
   const { area, here } = next;
-  if (area !== 'river' && here >= FIRST[area] && !now.heard.includes(area)) {
+  // By the river it shows where to cross: nobody needs that who has been across.
+  const needed = area !== 'river' || now.trying.stones;
+  if (needed && here >= FIRST[area] && !now.heard.includes(area)) {
     return { waiting: next, call: { line: area, speaks: true } };
   }
   for (const line of ['stones', 'light'] as const) {

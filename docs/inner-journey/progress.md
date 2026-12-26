@@ -12,6 +12,7 @@ Updated with every pull request. The tasks and acceptance criteria are in [imple
 | IJ4 Progress | Done 2026-12-25 | #43 | The chapter has its end. The journal, the menu, Settings, About, starting over, the music, the line on Your shelf, and the site's Privacy page. |
 | IJ5 Release | Done 2026-12-26 | #44 | Phones, speed and accessibility. What needs the owner is under Blockers. |
 | Going live | Done 2026-12-26 | #45 | The game is a tryout on the live site. **Gate 2:** the owner approved it on 2026-12-26. |
+| First comments | In review | #46 | From the first person outside the project: the way across the river, the first hints, and the cloak. |
 
 ## Checked so far
 

@@ -11,12 +11,14 @@ import {
   DRIFTWOOD,
   GREAT_FALLS,
   ISLANDS,
+  FORD,
   ROCKS,
   TREES,
   WALKED,
   type IslandId,
   type Tree,
   type WalkedId,
+  type Round,
 } from '../content/river.ts';
 import { CLOSE_BY, type Landscape } from '../logic/landscape.ts';
 import { createRng } from '../logic/noise.ts';
@@ -180,6 +182,12 @@ export interface Scenery {
   dispose(): void;
 }
 
+/** The stones the water breaks on: they're wider under it than where they come out. */
+const inWater = (id: WalkedId): Round[] => [
+  ...ROCKS[id].map(({ x, z, scale }) => ({ x, z, radius: 1.45 * scale })),
+  ...(id === 'river' ? FORD.map(({ x, z, radius }) => ({ x, z, radius: 0.7 * radius })) : []),
+];
+
 export function createScenery(
   air: Air,
   nature: Nature,
@@ -204,7 +212,7 @@ export function createScenery(
       ...createIsland(survey, ground, near),
       createWater(water, {
         terrain,
-        rocks: near && id in ROCKS ? ROCKS[id as WalkedId] : [],
+        rocks: near && id in ROCKS ? inWater(id as WalkedId) : [],
         pool: POOLS[id],
         ...(near && landing ? { landing } : {}),
         step: near ? 0.35 : 0.9,

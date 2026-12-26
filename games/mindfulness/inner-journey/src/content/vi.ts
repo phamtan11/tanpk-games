@@ -97,6 +97,7 @@ export const vi: Texts = {
   guide: {
     shore: 'Chào buổi sáng. Không có gì phải vội.',
     path: 'Người ta để lại nhiều thứ ở đây. Không phải đánh mất, chỉ là đặt xuống.',
+    river: 'Chỗ sông rộng nhất lại dễ qua nhất. Cứ theo những phiến đá phẳng.',
     stones: 'Chúng luôn lên tiếng theo cùng một thứ tự.',
     light: 'Ánh sáng đi theo hướng ta xoay. Hãy bắt đầu từ viên đầu tiên.',
     falls: 'Cuối con đường lại là đầu dòng sông.',
@@ -112,6 +113,10 @@ export const vi: Texts = {
     mist: 'Trong đó có bậc thang. Mỗi thứ bạn tìm thấy làm sương mỏng đi một chút.',
     bridge: 'Một hòn đảo, mà không có lối sang. Có lẽ ba phiến đá đứng kia biết.',
     arch: 'Dây leo khép kín cổng vòm. Chúng sẽ nhường lối cho ánh sáng.',
+  },
+  deep: {
+    river: 'Chỗ này sâu quá. Ở quãng sông rộng nhất có những phiến đá phẳng dẫn sang bờ kia.',
+    falls: 'Chỗ này sâu quá. Phía dưới hồ, nước đủ nông để lội qua.',
   },
   opened: {
     stones: 'Từng phiến đá một nhô lên khỏi mặt nước.',

@@ -99,6 +99,31 @@ export function hangCloth(cloth: Cloth, points: Float32Array): void {
   cloth.before.set(points);
 }
 
+/** How much of a turn the hem goes along with. The rest is what makes a cloak swing. */
+const HEM_TURNS = 0.75;
+
+/**
+ * Whoever wears it turns round, about a line straight up through x and z. The cloth goes round with
+ * them, a little less the lower it hangs: they turn faster than threads could pull it along, and it
+ * would go right through them.
+ */
+export function turnCloth(cloth: Cloth, x: number, z: number, angle: number): void {
+  if (angle === 0) return;
+  const { position, before, columns, rows, held } = cloth;
+  const first = held / columns;
+  for (let r = first; r < rows; r += 1) {
+    const share = 1 - ((1 - HEM_TURNS) * (r - first + 1)) / (rows - first);
+    const [sin, cos] = [Math.sin(angle * share), Math.cos(angle * share)];
+    for (let i = r * columns * 3; i < (r + 1) * columns * 3; i += 3) {
+      for (const points of [position, before]) {
+        const [dx, dz] = [points[i]! - x, points[i + 2]! - z];
+        points[i] = x + dx * cos + dz * sin;
+        points[i + 2] = z - dx * sin + dz * cos;
+      }
+    }
+  }
+}
+
 /** Brings two points to their distance. The held ones don't give way. */
 function hold(
   { position, held }: Cloth,

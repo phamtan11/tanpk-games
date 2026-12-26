@@ -20,6 +20,7 @@ games/mindfulness/inner-journey/
 │  │  ├─ explore.ts            # the walk as the player changes it: what can be used, what comes of it
 │  │  ├─ nearby.ts             # the one thing the player means
 │  │  ├─ guide.ts              # when the Guide comes, and what for
+│  │  ├─ deep.ts               # when someone who walks into deep water is told so
 │  │  ├─ terrain.ts            # the height, kind and wetness of the ground, from the map
 │  │  ├─ valley.ts             # all the islands and the ways between them, as one land to walk on
 │  │  ├─ landscape.ts          # the whole land worked out, a piece at a time
@@ -110,7 +111,7 @@ One phase at a time, in `logic/flow.ts`. A transition that isn't in the table th
 - **The mesh is coarser than the function,** so a survey measures the ground on the mesh's own points, and plants stand on what's drawn.
 - **Walkable** means inside an island's edge by 0.6 m, not in water deeper than 0.35 m, on a slope under 40°, and outside obstacles (circles). Stepping stones and bridges are extra walkable strips, on when their gate is open.
 - **At an edge,** a stone or steep ground, the Wanderer slides along it. Nobody falls off.
-- **One land.** `logic/valley.ts` joins the islands and the ways between them. Where a way lies over an island, the higher ground counts.
+- **One land.** `logic/valley.ts` joins the islands and the ways between them. Where a way lies over an island, the higher ground counts. The flat stones across the ford are part of it too, so feet stand on them and the water beside them is as deep as it was.
 - **Tests** walk a 0.5 m grid from the start: every place in game-design.md can be reached when its gates are open, and not before. Another plays the rules from every state a save can be in, with nothing but what's in reach, and always gets to the falls.
 - **Working it out** takes the processor a while for five islands, so `logic/slowly.ts` does it in pieces of a few milliseconds, and the title keeps moving.
 - **Movement:** speed and direction ease in and out with the delta time, clamped to 1/20 s. A long frame moves in smaller steps, so nothing tunnels through a rock.

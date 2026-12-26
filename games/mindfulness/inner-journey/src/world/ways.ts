@@ -17,10 +17,10 @@ import {
   type ShaderMaterial,
 } from 'three';
 import { GATE_IDS, type GateId } from '../content/ids.ts';
-import { ARCH } from '../content/river.ts';
+import { ARCH, FORD } from '../content/river.ts';
 import { createRng, smoothstep } from '../logic/noise.ts';
 import { ARCH_FEET } from '../logic/obstacles.ts';
-import { stoneCount, type Built, type Valley } from '../logic/valley.ts';
+import { FORD_DRY, stoneCount, type Built, type Valley } from '../logic/valley.ts';
 import { closes } from '../logic/walk.ts';
 import { createClouds, type Puff } from './clouds.ts';
 import { PAINT, type Crafts } from './crafts.ts';
@@ -89,6 +89,34 @@ function steppingStone(): Model {
     upper.forEach((corner, i) => {
       const n = (i + 1) % sides;
       model.face(lower[i]!, lower[n]!, upper[n]!, corner);
+    });
+  });
+  return model;
+}
+
+/** A stone that lies in the river: flat on top, and wider under the water. One metre in radius. */
+function fordStone(level: number): Model {
+  const model = createModel().paint([0.45, level, 0.35, 0]);
+  const sides = 11;
+  const rng = createRng('inner-journey/ford');
+  const uneven = Array.from({ length: sides }, () => 0.92 + 0.16 * rng.next());
+  const rings = [
+    [0.94, 0],
+    [1.1, -0.05],
+    [1.36, -0.2],
+    [1.6, -0.5],
+  ].map(([radius = 0, y = 0]) =>
+    uneven.map((part, i): Triple => {
+      const angle = (i / sides) * Math.PI * 2;
+      return [Math.sin(angle) * radius * part, y, Math.cos(angle) * radius * part];
+    }),
+  );
+  model.face(...rings[0]!);
+  rings.forEach((upper, r) => {
+    const lower = rings[r + 1];
+    upper.forEach((corner, i) => {
+      const n = (i + 1) % sides;
+      if (lower) model.face(lower[i]!, lower[n]!, upper[n]!, corner);
     });
   });
   return model;
@@ -452,6 +480,16 @@ export function createWays(air: Air, valley: Valley, plants: Plants, crafts: Cra
     stones.instanceMatrix.needsUpdate = true;
   };
   group.add(stones);
+
+  // The stones across the ford. They're so low that nobody would miss their shadow.
+  const ford = plants.carved(fordStone(valley.ford - FORD_DRY), 'ford', FORD.length);
+  ford.castShadow = false;
+  FORD.forEach(({ x, z, radius }, i) => {
+    matrix.makeRotationY(i * 1.7).scale(new Vector3(radius, 1, radius));
+    ford.setMatrixAt(i, matrix.setPosition(x, valley.ford, z));
+  });
+  ford.computeBoundingSphere();
+  group.add(ford);
 
   // The two flights of stairs, the mist on one, and the arch before the other.
   for (const [built, below] of [

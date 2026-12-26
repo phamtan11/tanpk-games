@@ -93,7 +93,7 @@ export interface Arrival extends Passing {
 export type PanelId = 'menu' | 'journal' | 'settings' | 'about';
 
 /** What the first minute teaches, in this order. The prompt teaches the key by itself. */
-const LESSONS: readonly Lesson[] = ['look', 'walk'];
+const LESSONS: readonly Lesson[] = ['walk', 'look'];
 /** How long an area's name stays, in seconds. */
 const NAMED = 4;
 
@@ -585,6 +585,9 @@ export class Session {
           onWatch: (gate) => {
             this.watching = gate;
             if (gate) this.telling = saying((t) => t.opened[gate], this.t);
+          },
+          onDeep: (area) => {
+            this.telling ??= saying((t) => t.deep[area], this.t);
           },
           onMark: (mark) => {
             this.mark = mark;

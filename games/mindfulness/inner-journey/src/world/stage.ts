@@ -5,7 +5,7 @@
  */
 import { Group, Mesh, Sphere, Vector3, type PerspectiveCamera } from 'three';
 import type { LineId } from '../content/ids.ts';
-import { FRAGMENTS, KEEPSAKES, STONES, type StoneId } from '../content/river.ts';
+import { FORD, FRAGMENTS, KEEPSAKES, STONES, type StoneId } from '../content/river.ts';
 import type { Shown } from '../logic/explore.ts';
 import { NOT_YET, wait, type Call, type Situation, type Waiting } from '../logic/guide.ts';
 import type { Landscape } from '../logic/landscape.ts';
@@ -132,6 +132,15 @@ export function createStage({ air, plants, landscape, onCall, onStone }: StageOp
           beside,
           { at: ahead(walker, 6, 0, 2), seconds: 1.5 },
           { at: over(x, z, 2), seconds: 0 },
+        ];
+      }
+      case 'river': {
+        const [here, there] = [FORD[0]!, FORD.at(-1)!];
+        return [
+          beside,
+          { at: ahead(walker, 6, 0, 2), seconds: 1.5 },
+          { at: over(here.x, here.z, 1.6), seconds: 1.5 },
+          { at: over((here.x + there.x) / 2, (here.z + there.z) / 2, 1.6), seconds: 0 },
         ];
       }
       case 'stones':
