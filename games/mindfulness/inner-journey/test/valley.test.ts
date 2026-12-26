@@ -20,7 +20,7 @@ import {
 } from '../src/content/river.ts';
 import { FOUND_ON, openGates, playedOut, within, type Progress } from '../src/logic/gates.ts';
 import { createLandscape } from '../src/logic/landscape.ts';
-import { REACH } from '../src/logic/nearby.ts';
+import { SEAT_REACH } from '../src/logic/nearby.ts';
 import { createRng } from '../src/logic/noise.ts';
 import { BODY, EDGE, WADE, canStand, walk, type Walker } from '../src/logic/walk.ts';
 
@@ -61,7 +61,7 @@ for (let count = 0; count <= GATE_IDS.length; count += 1) {
 }
 
 /** Whether someone can come close enough to a thing to use it. */
-const inReach = (found: Set<string>, { x, z }: Point, within_ = REACH - 0.4) => {
+const inReach = (found: Set<string>, { x, z }: Point, within_ = SEAT_REACH - 0.4) => {
   const [ci, cj] = [Math.round(x / GRID), Math.round(z / GRID)];
   const steps = Math.floor(within_ / GRID);
   for (let i = -steps; i <= steps; i += 1) {

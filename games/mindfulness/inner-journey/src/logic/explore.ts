@@ -25,7 +25,7 @@ import {
 } from '../content/river.ts';
 import { mistLifted, openGates } from './gates.ts';
 import { SOLVED, UNTURNED, flowing, turnOn, type Turns } from './light.ts';
-import type { Thing } from './nearby.ts';
+import { SEAT_REACH, type Thing } from './nearby.ts';
 import { STAND_RADIUS, STONE_RADIUS } from './obstacles.ts';
 import type { Chapter } from './save.ts';
 import { facing } from './seat.ts';
@@ -75,7 +75,11 @@ const SPEAKERS = all(STONES, (id) => `stone-${id}` as const, STONE_RADIUS);
 const TURNERS = all(CRYSTALS, (id) => `crystal-${id}` as const, STAND_RADIUS);
 const LEFT = all(KEEPSAKES, (id) => `keepsake-${id}` as const);
 /** Someone can always sit down, and never has to. */
-const RESTS = all(SEATS, (id) => `seat-${id}` as const).map((one) => ({ ...one, dry: true }));
+const RESTS = all(SEATS, (id) => `seat-${id}` as const).map((one) => ({
+  ...one,
+  dry: true,
+  reach: SEAT_REACH,
+}));
 
 /** Where each way begins. While it's closed one can look at it, and see what it waits for. */
 const CLOSED = GATE_IDS.map((id): Usable & { readonly gate: GateId } => {

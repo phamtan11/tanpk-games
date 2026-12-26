@@ -175,6 +175,9 @@ const strings = playStrings(game.language?.code ?? 'en', game.title);
   .pause-menu::backdrop {
     background: rgb(28 33 64 / 0.55);
   }
+  :global([data-shell='night']) .pause-menu::backdrop {
+    background: rgb(8 22 26 / 0.6);
+  }
   .pause-menu h2 {
     font-size: var(--step-3);
     font-stretch: 118%;

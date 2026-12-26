@@ -246,11 +246,14 @@ Somebody outside the project played the live game and sent the owner their comme
 4. **Small brown dots on the cloak, and a piece of gold band in the middle of the back.** The dots were the tunic, and the band was the mantle's hem, mostly buried. The dots are gone and the hem goes all the way round (TD-35).
 5. **Seated, the hem lay on the ground in crumpled pieces.** They gather up a third of the cloak now, not a quarter, and it lies closer.
 
-What's left, from the same comments:
+### 2026-12-26, after going live, round 2: the rest of the same comments
 
-- The things to pick up glow in nearly the lantern's own orange, and the Wanderer hides them when walking straight at them.
-- They can be used from 2.5 m, which feels short.
-- A hard tree shadow on the small falls of Whispering Path looks like a hole.
-- The band behind a line of text could be a little darker towards its ends.
-- The page's own bar and the pause dialog don't share the game's quiet look. That's a decision for the whole site.
-- Now and then a corner of the seated hem still folds under.
+The owner asked for the other five as well. Pictures on High at 1100 × 720 and 900 × 600, before and after: each of the five things from 12, 7 and 4 m, walking straight at it; the falls from four places; the pause menu and the loading card, and a phone in Vietnamese.
+
+1. **The things to pick up glowed in nearly the lantern's own orange, and the Wanderer hid them.** From 7 m on, nothing of them could be seen. Their light is pale and cool now, and their sparks go up over the Wanderer's head. The pictures also showed a mistake from IJ2: over the letter, the key and the cup, the sparks were missing for the first 14 to 90 seconds of a visit.
+2. **They could be used from 2.5 m, which felt short.** It's 3.2 m now, except for the seats: they're large, and from further away a stone can be in the way of whoever goes to sit down.
+3. **A tree's shadow on the small falls of Whispering Path looked like a hole.** Shadows on falling water are faint now (TD-37).
+4. **The band behind a line of text** is darker, and reaches its full strength nearer to its ends.
+5. **The page's own bar, the loading card and the pause menu were paper.** They have the game's night now (TD-36), and every other game's stay as they were.
+
+What's left: now and then a corner of the seated hem still folds under.

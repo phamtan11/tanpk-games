@@ -25,11 +25,15 @@ const strings = playStrings(lang, game.title);
 <!doctype html>
 <html lang={lang}>
   <head>
-    <BaseHead title={strings.pageTitle} description={game.language?.pitch ?? game.pitch} />
+    <BaseHead
+      title={strings.pageTitle}
+      description={game.language?.pitch ?? game.pitch}
+      themeColor={game.shell === 'night' ? '#10292f' : undefined}
+    />
     <!-- The detail page is the one to index and share. -->
     <meta name="robots" content="noindex" />
   </head>
-  <body data-ink={category.ink}>
+  <body data-ink={category.ink} data-shell={game.shell}>
     <header class="top-bar">
       <a class="control back" href={detailUrl(game)}>
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -81,6 +85,14 @@ const strings = playStrings(lang, game.title);
     padding: 10px var(--margin);
     border-bottom: var(--border);
     background: var(--paper);
+  }
+  /* Between a dark bar and a dark picture, a softer line is enough. */
+  :global([data-shell='night']) .top-bar {
+    border-bottom-color: #1f5c63;
+  }
+  /* Overprint makes ink darker, and on night it would be gone. */
+  :global([data-shell='night']) .title :global(.shape .overprint) {
+    mix-blend-mode: normal;
   }
   .title {
     display: flex;

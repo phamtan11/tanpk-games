@@ -85,7 +85,7 @@ Walking is 1.9 m/s, hurrying 3.8 m/s: the first numbers, 2.6 and 4.2, looked lik
 
 ### Interactions
 
-One prompt at a time, for the nearest thing the player faces, within 2.5 m. It's a button near the bottom of the screen, with its key: "E Pick up the paper boat". Between two things close together, the one that's meant stays meant until the other is clearly nearer, so the prompt never flickers. While a card is open or a gate is opening, there's no prompt.
+One prompt at a time, for the nearest thing the player faces, within 3.2 m, because the camera looks from behind the Wanderer, who covers what's right in front of them. A seat is large, and is used from 2.5 m. The prompt is a button near the bottom of the screen, with its key: "E Pick up the paper boat". Between two things close together, the one that's meant stays meant until the other is clearly nearer, so the prompt never flickers. While a card is open or a gate is opening, there's no prompt.
 
 Types: a Memory Fragment, a stone or a crystal, a way that's still closed, something to look at, and a place to sit down.
 
@@ -99,7 +99,7 @@ Types: a Memory Fragment, a stone or a crystal, a way that's still closed, somet
 
 ## Memory Fragments
 
-Each is a small object, half turned to light. Picking one up plays a chord, brightens the lantern, and opens a card with its name and one line. "Keep it" closes the card, and only then does a gate open, so nothing happens behind the player's back.
+Each is a small object, half turned to light. Its light is pale and cool, and nothing else in the valley has that colour: the lantern, the Guide and the sun are gold, and what the puzzles move is lavender. Seven sparks at a time go up from it to 2.7 m, over the head of whoever walks straight at it. With reduced motion they hang still. Picking one up plays a chord, brightens the lantern, and opens a card with its name and one line. "Keep it" closes the card, and only then does a gate open, so nothing happens behind the player's back.
 
 | | Name | Line | Tên | Dòng chữ |
 |---|---|---|---|---|

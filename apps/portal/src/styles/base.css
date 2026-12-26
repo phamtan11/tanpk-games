@@ -43,11 +43,11 @@ a {
 }
 
 a:hover {
-  color: var(--blue);
+  color: var(--accent);
 }
 
 :focus-visible {
-  outline: 3px solid var(--blue);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 

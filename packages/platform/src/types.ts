@@ -33,6 +33,11 @@ export interface GameManifest {
   /** "round" and "session" read as "5 min"; the others add the unit: "15 min a week". */
   playtime: { minutes: number; per: 'round' | 'session' | 'week' | 'grid' | 'meeting' };
   tech: 'dom' | 'canvas' | 'phaser' | '3d';
+  /**
+   * The colours of the play page around the game: its bar, loading card and pause menu. Paper
+   * unless given. "night" is dark and quiet, for a game whose picture paper would glare beside.
+   */
+  shell?: 'night';
   /** Up to three short lines for the detail page. */
   howToPlay: string[];
   /** Learning goals shown on the detail page. */

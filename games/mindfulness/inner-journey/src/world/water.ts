@@ -278,6 +278,8 @@ varying vec3 vBody;
     alpha = max(alpha, foam * 0.94) * smoothstep(-0.03, 0.012, depth);
   }
   if (over > 0.0) {
+    // The light goes round inside of falling water: a shadow on it is faint, and never a hole.
+    sun = mix(sun, 1.0, 0.82 * over);
     colour = mix(colour, fallingColour, over);
     alpha = mix(alpha, fallingAlpha, over);
     glow *= 1.0 - over;

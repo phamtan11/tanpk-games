@@ -144,7 +144,7 @@ Every typeface below supports Vietnamese, which I checked against Google Fonts m
 The portal is consistent. Games are not, but every game must:
 
 1. Keep its **category ink** somewhere visible, as a thread back to the shelf.
-2. Use the **shared top bar** placement for back, pause and sound.
+2. Use the **shared top bar** placement for back, pause and sound. The bar, the loading card and the pause menu are paper, unless the game's manifest says `shell: 'night'`: then they're Night `#10292F` with Mist `#E9F3F0` text, teal borders, a gold main button and gold focus, and no offset shadows. That's for a dark, quiet game that paper would glare beside (so far Inner Journey). The colours are in `tokens.css`, and box art keeps the paper ones.
 3. Meet the same **contrast, touch-target and reduced-motion** rules.
 4. Use **typefaces that support Vietnamese.**
 5. Have **original art.** Box art on the shelf is always made of the portal's simple geometric forms, so it sits well there. Inside a game, painted or AI-generated illustration is allowed when the game records where every image came from (§6).

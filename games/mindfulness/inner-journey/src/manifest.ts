@@ -15,6 +15,7 @@ const manifest: GameManifest = {
   difficulty: { level: 1, label: 'No way to fail' },
   playtime: { minutes: 15, per: 'session' },
   tech: '3d',
+  shell: 'night',
   howToPlay: [
     'Walk where you like. Nothing chases you, and there is no clock.',
     'Pick up what other travellers left behind. Two gentle puzzles open the way upstream.',

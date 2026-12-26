@@ -3,7 +3,7 @@ import { GATE_IDS, type GateId } from '../src/content/ids.ts';
 import { SEATS, WALKED, WAYS, type SeatId } from '../src/content/river.ts';
 import { DRIFT, createDrift, waitAt, type Spot } from '../src/logic/leaf.ts';
 import { createLandscape } from '../src/logic/landscape.ts';
-import { REACH } from '../src/logic/nearby.ts';
+import { SEAT_REACH } from '../src/logic/nearby.ts';
 import { DOWN, UP, facing, getUp, sit, type Sitter } from '../src/logic/seat.ts';
 import { canStand, turned, type Walker } from '../src/logic/walk.ts';
 
@@ -134,7 +134,7 @@ describe('sitting down', () => {
   const places = (Object.keys(SEATS) as SeatId[]).flatMap((id) =>
     Array.from({ length: 24 }, (_, i) => {
       const angle = (i / 24) * Math.PI * 2;
-      const away = (REACH - 0.1) * (0.4 + 0.3 * (i % 3));
+      const away = (SEAT_REACH - 0.1) * (0.4 + 0.3 * (i % 3));
       const { x, z } = SEATS[id];
       return { id, x: x + Math.sin(angle) * away, z: z + Math.cos(angle) * away };
     }).filter(({ x, z }) => canStand(land, x, z) && valley.at(x, z).depth <= 0),
