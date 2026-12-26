@@ -555,8 +555,11 @@ test.describe('the game', () => {
     };
     const card = (name: string) => page.getByRole('region', { name });
 
-    // The Guide says good morning, once.
-    await expect(page.getByText("Good morning. There's no hurry.")).toBeVisible(SOON);
+    // The Guide says good morning, once. It comes after 8 seconds of the world's own time, and those
+    // take two or three times as long where frames are slow.
+    await expect(page.getByText("Good morning. There's no hurry.")).toBeVisible({
+      timeout: 45_000,
+    });
     expect(await chapter(page)).toMatchObject({ lines: ['shore'] });
 
     // The stones to the path are still under the water.
