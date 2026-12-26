@@ -11,7 +11,7 @@ Updated with every pull request. The tasks and acceptance criteria are in [imple
 | IJ3 Meditation | Done 2026-12-25 | #42 | River Breathing and Let It Go, each at its own place by the river, and the question after them. River Breathing is on the title too. |
 | IJ4 Progress | Done 2026-12-25 | #43 | The chapter has its end. The journal, the menu, Settings, About, starting over, the music, the line on Your shelf, and the site's Privacy page. |
 | IJ5 Release | Done 2026-12-26 | #44 | Phones, speed and accessibility. What needs the owner is under Blockers. |
-| Going live | Draft, waits for the owner | This one | The game becomes a tryout on the live site. Merging this is **gate 2**. |
+| Going live | Done 2026-12-26 | #45 | The game is a tryout on the live site. **Gate 2:** the owner approved it on 2026-12-26. |
 
 ## Checked so far
 
@@ -79,6 +79,13 @@ Updated with every pull request. The tasks and acceptance criteria are in [imple
 - **Size:** 274 KB of JavaScript gzipped, and the same 2.0 MB of files.
 - **Nothing is left behind** after losing the picture five times: 99 to 101 shapes, 6 textures and 31 MB of JavaScript memory each time.
 
+**Going live, on the same Mac, 2026-12-26:**
+
+- **The preview** was opened from the detail page and walked in both browsers with the site's real CSP, at 60 frames a second on High at 1280 × 800 (1× screen).
+- **Speed:** 9.4 to 13.5 ms for the middle frame on High at 1440 × 900 on a 2× screen, in fifteen places, and up to 20 ms for one in twenty. Medium took 7 to 12, Low 4 to 9. Other programs kept the laptop busy: a second run on High had a place at 33 ms.
+- **Size:** 273 KB of JavaScript gzipped, and 2.0 MB of files.
+- **A failed import** in WebKit's console means someone left the page while the game was still loading. Nine visits that stayed had none.
+
 **Found by playing IJ5 by touch, and fixed:**
 
 - Below a steep bank by the river, the Wanderer stood still for almost half of all directions, though there was room beside it. Steep ground now leads aside, as water and stones always did: beside a bank, one direction of sixteen leads nowhere now, not six. The bank at the ford itself is gentler too, because the straight way from the seat to the three stones leads down it.
@@ -139,7 +146,7 @@ Updated with every pull request. The tasks and acceptance criteria are in [imple
 
 ## Blockers
 
-None in the code. Gate 2 waits for what only the owner can do:
+None. Gate 2 was approved without these, which only the owner can do, so they're still open:
 
 - play it on a phone, and read the line that `#speed` shows there ([visual-review.md](visual-review.md))
 - read the game's texts in both languages
@@ -158,7 +165,7 @@ None in the code. Gate 2 waits for what only the owner can do:
 - That the screen stays on was seen in Chromium only. WebKit gave no answer in the tests, so it has to be seen on an iPhone.
 - Your shelf keeps the language its line was written in until the walk next has something to report.
 - Around one bend, with reduced motion, the leaf is out of the picture for about six seconds.
-- The speed on a real phone isn't known. A preview can show it ([visual-review.md](visual-review.md)), and it has to be known before gate 2.
+- The speed on a real phone isn't known. A preview can show it ([visual-review.md](visual-review.md)).
 - The recordings, the music and the sounds made in code were chosen and balanced by numbers. Nobody has said yet how they sound.
 - Nobody has tried it with VoiceOver or NVDA. What they're given was read on every screen, and is the same in Chromium and WebKit.
 
