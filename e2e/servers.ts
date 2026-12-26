@@ -34,9 +34,6 @@ export const KINGDOM_PLAY = '/games/strategy/kingdom-advisor/play/';
 export const POKER_DETAIL = '/games/strategy/poker/';
 export const POKER_PLAY = '/games/strategy/poker/play/';
 
-/**
- * Inner Journey is in the workshop, and can be played on previews only (registry.ts, `tryout:
- * 'previews'`): the production build has its detail page, and the e2e build its play page too.
- */
+/** Inner Journey is in the workshop, as a tryout too. */
 export const INNER_DETAIL = '/games/mindfulness/inner-journey/';
 export const INNER_PLAY = '/games/mindfulness/inner-journey/play/';

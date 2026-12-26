@@ -2,7 +2,7 @@
 
 The brief's milestones M0 to M5 are called IJ0 to IJ5 here, because this repo already has an M0 to M7. Each milestone is one pull request, merged only when the owner approves that pull request. A milestone doesn't start while the one before it fails an acceptance criterion.
 
-The play page exists on pull request previews only, until gate 2.
+Until gate 2, the play page exists on pull request previews only. The pull request that goes live is a separate one (#45), and gate 2 was approved for it on 2026-12-26.
 
 | Milestone | Result | Gate |
 |---|---|---|
@@ -112,9 +112,9 @@ A finished corner of the game, not a rough whole. It's the milestone where the g
 | Release notes, `tryout: true`, README and roadmap. Philosopher's credit on the site's About page. The site's one-line description, "about leadership, logic, English and strategy", gains the fifth theme. | Gate 2 |
 
 - [ ] No known critical defect. What remains is listed in [progress.md](progress.md).
-- [ ] Budgets hold on the final build, and the numbers are written down.
+- [x] Budgets hold on the final build, and the numbers are written down ([progress.md](progress.md)).
 - [ ] A phone plays the whole chapter at 30 fps or better on Low. (It was played by touch at a phone's size on the laptop. A real phone is the owner's to try.)
-- [ ] **Gate 2:** the owner approves putting it on the live site.
+- [x] **Gate 2:** the owner approves putting it on the live site. Approved 2026-12-26.
 
 After that: a playtest with five players, after the playtests already planned for the other games.
 

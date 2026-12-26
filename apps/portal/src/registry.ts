@@ -27,7 +27,7 @@ export interface RegistryEntry {
    * "Try <game>". Everywhere else it stays in the workshop (no "New" tag, no Play button on its
    * box) until its status is `playable`. `'previews'`: the same, but only on pull request
    * previews, in the e2e build and in the owner's build. On the live site the game has a detail
-   * page and no more (Inner Journey, until the owner approves the whole chapter).
+   * page and no more (as Inner Journey had while it was built). No game is at the moment.
    */
   tryout?: boolean | 'previews';
 }
@@ -37,7 +37,7 @@ export const registry: readonly RegistryEntry[] = [
   { manifest: emSimulator, tryout: true },
   { manifest: logicChallenge, tryout: true },
   { manifest: kingdomAdvisor, tryout: true },
-  { manifest: innerJourney, tryout: 'previews' },
+  { manifest: innerJourney, tryout: true },
   { manifest: meetingEnglish },
   { manifest: releasePlanner },
 ];

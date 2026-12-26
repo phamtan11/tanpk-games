@@ -1,6 +1,6 @@
 # TANPK Play
 
-Short single-player games about leadership, logic, English and strategy.
+Short single-player games about leadership, logic, English, strategy and mindfulness.
 Live at **https://play.tanpk.id.vn**. Play. Learn. Think. Grow.
 
 ## Quick start
@@ -36,7 +36,7 @@ pnpm dev               # http://localhost:4321
 
 ```
 apps/portal/        Astro 7 static site: the only thing that deploys
-games/<category>/   One package per game (all in the workshop; the first playable one arrives in M4)
+games/<category>/   One package per game (all in the workshop; five can already be tried)
 packages/platform/  What games share: types, storage, settings, the shelf, the pause shell, seeded randomness
 e2e/                Playwright tests, and the fixture game they play (e2e/fixtures)
 docs/               Product, design, architecture and roadmap
@@ -55,5 +55,6 @@ Start at [docs/README.md](docs/README.md), which links the vision, design system
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The fonts, Anybody and Be Vietnam Pro, come from
-npm packages under the SIL Open Font License.
+The code is under the [MIT licence](LICENSE). The fonts come from npm packages under the SIL
+Open Font License. The models, pictures and recordings in Inner Journey are CC0:
+[its asset manifest](docs/inner-journey/asset-manifest.md) names who made each of them.
