@@ -139,7 +139,7 @@ const JETTY = { at: [-2.4, -80.1], to: [-0.96, -79.74] } as const;
 const AT_THE_RIVER = {
   area: 'river',
   visited: ['shore', 'path', 'river'],
-  lines: ['shore', 'path', 'stones', 'light', 'falls'],
+  lines: ['shore', 'path', 'river', 'stones', 'light', 'falls'],
 };
 const POOL = { at: [9.6, -140.6], to: [9, -142.4] } as const;
 const AT_THE_FALLS = {
@@ -148,7 +148,7 @@ const AT_THE_FALLS = {
   fragments: ['boat', 'letter'].map((id) => ({ id, on: '2026-12-25T08:00:00.000Z' })),
   stones: true,
   light: true,
-  lines: ['shore', 'path', 'stones', 'light', 'falls'],
+  lines: ['shore', 'path', 'river', 'stones', 'light', 'falls'],
 };
 /** A walk that's already under way. */
 const FOUND = '2026-12-25T08:00:00.000Z';
@@ -170,7 +170,7 @@ const seed = (page: Page, more: object, rest: object = {}) =>
             fragments: [],
             stones: false,
             light: false,
-            lines: ['shore', 'path', 'falls'],
+            lines: ['shore', 'path', 'river', 'falls'],
             ...more,
           },
           ...rest,
@@ -429,17 +429,11 @@ test.describe('the game', () => {
     const walk = page.getByText('Walk: W, A, S, D. Hold Shift to hurry');
     // A phone's first hints are for fingers: the first key changes them.
     await page.keyboard.press('KeyQ');
-    await expect(look).toBeVisible(SOON);
+    // How to walk comes first, and doesn't wait for the area's name to go.
+    await expect(walk).toBeVisible();
+    await expect(look).toBeHidden();
 
     const start = await state(page);
-    await page.keyboard.down('ArrowRight');
-    await expect(walk).toBeVisible(SOON);
-    await page.keyboard.up('ArrowRight');
-    await expect(look).toBeHidden();
-    const turned = await state(page);
-    expect(turned.orbit.yaw).not.toBeCloseTo(start.orbit.yaw, 1);
-    expect(turned.walker).toMatchObject({ x: start.walker.x, z: start.walker.z });
-
     await page.keyboard.down('KeyW');
     await expect(walk).toBeHidden(SOON);
     await page.keyboard.up('KeyW');
@@ -447,6 +441,13 @@ test.describe('the game', () => {
     expect(
       Math.hypot(walked.walker.x - start.walker.x, walked.walker.z - start.walker.z),
     ).toBeGreaterThan(1.5);
+
+    await expect(look).toBeVisible(SOON);
+    await page.keyboard.down('ArrowRight');
+    await expect(look).toBeHidden(SOON);
+    await page.keyboard.up('ArrowRight');
+    const turned = await state(page);
+    expect(turned.orbit.yaw).not.toBeCloseTo(walked.orbit.yaw, 1);
 
     // C brings the camera round behind them, all the way.
     await page.keyboard.down('ArrowLeft');
@@ -1503,11 +1504,42 @@ test.describe('the game', () => {
       await expect(page.getByRole('slider', { name: 'All sounds' })).toHaveValue('0.65');
     });
 
+    test('the Guide shows where to cross the river, and deep water says it’s deep', async ({
+      page,
+      browserName,
+    }) => {
+      const errors = consoleErrors(page);
+      await seed(page, { ...AT_THE_RIVER, lines: ['shore', 'path'] });
+      await open(page);
+      await needsWebGL(page, browserName);
+      await world(page, 'ready');
+      await button(page, 'Continue').click();
+      await phase(page, 'exploring');
+      const line = page.getByText(/^Where the river is widest, it is easiest to cross/);
+      await expect(line).toBeVisible(SOON);
+      expect(await chapter(page)).toMatchObject({ lines: ['shore', 'path', 'river'] });
+      await expect(line).toBeHidden(SOON);
+
+      // North of the ford the river is deep: they stop at its edge, and are told why.
+      await stand(page, [-10.4, -88.4], [-3, -88]);
+      await page.keyboard.down('KeyW');
+      await expect(page.getByText(/^It's too deep here\. Flat stones/)).toBeVisible(SOON);
+      await page.keyboard.up('KeyW');
+      expect((await state(page)).walker.x).toBeLessThan(-6);
+
+      // Straight over the flat stones, they get across.
+      await stand(page, [-11.6, -97.4], [0, -97.4]);
+      await page.keyboard.down('KeyW');
+      await expect.poll(async () => (await state(page)).walker.x, SOON).toBeGreaterThan(-1);
+      await page.keyboard.up('KeyW');
+      expect(errors).toEqual([]);
+    });
+
     test('less motion and the language change in the middle of the walk', async ({
       page,
       browserName,
     }) => {
-      await seed(page, { ...AT_THE_RIVER, lines: ['shore', 'path'] });
+      await seed(page, { ...AT_THE_RIVER, lines: ['shore', 'path', 'river'] });
       await open(page);
       await needsWebGL(page, browserName);
       await world(page, 'ready');
@@ -1844,7 +1876,7 @@ test.describe('the game', () => {
       await button(page, 'Bắt đầu').click();
       await phase(page, 'exploring');
       await fits('the area’s name with wider spacing');
-      await expect(page.getByText(/^Nhìn quanh/)).toBeVisible(SOON);
+      await expect(page.getByText(/^Đi: /)).toBeVisible(SOON);
       await fits('a hint with wider spacing');
       // A thumb on each side, and the longest line and prompt there are.
       await stand(page, [4.6, -13.6], [3, -17]);

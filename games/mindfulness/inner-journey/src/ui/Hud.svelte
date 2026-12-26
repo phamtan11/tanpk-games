@@ -73,14 +73,14 @@
     () => session.heard(),
   );
 
-  const busy = $derived(
-    Boolean(session.arrival ?? session.caption ?? session.watching ?? session.near),
-  );
+  const busy = $derived(Boolean(session.caption ?? session.watching ?? session.near));
+  /** How to walk is said at once, under the area's name: without it, nothing else happens. */
+  const urgent = $derived(session.hint === 'walk');
   let calm = $state(false);
   $effect(() => {
     calm = false;
-    if (busy) return;
-    const timer = setTimeout(() => (calm = true), CALM);
+    if (busy || (!urgent && session.arrival)) return;
+    const timer = setTimeout(() => (calm = true), urgent ? 0 : CALM);
     return () => clearTimeout(timer);
   });
 </script>

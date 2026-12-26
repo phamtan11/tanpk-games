@@ -17,7 +17,7 @@
 - **Difficulty:** none. Two gentle puzzles with no way to fail.
 - **Scoring and outcomes:** none. The shelf says "The River: on the Whispering Path" or "The River, walked to its beginning".
 - **Replayability:** the place itself, the two meditations, and the fragments a player missed.
-- **Content:** one chapter, 5 fragments, 2 puzzles, 2 meditations, 5 lines for the Guide. All in two languages.
+- **Content:** one chapter, 5 fragments, 2 puzzles, 2 meditations, 6 lines for the Guide. All in two languages.
 - **Tech:** 3D, with Three.js ([technical-spec.md](technical-spec.md)).
 - **Visual identity:** [below](#look). The signature element is the paper lantern that glows brighter with each fragment.
 - **Accessibility:** [below](#accessibility).
@@ -43,7 +43,7 @@ Units are metres. x is east, z is south, y is up. These are the numbers as built
 |---|---|---|---|---|
 | **Awakening Shore** | 0, −5 | 48 × 49 | 0 to 3 | The start, at 2, 12, facing the falls. A small beach where the river spreads out and pours over the edge. A big tree in blossom on a rise at 11, 4. Fragment 1, by the driftwood at 9, 10. A path to a knoll at 13, −13, over the lagoon to the north, 14 m across, which will hold the stepping stones. |
 | **Whispering Path** | −8, −49 | 42 × 46 | 3 to 6 | A path winding between trees, with an empty swing (−11, −43), a chair that looks out over the clouds (−21, −41) and a tree with ribbons in its branches (−8, −54). Fragment 2, the letter, lies on the chair. Fragment 3, the key, on a stone by the stream (−3, −55). |
-| **Flowing River** | 2, −93 | 54 × 50 | 7 to 10 | Up old stairs through the mist. The widest water, with a ford of shallow water in the middle (around −5, −97). The Memory Point, a flat stone above the bend (−15, −87). The jetty for Let It Go (−5 to 0, −80). The Silent Stones, on the east bank: ripple (16, −85), leaf (20, −83), wave (24, −86). |
+| **Flowing River** | 2, −93 | 54 × 50 | 7 to 10 | Up old stairs through the mist. The widest water, with a ford of shallow water in the middle (around −5, −97) and eight flat stones across it. The Memory Point, a flat stone above the bend (−15, −87). The jetty for Let It Go (−5 to 0, −80). The Silent Stones, on the east bank: ripple (16, −85), leaf (20, −83), wave (24, −86). |
 | The islet, part of the river | 42, −96 | 20 × 22 | 8 | Across a gap of about 6 m to the east. The spring of light (48, −90), the first two crystals (44, −90 and 36, −98) and fragment 4, the watch (45, −100). |
 | **Quiet Falls** | 0, −141 | 54 × 50 | 12 to 14 | Up stone stairs from the arch (8, −108). A path along the water to the pool, with the great waterfall behind it, over 30 m high, and a ford below the pool. Fragment 5, the cup, across the water (−9, −140). The place to sit, for the ending (9, −142). |
 
@@ -119,9 +119,14 @@ A small light with a trail of sparks, about the size of an apple. It appears at 
 |---|---|---|
 | The shore, at the start | Good morning. There's no hurry. | Chào buổi sáng. Không có gì phải vội. |
 | The path | People leave things here. Not lost. Set down. | Người ta để lại nhiều thứ ở đây. Không phải đánh mất, chỉ là đặt xuống. |
+| The Flowing River, until the Silent Stones are solved | Where the river is widest, it is easiest to cross. Follow the flat stones. | Chỗ sông rộng nhất lại dễ qua nhất. Cứ theo những phiến đá phẳng. |
 | The Silent Stones, after a while | They always speak in the same order. | Chúng luôn lên tiếng theo cùng một thứ tự. |
 | The crystals, after a while | Light goes where it's turned. Start with the first one. | Ánh sáng đi theo hướng ta xoay. Hãy bắt đầu từ viên đầu tiên. |
 | The falls | The end of the walk is the start of the river. | Cuối con đường lại là đầu dòng sông. |
+
+By the river it flies ahead to the ford and waits there, so its line and its light say the same.
+
+**Deep water** stops the Wanderer at its edge. Whoever keeps walking into it for a little over a second is told so, at most once in 40 seconds: by the river, "It's too deep here. Flat stones lead across where the river is widest." ("Chỗ này sâu quá. Ở quãng sông rộng nhất có những phiến đá phẳng dẫn sang bờ kia."), and at the falls, "It's too deep here. Below the pool, the water is shallow enough to wade." ("Chỗ này sâu quá. Phía dưới hồ, nước đủ nông để lội qua.").
 
 ## Puzzles
 
@@ -220,7 +225,7 @@ Everything counts at once; there's no Save button. Language, sound and less moti
 | Screen | What's on it |
 |---|---|
 | **Title** | The real river behind it. "Inner Journey", the pitch, Continue or Begin, Breathe, Journal, Settings, About, and a language switch (English, Tiếng Việt). |
-| **Exploring** | Almost nothing: the area's name for 4 seconds on arrival, the prompt, the Guide's captions, a mark at the edge of the screen while the Guide is near but out of view, a menu button. The lantern shows progress. On a phone also the stick, at the lower left, with the prompt at the lower right and the lines at the top. |
+| **Exploring** | Almost nothing: the area's name for 4 seconds on arrival, the prompt, the Guide's captions, a mark at the edge of the screen while the Guide is near but out of view, a menu button. How to walk is said at once, under the area's name, and stays until the player has walked; how to look around comes after it. The lantern shows progress. On a phone also the stick, at the lower left, with the prompt at the lower right and the lines at the top. |
 | **Fragment card** | The object turning slowly, its name, its line, and "Keep it" |
 | **Breathing, Let It Go** | First the choices, with "Not now". Then the orb or the leaf, one line of text, the time left if switched on, and "End here". Pause and Sound are in the page's own bar. |
 | **Reflection** | The question, a text box, Save, "Go on without saving" |

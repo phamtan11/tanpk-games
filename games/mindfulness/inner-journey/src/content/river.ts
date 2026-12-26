@@ -27,10 +27,12 @@ export interface Hill extends Point {
   readonly height: number;
 }
 
-/** A place where the river has left its sand: low and flat, above the water. */
-export interface Beach extends Point {
+/** Something round, seen from above. */
+export interface Round extends Point {
   readonly radius: number;
 }
+/** A place where the river has left its sand: low and flat, above the water. */
+export type Beach = Round;
 
 /** An area, or an islet that's only there to be seen: it has no name on the screen. */
 export type IslandId = AreaId | IsletId;
@@ -338,6 +340,21 @@ export const DRIFTWOOD = {
 /** The islands the walk goes over, each lying above the ones before it. */
 export const WALKED = ['shore', 'path', 'river', 'islet', 'falls'] as const;
 export type WalkedId = (typeof WALKED)[number];
+
+/**
+ * Flat stones across the ford of the Flowing River, one stride apart. The water between them can be
+ * waded, but they say from afar that this is the place to cross.
+ */
+export const FORD: readonly Round[] = [
+  { x: -10.7, z: -97.3, radius: 0.5 },
+  { x: -9.55, z: -97.52, radius: 0.44 },
+  { x: -8.4, z: -97.28, radius: 0.48 },
+  { x: -7.25, z: -97.5, radius: 0.43 },
+  { x: -6.1, z: -97.32, radius: 0.5 },
+  { x: -4.95, z: -97.54, radius: 0.45 },
+  { x: -3.8, z: -97.3, radius: 0.47 },
+  { x: -2.65, z: -97.48, radius: 0.5 },
+];
 
 /** What a way is made of: its look, and the sound of a step on it. */
 export type Deck = 'stones' | 'stairs' | 'light' | 'wood';

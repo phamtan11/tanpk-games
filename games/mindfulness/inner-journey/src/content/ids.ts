@@ -16,7 +16,7 @@ export const GATE_IDS = ['stones', 'mist', 'bridge', 'arch'] as const;
 export type GateId = (typeof GATE_IDS)[number];
 
 /** The Guide's lines, by where they're said. */
-export const LINE_IDS = ['shore', 'path', 'stones', 'light', 'falls'] as const;
+export const LINE_IDS = ['shore', 'path', 'river', 'stones', 'light', 'falls'] as const;
 export type LineId = (typeof LINE_IDS)[number];
 
 /** The words a leaf can carry in Let It Go. A leaf can also have none. */

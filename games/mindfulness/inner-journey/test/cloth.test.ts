@@ -5,6 +5,7 @@ import {
   createCloth,
   hangCloth,
   stepCloth,
+  turnCloth,
   type ClothStep,
 } from '../src/logic/cloth.ts';
 
@@ -106,6 +107,38 @@ describe('cloth', () => {
       stepCloth(cloth, step);
     }
     run(cloth, step, 4);
+    expect(stretched(cloth)).toBeLessThan(1.06);
+  });
+
+  it('stays behind whoever turns round on the spot, and never goes through them', () => {
+    // A cloak around half of a body, on its south side.
+    const cloth = createCloth(13, 11, 2, (c, r) => {
+      const angle = (c / 12 - 0.5) * Math.PI;
+      return [Math.sin(angle) * 0.2, 1.5 - r / 10, Math.cos(angle) * 0.2];
+    });
+    const balls = new Float32Array([1.2, 1, 0.8, 0.6].flatMap((y) => [0, y, 0, 0.16]));
+    const shape = cloth.position.slice(0, cloth.held * 3);
+    const held = shape.slice();
+    const step = { held, balls, floor: 0, wind: { x: 0, y: 0, z: 0 } };
+    run(cloth, step, 2);
+    let facing = 0;
+    let wrong = 0;
+    for (let i = 0; i < 90; i += 1) {
+      // Half round in a quarter of a second, as on the walk.
+      const angle = (Math.PI - facing) * (1 - 0.5 ** (CLOTH_STEP / 0.07));
+      facing += angle;
+      const [sin, cos] = [Math.sin(facing), Math.cos(facing)];
+      for (let n = 0; n < held.length; n += 3) {
+        held[n] = shape[n]! * cos + shape[n + 2]! * sin;
+        held[n + 2] = -shape[n]! * sin + shape[n + 2]! * cos;
+      }
+      turnCloth(cloth, 0, 0, angle);
+      stepCloth(cloth, step);
+      // The middle of the hem is where their back is, give or take a quarter of a turn.
+      const [x, , z] = at(cloth.position, 10 * 13 + 6);
+      if (x * sin + z * cos < 0) wrong += 1;
+    }
+    expect(wrong).toBe(0);
     expect(stretched(cloth)).toBeLessThan(1.06);
   });
 

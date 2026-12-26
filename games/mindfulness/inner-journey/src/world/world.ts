@@ -28,6 +28,7 @@ import { follow, startOrbit, type Orbit } from '../logic/orbit.ts';
 import type { Meditation } from '../logic/meditation.ts';
 import type { QualitySetting } from '../logic/save.ts';
 import { facing, getUp, sit } from '../logic/seat.ts';
+import { NOT_PUSHING, push } from '../logic/deep.ts';
 import { underfoot } from '../logic/sound.ts';
 import { solved } from '../logic/stones.ts';
 import { WADE, WALK, closes, walk, type Walker } from '../logic/walk.ts';
@@ -115,6 +116,8 @@ export interface WorldOptions {
   onCall(call: Call): void;
   /** A gate opens and the camera goes to see it, or it's back. */
   onWatch(gate: GateId | undefined): void;
+  /** They keep walking into water that's too deep, on an island where it can be crossed. */
+  onDeep(area: 'river' | 'falls'): void;
   /** The Guide has gone out of sight, or come into it. */
   onMark(mark: Mark | undefined): void;
 }
@@ -338,6 +341,29 @@ export function createWorld(options: WorldOptions): World {
     near = thing;
     options.onNear(thing);
   };
+  let pushing = NOT_PUSHING;
+  /** How far ahead the water is looked at, in metres. */
+  const AHEAD = 0.7;
+  /** Tells whoever keeps walking into deep water, `x` and `z` being the way they want to go. */
+  const fathom = (x: number, z: number, delta: number) => {
+    if (!landscape || (area !== 'river' && area !== 'falls')) return;
+    const size = Math.hypot(x, z);
+    const wants = size > 0.3;
+    const next = push(
+      pushing,
+      {
+        wants,
+        speed: wants ? (walker.vx * x + walker.vz * z) / size : 0,
+        deep:
+          wants &&
+          landscape.valley.at(walker.x + (AHEAD * x) / size, walker.z + (AHEAD * z) / size).depth >
+            WADE,
+      },
+      delta,
+    );
+    pushing = next.pushing;
+    if (next.says) options.onDeep(area);
+  };
   const stopWatching = () => {
     if (!watching) return;
     watching = undefined;
@@ -368,6 +394,7 @@ export function createWorld(options: WorldOptions): World {
     // Ahead is where the camera looks: away from it, over the ground.
     const [sin, cos] = [Math.sin(orbit.yaw), Math.cos(orbit.yaw)];
     const { right = 0, ahead = 0, hurry = false } = walking ?? {};
+    const wish = { x: cos * right - sin * ahead, z: -sin * right - cos * ahead, hurry };
     if (shown === 'rest' && sitting) {
       ({ walker, seated, since } = sit(
         land,
@@ -380,12 +407,7 @@ export function createWorld(options: WorldOptions): World {
     } else if (seated > 0) {
       seated = getUp(seated, delta);
     } else {
-      walker = walk(
-        land,
-        walker,
-        { x: cos * right - sin * ahead, z: -sin * right - cos * ahead, hurry },
-        delta,
-      );
+      walker = walk(land, walker, wish, delta);
     }
     const here = valley.at(walker.x, walker.z);
     const y = here.height;
@@ -426,6 +448,7 @@ export function createWorld(options: WorldOptions): World {
         area = now;
         options.onArea(now);
       }
+      fathom(wish.x, wish.z, delta);
       reachFor(nearest(state.things, { ...walker, wet: wading > 0 }, near)?.id);
       if (walking.use && near) options.onUse(near);
     }

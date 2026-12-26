@@ -40,6 +40,7 @@ import {
   type Call,
   type Situation,
 } from '../src/logic/guide.ts';
+import { NOT_PUSHING, QUIET, TRIES, push, type Push } from '../src/logic/deep.ts';
 import { SOLVED, UNTURNED } from '../src/logic/light.ts';
 import { begin, emptySave, parseSave, type Chapter } from '../src/logic/save.ts';
 import { atOnce, forAWhile, type Slowly } from '../src/logic/slowly.ts';
@@ -246,6 +247,36 @@ describe('the walk', () => {
   });
 });
 
+describe('water too deep to wade', () => {
+  const deep = { wants: true, speed: 0, deep: true };
+  /** When it's said, in tenths of a second. */
+  const over = (steps: number, now: (i: number) => Partial<Push> = () => ({})): number[] => {
+    const said: number[] = [];
+    let pushing = NOT_PUSHING;
+    for (let i = 0; i < steps; i += 1) {
+      const next = push(pushing, { ...deep, ...now(i) }, 0.1);
+      pushing = next.pushing;
+      if (next.says) said.push(i);
+    }
+    return said;
+  };
+
+  it('is spoken of once someone has really tried, and not again for a while', () => {
+    const said = over(600);
+    expect(said).toHaveLength(2);
+    expect(said[0]! / 10).toBeCloseTo(TRIES, 0);
+    expect((said[1]! - said[0]!) / 10).toBeCloseTo(QUIET, 0);
+  });
+
+  it('is left alone by whoever stands there, gets on, or is stopped by something else', () => {
+    expect(over(600, () => ({ wants: false }))).toEqual([]);
+    expect(over(600, () => ({ speed: 1.2 }))).toEqual([]);
+    expect(over(600, () => ({ deep: false }))).toEqual([]);
+    // Only just touching it now and then isn't trying.
+    expect(over(600, (i) => ({ deep: i % 10 > 0 }))).toEqual([]);
+  });
+});
+
 describe('the Guide', () => {
   const at = (more: Partial<Situation> = {}): Situation => ({
     area: 'shore',
@@ -276,12 +307,18 @@ describe('the Guide', () => {
       expect(calls.map(([, call]) => call)).toEqual([{ line: area, speaks: true }]);
       expect(calls[0]![0]).toBeGreaterThanOrEqual(4);
     }
-    expect(over(120, at({ area: 'river', x: -10, z: -75 }))).toEqual([]);
     expect(over(60, at({ heard: ['shore'] }))).toEqual([]);
   });
 
+  it('shows where to cross the river, to those who may not have been across', () => {
+    const by = at({ area: 'river', x: -10, z: -75, heard: ['shore', 'path'] });
+    expect(over(120, by).map(([, call]) => call)).toEqual([{ line: 'river', speaks: true }]);
+    expect(over(120, { ...by, trying: { stones: false, light: true } })).toEqual([]);
+    expect(over(120, { ...by, heard: ['river'] })).toEqual([]);
+  });
+
   it('lets people try first, then speaks once, and later only shows the way', () => {
-    const river = { area: 'river', heard: ['shore', 'path'] } as const;
+    const river = { area: 'river', heard: ['shore', 'path', 'river'] } as const;
     const stones = over(2 * PATIENCE.stones + 5, at({ ...river, ...STONES.leaf }));
     expect(stones.map(([, call]) => call)).toEqual([
       { line: 'stones', speaks: true },
@@ -296,7 +333,7 @@ describe('the Guide', () => {
   });
 
   it('never comes to a puzzle that is solved, or that nobody is at', () => {
-    const river = { area: 'river', heard: ['shore', 'path'] } as const;
+    const river = { area: 'river', heard: ['shore', 'path', 'river'] } as const;
     const none = { stones: false, light: false };
     expect(over(200, at({ ...river, ...STONES.leaf, trying: none }))).toEqual([]);
     expect(over(200, at({ ...river, x: -12, z: -86 }))).toEqual([]);
@@ -315,6 +352,7 @@ describe('the Guide', () => {
         ...LINE_IDS.map((id) => t.guide[id]),
         ...Object.values(t.keepsakes),
         ...Object.values(t.closed),
+        ...Object.values(t.deep),
         ...Object.values(t.opened),
       ];
       for (const line of lines) {

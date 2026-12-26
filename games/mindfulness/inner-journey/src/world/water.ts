@@ -11,7 +11,7 @@ import {
   Vector4,
   type ShaderMaterial,
 } from 'three';
-import type { Rock } from '../content/river.ts';
+import type { Round } from '../content/river.ts';
 import { createNoise, smoothstep } from '../logic/noise.ts';
 import type { Terrain } from '../logic/terrain.ts';
 import { createSurface, type Air } from './materials.ts';
@@ -29,8 +29,8 @@ export interface Landing {
 
 export interface WaterOptions {
   readonly terrain: Terrain;
-  /** Boulders in the stream, which the water breaks on. */
-  readonly rocks: readonly Rock[];
+  /** Stones in the stream, which the water breaks on. */
+  readonly rocks: readonly Round[];
   /** Where the curtain ends: the pool below, or somewhere in the clouds. */
   readonly pool: number;
   readonly landing?: Landing;
@@ -69,7 +69,7 @@ function createWaterGeometry(options: WaterOptions): BufferGeometry | undefined 
   const stirred = (x: number, z: number, along: number) => {
     let most = 0;
     for (const rock of rocks) {
-      const radius = 1.45 * rock.scale;
+      const { radius } = rock;
       const { dx, dz } = river.at(along);
       const [px, pz] = [x - rock.x, z - rock.z];
       const down = px * dx + pz * dz;
