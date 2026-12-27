@@ -32,6 +32,6 @@
     "@tanpk-games/release-planner": "workspace:*",
     "@tanpk-games/vocabulary-challenge": "workspace:*",
     "astro": "^7.5.2",
-    "svelte": "^5.61.1"
+    "svelte": "^5.63.0"
   }
 }
